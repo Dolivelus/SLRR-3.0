@@ -1,0 +1,89 @@
+# Passenger radial, measured — Bakker, Nyborg & Pacejka, SAE 870421 (1987),
+# "Tyre Modelling for Use in Vehicle Dynamics Studies".
+#
+# This is the foundational Magic Formula dataset and the only complete,
+# citable, measured set that maps onto '94 slots. Values as republished in a
+# Stanford Dynamic Design Lab course note citing SAE 870421.
+#
+# TEST CONDITIONS (from the paper):
+#   pure cornering   70 km/h, alpha -10..+14 deg, Fz 2/4/6/8 kN, camber -5/0/+5
+#   pure braking     60 km/h, kappa 0..100% (brake-pressure sweeps to lockup)
+#   combined         kappa sweeps at fixed alpha, constant Fz
+#   tyre size/pressure/surface not stated in the sources available
+#
+# Units: Fz in kN, slip angle in degrees, slip ratio in percent, camber in deg.
+# Shape factors were FIXED during fitting, not solved: 1.30 Fy, 1.65 Fx, 2.40 Mz.
+#
+# Implies lateral mu ~= 1.011 - 0.0221*Fz  ->  0.967 at 2 kN, 0.923 at 4 kN.
+# That is a hard street tyre, and it is the honest anchor for that category.
+#
+# CAVEAT: the paper's camber-shift terms (its a9..a13) could not be mapped onto
+# the '94 Sh/Sv slots with confidence from the sources available, so the shift
+# terms below are left at zero rather than guessed. Zero shift means no
+# conicity or ply steer, which is a sane default, not the measured tyre.
+
+[tyre]
+name  = Passenger radial (SAE 870421, measured)
+units = pacejka94
+
+[lateral]
+a0   = 1.30        # fixed during fitting
+a1   = -22.1       # mu load sensitivity, per kN
+a2   = 1011        # mu x 1000
+a3   = 1078        # max cornering stiffness, N/deg
+a4   = 1.82        # load at which stiffness peaks, kN
+a5   = 0.208       # camber on stiffness
+a6   = -0.354      # E, Fz term     (paper's Fz^2 term was 0.000)
+a7   = 0.707       # E, constant
+a8   = 0
+a9   = 0
+a10  = 0
+a11  = 0
+a12  = 0
+a13  = 0
+a14  = 0
+a15  = 0
+a16  = 0
+a17  = 0
+
+[longitudinal]
+b0   = 1.65        # fixed during fitting
+b1   = -21.3
+b2   = 1144
+b3   = 49.6        # BCD, Fz^2
+b4   = 226         # BCD, Fz
+b5   = 0.069       # BCD exponential decay
+b6   = -0.006      # E, Fz^2
+b7   = 0.056       # E, Fz
+b8   = 0.486       # E, constant
+b9   = 0
+b10  = 0
+b11  = 0
+b12  = 0
+b13  = 0
+
+[aligning]
+c0   = 2.40        # fixed during fitting
+c1   = -2.72
+c2   = -2.28
+c3   = -1.86
+c4   = -2.73
+c5   = 0.110
+c6   = 0
+c7   = -0.070      # E, Fz^2
+c8   = 0.643       # E, Fz
+c9   = -4.04       # E, constant
+c10  = 0
+c11  = 0
+c12  = 0
+c13  = 0
+c14  = 0
+c15  = 0
+c16  = 0
+c17  = 0
+
+[limits]
+maxLoad    = 8000
+rollRes    = 0.013
+loadSmooth = 2.5
+bearing    = 20

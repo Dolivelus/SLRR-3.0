@@ -1,0 +1,91 @@
+# Ferrari F189 (1989 Formula 1 slick)
+#
+# Extracted from a freely distributed Racer (racer.nl) car package by
+# tools/racerpac.py. Racer stores Pacejka a/b/c sets directly in car.ini, in
+# the published-table convention: Fz in kN, slip angle in degrees, slip ratio
+# in percent, camber in degrees. No conversion was applied.
+#
+# Racer inherits with `pacejka~pacejka`, so this is the base block merged with
+# the per-wheel override. Racer also comments inline with ';' after a value
+# (e.g. `a3=3200;2800`), which has been stripped.
+#
+# PROVENANCE: community-authored sim data, not a measured fit. Peak values and
+# curve shape are what the car's author tuned for feel. Treat the *relationships*
+# between categories as the useful signal, not any single absolute.
+#
+# MEASURED BEHAVIOUR at Fz = 4 kN, as evaluated by tools/tyrecheck:
+#   lateral  peak mu 1.904 at 8.21 deg, sliding/peak 0.732,
+#            cornering stiffness 2061 N/deg
+#   longit.  peak mu 2.000 at 9.4% slip
+#   aligning peak Mz at 0.28 of the peak-Fy slip angle
+#
+
+[tyre]
+name  = Ferrari F189 (1989 Formula 1 slick)
+units = pacejka94
+
+
+[lateral]
+a0   = 1.52
+a1   = -24
+a2   = 2000
+a3   = 4140
+a4   = 15
+a5   = 0
+a6   = -0.3589
+a7   = 1
+a8   = 0
+a9   = 0.006111
+a10  = 0.03224
+a11  = 0
+a12  = 0
+a13  = 0
+a14  = 0
+a15  = 0
+a16  = 0
+a17  = 0
+
+[longitudinal]
+b0   = 1.62
+b1   = -50
+b2   = 2200
+b3   = 0
+b4   = 229
+b5   = 0
+b6   = -0.00386
+b7   = 0
+b8   = -10
+b9   = 0
+b10  = 0
+b11  = 0
+b12  = 0
+b13  = 0
+
+[aligning]
+c0   = 2
+c1   = -3
+c2   = -2
+c3   = -1
+c4   = -7
+c5   = 0
+c6   = 0
+c7   = 0.044
+c8   = -0.58
+c9   = 0.18
+c10  = 0.043
+c11  = 0.048
+c12  = -0.0035
+c13  = -0.18
+c14  = 0.14
+c15  = -1.029
+c16  = 0.27
+c17  = -1.1
+c18  = 0
+c19  = 0
+c20  = 0
+
+[limits]
+maxLoad    = 8000
+rollRes    = 0.012
+loadSmooth = 2.5
+bearing    = 20

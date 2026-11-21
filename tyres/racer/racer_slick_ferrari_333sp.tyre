@@ -1,0 +1,91 @@
+# Ferrari 333SP (sports prototype slick)
+#
+# Extracted from a freely distributed Racer (racer.nl) car package by
+# tools/racerpac.py. Racer stores Pacejka a/b/c sets directly in car.ini, in
+# the published-table convention: Fz in kN, slip angle in degrees, slip ratio
+# in percent, camber in degrees. No conversion was applied.
+#
+# Racer inherits with `pacejka~pacejka`, so this is the base block merged with
+# the per-wheel override. Racer also comments inline with ';' after a value
+# (e.g. `a3=3200;2800`), which has been stripped.
+#
+# PROVENANCE: community-authored sim data, not a measured fit. Peak values and
+# curve shape are what the car's author tuned for feel. Treat the *relationships*
+# between categories as the useful signal, not any single absolute.
+#
+# MEASURED BEHAVIOUR at Fz = 4 kN, as evaluated by tools/tyrecheck:
+#   lateral  peak mu 1.969 at 7.55 deg, sliding/peak 0.537,
+#            cornering stiffness 2088 N/deg
+#   longit.  peak mu 1.750 at 21.5% slip
+#   aligning peak Mz at 0.38 of the peak-Fy slip angle
+#
+
+[tyre]
+name  = Ferrari 333SP (sports prototype slick)
+units = pacejka94
+
+
+[lateral]
+a0   = 1.6929
+a1   = 0
+a2   = 1950
+a3   = 4200
+a4   = 15
+a5   = 0.0047966
+a6   = -0.3875
+a7   = 1
+a8   = -0.045399
+a9   = 0.0042832
+a10  = 0.086536
+a11  = 7.668
+a12  = 45.8764
+a13  = 0
+a14  = -7.973
+a15  = 0
+a16  = 0
+a17  = 0
+
+[longitudinal]
+b0   = 1.65
+b1   = 0
+b2   = 1750
+b3   = -0.00736
+b4   = 140
+b5   = -0.11
+b6   = -0.00386
+b7   = 0.085055
+b8   = 0.075719
+b9   = 0
+b10  = 0
+b11  = 0
+b12  = 0
+b13  = 0
+
+[aligning]
+c0   = 2.2264
+c1   = -3.0428
+c2   = -9.2284
+c3   = 0.500088
+c4   = -5.56696
+c5   = -0.25964
+c6   = -0.00129724
+c7   = -0.358348
+c8   = 3.74476
+c9   = -15.1566
+c10  = 0.0021156
+c11  = 0.000346
+c12  = 0.00913952
+c13  = -0.244556
+c14  = 0.100695
+c15  = -1.398
+c16  = 0.44441
+c17  = -0.998344
+c18  = 0
+c19  = 0
+c20  = 0
+
+[limits]
+maxLoad    = 8000
+rollRes    = 0.012
+loadSmooth = 2.5
+bearing    = 20

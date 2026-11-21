@@ -1,0 +1,438 @@
+// COM objects for translated engine code: Direct3D 9, DirectInput 8 and
+// DirectSound, built from the interface tables in gen/com_tables.inc.
+//
+// Every interface method is a host thunk (an address in a reserved range that
+// M::icall routes to a host function). The default behaviour is a device that
+// accepts everything: methods succeed, out-parameters that receive an
+// interface get a fresh object of that interface, AddRef/Release count.
+// Resources that the engine fills (textures, vertex and index buffers) get
+// real memory in the address space so Lock hands back a usable pointer.
+// What is drawn is not rendered here: a backend can observe the calls
+// (setComObserver) and draw them.
+#include "x86host.h"
+#include "x86com.h"
+#include "x86dsound.h"
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <mutex>
+#include <string>
+#include <vector>
+
+namespace slrr {
+namespace x86 {
+
+namespace {
+struct Method { const char* name; int nargs; const char* ret; const char* outs; };
+struct Iface { const char* name; std::vector<Method> methods; };
+const Iface kIfaces[] = {
+#include "gen/com_tables.inc"
+};
+
+std::mutex gMu;
+// host thunks: address -> (iface index, method index)
+const uint32_t kThunkBase = 0x7e000000u;
+struct Thunk { int iface, method; };
+std::vector<Thunk> gThunks;
+std::map<std::string, uint32_t> gVtbl;          // interface -> vtable address
+std::map<uint32_t, ComInfo> gObjs;              // object -> info
+ComObserver gObserver = nullptr;
+InputProvider* gInput = nullptr;
+
+int ifaceIndex(const char* n) {
+    for (size_t i = 0; i < sizeof(kIfaces) / sizeof(kIfaces[0]); ++i)
+        if (!std::strcmp(kIfaces[i].name, n)) return (int)i;
+    return -1;
+}
+
+uint32_t vtableFor(int ii) {
+    auto it = gVtbl.find(kIfaces[ii].name);
+    if (it != gVtbl.end()) return it->second;
+    const auto& ms = kIfaces[ii].methods;
+    const uint32_t vt = space().alloc(4 * (uint32_t)ms.size());
+    for (size_t k = 0; k < ms.size(); ++k) {
+        const uint32_t a = kThunkBase + 16u * (uint32_t)gThunks.size();
+        gThunks.push_back({ii, (int)k});
+        uint32_t v = a; std::memcpy(space().base + vt + 4 * k, &v, 4);
+    }
+    gVtbl[kIfaces[ii].name] = vt;
+    return vt;
+}
+
+uint32_t createLocked(const char* iface) {
+    const int ii = ifaceIndex(iface);
+    if (ii < 0) { std::fprintf(stderr, "[com] no interface table for %s\n", iface); return 0; }
+    const uint32_t o = space().alloc(64);
+    const uint32_t vt = vtableFor(ii);
+    std::memcpy(space().base + o, &vt, 4);
+    ComInfo ci; ci.iface = kIfaces[ii].name; ci.refs = 1;
+    gObjs[o] = ci;
+    return o;
+}
+
+uint32_t bytesPerPixel(uint32_t fmt) {
+    switch (fmt) {
+    case 20: return 3;                       // R8G8B8
+    case 21: case 22: case 32: case 33: return 4;   // A8R8G8B8 X8R8G8B8 A8B8G8R8 X8B8G8R8
+    case 23: case 24: case 25: case 26: case 29: case 30: return 2;   // R5G6B5 X1R5G5B5 A1R5G5B5 A4R4G4B4 A8R3G3B2 X4R4G4B4
+    case 28: case 50: return 1;              // A8 L8
+    case 51: return 2;                       // A8L8
+    case 70: case 75: case 77: case 80: return 4;   // depth formats
+    default: return 4;
+    }
+}
+bool isDxt(uint32_t fmt) { return fmt == 0x31545844 || fmt == 0x32545844 || fmt == 0x33545844 || fmt == 0x34545844 || fmt == 0x35545844; }
+uint32_t levelBytes(const ComInfo& ci, uint32_t level, uint32_t& pitch) {
+    uint32_t w = ci.width >> level, h = ci.height >> level;
+    if (!w) w = 1;
+    if (!h) h = 1;
+    if (isDxt(ci.format)) {
+        const uint32_t bw = (w + 3) / 4, bh = (h + 3) / 4, bs = ci.format == 0x31545844 ? 8 : 16;
+        pitch = bw * bs; return pitch * bh;
+    }
+    pitch = w * bytesPerPixel(ci.format);
+    return pitch * h;
+}
+
+// where a locked sub-rectangle (RECT*: left, top, right, bottom) starts
+uint32_t rectOffset(M& m, const ComInfo& ci, uint32_t rect, uint32_t pitch) {
+    if (!rect) return 0;
+    const uint32_t left = m.r32(rect), top = m.r32(rect + 4);
+    if (isDxt(ci.format)) return (top / 4) * pitch + (left / 4) * (ci.format == 0x31545844 ? 8u : 16u);
+    return top * pitch + left * bytesPerPixel(ci.format);
+}
+
+void fillCaps(M& m, uint32_t p) {
+    std::memset(m.p(p), 0, 304);
+    m.w32(p + 0, 1);                 // DeviceType HAL
+    m.w32(p + 12, 0x00000020);       // Caps2: D3DCAPS2_CANAUTOGENMIPMAP-ish
+    m.w32(p + 28, 0xffffffff);       // PresentationIntervals
+    m.w32(p + 36, 0xffffffffu);      // DevCaps
+    m.w32(p + 40, 0xffffffffu);      // PrimitiveMiscCaps
+    m.w32(p + 44, 0xffffffffu);      // RasterCaps
+    m.w32(p + 48, 0xff); m.w32(p + 52, 0xffffffffu); m.w32(p + 56, 0xffffffffu); m.w32(p + 60, 0xff);   // Z/blend/alpha cmp
+    m.w32(p + 64, 0xff);             // ShadeCaps
+    m.w32(p + 68, 0xffffffffu);      // TextureCaps
+    m.w32(p + 72, 0xffffffffu); m.w32(p + 76, 0xffffffffu); m.w32(p + 80, 0xffffffffu);   // filter caps
+    m.w32(p + 84, 0xff); m.w32(p + 88, 0xff);   // address caps
+    m.w32(p + 92, 0xff);             // LineCaps
+    m.w32(p + 96, 4096); m.w32(p + 100, 4096); m.w32(p + 104, 256);   // MaxTextureWidth/Height, MaxVolumeExtent
+    m.w32(p + 108, 8192); m.w32(p + 112, 16);   // MaxTextureRepeat, MaxTextureAspectRatio
+    m.w32(p + 116, 16);              // MaxAnisotropy
+    float f = 1e10f; std::memcpy(m.p(p + 120), &f, 4);   // MaxVertexW
+    m.w32(p + 140, 0xffffffffu);     // StencilCaps
+    m.w32(p + 144, 0xffffffffu);     // FVFCaps (low bits: 8 texcoords)
+    m.w32(p + 148, 0xffffffffu);     // TextureOpCaps
+    m.w32(p + 152, 8); m.w32(p + 156, 8);   // MaxTextureBlendStages, MaxSimultaneousTextures
+    m.w32(p + 160, 0xffffffffu);     // VertexProcessingCaps
+    m.w32(p + 164, 8); m.w32(p + 168, 6);   // MaxActiveLights, MaxUserClipPlanes
+    m.w32(p + 172, 4); m.w32(p + 176, 0);   // MaxVertexBlendMatrices, MaxVertexBlendMatrixIndex
+    f = 64.f; std::memcpy(m.p(p + 180), &f, 4);   // MaxPointSize
+    m.w32(p + 184, 0xffffff); m.w32(p + 188, 0xffffff);   // MaxPrimitiveCount, MaxVertexIndex
+    m.w32(p + 192, 16); m.w32(p + 196, 1);   // MaxStreams, MaxStreamStride (set below)
+    m.w32(p + 196, 255);
+    m.w32(p + 200, 0xfffe0200);      // VertexShaderVersion 2.0
+    m.w32(p + 204, 256);             // MaxVertexShaderConst
+    m.w32(p + 208, 0xffff0200);      // PixelShaderVersion 2.0
+    f = 8.f; std::memcpy(m.p(p + 212), &f, 4);   // PixelShader1xMaxValue
+}
+
+// returns true if handled specially; otherwise the default applies
+bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
+    const std::string mn = me.name;
+    const std::string& in = ci.iface;
+    auto give = [&](uint32_t outp, const char* iface) -> uint32_t {
+        const uint32_t o = createLocked(iface);
+        if (outp) m.w32(outp, o);
+        return o;
+    };
+    if (in == "IDirect3D9") {
+        if (mn == "GetAdapterCount") { m.eax = 1; return true; }
+        if (mn == "GetAdapterModeCount") { m.eax = 4; return true; }
+        if (mn == "EnumAdapterModes" || mn == "GetAdapterDisplayMode") {
+            const uint32_t mode = mn == "EnumAdapterModes" ? a[3] : a[1];
+            const uint32_t idx = mn == "EnumAdapterModes" ? a[2] : 0;
+            static const uint32_t W[] = {800, 1024, 1280, 1600}, Hh[] = {600, 768, 1024, 1200};
+            m.w32(mode, W[idx & 3]); m.w32(mode + 4, Hh[idx & 3]); m.w32(mode + 8, 60); m.w32(mode + 12, 22);
+            m.eax = 0; return true;
+        }
+        if (mn == "GetDeviceCaps") { fillCaps(m, a[2]); m.eax = 0; return true; }
+        if (mn == "GetAdapterIdentifier") { std::memset(m.p(a[2]), 0, 1100); std::strcpy((char*)m.p(a[2]), "slrr"); m.eax = 0; return true; }
+        if (mn == "CreateDevice") {
+            const uint32_t dev = give(a[5], "IDirect3DDevice9");
+            // remember the back buffer size from the present parameters
+            gObjs[dev].width = m.r32(a[4]); gObjs[dev].height = m.r32(a[4] + 4);
+            m.eax = 0; return true;
+        }
+    }
+    if (in == "IDirect3DDevice9") {
+        if (mn == "GetDeviceCaps") { fillCaps(m, a[0]); m.eax = 0; return true; }
+        if (mn == "GetAvailableTextureMem") { m.eax = 512u << 20; return true; }
+        if (mn == "GetDirect3D") { give(a[0], "IDirect3D9"); m.eax = 0; return true; }
+        if (mn == "GetDisplayMode") { m.w32(a[1], ci.width ? ci.width : 800); m.w32(a[1] + 4, ci.height ? ci.height : 600); m.w32(a[1] + 8, 60); m.w32(a[1] + 12, 22); m.eax = 0; return true; }
+        if (mn == "CreateTexture" || mn == "CreateCubeTexture") {
+            const bool cube = mn == "CreateCubeTexture";
+            const uint32_t t = give(cube ? a[5] : a[6], cube ? "IDirect3DCubeTexture9" : "IDirect3DTexture9");
+            ComInfo& ti = gObjs[t];
+            ti.width = a[0]; ti.height = cube ? a[0] : a[1];
+            ti.levels = cube ? a[1] : a[2]; ti.format = cube ? a[3] : a[4];
+            if (!ti.levels) { uint32_t l = 1, s = ti.width > ti.height ? ti.width : ti.height; while (s > 1) { s >>= 1; ++l; } ti.levels = l; }
+            m.eax = 0; return true;
+        }
+        if (mn == "CreateVertexBuffer" || mn == "CreateIndexBuffer") {
+            const bool vb = mn[6] == 'V';
+            const uint32_t b = give(vb ? a[4] : a[4], vb ? "IDirect3DVertexBuffer9" : "IDirect3DIndexBuffer9");
+            ComInfo& bi = gObjs[b];
+            bi.bytes = a[0]; bi.format = vb ? a[2] : a[2];   // FVF / index format
+            bi.data = space().alloc(a[0] ? a[0] : 4);
+            m.eax = 0; return true;
+        }
+        if (mn == "CreateRenderTarget" || mn == "CreateDepthStencilSurface" || mn == "CreateOffscreenPlainSurface") {
+            const int outIdx = mn == "CreateOffscreenPlainSurface" ? 4 : 6;
+            const uint32_t s = give(a[outIdx], "IDirect3DSurface9");
+            gObjs[s].width = a[0]; gObjs[s].height = a[1]; gObjs[s].format = a[2];
+            m.eax = 0; return true;
+        }
+        if (mn == "GetBackBuffer" || mn == "GetRenderTarget" || mn == "GetDepthStencilSurface" || mn == "GetFrontBufferData") {
+            const int outIdx = mn == "GetBackBuffer" ? 3 : mn == "GetRenderTarget" ? 1 : 0;
+            if (mn == "GetFrontBufferData") { m.eax = 0; return true; }
+            const uint32_t s = give(a[outIdx], "IDirect3DSurface9");
+            gObjs[s].width = ci.width; gObjs[s].height = ci.height; gObjs[s].format = 22;
+            m.eax = 0; return true;
+        }
+        if (mn == "TestCooperativeLevel" || mn == "Reset") { m.eax = 0; return true; }
+    }
+    if (in == "IDirect3DTexture9" || in == "IDirect3DCubeTexture9") {
+        const bool cube = in == "IDirect3DCubeTexture9";
+        if (mn == "GetLevelCount") { m.eax = ci.levels; return true; }
+        if (mn == "GetLevelDesc") {
+            const uint32_t lv = a[0], d = a[1]; uint32_t pitch;
+            levelBytes(ci, lv, pitch);
+            std::memset(m.p(d), 0, 32);
+            m.w32(d, ci.format); m.w32(d + 4, 0); m.w32(d + 8, 0); m.w32(d + 12, 1);
+            m.w32(d + 24, (ci.width >> lv) ? ci.width >> lv : 1); m.w32(d + 28, (ci.height >> lv) ? ci.height >> lv : 1);
+            m.eax = 0; return true;
+        }
+        if (mn == "LockRect") {
+            // (level, out, rect, flags) / (face, level, out, rect, flags)
+            const uint32_t face = cube ? a[0] : 0, lv = cube ? a[1] : a[0], out = cube ? a[2] : a[1], rect = cube ? a[3] : a[2];
+            const uint32_t key = face * 32 + lv;
+            uint32_t pitch; const uint32_t n = levelBytes(ci, lv, pitch);
+            if (!ci.levelData.count(key)) ci.levelData[key] = space().alloc(n ? n : 4);
+            m.w32(out, pitch); m.w32(out + 4, ci.levelData[key] + rectOffset(m, ci, rect, pitch));
+            ci.gen++;
+            m.eax = 0; return true;
+        }
+        if (mn == "UnlockRect" || mn == "AddDirtyRect") { ci.gen++; m.eax = 0; return true; }
+        if (mn == "GetSurfaceLevel" || mn == "GetCubeMapSurface") {
+            const uint32_t s = give(cube ? a[2] : a[1], "IDirect3DSurface9");
+            const uint32_t lv = cube ? a[1] : a[0];
+            gObjs[s].width = (ci.width >> lv) ? ci.width >> lv : 1; gObjs[s].height = (ci.height >> lv) ? ci.height >> lv : 1;
+            gObjs[s].format = ci.format;
+            gObjs[s].parent = self; gObjs[s].sub = (cube ? a[0] * 32 : 0) + lv;
+            m.eax = 0; return true;
+        }
+    }
+    if (in == "IDirect3DSurface9") {
+        if (mn == "GetDesc") {
+            const uint32_t d = a[0]; std::memset(m.p(d), 0, 32);
+            m.w32(d, ci.format); m.w32(d + 4, 1); m.w32(d + 24, ci.width); m.w32(d + 28, ci.height);
+            m.eax = 0; return true;
+        }
+        if (mn == "LockRect") {
+            // a texture's level: the texture's own memory for that level
+            auto pt = ci.parent ? gObjs.find(ci.parent) : gObjs.end();
+            if (pt != gObjs.end()) {
+                ComInfo& ti = pt->second;
+                uint32_t pitch; const uint32_t n = levelBytes(ti, ci.sub & 31, pitch);
+                if (!ti.levelData.count(ci.sub)) ti.levelData[ci.sub] = space().alloc(n ? n : 4);
+                ti.gen++;
+                m.w32(a[0], pitch); m.w32(a[0] + 4, ti.levelData[ci.sub] + rectOffset(m, ti, a[1], pitch));
+                m.eax = 0; return true;
+            }
+            uint32_t pitch; const uint32_t n = levelBytes(ci, 0, pitch);
+            if (!ci.data) ci.data = space().alloc(n ? n : 4);
+            ci.gen++;
+            m.w32(a[0], pitch); m.w32(a[0] + 4, ci.data + rectOffset(m, ci, a[1], pitch));
+            m.eax = 0; return true;
+        }
+        if (mn == "UnlockRect") { auto pt = ci.parent ? gObjs.find(ci.parent) : gObjs.end(); if (pt != gObjs.end()) pt->second.gen++; ci.gen++; m.eax = 0; return true; }
+        if (mn == "GetDC") { m.w32(a[0], 0x2000); m.eax = 0; return true; }
+    }
+    if (in == "IDirect3DVertexBuffer9" || in == "IDirect3DIndexBuffer9") {
+        if (mn == "Lock") { m.w32(a[2], ci.data + a[0]); ci.gen++; m.eax = 0; return true; }
+        if (mn == "Unlock") { ci.gen++; m.eax = 0; return true; }
+        if (mn == "GetDesc") {
+            const uint32_t d = a[0]; std::memset(m.p(d), 0, 24);
+            m.w32(d, in[9] == 'V' ? 100 : ci.format); m.w32(d + 4, in[9] == 'V' ? 2 : 3);
+            m.w32(d + 16, ci.bytes); if (in[9] == 'V') m.w32(d + 20, ci.format);
+            m.eax = 0; return true;
+        }
+    }
+    if (in == "IDirectSound" || in == "IDirectSound8") {
+        if (mn == "CreateSoundBuffer") {
+            const uint32_t d = a[0];
+            const uint32_t b = give(a[1], "IDirectSoundBuffer");
+            ComInfo& bi = gObjs[b];
+            bi.bytes = m.r32(d + 8); bi.format = m.r32(d + 4);   // dwBufferBytes, dwFlags
+            bi.data = space().alloc(bi.bytes ? bi.bytes : 64);
+            const uint32_t wfx = m.r32(d + 16);
+            dsCreate(b, bi.data, bi.bytes, bi.format, wfx ? m.p(wfx) : nullptr);
+            m.eax = 0; return true;
+        }
+        if (mn == "DuplicateSoundBuffer") {
+            auto o = gObjs.find(a[0]);
+            const uint32_t b = give(a[1], "IDirectSoundBuffer");
+            if (o != gObjs.end()) { gObjs[b].data = o->second.data; gObjs[b].bytes = o->second.bytes; gObjs[b].format = o->second.format; }
+            dsDuplicate(b, a[0]);
+            m.eax = 0; return true;
+        }
+        if (mn == "GetCaps") { std::memset(m.p(a[0]), 0, 96); m.w32(a[0], 96); m.eax = 0; return true; }
+    }
+    if (in == "IDirectSoundBuffer" || in == "IDirectSoundBuffer8" || in == "IDirectSound3DBuffer") {
+        const uint32_t buf = in == "IDirectSound3DBuffer" ? ci.parent : self;
+        if (mn == "Lock") {
+            // (offset, bytes, ptr1, len1, ptr2, len2, flags): a region past
+            // the end wraps to the start as the second part
+            auto bo = gObjs.find(buf);
+            const ComInfo& bi = bo != gObjs.end() ? bo->second : ci;
+            const uint32_t n = (a[6] & 2) || !a[1] ? bi.bytes : (a[1] > bi.bytes ? bi.bytes : a[1]);
+            const uint32_t start = bi.bytes ? a[0] % bi.bytes : 0;
+            const uint32_t first = start + n > bi.bytes ? bi.bytes - start : n;
+            if (a[2]) m.w32(a[2], bi.data + start);
+            if (a[3]) m.w32(a[3], first);
+            if (a[4]) m.w32(a[4], first < n ? bi.data : 0);
+            if (a[5]) m.w32(a[5], n - first);
+            m.eax = 0; return true;
+        }
+        if (mn == "GetFormat") { if (a[0] && a[1] >= 18) { std::memset(m.p(a[0]), 0, 18); m.w16(a[0], 1); m.w16(a[0] + 2, 2); m.w32(a[0] + 4, 44100); m.w32(a[0] + 8, 176400); m.w16(a[0] + 12, 4); m.w16(a[0] + 14, 16); } if (a[2]) m.w32(a[2], 18); m.eax = 0; return true; }
+        if (dsMethod(m, buf, false, me.name, a)) return true;
+    }
+    if (in == "IDirectSound3DListener") {
+        if (dsMethod(m, 0, true, me.name, a)) return true;
+    }
+    if (in == "IDirectInput8A") {
+        if (mn == "CreateDevice") { give(a[1], "IDirectInputDevice8A"); m.eax = 0; return true; }
+        if (mn == "EnumDevices") { m.eax = 0; return true; }   // no controllers
+    }
+    if (in == "IDirectInputDevice8A") {
+        // ci.format: the device's data size, from its data format
+        if (mn == "SetDataFormat") { ci.format = a[0] ? m.r32(a[0] + 12) : 0; m.eax = 0; return true; }
+        if (mn == "GetDeviceState") {
+            std::memset(m.p(a[1]), 0, a[0]);
+            if (gInput) gInput->state(ci.format == 256 ? 0 : (ci.format == 16 || ci.format == 20) ? 1 : 2, m.p(a[1]), a[0]);
+            if (gObserver) gObserver(m, self, ci, me.name, a);
+            m.eax = 0; return true;
+        }
+        if (mn == "GetDeviceData") {
+            // (cbObjectData, rgdod, pdwInOut, dwFlags)
+            const uint32_t max = a[2] ? m.r32(a[2]) : 0;
+            uint32_t n = 0;
+            if (gInput && max && a[1] && !(a[3] & 1)) n = gInput->events(ci.format == 256 ? 0 : (ci.format == 16 || ci.format == 20) ? 1 : 2, m.p(a[1]), max, a[0]);
+            if (a[2]) m.w32(a[2], n);
+            m.eax = 0; return true;
+        }
+    }
+    return false;
+}
+
+void dispatch(M& m, int ti) {
+    const Thunk t = gThunks[ti];
+    const Iface& ifc = kIfaces[t.iface];
+    const Method& me = ifc.methods[t.method];
+    const uint32_t self = m.r32(m.esp + 4);
+    uint32_t a[16] = {0};
+    for (int k = 0; k < me.nargs && k < 16; ++k) a[k] = m.r32(m.esp + 8 + 4 * k);
+    ComInfo* ciP = nullptr;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gObjs.find(self);
+        static ComInfo dummy;
+        ComInfo& ci = it == gObjs.end() ? dummy : it->second;
+        if (std::getenv("X86_COM_TRACE")) std::fprintf(stderr, "[com] %s::%s\n", ifc.name, me.name);
+        m.eax = 0;
+        if (!std::strcmp(me.name, "AddRef")) m.eax = ++ci.refs;
+        else if (!std::strcmp(me.name, "Release")) m.eax = ci.refs ? --ci.refs : 0;
+        else if (!std::strcmp(me.name, "QueryInterface")) {
+            // a different interface gets its own object (DirectSound's 3D
+            // buffer and listener); anything else is the same object
+            const uint32_t iid = a[0] ? m.r32(a[0]) : 0;
+            const char* other = iid == 0x279afa86u ? "IDirectSound3DBuffer" : iid == 0x279afa84u ? "IDirectSound3DListener"
+                              : iid == 0x6825a449u ? "IDirectSoundBuffer8" : nullptr;
+            if (other && ci.iface != other) {
+                const uint32_t o = createLocked(other);
+                gObjs[o].data = ci.data; gObjs[o].bytes = ci.bytes; gObjs[o].parent = self;
+                if (a[1]) m.w32(a[1], o);
+            } else {
+                if (a[1]) m.w32(a[1], self);
+                ci.refs++;
+            }
+        } else if (!special(m, self, ci, me, a)) {
+            // default: succeed; interface out-parameters get a new object
+            const char* o = me.outs;
+            while (o && *o) {
+                int k = std::atoi(o);
+                const char* c = std::strchr(o, ':');
+                if (!c) break;
+                const char* e = std::strchr(c, ' ');
+                std::string nm(c + 1, e ? (size_t)(e - c - 1) : std::strlen(c + 1));
+                if (k < me.nargs && a[k]) m.w32(a[k], createLocked(nm.c_str()));
+                o = e ? e + 1 : nullptr;
+            }
+            if (!std::strcmp(me.ret, "ULONG") || !std::strcmp(me.ret, "UINT")) m.eax = 0;
+        }
+        ciP = &ci;
+    }
+    // outside the lock: an observer may look other objects up (comInfo)
+    if (gObserver && ifc.name[8] == 'D') gObserver(m, self, *ciP, me.name, a);
+    m.esp += 4 + 4 + 4u * (uint32_t)me.nargs;   // return address, this, arguments (stdcall)
+}
+} // namespace
+
+uint32_t comCreate(const char* iface) {
+    std::lock_guard<std::mutex> lk(gMu);
+    return createLocked(iface);
+}
+ComInfo* comInfo(uint32_t obj) {
+    std::lock_guard<std::mutex> lk(gMu);
+    auto it = gObjs.find(obj);
+    return it == gObjs.end() ? nullptr : &it->second;
+}
+void setComObserver(ComObserver f) { gObserver = f; }
+void setInputProvider(InputProvider* p) { gInput = p; }
+uint32_t comLevelBytes(const ComInfo& ci, uint32_t level, uint32_t* pitch) { uint32_t p; const uint32_t n = levelBytes(ci, level, p); if (pitch) *pitch = p; return n; }
+uint32_t comLevelMemory(uint32_t tex, uint32_t sub, uint32_t* pitch) {
+    std::lock_guard<std::mutex> lk(gMu);
+    auto it = gObjs.find(tex);
+    if (it == gObjs.end()) return 0;
+    ComInfo& ti = it->second;
+    uint32_t p; const uint32_t n = levelBytes(ti, sub & 31, p);
+    if (pitch) *pitch = p;
+    auto l = ti.levelData.find(sub);
+    if (l != ti.levelData.end()) return l->second;
+    return ti.levelData[sub] = space().alloc(n ? n : 4);
+}
+
+bool comThunk(M& m, uint32_t target) {
+    if (target < kThunkBase || target >= kThunkBase + 16u * 65536u) return false;
+    const uint32_t i = (target - kThunkBase) / 16u;
+    if (i >= gThunks.size()) return false;
+    dispatch(m, (int)i);
+    return true;
+}
+
+// Imports that create COM objects.
+bool comImport(M& m, const char* name) {
+    auto arg = [&](int i) { return m.r32(m.esp + 4 + 4 * i); };
+    auto done = [&](uint32_t ret, int nargs) { m.eax = ret; m.esp += 4 + 4 * nargs; return true; };
+    if (!std::strcmp(name, "Direct3DCreate9")) return done(comCreate("IDirect3D9"), 1);
+    if (!std::strcmp(name, "DirectInput8Create")) { if (arg(3)) m.w32(arg(3), comCreate("IDirectInput8A")); return done(0, 5); }
+    if (!std::strcmp(name, "ord1")) { if (arg(1)) m.w32(arg(1), comCreate("IDirectSound")); return done(0, 3); }   // DSOUND!DirectSoundCreate
+    if (!std::strcmp(name, "CoCreateInstance")) { if (arg(4)) m.w32(arg(4), 0); return done(0x80040154u, 5); }   // REGDB_E_CLASSNOTREG
+    return false;
+}
+
+} // namespace x86
+} // namespace slrr

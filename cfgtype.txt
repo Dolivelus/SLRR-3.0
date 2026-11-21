@@ -1,0 +1,59 @@
+checking 51 config addresses from config-block-map.md
+
+address      verdict    name                           example
+0x0060E020 float      WheelGroundFeedbackFactor      fmul   DWORD PTR ds:0x60e020
+0x0060E024 float      WheelBreakeFactor              fstp   DWORD PTR ds:0x60e024
+0x0060E028 no-code-ref cfg_engine_inertia_factor      
+0x00617FC4 float      WheelFriction_XMult            fmul   DWORD PTR ds:0x617fc4
+0x00617FC8 float      WheelSilictionMult             fmul   DWORD PTR ds:0x617fc8
+0x00618000 float      WheelStiffnessMult             fmul   DWORD PTR ds:0x618000
+0x00618004 float      WheelRollResMult               fmul   DWORD PTR ds:0x618004
+0x00618008 float      WheelBearingMult               fmul   DWORD PTR ds:0x618008
+0x0061800C float      WheelMaxLoadMult               fmul   DWORD PTR ds:0x61800c
+0x00618010 float      WheelLoadSmoothMult            fmul   DWORD PTR ds:0x618010
+0x00618014 float      NativeSpring_Var1              fmul   DWORD PTR ds:0x618014
+0x00618018 float      NativeSpring_Var2              fmul   DWORD PTR ds:0x618018
+0x0061801C float      NativeSpring_Var3              fmul   DWORD PTR ds:0x61801c
+0x00618020 float      NativeSpring_Var4              fmul   DWORD PTR ds:0x618020
+0x00618024 float      NativeSpring_Var5              fmul   DWORD PTR ds:0x618024
+0x00618028 no-code-ref NativeSpring_Var6              
+0x0061802C float      NativeSpring_Var8              fmul   DWORD PTR ds:0x61802c
+0x00618034 float      CruiseBreakWhenOverLimit       fld    DWORD PTR ds:0x618034
+0x00618038 int        DisableCruiseSteerOverWrite    cmp    DWORD PTR ds:0x618038,0x0
+0x006185BC copy-only  SoftwareFrustrumCullReturnOverwrite 
+0x006185C0 float      CarDeformationOnCollisionMultMinus fld    DWORD PTR ds:0x6185c0
+0x006185C4 float      CarDeformationOnCollisionMult  fld    DWORD PTR ds:0x6185c4
+0x006185C8 float      CarPartDetachmentMult          fmul   DWORD PTR ds:0x6185c8
+0x006185CC no-code-ref CarChassisDeformationOnCollisionMult 
+0x006185D0 copy-only  DisableFlop                    
+0x006185D4 float      WearMultEngine                 fmul   DWORD PTR ds:0x6185d4
+0x006185DC float      TrafficFlatBonus               fadd   DWORD PTR ds:0x6185dc
+0x006185E0 float      WearMultTyre                   fmul   DWORD PTR ds:0x6185e0
+0x006185E8 copy-only  AISlideIgnoreMod               
+0x006185EC float      AIOverSteering                 fmul   DWORD PTR ds:0x6185ec
+0x006185F0 float      AIOverBreaking                 fmul   DWORD PTR ds:0x6185f0
+0x006185F4 float      AIOverThrotlling               fmul   DWORD PTR ds:0x6185f4
+0x00618610 copy-only  ClutchOnInAutoShiftDeadTime    
+0x00618614 copy-only  ThrottleOnInAutoShiftDeadTime  
+0x006186E4 float      Gravity                        fmul   DWORD PTR ds:0x6186e4
+0x006186EC float      CollisionForceMultMapObjects_1 fmul   DWORD PTR ds:0x6186ec
+0x006186F0 float      CollisionForceMultMapObjects_2 fmul   DWORD PTR ds:0x6186f0
+0x006186F4 float      CollisionForceMultVehicle_1    fmul   DWORD PTR ds:0x6186f4
+0x006186F8 float      CollisionForceMultVehicle_2    fmul   DWORD PTR ds:0x6186f8
+0x006186FC float      FrictionOnCollision_1          fmul   DWORD PTR ds:0x6186fc
+0x00618700 float      FrictionOnCollision_2          fmul   DWORD PTR ds:0x618700
+0x00618710 float      WheelFrictionMult              fmul   DWORD PTR ds:0x618710
+0x00618D4C int        cfg_mem_vertex_max             cmp    ecx,DWORD PTR ds:0x618d4c
+0x00618D50 int        cfg_mem_vertex_min             cmp    ecx,DWORD PTR ds:0x618d50
+0x00618D54 copy-only  cfg_mem_texture_max            
+0x00618D58 int        cfg_mem_texture_min            cmp    edx,DWORD PTR ds:0x618d58
+0x00618D5C int        cfg_mem_instance_max           cmp    eax,DWORD PTR ds:0x618d5c
+0x00618D60 int        cfg_mem_instance_min           cmp    ecx,DWORD PTR ds:0x618d60
+0x00618D64 int        cfg_mem_sound_max              cmp    ecx,DWORD PTR ds:0x618d64
+0x00618D68 int        cfg_mem_sound_min              cmp    ecx,DWORD PTR ds:0x618d68
+0x00618D6C copy-only  resource_loadrate              
+
+  copy-only      7
+  float          33
+  int            8
+  no-code-ref    3

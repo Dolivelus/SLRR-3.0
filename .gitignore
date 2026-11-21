@@ -1,0 +1,9 @@
+# build trees
+build/
+build-*/
+dist/
+# probe dumps and scratch output
+*.bin
+*.o
+*.obj
+*.exe

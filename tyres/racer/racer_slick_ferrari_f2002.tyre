@@ -1,0 +1,91 @@
+# Ferrari F2002 (2002 Formula 1 slick)
+#
+# Extracted from a freely distributed Racer (racer.nl) car package by
+# tools/racerpac.py. Racer stores Pacejka a/b/c sets directly in car.ini, in
+# the published-table convention: Fz in kN, slip angle in degrees, slip ratio
+# in percent, camber in degrees. No conversion was applied.
+#
+# Racer inherits with `pacejka~pacejka`, so this is the base block merged with
+# the per-wheel override. Racer also comments inline with ';' after a value
+# (e.g. `a3=3200;2800`), which has been stripped.
+#
+# PROVENANCE: community-authored sim data, not a measured fit. Peak values and
+# curve shape are what the car's author tuned for feel. Treat the *relationships*
+# between categories as the useful signal, not any single absolute.
+#
+# MEASURED BEHAVIOUR at Fz = 4 kN, as evaluated by tools/tyrecheck:
+#   lateral  peak mu 1.680 at 7.35 deg, sliding/peak 0.747,
+#            cornering stiffness 2061 N/deg
+#   longit.  peak mu 1.660 at 8.5% slip
+#   aligning peak Mz at 0.38 of the peak-Fy slip angle
+#
+
+[tyre]
+name  = Ferrari F2002 (2002 Formula 1 slick)
+units = pacejka94
+
+
+[lateral]
+a0   = 1.5
+a1   = -30
+a2   = 1800
+a3   = 4140
+a4   = 15
+a5   = 0
+a6   = -0.3589
+a7   = 1
+a8   = 0
+a9   = 0.006111
+a10  = 0.03224
+a11  = 0
+a12  = 0
+a13  = 0
+a14  = 0
+a15  = 0
+a16  = 0
+a17  = 0
+
+[longitudinal]
+b0   = 1.3
+b1   = -60
+b2   = 1900
+b3   = 0
+b4   = 229
+b5   = 0
+b6   = -0.00386
+b7   = 0
+b8   = -10
+b9   = 0
+b10  = 0
+b11  = 0
+b12  = 0
+b13  = 0
+
+[aligning]
+c0   = 2.068
+c1   = -6.49
+c2   = -21.85
+c3   = 0.416
+c4   = -21.31
+c5   = 0.02942
+c6   = 0
+c7   = -1.197
+c8   = 5.228
+c9   = -14.84
+c10  = 0
+c11  = 0
+c12  = -0.003736
+c13  = 0.03891
+c14  = 0
+c15  = 0
+c16  = 0.639
+c17  = 1.693
+c18  = 0
+c19  = 0
+c20  = 0
+
+[limits]
+maxLoad    = 8000
+rollRes    = 0.012
+loadSmooth = 2.5
+bearing    = 20

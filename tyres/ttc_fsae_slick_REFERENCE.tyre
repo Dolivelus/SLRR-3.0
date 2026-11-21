@@ -1,0 +1,82 @@
+# FSAE racing slick, derived from measured data — USE WITH CAUTION.
+#
+# Converted from doc/examples/ttc/obfuscated.tir in
+# github.com/teasit/magic-formula-tyre-library (GPL-3.0, archived 2026-03-06),
+# which is an MF 6.1.2 fit to FSAE Tire Test Consortium measurements that the
+# library's author de-identified and obscured to satisfy the TTC licence.
+# Converted to Pacejka '94 by tools/mf61to94.py; the zero-camber terms convert
+# algebraically, not by fitting.
+#
+# WHAT THE SOURCE FILE STATES
+#   UNLOADED_RADIUS 0.2025 m (~16 in), NOMPRES 97000 Pa (14.1 psi),
+#   FNOMIN 2750 N, LONGVL 10 m/s (~22 mph). Size, pressure range, load range
+#   and slip limits were blanked by the de-identification.
+#
+# TEST ENVELOPE, from the FSAE TTC Round 9 Run Guide
+#   cornering: slip-angle sweeps at 25 mph, repeated at 12 / 10 / 14 / 8 psi,
+#              plus camber sweeps at zero slip angle, and 15/45 mph speed tests
+#   drive/brake: slip-ratio sweeps on the same pressure ladder
+#   tyres in that round included Hoosier R20 (16x7.5-10, 16x6.0-10,
+#   18.0x6.0-10, 20.5x7.0-13), Goodyear D0571/D2704, MRF ZTD1
+#
+# DO NOT TRUST THE ABSOLUTE VALUES. Converted, this set peaks at 14.5 deg of
+# slip angle, which is not physical for an FSAE slick — they peak near 4-6 deg.
+# Several source coefficients also sit on exactly round numbers (PCX1 = PCY1 =
+# 1.5, PKY4 = 2, PDY3 = 10, PDX3 = 15), which indicates fitting bounds or
+# obfuscation rather than measurement. Peak mu and cornering stiffness are
+# therefore unreliable here.
+#
+# WHAT IS WORTH TAKING, and what the generated compounds now use:
+#   * load-sensitivity asymmetry: -11.7% lateral vs -32.9% longitudinal per
+#     +100% load, a factor of 2.8. A ratio survives scaling better than an
+#     absolute, and the direction is physically right.
+#   * stiffness saturation at 1.63x nominal load (PKY2 * FNOMIN = 4.47 kN
+#     against a 2.75 kN nominal), which is where a4 is now placed.
+#
+# Kept here for comparison, not as a compound to ship.
+
+[tyre]
+name  = FSAE slick, TTC-derived (reference only, see header)
+units = pacejka94
+
+[lateral]
+a0   = 1.5
+a1   = -45.9309
+a2   = 1206.11
+a3   = 911.296
+a4   = 4.47205
+a5   = 0
+a6   = 0.0118902
+a7   = 0.606392
+a8   = 0
+a9   = 0
+a10  = 0
+a11  = 0
+a12  = 0
+a13  = 0
+a14  = 0
+a15  = 0.00304617
+a16  = -0.0599922
+a17  = -0.12434
+
+[longitudinal]
+b0   = 1.5
+b1   = -131.633
+b2   = 1462.39
+b3   = 0
+b4   = 275.512
+b5   = 0.188531
+b6   = 0
+b7   = -0.200476
+b8   = 0.55131
+b9   = 0
+b10  = 0
+b11  = 0
+b12  = 0
+b13  = 0
+
+[limits]
+maxLoad    = 5500
+rollRes    = 0.010
+loadSmooth = 2.0
+bearing    = 20

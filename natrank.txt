@@ -1,0 +1,372 @@
+scanned 1692 .class files, 0 unparseable
+
+declared natives (overloads collapsed) : 355
+referenced by at least one class       : 195
+  -> never referenced by any class     : 160
+implemented, of those referenced       : 113
+class-dependencies covered             : 753 of 917  (82.1%)
+
+Note on denominators: the host banner counts every declared ENTRY,
+overloads separately, including natives no script references. This
+tool collapses overloads and counts only referenced natives, so its
+numbers are smaller and answer a different question - how much
+shipped script is unblocked, not how much of the table is filled.
+
+cls   refs  impl native
+113   113   yes  java.game.parts.bodypart.Chassis.getWheel
+56    110   yes  java.io.File.write
+53    54    yes  java.io.File.readFloat
+52    53    yes  java.io.File.readInt
+44    44    yes  java.game.parts.bodypart.Chassis.forceUpdate
+32    32    yes  java.lang.Float.toString
+29    29    yes  java.lang.Thread.start
+29    29    yes  java.game.parts.WheelRef.setArm
+21    24    yes  java.lang.Math.random
+16    17    yes  java.lang.Math.sqrt
+15    16    -    java.render.Text.changeColor
+14    14    -    java.render.GfxEngine.flush
+14    14    yes  java.lang.String.token
+14    14    yes  java.game.parts.bodypart.Chassis.setSfxExhaustMinVol
+14    14    yes  java.game.parts.bodypart.Chassis.getSfxTable
+14    14    yes  java.game.parts.SfxTable.clear
+11    11    yes  java.lang.Thread.sleep
+11    11    yes  java.lang.System.timeWarp
+10    11    yes  java.util.resource.ResourceRef.set
+10    11    yes  java.util.resource.ResourceRef.id
+9     9     yes  java.lang.Thread.stop
+8     8     yes  java.lang.System.currentTime
+7     7     yes  java.util.resource.GameRef.getScriptInstance
+7     7     yes  java.io.FindFile.close
+7     7     yes  java.io.File.delete
+6     6     yes  java.lang.System.simTime
+6     6     yes  java.io.FindFile.next
+6     6     yes  java.io.File.readString
+6     6     yes  java.io.File.exists
+5     6     yes  java.lang.String.length
+5     5     -    java.util.resource.RenderRef.setLight
+5     5     yes  java.util.resource.GameRef.getPos
+5     5     -    java.render.GfxEngine.openVideo
+5     5     -    java.render.GfxEngine.closeVideo
+5     5     -    java.render.Camera.destroy
+5     5     yes  java.io.File.close
+5     5     yes  java.game.Vehicle.getSpeedSquare
+4     5     -    java.util.resource.GroundRef.getNearestCross
+4     5     yes  java.lang.Vector3.length
+4     4     -    java.util.resource.RenderRef.setMatrix
+4     4     -    java.render.Viewport.destroy
+4     4     yes  java.io.File.readResID
+4     4     yes  java.game.parts.bodypart.Chassis.getMass
+3     3     -    java.util.resource.SfxRef.stop
+3     3     -    java.util.resource.ResourceRef.scaleMesh
+3     3     -    java.util.resource.ResourceRef.duplicate
+3     3     -    java.util.resource.ResourceRef.destroy
+3     3     -    java.util.resource.ResourceRef.cache
+3     3     -    java.util.resource.PhysicsRef.createBox
+3     3     -    java.util.resource.GroundRef.getStartDirection
+3     3     yes  java.util.resource.GameRef.getOri
+3     3     -    java.util.resource.GameRef.getInfo
+3     3     -    java.render.Viewport.getHeight
+3     3     -    java.render.Viewport.deactivate
+3     3     yes  java.lang.Vector3.rotate
+3     3     yes  java.io.MouseCursor.getPos
+3     3     -    java.game.parts.WheelRef.getPos
+2     3     -    java.util.resource.GameRef.setMatrix
+2     3     yes  java.util.resource.GameRef.isScripted
+2     2     yes  java.util.resource.ResourceRef.getNextChild
+2     2     yes  java.util.resource.ResourceRef.getFirstChild
+2     2     -    java.util.resource.RenderRef.changeResource
+2     2     yes  java.util.resource.PhysicsRef.setMatrix
+2     2     -    java.util.resource.GroundRef.setFog
+2     2     yes  java.util.resource.GameRef.queueEvent
+2     2     -    java.util.resource.GameRef.create
+2     2     -    java.render.Viewport.resize
+2     2     -    java.render.Viewport.getWidth
+2     2     yes  java.lang.Vector3.normalize
+2     2     yes  java.lang.System.setMeasure
+2     2     yes  java.lang.System.openLib
+2     2     yes  java.lang.System.exit
+2     2     yes  java.lang.System.compileAll
+2     2     yes  java.io.MouseCursor.getPickedPos
+2     2     yes  java.io.Input.lastKey
+2     2     yes  java.io.Input.getDeviceName
+2     2     yes  java.game.parts.bodypart.Chassis.getWheels
+2     2     yes  java.game.parts.bodypart.Chassis.getMin
+2     2     yes  java.game.parts.bodypart.Chassis.getMileage
+2     2     yes  java.game.parts.bodypart.Chassis.getMax
+2     2     yes  java.game.parts.bodypart.Chassis.getCM
+2     2     yes  java.game.parts.WheelRef.setStiffness
+2     2     yes  java.game.parts.WheelRef.setSliction
+2     2     yes  java.game.parts.WheelRef.setRollRes
+2     2     yes  java.game.parts.WheelRef.setPacejka
+2     2     yes  java.game.parts.WheelRef.setMaxLoad
+2     2     yes  java.game.parts.WheelRef.setFrictn_x
+2     2     yes  java.game.parts.WheelRef.setFriction
+2     2     -    java.game.parts.WheelRef.setDrive
+2     2     yes  java.game.parts.WheelRef.setBearing
+2     2     yes  java.game.parts.Part.slotIDOnSlot
+2     2     yes  java.game.parts.Part.setTexture
+2     2     yes  java.game.parts.Part.getWear
+2     2     yes  java.game.parts.Part.getTexture
+2     2     yes  java.game.parts.Part.getTear
+2     2     -    java.game.parts.DynoData.getTorque
+1     1     -    java.util.resource.SfxRef.nplay
+1     1     -    java.util.resource.ResourceRef.unload
+1     1     -    java.util.resource.ResourceRef.newNative
+1     1     -    java.util.resource.ResourceRef.deleteNative
+1     1     -    java.util.resource.RenderRef.setColor
+1     1     -    java.util.resource.RenderRef.getTypeID
+1     1     -    java.util.resource.RenderRef.create
+1     1     yes  java.util.resource.PhysicsRef.getPos
+1     1     -    java.util.resource.PhysicsRef.create
+1     1     -    java.util.resource.ParticleSystem.init
+1     1     -    java.util.resource.GroundRef.haltTrafficPath
+1     1     -    java.util.resource.GroundRef.haltTrafficCross
+1     1     -    java.util.resource.GroundRef.getRouteLength
+1     1     -    java.util.resource.GroundRef.delTraffic
+1     1     -    java.util.resource.GroundRef.alignToRoad
+1     1     -    java.util.resource.GroundRef.addTrafficP
+1     1     -    java.util.resource.GameRef.setParent
+1     1     yes  java.util.resource.GameRef.getVel
+1     1     -    java.util.resource.Animation.setSpeed
+1     1     -    java.util.resource.Animation.play
+1     1     -    java.sound.Sound.setVolume
+1     1     -    java.sound.Sound.prevTrack
+1     1     -    java.sound.Sound.nextTrack
+1     1     -    java.sound.Sound.getVolume
+1     1     -    java.sound.Sound.enableDebugDump
+1     1     -    java.render.Viewport.getTop
+1     1     -    java.render.Viewport.getLeft
+1     1     -    java.render.Viewport.getAspect
+1     1     -    java.render.Viewport.create
+1     1     -    java.render.Viewport.activate
+1     1     -    java.render.Text.update
+1     1     -    java.render.Text.getWidthPixels
+1     1     -    java.render.Text.create
+1     1     -    java.render.Text.changeAlign
+1     1     -    java.render.GfxEngine.printScreen
+1     1     -    java.render.GfxEngine.isPlayingVideo
+1     1     -    java.render.GfxEngine.forceRendering
+1     1     -    java.render.GfxEngine.changeVideoMode
+1     1     -    java.lang.Ypr.mul
+1     1     yes  java.lang.Vector3.distance
+1     1     yes  java.lang.Thread.init
+1     1     yes  java.lang.System.syncGameTime
+1     1     yes  java.lang.System.log
+1     1     yes  java.lang.System.isLoadingReset
+1     1     yes  java.lang.System.isLoading
+1     1     yes  java.lang.System.getConfigOptions
+1     1     yes  java.lang.System.buildNumber
+1     1     yes  java.lang.System.arraycopy
+1     1     yes  java.lang.String.append
+1     1     yes  java.lang.Object.wait
+1     1     yes  java.lang.Object.notifyAll
+1     1     yes  java.lang.Object.notify
+1     1     yes  java.lang.Math.randomize
+1     1     yes  java.lang.Integer.toString
+1     1     yes  java.lang.GameType.unregisterCallback
+1     1     yes  java.lang.GameType.registerCallback
+1     1     -    java.lang.GameType.createNativeInstance
+1     1     yes  java.io.Input.getAxis
+1     1     yes  java.io.Input.flushHotkeys
+1     1     yes  java.io.Input.deleteHotkey
+1     1     -    java.io.Input.createHotkey
+1     1     yes  java.io.Input.axisName
+1     1     yes  java.io.Input.activeAxis
+1     1     yes  java.io.FindFile.first
+1     1     yes  java.io.File.copy
+1     1     -    java.io.Controller.user_Reset
+1     1     yes  java.game.parts.bodypart.Chassis.setMileage
+1     1     yes  java.game.parts.bodypart.Chassis.getWheelPos
+1     1     yes  java.game.parts.bodypart.Chassis.getWheelDamage
+1     1     yes  java.game.parts.bodypart.Chassis.getIndexedData
+1     1     yes  java.game.parts.WheelRef.setWidth
+1     1     yes  java.game.parts.WheelRef.setRestLen
+1     1     yes  java.game.parts.WheelRef.setRadius
+1     1     -    java.game.parts.WheelRef.setPos
+1     1     yes  java.game.parts.WheelRef.setLoadSmooth
+1     1     yes  java.game.parts.WheelRef.setInstantCenter
+1     1     -    java.game.parts.WheelRef.setHBrake
+1     1     yes  java.game.parts.WheelRef.setDamping
+1     1     yes  java.game.parts.WheelRef.getRadius
+1     1     yes  java.game.parts.Part.setWear
+1     1     yes  java.game.parts.Part.setTear
+1     1     -    java.game.parts.Part.setSlotDamage
+1     1     yes  java.game.parts.Part.partOnSlot
+1     1     -    java.game.parts.Part.install_OK
+1     1     yes  java.game.parts.Part.getWheelID
+1     1     yes  java.game.parts.Part.getSlots
+1     1     -    java.game.parts.Part.getSlotID
+1     1     -    java.game.parts.Part.getSlotDamage
+1     1     -    java.game.parts.Part.getMesh
+1     1     yes  java.game.parts.Part.getCarRef
+1     1     -    java.game.parts.Part.getCar
+1     1     -    java.game.parts.Part.flap
+1     1     -    java.game.parts.DynoData.newNative
+1     1     -    java.game.parts.DynoData.getHP
+1     1     -    java.game.parts.DynoData.deleteNative
+1     1     -    java.game.parts.DynoData.calcDyno
+1     1     yes  java.game.Vehicle.hasCrime
+1     1     yes  java.game.Vehicle.getHorn
+1     1     -    java.game.Navigator.updateNavigator
+
+=== never referenced by any shipped class: 160 ===
+   java.game.GameLogic.kismajomCheck
+   java.game.Painter.doPaint
+   java.game.Painter.paintPart
+   java.game.Painter.xPaint
+   java.game.parts.Part.disableSlot
+   java.game.parts.Part.getLogo
+   java.game.parts.Part.getMass
+   java.game.parts.Part.getRenderType
+   java.game.parts.Part.getSlotIndex
+   java.game.parts.Part.isSlotDisabled
+   java.game.parts.Part.setMaxWear
+   java.game.parts.Part.setMesh
+   java.game.parts.Part.setRenderType
+   java.game.parts.Part.setSfxLoopParams
+   java.game.parts.Part.setSlotPos
+   java.game.parts.SfxTable.AddItemPtr
+   java.game.parts.SfxTable.addItem
+   java.game.parts.SfxTable.getItems
+   java.game.parts.WheelRef.getBrake
+   java.game.parts.WheelRef.getDrive
+   java.game.parts.WheelRef.getHBrake
+   java.game.parts.WheelRef.getSteer
+   java.game.parts.WheelRef.getYpr
+   java.game.parts.WheelRef.setBrake
+   java.game.parts.WheelRef.setCPatch
+   java.game.parts.WheelRef.setForce
+   java.game.parts.WheelRef.setHub
+   java.game.parts.WheelRef.setMaxLen
+   java.game.parts.WheelRef.setMinLen
+   java.game.parts.WheelRef.setOppWheel
+   java.game.parts.WheelRef.setSteer
+   java.game.parts.WheelRef.setYpr
+   java.game.parts.bodypart.Chassis.getTorque
+   java.game.parts.bodypart.Chassis.setAckermann
+   java.game.parts.bodypart.Chassis.setBuck
+   java.game.parts.bodypart.Chassis.setCooling
+   java.game.parts.bodypart.Chassis.setHornSFX
+   java.game.parts.bodypart.Chassis.setNitroSFX
+   java.game.parts.bodypart.Chassis.setSteerWheel
+   java.game.parts.bodypart.Chassis.setSteerWheelRadius
+   java.game.parts.bodypart.Chassis.setTorque
+   java.game.parts.bodypart.Chassis.setWheelDamage
+   java.io.Controller.user_Add
+   java.io.Controller.user_Del
+   java.io.Controller.user_GetAxisVal
+   java.io.Controller.user_SetAxisForce
+   java.io.Controller.user_SetAxisSmooth
+   java.io.Controller.user_SetAxisSpeed
+   java.io.File.TimeHigh
+   java.io.File.TimeLow
+   java.io.File.move
+   java.io.File.open
+   java.io.Input.checkHotkeys
+   java.io.Input.mapAxis
+   java.io.Input.setAxisSmooth
+   java.lang.GameType.addNotification
+   java.lang.GameType.addTimer
+   java.lang.GameType.clearEventMask
+   java.lang.GameType.remNotification
+   java.lang.GameType.removeAllTimers
+   java.lang.GameType.setEventMask
+   java.lang.GameType.unregisterCallbacks
+   java.lang.Integer.toHexString
+   java.lang.Math.setrandseed
+   java.lang.Object.disableGC
+   java.lang.Object.enableGC
+   java.lang.Object.hashCode
+   java.lang.Object.toString
+   java.lang.RawEdit.CentCur
+   java.lang.RawEdit.getF
+   java.lang.RawEdit.getI
+   java.lang.RawEdit.setF
+   java.lang.RawEdit.setI
+   java.lang.String.finalize
+   java.lang.String.floatValue
+   java.lang.String.intValue
+   java.lang.System.analyze
+   java.lang.System.gc
+   java.lang.System.info
+   java.lang.System.runFinalization
+   java.lang.System.setLdPriority
+   java.lang.Thread.getPriority
+   java.lang.Thread.isAlive
+   java.lang.Thread.resume
+   java.lang.Thread.setDaemon
+   java.lang.Thread.setPriority
+   java.lang.Thread.suspend
+   java.lang.Vector3.<init>
+   java.lang.Ypr.<init>
+   java.render.Camera.create
+   java.render.Camera.setFog
+   java.render.GfxEngine.currDisplayMode
+   java.render.GfxEngine.displayModeName
+   java.render.GfxEngine.numDisplayModes
+   java.render.GfxEngine.setGlobalEnvmap
+   java.render.Text.getDefaultColor
+   java.render.Text.getPos
+   java.render.Text.setDefaultColor
+   java.render.Text.setPos
+   java.render.Viewport.unproject
+   java.sound.Sound.changeMusicSet
+   java.sound.Sound.getMode
+   java.sound.Sound.has3DHardware
+   java.sound.Sound.hasMixHardware
+   java.sound.Sound.setMode
+   java.util.resource.Animation.<init>
+   java.util.resource.Animation.finalize
+   java.util.resource.Animation.getPos
+   java.util.resource.Animation.loopPlay
+   java.util.resource.Animation.pause
+   java.util.resource.Animation.seek
+   java.util.resource.Animation.setFade
+   java.util.resource.GameRef.clearFlags
+   java.util.resource.GameRef.create_native
+   java.util.resource.GameRef.getDetail
+   java.util.resource.GameRef.getFlags
+   java.util.resource.GameRef.isEmpty
+   java.util.resource.GameRef.setActiveCollision
+   java.util.resource.GameRef.setFlags
+   java.util.resource.GameRef.setPos
+   java.util.resource.GameRef.setState
+   java.util.resource.GroundRef.addPedestrianType
+   java.util.resource.GroundRef.addTrafficCar
+   java.util.resource.GroundRef.addTrafficN
+   java.util.resource.GroundRef.addWaterLimit
+   java.util.resource.GroundRef.findRoute
+   java.util.resource.GroundRef.getRouteDist
+   java.util.resource.GroundRef.getRoutePos
+   java.util.resource.GroundRef.notifyTrafficCar
+   java.util.resource.GroundRef.pedestrianDistance
+   java.util.resource.GroundRef.remTrafficCar
+   java.util.resource.GroundRef.removePedestrianType
+   java.util.resource.GroundRef.setPedestrianDensityN
+   java.util.resource.GroundRef.setTrafficCarBehaviour
+   java.util.resource.GroundRef.setWater
+   java.util.resource.ParticleSystem.delAction
+   java.util.resource.ParticleSystem.getCounter
+   java.util.resource.ParticleSystem.modePermanent
+   java.util.resource.ParticleSystem.setCounter
+   java.util.resource.ParticleSystem.setDirectSource
+   java.util.resource.ParticleSystem.setFreq
+   java.util.resource.ParticleSystem.setSource
+   java.util.resource.ParticleSystem.stop
+   java.util.resource.PhysicsRef.createSphere
+   java.util.resource.PhysicsRef.getOri
+   java.util.resource.RenderRef.getBoneId
+   java.util.resource.RenderRef.getDetail
+   java.util.resource.RenderRef.lineAdd
+   java.util.resource.RenderRef.lineCreate
+   java.util.resource.RenderRef.plotRoute
+   java.util.resource.RenderRef.setFlare
+   java.util.resource.RenderRef.setType
+   java.util.resource.ResourceRef.getParent
+   java.util.resource.ResourceRef.getParentID
+   java.util.resource.ResourceRef.getWTRoot
+   java.util.resource.ResourceRef.load
+   java.util.resource.ResourceRef.makeSound
+   java.util.resource.ResourceRef.makeTexture
+   java.util.resource.ResourceRef.precache
+   java.util.resource.ResourceRef.type

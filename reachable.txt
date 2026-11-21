@@ -1,0 +1,33 @@
+scanned 1697 classes, 2418 methods defined, 18904 (class,name) refs
+engine entry points excluded: 214 names
+
+=== probable engine callbacks (same name on >=3 classes, never referenced): 7 names ===
+  Check                      on 5 classes
+  calcStuffs                 on 4 classes
+  check4warnings             on 3 classes
+  fileCheck                  on 3 classes
+  fillDynoData               on 13 classes
+  finalize                   on 17 classes
+  osdCommand                 on 12 classes
+
+=== isolated: defined, never referenced, not a callback shape: 35 ===
+  java.game.parts.bodypart.HeadlightController               debugopen, deg2rad, getCloseRads, getDegs, getFullCloseRads, getFullOpenRads, getOpenMode, getOpenRads, getRads, resetAnim, setDegs, setOpenMode, setRads
+  java.game.GameLogic                                        autoSave, loadDefaults
+  java.game.InventoryItem_Part                               flush, getName
+  java.game.Vehicle                                          calcPoliceFine, fileCheck_Skin
+  java.game.parts.enginepart.block.Block_Inline              getLeftCylinderHead, getRightCylinderHead
+  java.game.parts.rgearpart.ReciprocatingRGearPart           getInertia, kgToInertia
+  java.game.VehicleType                                      init
+  java.game.InventoryItem_Folder                             flush
+  java.game.Inventory                                        getCanbyIndex
+  java.game.parts.bodypart.HeadlightAdjust                   rad2deg
+  java.game.parts.enginepart.block.Block_Vee                 getCylinderHead
+  java.game.parts.enginepart.slidingenginepart.reciprocatingenginepart.Flywheel getInertia
+  java.game.parts.rgearpart.reciprocatingrgearpart.Wheel     getRadius
+  java.render.Osd                                            beginGroup
+  java.render.osd.Gadget                                     changeTexture
+  java.lang.Signal                                           set
+  java.lang.Integer                                          setValue
+  java.lang.Pori                                             getPos
+
+classes with isolated unreferenced methods: 18

@@ -1,0 +1,1628 @@
+// Direct3D 9 on OpenGL ES 3. See d3d9gl.h.
+//
+// Conventions that matter for getting the same picture:
+// - D3D matrices are row-major and multiply row vectors (v * M). Uploaded
+//   untransposed, GLSL sees M^T and `M * v` on a column vector is the same
+//   product.
+// - D3D clip z runs 0..w, GL's -w..w: z' = 2z - w.
+// - D3D9 puts pixel centres on integer coordinates, GL on half-integers: the
+//   whole image sits half a pixel up and left of GL's. Corrected in clip
+//   space (posFixup), as the runtime's own reference rasteriser would.
+// - Every surface is stored top row first, as D3D addresses it: clip y is
+//   negated, so GL row 0 is the picture's top. A texture the engine rendered
+//   then samples the way one it uploaded does, viewports and scissors take
+//   D3D's y unchanged, and a readback needs no flip (only showing the back
+//   buffer in a window does). The flip mirrors the winding: D3D's CCW faces
+//   are GL's CW (back) faces.
+// - The back buffer is X8R8G8B8: alpha is never written and reads as 1.
+#include "d3d9gl.h"
+#include <set>
+#include <mutex>
+#include <thread>
+#include "texture.h"
+#include "x86host.h"
+#include "gl_api.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace slrr {
+namespace d3d9gl {
+
+namespace {
+
+// ---------------------------------------------------------------- D3D enums
+enum RS {
+    RS_ZENABLE = 7, RS_FILLMODE = 8, RS_ZWRITEENABLE = 14, RS_ALPHATESTENABLE = 15, RS_SRCBLEND = 19,
+    RS_DESTBLEND = 20, RS_CULLMODE = 22, RS_ZFUNC = 23, RS_ALPHAREF = 24, RS_ALPHAFUNC = 25,
+    RS_ALPHABLENDENABLE = 27, RS_FOGENABLE = 28, RS_SPECULARENABLE = 29, RS_FOGCOLOR = 34,
+    RS_FOGTABLEMODE = 35, RS_FOGSTART = 36, RS_FOGEND = 37, RS_FOGDENSITY = 38, RS_RANGEFOGENABLE = 48,
+    RS_STENCILENABLE = 52, RS_STENCILFAIL = 53, RS_STENCILZFAIL = 54, RS_STENCILPASS = 55,
+    RS_STENCILFUNC = 56, RS_STENCILREF = 57, RS_STENCILMASK = 58, RS_STENCILWRITEMASK = 59,
+    RS_TEXTUREFACTOR = 60, RS_LIGHTING = 137, RS_AMBIENT = 139, RS_FOGVERTEXMODE = 140,
+    RS_COLORVERTEX = 141, RS_LOCALVIEWER = 142, RS_NORMALIZENORMALS = 143, RS_DIFFUSEMATERIALSOURCE = 145,
+    RS_SPECULARMATERIALSOURCE = 146, RS_AMBIENTMATERIALSOURCE = 147, RS_EMISSIVEMATERIALSOURCE = 148,
+    RS_COLORWRITEENABLE = 168, RS_BLENDOP = 171, RS_SCISSORTESTENABLE = 174, RS_SLOPESCALEDEPTHBIAS = 175,
+    RS_TWOSIDEDSTENCILMODE = 185, RS_CCW_STENCILFAIL = 186, RS_CCW_STENCILZFAIL = 187,
+    RS_CCW_STENCILPASS = 188, RS_CCW_STENCILFUNC = 189, RS_BLENDFACTOR = 193, RS_DEPTHBIAS = 195,
+    RS_SEPARATEALPHABLENDENABLE = 206, RS_SRCBLENDALPHA = 207, RS_DESTBLENDALPHA = 208, RS_BLENDOPALPHA = 209,
+};
+enum TSS {
+    TSS_COLOROP = 1, TSS_COLORARG1 = 2, TSS_COLORARG2 = 3, TSS_ALPHAOP = 4, TSS_ALPHAARG1 = 5,
+    TSS_ALPHAARG2 = 6, TSS_TEXCOORDINDEX = 11, TSS_TEXTURETRANSFORMFLAGS = 24, TSS_COLORARG0 = 26,
+    TSS_ALPHAARG0 = 27, TSS_RESULTARG = 28, TSS_CONSTANT = 32,
+};
+enum SS { SS_ADDRESSU = 1, SS_ADDRESSV = 2, SS_ADDRESSW = 3, SS_BORDERCOLOR = 4, SS_MAGFILTER = 5, SS_MINFILTER = 6, SS_MIPFILTER = 7, SS_MIPMAPLODBIAS = 8, SS_MAXMIPLEVEL = 9, SS_MAXANISOTROPY = 10 };
+enum { TOP_DISABLE = 1 };
+enum { FMT_A8R8G8B8 = 21, FMT_X8R8G8B8 = 22, FMT_R5G6B5 = 23, FMT_X1R5G5B5 = 24, FMT_A1R5G5B5 = 25, FMT_A4R4G4B4 = 26,
+       FMT_A8 = 28, FMT_X4R4G4B4 = 30, FMT_A8B8G8R8 = 32, FMT_X8B8G8R8 = 33, FMT_L8 = 50, FMT_A8L8 = 51, FMT_R8G8B8 = 20,
+       FMT_INDEX16 = 101, FMT_INDEX32 = 102 };
+const uint32_t FOURCC_DXT1 = 0x31545844, FOURCC_DXT2 = 0x32545844, FOURCC_DXT3 = 0x33545844, FOURCC_DXT4 = 0x34545844, FOURCC_DXT5 = 0x35545844;
+
+// ---------------------------------------------------------------- methods
+enum Me {
+    ME_OTHER, ME_SetRenderState, ME_SetTransform, ME_MultiplyTransform, ME_SetTexture, ME_SetMaterial,
+    ME_SetLight, ME_LightEnable, ME_SetFVF, ME_SetViewport, ME_Clear, ME_SetStreamSource, ME_SetIndices,
+    ME_DrawPrimitive, ME_DrawIndexedPrimitive, ME_DrawPrimitiveUP, ME_DrawIndexedPrimitiveUP,
+    ME_SetTextureStageState, ME_SetSamplerState, ME_Present, ME_SetScissorRect, ME_SetVertexShader,
+    ME_SetPixelShader, ME_SetVertexDeclaration, ME_SetRenderTarget, ME_SetDepthStencilSurface,
+    ME_Release, ME_CreateDevice, ME_StretchRect, ME_UpdateSurface, ME_UpdateTexture, ME_ColorFill,
+    ME_GetRenderTargetData, ME_Reset, ME_CreateTexture, ME_CreateCubeTexture, ME_GetBackBuffer, ME_GetRenderTarget,
+    ME_GetDepthStencilSurface, ME_CreateRenderTarget, ME_CreateDepthStencilSurface,
+    ME_CreateQuery, ME_Issue, ME_GetData, ME_CreateVertexShader, ME_SetVertexShaderConstantF, ME_CreateVertexDeclaration,
+};
+struct MeName { const char* n; Me e; };
+const MeName kMe[] = {
+    {"SetRenderState", ME_SetRenderState}, {"SetTransform", ME_SetTransform}, {"MultiplyTransform", ME_MultiplyTransform},
+    {"SetTexture", ME_SetTexture}, {"SetMaterial", ME_SetMaterial}, {"SetLight", ME_SetLight},
+    {"LightEnable", ME_LightEnable}, {"SetFVF", ME_SetFVF}, {"SetViewport", ME_SetViewport}, {"Clear", ME_Clear},
+    {"SetStreamSource", ME_SetStreamSource}, {"SetIndices", ME_SetIndices}, {"DrawPrimitive", ME_DrawPrimitive},
+    {"DrawIndexedPrimitive", ME_DrawIndexedPrimitive}, {"DrawPrimitiveUP", ME_DrawPrimitiveUP},
+    {"DrawIndexedPrimitiveUP", ME_DrawIndexedPrimitiveUP}, {"SetTextureStageState", ME_SetTextureStageState},
+    {"SetSamplerState", ME_SetSamplerState}, {"Present", ME_Present}, {"SetScissorRect", ME_SetScissorRect},
+    {"SetVertexShader", ME_SetVertexShader}, {"SetPixelShader", ME_SetPixelShader},
+    {"SetVertexDeclaration", ME_SetVertexDeclaration}, {"SetRenderTarget", ME_SetRenderTarget},
+    {"SetDepthStencilSurface", ME_SetDepthStencilSurface}, {"Release", ME_Release}, {"CreateDevice", ME_CreateDevice},
+    {"StretchRect", ME_StretchRect}, {"UpdateSurface", ME_UpdateSurface}, {"UpdateTexture", ME_UpdateTexture},
+    {"ColorFill", ME_ColorFill}, {"GetRenderTargetData", ME_GetRenderTargetData}, {"Reset", ME_Reset},
+    {"CreateTexture", ME_CreateTexture}, {"CreateCubeTexture", ME_CreateCubeTexture}, {"GetBackBuffer", ME_GetBackBuffer},
+    {"GetRenderTarget", ME_GetRenderTarget}, {"GetDepthStencilSurface", ME_GetDepthStencilSurface},
+    {"CreateRenderTarget", ME_CreateRenderTarget}, {"CreateDepthStencilSurface", ME_CreateDepthStencilSurface},
+    {"CreateQuery", ME_CreateQuery}, {"Issue", ME_Issue}, {"GetData", ME_GetData},
+    {"CreateVertexShader", ME_CreateVertexShader}, {"SetVertexShaderConstantF", ME_SetVertexShaderConstantF},
+    {"CreateVertexDeclaration", ME_CreateVertexDeclaration},
+};
+std::unordered_map<const void*, Me> gMeCache;
+Me methodOf(const char* n) {
+    auto it = gMeCache.find(n);
+    if (it != gMeCache.end()) return it->second;
+    Me e = ME_OTHER;
+    for (const auto& k : kMe) if (!std::strcmp(k.n, n)) { e = k.e; break; }
+    gMeCache[n] = e;
+    return e;
+}
+
+// ---------------------------------------------------------------- matrices
+struct Mat { float m[16]; };
+Mat ident() { Mat r{}; r.m[0] = r.m[5] = r.m[10] = r.m[15] = 1; return r; }
+Mat mul(const Mat& a, const Mat& b) {   // row-major a*b
+    Mat r;
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j) {
+            float s = 0;
+            for (int k = 0; k < 4; ++k) s += a.m[i * 4 + k] * b.m[k * 4 + j];
+            r.m[i * 4 + j] = s;
+        }
+    return r;
+}
+// inverse of the upper 3x3 (row-major), into r (row-major 3x3)
+void inv3(const Mat& a, float r[9]) {
+    const float* m = a.m;
+    const float a00 = m[0], a01 = m[1], a02 = m[2], a10 = m[4], a11 = m[5], a12 = m[6], a20 = m[8], a21 = m[9], a22 = m[10];
+    const float c00 = a11 * a22 - a12 * a21, c01 = a12 * a20 - a10 * a22, c02 = a10 * a21 - a11 * a20;
+    float det = a00 * c00 + a01 * c01 + a02 * c02;
+    if (std::fabs(det) < 1e-30f) det = 1e-30f;
+    const float id = 1.f / det;
+    r[0] = c00 * id; r[1] = (a02 * a21 - a01 * a22) * id; r[2] = (a01 * a12 - a02 * a11) * id;
+    r[3] = c01 * id; r[4] = (a00 * a22 - a02 * a20) * id; r[5] = (a02 * a10 - a00 * a12) * id;
+    r[6] = c02 * id; r[7] = (a01 * a20 - a00 * a21) * id; r[8] = (a00 * a11 - a01 * a10) * id;
+}
+void xformPoint(const Mat& M, const float p[3], float o[3]) {   // (p,1) * M
+    for (int j = 0; j < 3; ++j) o[j] = p[0] * M.m[j] + p[1] * M.m[4 + j] + p[2] * M.m[8 + j] + M.m[12 + j];
+}
+void xformDir(const Mat& M, const float p[3], float o[3]) {     // (p,0) * M
+    for (int j = 0; j < 3; ++j) o[j] = p[0] * M.m[j] + p[1] * M.m[4 + j] + p[2] * M.m[8 + j];
+}
+
+float f32(uint32_t u) { float f; std::memcpy(&f, &u, 4); return f; }
+void argb(uint32_t c, float o[4]) { o[0] = ((c >> 16) & 255) / 255.f; o[1] = ((c >> 8) & 255) / 255.f; o[2] = (c & 255) / 255.f; o[3] = (c >> 24) / 255.f; }
+
+// ---------------------------------------------------------------- state
+struct Light { uint32_t type = 1; float diffuse[4] = {1, 1, 1, 0}, specular[4] = {0}, ambient[4] = {0}, pos[3] = {0}, dir[3] = {0, 0, 1}, range = 0, falloff = 0, att0 = 0, att1 = 0, att2 = 0, theta = 0, phi = 0; bool on = false; };
+struct Material { float diffuse[4] = {0}, ambient[4] = {0}, specular[4] = {0}, emissive[4] = {0}, power = 0; };
+struct Viewport { uint32_t x = 0, y = 0, w = 800, h = 600; float minz = 0, maxz = 1; };
+
+struct State {
+    uint32_t rs[256];
+    uint32_t tss[8][33];
+    uint32_t ss[16][14];
+    Mat world = ident(), view = ident(), proj = ident(), tex[8];
+    Material mat;
+    Light lights[8];
+    Viewport vp;
+    uint32_t scissor[4] = {0, 0, 800, 600};
+    uint32_t textures[8] = {0};
+    uint32_t vb = 0, vbOffset = 0, vbStride = 0, ib = 0, fvf = 0;   // stream 0 (also st[0])
+    struct Stream { uint32_t vb = 0, offset = 0, stride = 0; } st[16];
+    float vsConst[256][4];
+    uint32_t vs = 0, ps = 0, decl = 0;
+    uint32_t rt = 0;            // colour target surface; 0 = the back buffer
+    uint32_t ds = 0;            // depth surface; 0 = the device's own, kNoDepth = none
+};
+const uint32_t kNoDepth = 0xffffffffu;
+State S;
+
+void defaults() {
+    std::memset(S.rs, 0, sizeof S.rs);
+    std::memset(S.vsConst, 0, sizeof S.vsConst);
+    S.rs[RS_ZENABLE] = 1; S.rs[RS_FILLMODE] = 3; S.rs[9] = 2; S.rs[RS_ZWRITEENABLE] = 1; S.rs[16] = 1;
+    S.rs[RS_SRCBLEND] = 2; S.rs[RS_DESTBLEND] = 1; S.rs[RS_CULLMODE] = 3; S.rs[RS_ZFUNC] = 4; S.rs[RS_ALPHAFUNC] = 8;
+    float one = 1; std::memcpy(&S.rs[RS_FOGEND], &one, 4); std::memcpy(&S.rs[RS_FOGDENSITY], &one, 4);
+    S.rs[RS_STENCILFAIL] = S.rs[RS_STENCILZFAIL] = S.rs[RS_STENCILPASS] = 1; S.rs[RS_STENCILFUNC] = 8;
+    S.rs[RS_STENCILMASK] = S.rs[RS_STENCILWRITEMASK] = 0xffffffffu; S.rs[RS_TEXTUREFACTOR] = 0xffffffffu;
+    S.rs[RS_CCW_STENCILFAIL] = S.rs[RS_CCW_STENCILZFAIL] = S.rs[RS_CCW_STENCILPASS] = 1; S.rs[RS_CCW_STENCILFUNC] = 8;
+    S.rs[RS_LIGHTING] = 1; S.rs[RS_COLORVERTEX] = 1; S.rs[RS_LOCALVIEWER] = 1; S.rs[RS_DIFFUSEMATERIALSOURCE] = 1;
+    S.rs[RS_SPECULARMATERIALSOURCE] = 2; S.rs[RS_COLORWRITEENABLE] = 0xf; S.rs[RS_BLENDOP] = 1;
+    S.rs[RS_BLENDFACTOR] = 0xffffffffu; S.rs[RS_SRCBLENDALPHA] = 2; S.rs[RS_DESTBLENDALPHA] = 1; S.rs[RS_BLENDOPALPHA] = 1;
+    S.rs[136] = 1;   // CLIPPING
+    for (int i = 0; i < 8; ++i) {
+        std::memset(S.tss[i], 0, sizeof S.tss[i]);
+        S.tss[i][TSS_COLOROP] = i == 0 ? 4 : 1; S.tss[i][TSS_COLORARG1] = 2; S.tss[i][TSS_COLORARG2] = 1;
+        S.tss[i][TSS_ALPHAOP] = i == 0 ? 2 : 1; S.tss[i][TSS_ALPHAARG1] = 2; S.tss[i][TSS_ALPHAARG2] = 1;
+        S.tss[i][TSS_TEXCOORDINDEX] = (uint32_t)i; S.tss[i][TSS_COLORARG0] = 1; S.tss[i][TSS_ALPHAARG0] = 1;
+        S.tss[i][TSS_RESULTARG] = 1;
+        S.tex[i] = ident();
+    }
+    for (int i = 0; i < 16; ++i) {
+        std::memset(S.ss[i], 0, sizeof S.ss[i]);
+        S.ss[i][SS_ADDRESSU] = S.ss[i][SS_ADDRESSV] = S.ss[i][SS_ADDRESSW] = 1;
+        S.ss[i][SS_MAGFILTER] = S.ss[i][SS_MINFILTER] = 1; S.ss[i][SS_MIPFILTER] = 0; S.ss[i][SS_MAXANISOTROPY] = 1;
+    }
+}
+
+// ---------------------------------------------------------------- GL objects
+struct Tex { GLuint id = 0; uint32_t gen = ~0u; bool cube = false; int levels = 0; bool gpu = false; };   // gpu: a render target, never uploaded
+struct Buf { GLuint id = 0; uint32_t gen = ~0u; uint32_t bytes = 0; };
+std::unordered_map<uint32_t, Tex> gTex;
+std::unordered_map<uint32_t, Buf> gBuf;
+GLuint gFbo = 0, gColor = 0, gDepth = 0, gVao = 0, gUpBuf = 0, gUpIdx = 0, gWhite = 0, gWhiteCube = 0;
+GLuint gSamplers[8] = {0};
+int gW = 800, gH = 600;
+int gTargetW = 800, gTargetH = 600;   // the bound colour target
+bool gReady = false;
+// occlusion queries: D3D's counts pixels; GLES can only say whether any
+// passed, so there a visible query reports the pixels of the draws inside it
+struct Query { GLuint id = 0; uint32_t type = 0; bool active = false, issued = false; uint64_t pixels = 0; };
+std::unordered_map<uint32_t, Query> gQueries;
+#if defined(SLRR_GL_DESKTOP)
+const GLenum kOcclusionTarget = GL_SAMPLES_PASSED;
+#else
+const GLenum kOcclusionTarget = GL_ANY_SAMPLES_PASSED;
+#endif
+Query* gActiveQuery = nullptr;
+PresentFn gPresent = nullptr; void* gPresentUser = nullptr;
+Stats gStats;
+std::map<std::string, int> gWarned;
+void glDeleteQueries_safe(GLuint) { /* queries are few and live as long as the device */ }
+void warnOnce(const std::string& w) { if (gWarned[w]++ == 0) { std::fprintf(stderr, "[d3d9gl] %s\n", w.c_str()); gStats.unsupported++; } }
+
+void makeBackBuffer(int w, int h) {
+    if (w <= 0 || h <= 0) { w = 800; h = 600; }
+    gW = w; gH = h;
+    if (!gFbo) glGenFramebuffers(1, &gFbo);
+    if (!gColor) glGenTextures(1, &gColor);
+    if (!gDepth) glGenRenderbuffers(1, &gDepth);
+    glBindTexture(GL_TEXTURE_2D, gColor);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glBindRenderbuffer(GL_RENDERBUFFER, gDepth);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, w, h);
+    glBindFramebuffer(GL_FRAMEBUFFER, gFbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, gColor, 0);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, gDepth);
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) warnOnce("back buffer FBO incomplete");
+    glClearColor(0, 0, 0, 1); glClearDepthf(1); glClearStencil(0);
+    glColorMask(1, 1, 1, 1); glDepthMask(1); glStencilMask(0xff);
+    glDisable(GL_SCISSOR_TEST);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    S.vp = Viewport{0, 0, (uint32_t)w, (uint32_t)h, 0, 1};
+    S.scissor[0] = S.scissor[1] = 0; S.scissor[2] = (uint32_t)w; S.scissor[3] = (uint32_t)h;
+}
+
+// ---------------------------------------------------------------- textures
+// one level of engine memory to RGBA8
+void toRgba(uint32_t fmt, const uint8_t* src, uint32_t w, uint32_t h, uint32_t pitch, std::vector<uint8_t>& out) {
+    out.assign((size_t)w * h * 4, 255);
+    if (fmt == FOURCC_DXT1 || fmt == FOURCC_DXT2 || fmt == FOURCC_DXT3 || fmt == FOURCC_DXT4 || fmt == FOURCC_DXT5) {
+        const int kind = fmt == FOURCC_DXT1 ? 1 : (fmt == FOURCC_DXT2 || fmt == FOURCC_DXT3) ? 3 : 5;
+        const uint32_t bs = kind == 1 ? 8 : 16, bw = (w + 3) / 4, bh = (h + 3) / 4;
+        uint8_t px[16][4];
+        for (uint32_t by = 0; by < bh; ++by)
+            for (uint32_t bx = 0; bx < bw; ++bx) {
+                decodeDxt(src + (size_t)by * pitch + bx * bs, kind, px);
+                for (int y = 0; y < 4; ++y)
+                    for (int x = 0; x < 4; ++x) {
+                        const uint32_t X = bx * 4 + x, Y = by * 4 + y;
+                        if (X < w && Y < h) std::memcpy(&out[((size_t)Y * w + X) * 4], px[y * 4 + x], 4);
+                    }
+            }
+        return;
+    }
+    for (uint32_t y = 0; y < h; ++y) {
+        const uint8_t* s = src + (size_t)y * pitch;
+        uint8_t* d = &out[(size_t)y * w * 4];
+        for (uint32_t x = 0; x < w; ++x, d += 4) {
+            switch (fmt) {
+            case FMT_A8R8G8B8: d[0] = s[4 * x + 2]; d[1] = s[4 * x + 1]; d[2] = s[4 * x]; d[3] = s[4 * x + 3]; break;
+            case FMT_X8R8G8B8: d[0] = s[4 * x + 2]; d[1] = s[4 * x + 1]; d[2] = s[4 * x]; break;
+            case FMT_A8B8G8R8: std::memcpy(d, s + 4 * x, 4); break;
+            case FMT_X8B8G8R8: std::memcpy(d, s + 4 * x, 3); break;
+            case FMT_R8G8B8: d[0] = s[3 * x + 2]; d[1] = s[3 * x + 1]; d[2] = s[3 * x]; break;
+            case FMT_R5G6B5: { const uint16_t v = (uint16_t)(s[2 * x] | s[2 * x + 1] << 8); d[0] = (uint8_t)(((v >> 11) & 31) * 255 / 31); d[1] = (uint8_t)(((v >> 5) & 63) * 255 / 63); d[2] = (uint8_t)((v & 31) * 255 / 31); break; }
+            case FMT_X1R5G5B5: case FMT_A1R5G5B5: { const uint16_t v = (uint16_t)(s[2 * x] | s[2 * x + 1] << 8); d[0] = (uint8_t)(((v >> 10) & 31) * 255 / 31); d[1] = (uint8_t)(((v >> 5) & 31) * 255 / 31); d[2] = (uint8_t)((v & 31) * 255 / 31); d[3] = fmt == FMT_A1R5G5B5 ? ((v & 0x8000) ? 255 : 0) : 255; break; }
+            case FMT_A4R4G4B4: case FMT_X4R4G4B4: { const uint16_t v = (uint16_t)(s[2 * x] | s[2 * x + 1] << 8); d[0] = (uint8_t)(((v >> 8) & 15) * 17); d[1] = (uint8_t)(((v >> 4) & 15) * 17); d[2] = (uint8_t)((v & 15) * 17); d[3] = fmt == FMT_A4R4G4B4 ? (uint8_t)((v >> 12) * 17) : 255; break; }
+            case FMT_A8: d[0] = d[1] = d[2] = 0; d[3] = s[x]; break;
+            case FMT_L8: d[0] = d[1] = d[2] = s[x]; break;
+            case FMT_A8L8: d[0] = d[1] = d[2] = s[2 * x]; d[3] = s[2 * x + 1]; break;
+            default: d[0] = 255; d[1] = 0; d[2] = 255; break;   // unknown: magenta
+            }
+        }
+    }
+}
+
+// The GL format for a DXT texture if the driver takes S3TC, else 0. DXT2
+// and DXT4 are the premultiplied variants of 3 and 5; the blocks are the same.
+GLenum s3tcFormat(uint32_t fmt) {
+    static int have = -1;
+    if (have < 0) {
+        have = 0;
+        if (!std::getenv("D3D9GL_NO_S3TC")) {
+            GLint n = 0;
+            glGetIntegerv(GL_NUM_EXTENSIONS, &n);
+            for (GLint i = 0; i < n; ++i) {
+                const char* e = (const char*)glGetStringi(GL_EXTENSIONS, (GLuint)i);
+                if (e && (!std::strcmp(e, "GL_EXT_texture_compression_s3tc") || !std::strcmp(e, "GL_ANGLE_texture_compression_dxt5"))) have = 1;
+            }
+        }
+        std::fprintf(stderr, "[d3d9gl] DXT textures %s\n", have ? "uploaded compressed" : "decoded on the CPU");
+    }
+    if (!have) return 0;
+    switch (fmt) {
+    case FOURCC_DXT1: return 0x83F1;                    // COMPRESSED_RGBA_S3TC_DXT1: 1-bit alpha, as D3D's
+    case FOURCC_DXT2: case FOURCC_DXT3: return 0x83F2;
+    case FOURCC_DXT4: case FOURCC_DXT5: return 0x83F3;
+    default: return 0;
+    }
+}
+
+GLuint textureFor(uint32_t obj, bool& cube) {
+    cube = false;
+    if (!obj) return 0;
+    x86::ComInfo* ci = x86::comInfo(obj);
+    if (!ci) return 0;
+    const bool isCube = ci->iface == "IDirect3DCubeTexture9";
+    if (!isCube && ci->iface != "IDirect3DTexture9") { warnOnce("SetTexture with a " + ci->iface); return 0; }
+    cube = isCube;
+    Tex& t = gTex[obj];
+    if (t.gpu) return t.id;
+    static const bool noCache = std::getenv("D3D9GL_NOCACHE") != nullptr;
+    if (t.id && t.gen == ci->gen && !noCache) return t.id;
+    if (!t.id) glGenTextures(1, &t.id);
+    t.gen = ci->gen; t.cube = isCube;
+    const GLenum target = isCube ? GL_TEXTURE_CUBE_MAP : GL_TEXTURE_2D;
+    glBindTexture(target, t.id);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    // levels from 0 that the engine wrote, as one complete chain
+    int levels = 0;
+    const int faces = isCube ? 6 : 1;
+    for (uint32_t lv = 0; lv < ci->levels && lv < 16; ++lv) {
+        bool any = false;
+        for (int f = 0; f < faces; ++f) if (ci->levelData.count(f * 32 + lv)) any = true;
+        if (!any) break;
+        levels = (int)lv + 1;
+    }
+    std::vector<uint8_t> rgba;
+    if (!levels) {
+        const uint8_t white[4] = {255, 255, 255, 255};
+        for (int f = 0; f < faces; ++f)
+            glTexImage2D(isCube ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + f : GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
+        levels = 1;
+    } else {
+        for (int lv = 0; lv < levels; ++lv)
+            for (int f = 0; f < faces; ++f) {
+                uint32_t w = ci->width >> lv, h = ci->height >> lv;
+                if (!w) w = 1;
+                if (!h) h = 1;
+                uint32_t pitch = 0;
+                const uint32_t mem = x86::comLevelMemory(obj, (uint32_t)(f * 32 + lv), &pitch);
+                const GLenum face = isCube ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + f : GL_TEXTURE_2D;
+                // DXT straight to the card when it takes S3TC: no decode on
+                // the CPU (the bulk of the cost of a load) and a quarter to
+                // an eighth of the memory
+                if (const GLenum cf = s3tcFormat(ci->format)) {
+                    const uint32_t bs = cf == 0x83F1 ? 8 : 16, bw = (w + 3) / 4, bh = (h + 3) / 4;
+                    if (pitch == bw * bs && !std::getenv("D3D9GL_TEXDUMP")) {
+                        glCompressedTexImage2D(face, lv, cf, (GLsizei)w, (GLsizei)h, 0, (GLsizei)(bw * bh * bs), x86::space().base + mem);
+                        continue;
+                    }
+                }
+                toRgba(ci->format, x86::space().base + mem, w, h, pitch, rgba);
+                glTexImage2D(face, lv, GL_RGBA8, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+                if (lv == 0 && f == 0) if (const char* d = std::getenv("D3D9GL_TEXDUMP")) {
+                    Image im; im.width = w; im.height = h; im.rgba = rgba;
+                    char path[512]; std::snprintf(path, sizeof path, "%s/tex_%08x_%u.png", d, obj, ci->gen);
+                    writePng(path, im);
+                }
+            }
+    }
+    t.levels = levels;
+    if (std::getenv("D3D9GL_TEXLOG")) std::fprintf(stderr, "[tex] %08x %s %ux%u fmt %x levels %u written %zu -> %d uploaded\n", obj, ci->iface.c_str(), ci->width, ci->height, ci->format, ci->levels, ci->levelData.size(), levels);
+    glTexParameteri(target, GL_TEXTURE_BASE_LEVEL, 0);
+    glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, levels - 1);
+    gStats.textureUploads++;
+    return t.id;
+}
+
+GLenum wrapOf(uint32_t a) {
+    // 4 is BORDER: outside the texture is the border colour. Projected
+    // textures (the car shadows) rely on it: clamped to the edge, whatever
+    // the edge holds is smeared over everything outside the projection.
+    switch (a) { case 2: return GL_MIRRORED_REPEAT; case 3: case 5: return GL_CLAMP_TO_EDGE; case 4: return 0x812D /* CLAMP_TO_BORDER */; default: return GL_REPEAT; }
+}
+void applySampler(int stage, int levels) {
+    const uint32_t* s = S.ss[stage];
+    const GLuint sm = gSamplers[stage];
+    glSamplerParameteri(sm, GL_TEXTURE_WRAP_S, (GLint)wrapOf(s[SS_ADDRESSU]));
+    glSamplerParameteri(sm, GL_TEXTURE_WRAP_T, (GLint)wrapOf(s[SS_ADDRESSV]));
+    glSamplerParameteri(sm, GL_TEXTURE_WRAP_R, (GLint)wrapOf(s[SS_ADDRESSW]));
+    if (s[SS_ADDRESSU] == 4 || s[SS_ADDRESSV] == 4 || s[SS_ADDRESSW] == 4) {
+        float bc[4]; argb(s[SS_BORDERCOLOR], bc);
+        glSamplerParameterfv(sm, 0x1004 /* TEXTURE_BORDER_COLOR */, bc);
+    }
+    const bool magLin = s[SS_MAGFILTER] >= 2, minLin = s[SS_MINFILTER] >= 2;
+    glSamplerParameteri(sm, GL_TEXTURE_MAG_FILTER, magLin ? GL_LINEAR : GL_NEAREST);
+    GLint minf;
+    if (s[SS_MIPFILTER] == 0 || levels <= 1) minf = minLin ? GL_LINEAR : GL_NEAREST;
+    else if (s[SS_MIPFILTER] == 1) minf = minLin ? GL_LINEAR_MIPMAP_NEAREST : GL_NEAREST_MIPMAP_NEAREST;
+    else minf = minLin ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR;
+    glSamplerParameteri(sm, GL_TEXTURE_MIN_FILTER, minf);
+    glSamplerParameterf(sm, GL_TEXTURE_MIN_LOD, (float)s[SS_MAXMIPLEVEL]);
+    // Anisotropic filtering, as a driver set to "application preference /
+    // 16x" gives an old game: the engine asks for trilinear at best, which
+    // smears the road and floor textures at the shallow angles it is all
+    // seen at. SLRR_ANISO=n (1 = off) to choose.
+    static float maxAniso = -1;
+    if (maxAniso < 0) {
+        maxAniso = 0;
+        while (glGetError() != GL_NO_ERROR) {}
+        GLfloat v = 0;
+        glGetFloatv(0x84FF /* GL_MAX_TEXTURE_MAX_ANISOTROPY */, &v);
+        if (glGetError() == GL_NO_ERROR && v > 1) {
+            const char* e = std::getenv("SLRR_ANISO");
+            maxAniso = std::min(v, e ? (float)std::atof(e) : 16.f);
+        }
+    }
+    if (maxAniso > 1) {
+        const float want = (minLin && levels > 1) ? std::max(maxAniso, (float)s[SS_MAXANISOTROPY]) : 1.f;
+        glSamplerParameterf(sm, 0x84FE /* GL_TEXTURE_MAX_ANISOTROPY */, std::min(want, maxAniso));
+    }
+}
+
+// ---------------------------------------------------------------- render targets
+bool isDepthFormat(uint32_t f) { return (f >= 70 && f <= 80) || f == 82 || f == 83; }
+// surfaces that stand for the device's own buffers (GetBackBuffer, and
+// GetRenderTarget/GetDepthStencilSurface while those were current), and
+// surfaces that alias a target (GetRenderTarget while a texture was bound)
+std::unordered_map<uint32_t, int> gSurfKind;          // 1 back buffer, 2 device depth
+std::unordered_map<uint32_t, uint32_t> gSurfAlias;
+std::unordered_map<uint32_t, GLuint> gSurfTex, gSurfRb;   // standalone surfaces
+std::map<std::vector<GLuint>, GLuint> gFbos;
+bool gWantFullscreen = false;   // the engine asked for a full screen mode
+bool gTargetDirty = true;
+
+uint32_t resolveSurf(uint32_t s) { for (int k = 0; k < 4; ++k) { auto it = gSurfAlias.find(s); if (it == gSurfAlias.end()) break; s = it->second; } return s; }
+
+void makeGpuTexture(uint32_t obj, uint32_t w, uint32_t h, bool cube) {
+    Tex& t = gTex[obj];
+    if (!t.id) glGenTextures(1, &t.id);
+    t.gpu = true; t.cube = cube; t.levels = 1;
+    const GLenum target = cube ? GL_TEXTURE_CUBE_MAP : GL_TEXTURE_2D;
+    glBindTexture(target, t.id);
+    for (int f = 0; f < (cube ? 6 : 1); ++f)
+        glTexImage2D(cube ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + f : GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, 0);
+}
+
+// bind the framebuffer for the current colour and depth surfaces
+void bindTarget() {
+    if (!gTargetDirty) return;
+    gTargetDirty = false;
+    const uint32_t rt = resolveSurf(S.rt);
+    const uint32_t ds = S.ds == kNoDepth ? kNoDepth : resolveSurf(S.ds);
+    const bool backRt = !rt || gSurfKind[rt] == 1;
+    const bool defDs = !ds || (ds != kNoDepth && gSurfKind[ds] == 2);
+    if (backRt && defDs) { glBindFramebuffer(GL_FRAMEBUFFER, gFbo); gTargetW = gW; gTargetH = gH; return; }
+    GLuint colTex = 0; GLenum colTarget = GL_TEXTURE_2D; int w = gW, h = gH;
+    if (backRt) colTex = gColor;
+    else {
+        x86::ComInfo* ci = x86::comInfo(rt);
+        if (!ci) { glBindFramebuffer(GL_FRAMEBUFFER, gFbo); return; }
+        w = (int)ci->width; h = (int)ci->height;
+        if (ci->parent) {
+            x86::ComInfo* ti = x86::comInfo(ci->parent);
+            Tex& t = gTex[ci->parent];
+            if (!t.gpu && ti) makeGpuTexture(ci->parent, ti->width, ti->height, ti->iface == "IDirect3DCubeTexture9");
+            colTex = t.id;
+            if (t.cube) colTarget = GL_TEXTURE_CUBE_MAP_POSITIVE_X + (ci->sub >> 5);
+            if ((ci->sub & 31) != 0) warnOnce("render target is a mip level > 0");
+        } else {
+            GLuint& id = gSurfTex[rt];
+            if (!id) { glGenTextures(1, &id); glBindTexture(GL_TEXTURE_2D, id); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr); }
+            colTex = id;
+        }
+    }
+    GLuint depthRb = 0;
+    if (ds == kNoDepth) depthRb = 0;
+    else if (defDs) depthRb = gDepth;
+    else {
+        x86::ComInfo* ci = x86::comInfo(ds);
+        GLuint& rb = gSurfRb[ds];
+        if (!rb && ci) { glGenRenderbuffers(1, &rb); glBindRenderbuffer(GL_RENDERBUFFER, rb); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, (GLsizei)ci->width, (GLsizei)ci->height); }
+        depthRb = rb;
+    }
+    const std::vector<GLuint> key{colTex, (GLuint)colTarget, depthRb};
+    GLuint& fbo = gFbos[key];
+    if (!fbo) {
+        glGenFramebuffers(1, &fbo);
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, colTarget, colTex, 0);
+        if (depthRb) glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, depthRb);
+        if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) warnOnce("render target FBO incomplete");
+    } else glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    gTargetW = w; gTargetH = h;
+}
+
+// ---------------------------------------------------------------- buffers
+GLuint bufferFor(uint32_t obj, GLenum target) {
+    x86::ComInfo* ci = x86::comInfo(obj);
+    if (!ci || !ci->data) return 0;
+    Buf& b = gBuf[obj];
+    if (!b.id) glGenBuffers(1, &b.id);
+    glBindBuffer(target, b.id);
+    if (b.gen != ci->gen || b.bytes != ci->bytes) {
+        glBufferData(target, ci->bytes, x86::space().base + ci->data, GL_DYNAMIC_DRAW);
+        b.gen = ci->gen; b.bytes = ci->bytes;
+    }
+    return b.id;
+}
+
+// ---------------------------------------------------------------- FVF
+struct Attr { int loc, comps; GLenum type; bool norm, bgra; int offset, stream; };
+struct Layout {
+    std::vector<Attr> attrs;    // where each attribute location comes from
+    bool rhw = false, normal = false, diffuse = false, specular = false;
+    bool diffuseBgra = true, specularBgra = true;   // a D3DCOLOR (B,G,R,A bytes), not floats
+    int weights = 0;            // blend weights (XYZB1..5)
+    int ntex = 0, texSize[8] = {0};
+    int offPos = 0, offWeights = 0, offNormal = 0, offPsize = -1, offDiffuse = 0, offSpecular = 0, offTex[8] = {0};
+    int size = 0;
+};
+Layout layoutOf(uint32_t fvf) {
+    Layout L;
+    int o = 0;
+    const uint32_t pos = fvf & 0x400e;
+    L.offPos = 0;
+    switch (pos) {
+    case 0x002: o = 12; break;
+    case 0x004: L.rhw = true; o = 16; break;
+    case 0x4002: o = 16; break;   // XYZW
+    case 0x006: case 0x008: case 0x00a: case 0x00c: case 0x00e:
+        L.weights = (int)((pos - 0x004) / 2); o = 12; L.offWeights = 12; o += 4 * L.weights; break;
+    default: o = 12; break;
+    }
+    if (fvf & 0x010) { L.normal = true; L.offNormal = o; o += 12; }
+    if (fvf & 0x020) { L.offPsize = o; o += 4; }
+    if (fvf & 0x040) { L.diffuse = true; L.offDiffuse = o; o += 4; }
+    if (fvf & 0x080) { L.specular = true; L.offSpecular = o; o += 4; }
+    L.ntex = (int)((fvf >> 8) & 0xf);
+    if (L.ntex > 8) L.ntex = 8;
+    for (int i = 0; i < L.ntex; ++i) {
+        const uint32_t f = (fvf >> (16 + 2 * i)) & 3;
+        L.texSize[i] = f == 0 ? 2 : f == 1 ? 3 : f == 2 ? 4 : 1;
+        L.offTex[i] = o; o += 4 * L.texSize[i];
+    }
+    L.size = o;
+    L.attrs.push_back({0, L.rhw ? 4 : 3, GL_FLOAT, false, false, 0, 0});
+    if (L.weights && (fvf & 0x9000)) {
+        // the last beta is the blend indices: four bytes, as UBYTE4 or as a D3DCOLOR
+        const bool color = (fvf & 0x8000) != 0;
+        L.attrs.push_back({5, 4, GL_UNSIGNED_BYTE, color, color, L.offWeights + 4 * (L.weights - 1), 0});
+        L.weights -= 1;
+    }
+    if (L.weights) L.attrs.push_back({4, L.weights > 4 ? 4 : L.weights, GL_FLOAT, false, false, L.offWeights, 0});
+    if (L.normal) L.attrs.push_back({1, 3, GL_FLOAT, false, false, L.offNormal, 0});
+    if (L.diffuse) L.attrs.push_back({2, 4, GL_UNSIGNED_BYTE, true, true, L.offDiffuse, 0});
+    if (L.specular) L.attrs.push_back({3, 4, GL_UNSIGNED_BYTE, true, true, L.offSpecular, 0});
+    for (int i = 0; i < L.ntex; ++i) L.attrs.push_back({8 + i, L.texSize[i], GL_FLOAT, false, false, L.offTex[i], 0});
+    return L;
+}
+
+const char* kGlslHeadVS();
+
+// ---------------------------------------------------------------- vertex declarations
+// D3DVERTEXELEMENT9: stream, offset, type, method, usage, usage index
+struct DeclEl { uint16_t stream, offset; uint8_t type, method, usage, index; };
+std::unordered_map<uint32_t, std::vector<DeclEl>> gDecls;
+// the attribute location a usage goes to, the same for the fixed-function
+// pipeline and for translated shaders
+int locOf(int usage, int index) {
+    switch (usage) {
+    case 0: case 9: return index == 0 ? 0 : -1;     // POSITION, POSITIONT
+    case 1: return index == 0 ? 4 : -1;             // BLENDWEIGHT
+    case 2: return index == 0 ? 5 : -1;             // BLENDINDICES
+    case 3: return index == 0 ? 1 : -1;             // NORMAL
+    case 4: return index == 0 ? 6 : -1;             // PSIZE
+    case 5: return index < 8 ? 8 + index : -1;      // TEXCOORD
+    case 6: return index == 0 ? 7 : -1;             // TANGENT
+    case 7: return index == 0 ? 6 : -1;             // BINORMAL
+    case 10: return index < 2 ? 2 + index : -1;     // COLOR
+    default: return -1;
+    }
+}
+bool declType(int t, int& comps, GLenum& type, bool& norm) {
+    switch (t) {
+    case 0: case 1: case 2: case 3: comps = t + 1; type = GL_FLOAT; norm = false; return true;
+    case 4: comps = 4; type = GL_UNSIGNED_BYTE; norm = true; return true;       // D3DCOLOR
+    case 5: comps = 4; type = GL_UNSIGNED_BYTE; norm = false; return true;      // UBYTE4
+    case 6: comps = 2; type = GL_SHORT; norm = false; return true;
+    case 7: comps = 4; type = GL_SHORT; norm = false; return true;
+    case 8: comps = 4; type = GL_UNSIGNED_BYTE; norm = true; return true;       // UBYTE4N
+    case 9: comps = 2; type = GL_SHORT; norm = true; return true;
+    case 10: comps = 4; type = GL_SHORT; norm = true; return true;
+    case 11: comps = 2; type = GL_UNSIGNED_SHORT; norm = true; return true;
+    case 12: comps = 4; type = GL_UNSIGNED_SHORT; norm = true; return true;
+    case 15: comps = 2; type = GL_HALF_FLOAT; norm = false; return true;
+    case 16: comps = 4; type = GL_HALF_FLOAT; norm = false; return true;
+    default: return false;
+    }
+}
+Layout layoutOfDecl(uint32_t decl) {
+    Layout L;
+    auto it = gDecls.find(decl);
+    if (it == gDecls.end()) return L;
+    for (const DeclEl& e : it->second) {
+        int comps; GLenum type; bool norm;
+        const int loc = locOf(e.usage, e.index);
+        if (loc < 0 || !declType(e.type, comps, type, norm)) continue;
+        const bool bgra = e.type == 4;
+        L.attrs.push_back({loc, comps, type, norm, bgra, e.offset, e.stream});
+        if (e.usage == 9) L.rhw = true;
+        if (e.usage == 3) L.normal = true;
+        if (e.usage == 1) L.weights = comps;
+        if (e.usage == 10 && e.index == 0) { L.diffuse = true; L.diffuseBgra = bgra; }
+        if (e.usage == 10 && e.index == 1) { L.specular = true; L.specularBgra = bgra; }
+        if (e.usage == 5 && e.index < 8) { L.ntex = std::max(L.ntex, (int)e.index + 1); L.texSize[e.index] = comps; }
+        if (e.stream == 0) L.size = std::max(L.size, (int)e.offset + comps * (type == GL_FLOAT ? 4 : type == GL_SHORT || type == GL_UNSIGNED_SHORT || type == GL_HALF_FLOAT ? 2 : 1));
+    }
+    for (int i = 0; i < L.ntex; ++i) if (!L.texSize[i]) L.texSize[i] = 2;
+    return L;
+}
+Layout currentLayout() { return S.decl ? layoutOfDecl(S.decl) : layoutOf(S.fvf); }
+
+// ---------------------------------------------------------------- vertex shaders (vs_1_1 .. vs_2_x) to GLSL
+std::unordered_map<uint32_t, std::vector<uint32_t>> gVShaders;
+
+std::string vsReg(uint32_t t, bool& rel) {
+    const int rt = (int)(((t >> 28) & 7) | ((t >> 8) & 0x18)), n = (int)(t & 0x7ff);
+    rel = ((t >> 13) & 1) != 0;
+    switch (rt) {
+    case 0: return "r" + std::to_string(n);
+    case 1: return "v" + std::to_string(n);
+    case 2: return rel ? "uC[clamp(a0 + " + std::to_string(n) + ", 0, 255)]" : "uC[" + std::to_string(n) + "]";
+    case 3: return "a0v";
+    case 4: return n == 0 ? "oPos" : n == 1 ? "oFog" : "oPts";
+    case 5: return "oD" + std::to_string(n);
+    case 6: return "oT" + std::to_string(n);
+    default: return "vec4(0.0)";
+    }
+}
+std::string vsSrc(uint32_t t) {
+    bool rel; std::string r = vsReg(t, rel);
+    const uint32_t sw = (t >> 16) & 0xff, mod = (t >> 24) & 0xf;
+    std::string w;
+    for (int i = 0; i < 4; ++i) w += "xyzw"[(sw >> (2 * i)) & 3];
+    if (w != "xyzw") r = "(" + r + ")." + w;
+    if (mod == 1) r = "(-" + r + ")";
+    return r;
+}
+// a constant row for the matrix macros: the source register plus k
+std::string vsRow(uint32_t t, int k) {
+    bool rel; const int n = (int)(t & 0x7ff) + k;
+    rel = ((t >> 13) & 1) != 0;
+    return rel ? "uC[clamp(a0 + " + std::to_string(n) + ", 0, 255)]" : "uC[" + std::to_string(n) + "]";
+}
+
+std::string genVSShader(const std::vector<uint32_t>& w, const Layout& L, int nst) {
+    std::string s = kGlslHeadVS();
+    s += "uniform vec4 uC[256]; uniform vec4 uVp, uFix;\n";
+    s += "out vec4 vDiffuse; out vec4 vSpecular; out float vFog; out float vEyeZ;\n";
+    for (int i = 0; i < nst; ++i) s += "out vec4 vTc" + std::to_string(i) + ";\n";
+    std::string decl, body;
+    bool bgraAt[16] = {false}, have[16] = {false};
+    for (const Attr& a : L.attrs) if (a.loc >= 0 && a.loc < 16) { have[a.loc] = true; bgraAt[a.loc] = a.bgra; }
+    const bool sm2 = (w.empty() ? 0 : (w[0] >> 8) & 0xff) >= 2;
+    size_t i = 1;
+    auto opnd = [&](size_t k) { return w.size() > k ? w[k] : 0u; };
+    while (i < w.size() && w[i] != 0x0000ffffu) {
+        const uint32_t t = w[i], op = t & 0xffff;
+        if (op == 0xfffe) { i += 1 + ((t >> 16) & 0x7fff); continue; }
+        if (op == 31) {   // dcl: which attribute an input register reads
+            const uint32_t u = opnd(i + 1), d = opnd(i + 2);
+            const int loc = locOf((int)(u & 31), (int)((u >> 16) & 15)), reg = (int)(d & 0x7ff);
+            if (((d >> 28) & 7) == 1 && loc >= 0) {
+                decl += "layout(location=" + std::to_string(loc) + ") in vec4 aIn" + std::to_string(loc) + ";\n";
+                body = "  v" + std::to_string(reg) + " = aIn" + std::to_string(loc) + (bgraAt[loc] ? ".zyxw" : "") + ";\n" + body;
+            }
+            i += 3; continue;
+        }
+        if (op == 81) {   // def c#, x, y, z, w
+            const uint32_t d = opnd(i + 1);
+            float f[4]; for (int k = 0; k < 4; ++k) { const uint32_t u = opnd(i + 2 + k); std::memcpy(&f[k], &u, 4); }
+            char b[160]; std::snprintf(b, sizeof b, "  uCdef[%u] = vec4(%.9g, %.9g, %.9g, %.9g);\n", d & 0x7ff, f[0], f[1], f[2], f[3]);
+            (void)b;   // the engine's shaders define none; noted if one ever does
+            warnOnce("vertex shader with def (local constants) - not applied");
+            i += 6; continue;
+        }
+        int ns;
+        switch (op) {
+        case 0: ns = -1; break;
+        case 1: case 6: case 7: case 14: case 15: case 16: case 19: case 46: case 78: case 79: ns = 1; break;
+        case 4: case 18: ns = 3; break;
+        default: ns = 2; break;
+        }
+        if (ns < 0) { i += 1; continue; }
+        const uint32_t d = opnd(i + 1);
+        size_t j = i + 2;
+        std::vector<uint32_t> src;
+        for (int k = 0; k < ns; ++k) { src.push_back(opnd(j)); j += (sm2 && ((opnd(j) >> 13) & 1)) ? 2 : 1; }
+        auto S0 = [&](int k) { return vsSrc(src[k]); };
+        std::string e;
+        switch (op) {
+        case 1: case 46: e = S0(0); break;
+        case 2: e = S0(0) + " + " + S0(1); break;
+        case 3: e = S0(0) + " - " + S0(1); break;
+        case 4: e = S0(0) + " * " + S0(1) + " + " + S0(2); break;
+        case 5: e = S0(0) + " * " + S0(1); break;
+        case 6: e = "vec4(1.0 / (" + S0(0) + ").x)"; break;
+        case 7: e = "vec4(inversesqrt(abs((" + S0(0) + ").x)))"; break;
+        case 8: e = "vec4(dot((" + S0(0) + ").xyz, (" + S0(1) + ").xyz))"; break;
+        case 9: e = "vec4(dot(" + S0(0) + ", " + S0(1) + "))"; break;
+        case 10: e = "min(" + S0(0) + ", " + S0(1) + ")"; break;
+        case 11: e = "max(" + S0(0) + ", " + S0(1) + ")"; break;
+        case 12: e = "vec4(lessThan(" + S0(0) + ", " + S0(1) + "))"; break;
+        case 13: e = "vec4(greaterThanEqual(" + S0(0) + ", " + S0(1) + "))"; break;
+        case 14: case 78: e = "vec4(exp2((" + S0(0) + ").x))"; break;
+        case 15: case 79: e = "vec4(log2(abs((" + S0(0) + ").x)))"; break;
+        case 16: e = "d3dlit(" + S0(0) + ")"; break;
+        case 17: e = "vec4(1.0, (" + S0(0) + ").y * (" + S0(1) + ").y, (" + S0(0) + ").z, (" + S0(1) + ").w)"; break;
+        case 18: e = "mix(" + S0(2) + ", " + S0(1) + ", " + S0(0) + ")"; break;
+        case 19: e = "fract(" + S0(0) + ")"; break;
+        case 20: case 21: case 22: case 23: case 24: {
+            // m4x4 m4x3 m3x4 m3x3 m3x2: rows of constants from the second source
+            const int rows = op == 20 ? 4 : op == 21 ? 3 : op == 22 ? 4 : op == 23 ? 3 : 2;
+            const bool three = op >= 22;
+            std::string comp[4] = {"0.0", "0.0", "0.0", "0.0"};
+            for (int k = 0; k < rows; ++k)
+                comp[k] = three ? "dot((" + S0(0) + ").xyz, " + vsRow(src[1], k) + ".xyz)" : "dot(" + S0(0) + ", " + vsRow(src[1], k) + ")";
+            e = "vec4(" + comp[0] + ", " + comp[1] + ", " + comp[2] + ", " + comp[3] + ")";
+            break;
+        }
+        default: warnOnce("vertex shader opcode " + std::to_string(op)); e = "vec4(0.0)"; break;
+        }
+        bool rel; std::string dr = vsReg(d, rel);
+        const uint32_t mask = (d >> 16) & 0xf;
+        const int drt = (int)(((d >> 28) & 7) | ((d >> 8) & 0x18));
+        if (drt == 3) {
+            // the address register: vs_1_1 mov floors, vs_2 mova rounds
+            body += op == 46 ? "  a0 = int(floor((" + e + ").x + 0.5));\n" : "  a0 = int(floor((" + e + ").x + 1e-4));\n";
+        } else if (mask == 0xf) body += "  " + dr + " = " + e + ";\n";
+        else {
+            std::string m;
+            for (int k = 0; k < 4; ++k) if (mask >> k & 1) m += "xyzw"[k];
+            body += "  " + dr + "." + m + " = (" + e + ")." + m + ";\n";
+        }
+        i = j;
+    }
+    s += decl;
+    s += "vec4 d3dlit(vec4 s) { vec4 r = vec4(1.0, 0.0, 0.0, 1.0); if (s.x > 0.0) { r.y = s.x; r.z = s.y > 0.0 ? pow(s.y, clamp(s.w, -128.0, 128.0)) : 0.0; } return r; }\n";
+    s += "void main() {\n  int a0 = 0; vec4 a0v = vec4(0.0);\n";
+    s += "  vec4 r0 = vec4(0.0), r1 = vec4(0.0), r2 = vec4(0.0), r3 = vec4(0.0), r4 = vec4(0.0), r5 = vec4(0.0), r6 = vec4(0.0), r7 = vec4(0.0), r8 = vec4(0.0), r9 = vec4(0.0), r10 = vec4(0.0), r11 = vec4(0.0);\n";
+    s += "  vec4 v0 = vec4(0.0, 0.0, 0.0, 1.0)";
+    for (int k = 1; k < 16; ++k) s += ", v" + std::to_string(k) + " = vec4(0.0, 0.0, 0.0, 1.0)";
+    s += ";\n  vec4 oPos = vec4(0.0, 0.0, 0.0, 1.0), oFog = vec4(1.0), oPts = vec4(1.0), oD0 = vec4(1.0), oD1 = vec4(0.0);\n";
+    s += "  vec4 oT0 = vec4(0.0, 0.0, 0.0, 1.0)";
+    for (int k = 1; k < 8; ++k) s += ", oT" + std::to_string(k) + " = vec4(0.0, 0.0, 0.0, 1.0)";
+    s += ";\n";
+    s += body;
+    s += "  vec4 c = oPos;\n  c.x += uFix.x * c.w; c.y = -c.y + uFix.y * c.w;\n  gl_Position = vec4(c.x, c.y, 2.0 * c.z - c.w, c.w);\n";
+    if (std::getenv("D3D9GL_MARK_SHADERS")) s += "  oD0 = vec4(1.0, 0.0, 1.0, 1.0);\n";
+    s += "  vDiffuse = clamp(oD0, 0.0, 1.0); vSpecular = clamp(oD1, 0.0, 1.0); vFog = clamp(oFog.x, 0.0, 1.0); vEyeZ = abs(oPos.w);\n";
+    for (int k = 0; k < nst; ++k) s += "  vTc" + std::to_string(k) + " = oT" + std::to_string(k) + ";\n";
+    s += "}\n";
+    (void)have;
+    return s;
+}
+
+// ---------------------------------------------------------------- the generated pipeline
+struct Prog {
+    GLuint id = 0;
+    GLint uWV, uProj, uNrm, uVp, uFix, uMatD, uMatA, uMatS, uMatE, uMatP, uAmb, uLD, uLS, uLA, uLP, uLDir, uLAtt, uLSpot, uLType;
+    GLint uTexM, uTF, uFogC, uFogP, uARef, uSamp[8], uConst, uC;
+    bool shader = false;
+};
+std::unordered_map<std::string, Prog> gProgs;
+
+int activeStages() {
+    int n = 0;
+    while (n < 8 && S.tss[n][TSS_COLOROP] != TOP_DISABLE) ++n;
+    return n;
+}
+bool usesTexture(int st) {
+    auto has = [&](uint32_t a) { return (a & 0xf) == 2; };
+    const uint32_t* t = S.tss[st];
+    const uint32_t cop = t[TSS_COLOROP], aop = t[TSS_ALPHAOP];
+    bool u = false;
+    if (cop != 1) u |= has(t[TSS_COLORARG1]) || has(t[TSS_COLORARG2]) || has(t[TSS_COLORARG0]) || cop == 13 || cop == 15;
+    if (aop != 1) u |= has(t[TSS_ALPHAARG1]) || has(t[TSS_ALPHAARG2]) || has(t[TSS_ALPHAARG0]) || aop == 13 || aop == 15;
+    return u;
+}
+
+std::string key(const Layout& L, int nst, const bool* stageCube) {
+    std::string k;
+    auto put = [&](uint32_t v) { k.append((const char*)&v, 4); };
+    put(L.rhw | L.normal << 1 | L.diffuse << 2 | L.specular << 3 | L.ntex << 4 | (uint32_t)L.weights << 8 | L.diffuseBgra << 12 | L.specularBgra << 13);
+    for (int i = 0; i < L.ntex; ++i) put((uint32_t)L.texSize[i]);
+    const bool lit = S.rs[RS_LIGHTING] && !L.rhw;
+    put(lit | (S.rs[RS_SPECULARENABLE] ? 2 : 0) | (S.rs[RS_FOGENABLE] ? 4 : 0) | (S.rs[RS_ALPHATESTENABLE] ? 8 : 0) | (S.rs[RS_RANGEFOGENABLE] ? 16 : 0));
+    if (lit) {
+        put(S.rs[RS_COLORVERTEX] | S.rs[RS_LOCALVIEWER] << 1 | S.rs[RS_NORMALIZENORMALS] << 2 | S.rs[RS_DIFFUSEMATERIALSOURCE] << 4 |
+            S.rs[RS_SPECULARMATERIALSOURCE] << 6 | S.rs[RS_AMBIENTMATERIALSOURCE] << 8 | S.rs[RS_EMISSIVEMATERIALSOURCE] << 10);
+    }
+    if (S.rs[RS_FOGENABLE]) put(S.rs[RS_FOGTABLEMODE] | S.rs[RS_FOGVERTEXMODE] << 4);
+    if (S.rs[RS_ALPHATESTENABLE]) put(S.rs[RS_ALPHAFUNC]);
+    put((uint32_t)nst);
+    for (int i = 0; i < nst; ++i) {
+        const uint32_t* t = S.tss[i];
+        put(t[TSS_COLOROP] | t[TSS_ALPHAOP] << 8 | t[TSS_RESULTARG] << 16 | (stageCube[i] ? 1u << 24 : 0));
+        put(t[TSS_COLORARG1] | t[TSS_COLORARG2] << 8 | t[TSS_COLORARG0] << 16);
+        put(t[TSS_ALPHAARG1] | t[TSS_ALPHAARG2] << 8 | t[TSS_ALPHAARG0] << 16);
+        put(t[TSS_TEXCOORDINDEX]); put(t[TSS_TEXTURETRANSFORMFLAGS]);
+    }
+    return k;
+}
+
+#if defined(SLRR_GL_DESKTOP)
+const char* kGlslHead = "#version 330 core\n";
+#else
+const char* kGlslHead = "#version 300 es\nprecision highp float;\n";
+#endif
+
+const char* kGlslHeadVS() { return kGlslHead; }
+
+std::string genVS(const Layout& L, int nst) {
+    const bool lit = S.rs[RS_LIGHTING] && !L.rhw;
+    std::string s = kGlslHead;
+    s += "layout(location=0) in vec4 aPos;\n";
+    if (L.normal) s += "layout(location=1) in vec3 aNormal;\n";
+    if (L.diffuse) s += "layout(location=2) in vec4 aDiffuse;\n";
+    if (L.specular) s += "layout(location=3) in vec4 aSpecular;\n";
+    for (int i = 0; i < L.ntex; ++i) s += "layout(location=" + std::to_string(8 + i) + ") in vec4 aTex" + std::to_string(i) + ";\n";
+    s += "uniform mat4 uWV, uProj; uniform mat3 uNrm; uniform vec4 uVp, uFix;\n"
+         "uniform vec4 uMatD, uMatA, uMatS, uMatE; uniform float uMatP; uniform vec4 uAmb;\n"
+         "uniform vec4 uLD[8], uLS[8], uLA[8], uLP[8], uLDir[8], uLAtt[8], uLSpot[8], uLAtt2[8];\n"
+         "uniform mat4 uTexM[8]; uniform vec4 uFogP;\n"
+         "out vec4 vDiffuse; out vec4 vSpecular; out float vFog; out float vEyeZ;\n";
+    for (int i = 0; i < nst; ++i) s += "out vec4 vTc" + std::to_string(i) + ";\n";
+    s += "void main() {\n";
+    if (L.rhw) {
+        s += "  float w = aPos.w != 0.0 ? 1.0 / aPos.w : 1.0;\n"
+             "  float x = ((aPos.x + 0.5 - uVp.x) / uVp.z) * 2.0 - 1.0;\n"
+             "  float y = ((aPos.y + 0.5 - uVp.y) / uVp.w) * 2.0 - 1.0;\n"
+             "  gl_Position = vec4(x * w, y * w, (aPos.z * 2.0 - 1.0) * w, w);\n"
+             "  vec3 eye = vec3(0.0, 0.0, w); vec3 N = vec3(0.0, 0.0, 1.0);\n";
+    } else {
+        s += "  vec4 e4 = uWV * vec4(aPos.xyz, 1.0); vec3 eye = e4.xyz;\n"
+             "  vec4 c = uProj * e4;\n"
+             "  c.x += uFix.x * c.w; c.y = -c.y + uFix.y * c.w;\n"
+             "  gl_Position = vec4(c.x, c.y, 2.0 * c.z - c.w, c.w);\n";
+        if (L.normal) {
+            s += "  vec3 N = uNrm * aNormal;\n";
+            if (S.rs[RS_NORMALIZENORMALS]) s += "  N = normalize(N);\n";
+        } else s += "  vec3 N = vec3(0.0);\n";
+    }
+    s += "  vEyeZ = abs(eye.z);\n";
+    const std::string vd = L.diffuse ? (L.diffuseBgra ? "aDiffuse.zyxw" : "aDiffuse") : "vec4(1.0)";
+    const std::string vsp = L.specular ? (L.specularBgra ? "aSpecular.zyxw" : "aSpecular") : "vec4(0.0)";
+    if (!lit) {
+        s += "  vDiffuse = " + vd + ";\n  vSpecular = " + vsp + ";\n";
+    } else {
+        const bool cv = S.rs[RS_COLORVERTEX] != 0;
+        auto src = [&](uint32_t sel, const char* matv) -> std::string {
+            if (cv && sel == 1 && L.diffuse) return L.diffuseBgra ? "aDiffuse.zyxw" : "aDiffuse";
+            if (cv && sel == 2 && L.specular) return L.specularBgra ? "aSpecular.zyxw" : "aSpecular";
+            return matv;
+        };
+        s += "  vec4 Cd = " + src(S.rs[RS_DIFFUSEMATERIALSOURCE], "uMatD") + ";\n";
+        s += "  vec4 Cs = " + src(S.rs[RS_SPECULARMATERIALSOURCE], "uMatS") + ";\n";
+        s += "  vec4 Ca = " + src(S.rs[RS_AMBIENTMATERIALSOURCE], "uMatA") + ";\n";
+        s += "  vec4 Ce = " + src(S.rs[RS_EMISSIVEMATERIALSOURCE], "uMatE") + ";\n";
+        s += "  vec3 amb = vec3(0.0), dif = vec3(0.0), spe = vec3(0.0);\n";
+        s += S.rs[RS_LOCALVIEWER] ? "  vec3 V = normalize(-eye);\n" : "  vec3 V = vec3(0.0, 0.0, -1.0);\n";
+        // every light in one loop; its type is a uniform (0 = off), so the
+        // engine switching lights on and off does not make new programs
+        s += "  for (int i = 0; i < 8; ++i) {\n"
+             "    int t = int(uLAtt2[i].x); if (t == 0) continue;\n"
+             "    vec3 L; float att = 1.0;\n"
+             "    if (t == 3) L = -uLDir[i].xyz;\n"
+             "    else {\n"
+             "      vec3 Lv = uLP[i].xyz - eye; float d = length(Lv); L = Lv / max(d, 1e-20);\n"
+             "      if (d > uLAtt[i].w) continue;\n"
+             "      att = 1.0 / max(uLAtt[i].x + uLAtt[i].y * d + uLAtt[i].z * d * d, 1e-20);\n"
+             "      if (t == 2) {\n"
+             "        float rho = dot(-L, uLDir[i].xyz);\n"
+             "        att *= rho > uLSpot[i].x ? 1.0 : (rho <= uLSpot[i].y ? 0.0 : pow(max((rho - uLSpot[i].y) / max(uLSpot[i].x - uLSpot[i].y, 1e-20), 0.0), uLSpot[i].z));\n"
+             "      }\n"
+             "    }\n"
+             "    float nl = max(dot(N, L), 0.0);\n"
+             "    amb += att * uLA[i].rgb;\n"
+             "    dif += att * nl * uLD[i].rgb;\n";
+        if (S.rs[RS_SPECULARENABLE])
+            s += "    if (nl > 0.0) { vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.0); spe += att * (uMatP > 0.0 ? pow(nh, uMatP) : 1.0) * uLS[i].rgb; }\n";
+        s += "  }\n";
+        s += "  vDiffuse = vec4(clamp(Ce.rgb + Ca.rgb * (uAmb.rgb + amb) + Cd.rgb * dif, 0.0, 1.0), clamp(Cd.a, 0.0, 1.0));\n"
+             "  vSpecular = vec4(clamp(Cs.rgb * spe, 0.0, 1.0), " + std::string(L.specular ? "aSpecular.w" : "0.0") + ");\n";
+    }
+    // fog factor (vertex fog, or the specular alpha when no fog mode is set)
+    s += "  vFog = 1.0;\n";
+    if (S.rs[RS_FOGENABLE] && S.rs[RS_FOGTABLEMODE] == 0) {
+        const uint32_t fm = S.rs[RS_FOGVERTEXMODE];
+        const std::string d = S.rs[RS_RANGEFOGENABLE] && !L.rhw ? "length(eye)" : "abs(eye.z)";
+        if (fm == 3) s += "  vFog = clamp((uFogP.y - " + d + ") / max(uFogP.y - uFogP.x, 1e-20), 0.0, 1.0);\n";
+        else if (fm == 1) s += "  vFog = clamp(exp(-" + d + " * uFogP.z), 0.0, 1.0);\n";
+        else if (fm == 2) s += "  { float t = " + d + " * uFogP.z; vFog = clamp(exp(-t * t), 0.0, 1.0); }\n";
+        else s += std::string("  vFog = ") + (L.specular ? "aSpecular.w" : "1.0") + ";\n";
+    }
+    // texture coordinates
+    for (int i = 0; i < nst; ++i) {
+        const uint32_t tci = S.tss[i][TSS_TEXCOORDINDEX], idx = tci & 0xffff, gen = tci >> 16;
+        const uint32_t ttf = S.tss[i][TSS_TEXTURETRANSFORMFLAGS], cnt = ttf & 0xff;
+        const std::string I = std::to_string(i);
+        std::string in;   // the input, padded the way the runtime pads it for a transform
+        int n = 0;
+        if (gen == 0) {
+            if ((int)idx < L.ntex) { n = L.texSize[idx]; in = "aTex" + std::to_string(idx); }
+            else { n = 2; in = "vec4(0.0)"; }
+        } else if (gen == 1) { n = 3; in = "vec4(N, 0.0)"; }
+        else if (gen == 2) { n = 3; in = "vec4(eye, 0.0)"; }
+        else if (gen == 3) { n = 3; in = "vec4(reflect(normalize(eye), N), 0.0)"; }
+        else { n = 2; in = "vec4(0.0)"; }
+        std::string v;
+        if (n == 1) v = "vec4(" + in + ".x, 1.0, 0.0, 0.0)";
+        else if (n == 2) v = "vec4(" + in + ".xy, 1.0, 0.0)";
+        else if (n == 3) v = "vec4(" + in + ".xyz, 1.0)";
+        else v = in;
+        if (cnt) s += "  vTc" + I + " = uTexM[" + I + "] * " + v + ";\n";
+        else s += "  vTc" + I + " = " + v + ";\n";
+    }
+    s += "}\n";
+    return s;
+}
+
+std::string argExpr(uint32_t a, bool alpha, int stage, const char* texv) {
+    std::string v;
+    switch (a & 0xf) {
+    case 0: v = "vDiffuse"; break;
+    case 1: v = stage == 0 ? "vDiffuse" : "cur"; break;
+    case 2: v = texv; break;
+    case 3: v = "uTF"; break;
+    case 4: v = "vSpecular"; break;
+    case 5: v = "tmp"; break;
+    case 6: v = "uConst[" + std::to_string(stage) + "]"; break;
+    default: v = "vec4(1.0)"; break;
+    }
+    if (a & 0x20) v = "vec4(" + v + ".a)";            // ALPHAREPLICATE
+    if (a & 0x10) v = "(vec4(1.0) - " + v + ")";      // COMPLEMENT
+    return alpha ? "(" + v + ").a" : "(" + v + ").rgb";
+}
+
+std::string opExpr(uint32_t op, const std::string& a1, const std::string& a2, const std::string& a0, bool alpha, int stage, const char* texv) {
+    auto al = [&](const std::string& v) { return "(" + v + ").a"; };
+    switch (op) {
+    case 2: return a1;
+    case 3: return a2;
+    case 4: return a1 + " * " + a2;
+    case 5: return "2.0 * " + a1 + " * " + a2;
+    case 6: return "4.0 * " + a1 + " * " + a2;
+    case 7: return a1 + " + " + a2;
+    case 8: return a1 + " + " + a2 + " - 0.5";
+    case 9: return "2.0 * (" + a1 + " + " + a2 + " - 0.5)";
+    case 10: return a1 + " - " + a2;
+    case 11: return a1 + " + " + a2 + " - " + a1 + " * " + a2;
+    case 12: return "mix(" + a2 + ", " + a1 + ", " + al("vDiffuse") + ")";
+    case 13: return "mix(" + a2 + ", " + a1 + ", " + al(texv) + ")";
+    case 14: return "mix(" + a2 + ", " + a1 + ", uTF.a)";
+    case 15: return a1 + " + " + a2 + " * (1.0 - " + al(texv) + ")";
+    case 16: return "mix(" + a2 + ", " + a1 + ", " + al(stage == 0 ? "vDiffuse" : "cur") + ")";
+    case 24: return "vec3(clamp(4.0 * dot(" + a1 + " - 0.5, " + a2 + " - 0.5), 0.0, 1.0))";
+    case 25: return a0 + " + " + a1 + " * " + a2;
+    case 26: return "mix(" + a2 + ", " + a1 + ", " + a0 + ")";
+    default: return a1;
+    }
+}
+
+std::string genFS(const Layout& L, int nst, const bool* stageCube) {
+    std::string s = kGlslHead;
+    s += "in vec4 vDiffuse; in vec4 vSpecular; in float vFog; in float vEyeZ;\n";
+    for (int i = 0; i < nst; ++i) s += "in vec4 vTc" + std::to_string(i) + ";\n";
+    s += "uniform vec4 uTF, uFogC, uFogP; uniform float uARef; uniform vec4 uConst[8];\n";
+    for (int i = 0; i < nst; ++i) s += std::string("uniform ") + (stageCube[i] ? "samplerCube" : "sampler2D") + " uS" + std::to_string(i) + ";\n";
+    s += "out vec4 oColor;\nvoid main() {\n  vec4 cur = vDiffuse; vec4 tmp = vec4(0.0);\n";
+    for (int i = 0; i < nst; ++i) {
+        const uint32_t* t = S.tss[i];
+        const std::string I = std::to_string(i);
+        const std::string tv = "t" + I;
+        const uint32_t ttf = t[TSS_TEXTURETRANSFORMFLAGS], cnt = ttf & 0xff;
+        const bool proj = (ttf & 0x100) != 0;
+        std::string tc = "vTc" + I;
+        if (stageCube[i]) s += "  vec4 " + tv + " = texture(uS" + I + ", " + tc + ".xyz);\n";
+        else if (proj) {
+            const char* last = cnt == 3 ? "z" : cnt == 4 ? "w" : "y";
+            s += "  vec4 " + tv + " = texture(uS" + I + ", " + tc + ".xy / " + tc + "." + last + ");\n";
+        } else s += "  vec4 " + tv + " = texture(uS" + I + ", " + tc + ".xy);\n";
+        const uint32_t cop = t[TSS_COLOROP];
+        uint32_t aop = t[TSS_ALPHAOP];
+        const std::string dst = (t[TSS_RESULTARG] & 0xf) == 5 ? "tmp" : "cur";
+        const std::string c1 = argExpr(t[TSS_COLORARG1], false, i, tv.c_str()), c2 = argExpr(t[TSS_COLORARG2], false, i, tv.c_str()), c0 = argExpr(t[TSS_COLORARG0], false, i, tv.c_str());
+        const std::string a1 = argExpr(t[TSS_ALPHAARG1], true, i, tv.c_str()), a2 = argExpr(t[TSS_ALPHAARG2], true, i, tv.c_str()), a0 = argExpr(t[TSS_ALPHAARG0], true, i, tv.c_str());
+        std::string rgb, al;
+        if (cop == 18) rgb = c1 + " + " + argExpr(t[TSS_COLORARG1] | 0x20, false, i, tv.c_str()) + " * " + c2;          // MODULATEALPHA_ADDCOLOR
+        else if (cop == 19) rgb = c1 + " * " + c2;                                                                      // MODULATECOLOR_ADDALPHA
+        else if (cop == 20) rgb = "(1.0 - " + argExpr(t[TSS_COLORARG1], true, i, tv.c_str()) + ") * " + c2 + " + " + c1;  // MODULATEINVALPHA_ADDCOLOR
+        else if (cop == 21) rgb = "(vec3(1.0) - " + c1 + ") * " + c2;                                                   // MODULATEINVCOLOR_ADDALPHA
+        else rgb = opExpr(cop, c1, c2, c0, false, i, tv.c_str());
+        if (cop == 19 || cop == 21) rgb += " + vec3(" + argExpr(t[TSS_COLORARG1], true, i, tv.c_str()) + ")";
+        if (cop == 22 || cop == 23 || cop == 17) warnOnce("texture op " + std::to_string(cop) + " (bump/premodulate) treated as select arg1");
+        if (aop == TOP_DISABLE) al = "(" + std::string(i == 0 ? "vDiffuse" : "cur") + ").a";
+        else if (aop == 24) al = "";   // DOTPRODUCT3 replicates into alpha
+        else al = opExpr(aop >= 18 && aop <= 21 ? 2 : aop, a1, a2, a0, true, i, tv.c_str());
+        if (cop == 24) s += "  " + dst + " = vec4(" + rgb + ", (" + rgb + ").r);\n";
+        else s += "  " + dst + " = clamp(vec4(" + rgb + ", " + (al.empty() ? "1.0" : al) + "), 0.0, 1.0);\n";
+        if (cop == 24 && aop != TOP_DISABLE && aop != 24) s += "  " + dst + ".a = clamp(" + al + ", 0.0, 1.0);\n";
+    }
+    if (S.rs[RS_SPECULARENABLE]) s += "  cur.rgb = clamp(cur.rgb + vSpecular.rgb, 0.0, 1.0);\n";
+    if (S.rs[RS_FOGENABLE]) {
+        const uint32_t tm = S.rs[RS_FOGTABLEMODE];
+        if (tm == 3) s += "  float f = clamp((uFogP.y - vEyeZ) / max(uFogP.y - uFogP.x, 1e-20), 0.0, 1.0);\n";
+        else if (tm == 1) s += "  float f = clamp(exp(-vEyeZ * uFogP.z), 0.0, 1.0);\n";
+        else if (tm == 2) s += "  float f = clamp(exp(-(vEyeZ * uFogP.z) * (vEyeZ * uFogP.z)), 0.0, 1.0);\n";
+        else s += "  float f = vFog;\n";
+        s += "  cur.rgb = mix(uFogC.rgb, cur.rgb, f);\n";
+    }
+    if (S.rs[RS_ALPHATESTENABLE]) {
+        static const char* cmp[] = {"", "false", "<", "==", "<=", ">", "!=", ">=", "true"};
+        const uint32_t f = S.rs[RS_ALPHAFUNC];
+        if (f == 1) s += "  discard;\n";
+        else if (f >= 2 && f <= 7) s += std::string("  if (!(floor(cur.a * 255.0 + 0.5) ") + cmp[f] + " uARef)) discard;\n";
+    }
+    s += "  oColor = cur;\n}\n";
+    (void)L;
+    return s;
+}
+
+GLuint compile(GLenum type, const std::string& src) {
+    GLuint sh = glCreateShader(type);
+    const char* p = src.c_str();
+    glShaderSource(sh, 1, &p, nullptr);
+    glCompileShader(sh);
+    GLint ok = 0; glGetShaderiv(sh, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        char log[4096]; glGetShaderInfoLog(sh, sizeof log, nullptr, log);
+        std::fprintf(stderr, "[d3d9gl] shader compile failed:\n%s\n%s\n", log, src.c_str());
+    }
+    return sh;
+}
+
+Prog& program(const Layout& L, int nst, const bool* stageCube) {
+    std::string k = key(L, nst, stageCube);
+    const std::vector<uint32_t>* vsh = nullptr;
+    if (S.vs) {
+        auto vi = gVShaders.find(S.vs);
+        if (vi != gVShaders.end()) {
+            vsh = &vi->second;
+            k += "VS"; k.append((const char*)&S.vs, 4);
+            for (const Attr& a : L.attrs) { k += (char)a.loc; k += (char)a.bgra; }
+        }
+    }
+    auto it = gProgs.find(k);
+    if (it != gProgs.end()) return it->second;
+    Prog& p = gProgs[k];
+    if (std::getenv("D3D9GL_KEYS")) { std::fprintf(stderr, "[d3d9gl] program %zu key", gProgs.size()); for (size_t i = 0; i < k.size(); i += 4) { uint32_t v; std::memcpy(&v, k.data() + i, 4); std::fprintf(stderr, " %x", v); } std::fprintf(stderr, "\n"); }
+    const GLuint vs = compile(GL_VERTEX_SHADER, vsh ? genVSShader(*vsh, L, nst) : genVS(L, nst)), fs = compile(GL_FRAGMENT_SHADER, genFS(L, nst, stageCube));
+    p.shader = vsh != nullptr;
+    p.id = glCreateProgram();
+    glAttachShader(p.id, vs); glAttachShader(p.id, fs);
+    glLinkProgram(p.id);
+    GLint ok = 0; glGetProgramiv(p.id, GL_LINK_STATUS, &ok);
+    if (!ok) { char log[4096]; glGetProgramInfoLog(p.id, sizeof log, nullptr, log); std::fprintf(stderr, "[d3d9gl] link failed: %s\n", log); }
+    glDeleteShader(vs); glDeleteShader(fs);
+    auto U = [&](const char* n) { return glGetUniformLocation(p.id, n); };
+    p.uWV = U("uWV"); p.uProj = U("uProj"); p.uNrm = U("uNrm"); p.uVp = U("uVp"); p.uFix = U("uFix");
+    p.uMatD = U("uMatD"); p.uMatA = U("uMatA"); p.uMatS = U("uMatS"); p.uMatE = U("uMatE"); p.uMatP = U("uMatP"); p.uAmb = U("uAmb");
+    p.uLD = U("uLD"); p.uLS = U("uLS"); p.uLA = U("uLA"); p.uLP = U("uLP"); p.uLDir = U("uLDir"); p.uLAtt = U("uLAtt"); p.uLSpot = U("uLSpot"); p.uLType = U("uLAtt2");
+    p.uTexM = U("uTexM"); p.uTF = U("uTF"); p.uFogC = U("uFogC"); p.uFogP = U("uFogP"); p.uARef = U("uARef"); p.uConst = U("uConst"); p.uC = U("uC");
+    glUseProgram(p.id);
+    for (int i = 0; i < 8; ++i) { const std::string n = "uS" + std::to_string(i); p.uSamp[i] = U(n.c_str()); if (p.uSamp[i] >= 0) glUniform1i(p.uSamp[i], i); }
+    gStats.programs++;
+    return p;
+}
+
+// ---------------------------------------------------------------- GL state from D3D state
+GLenum blendOf(uint32_t b) {
+    switch (b) {
+    case 1: return GL_ZERO; case 2: return GL_ONE; case 3: return GL_SRC_COLOR; case 4: return GL_ONE_MINUS_SRC_COLOR;
+    case 5: return GL_SRC_ALPHA; case 6: return GL_ONE_MINUS_SRC_ALPHA; case 7: return GL_DST_ALPHA; case 8: return GL_ONE_MINUS_DST_ALPHA;
+    case 9: return GL_DST_COLOR; case 10: return GL_ONE_MINUS_DST_COLOR; case 11: return GL_SRC_ALPHA_SATURATE;
+    case 14: return GL_CONSTANT_COLOR; case 15: return GL_ONE_MINUS_CONSTANT_COLOR;
+    default: return GL_ONE;
+    }
+}
+GLenum cmpOf(uint32_t c) {
+    switch (c) { case 1: return GL_NEVER; case 2: return GL_LESS; case 3: return GL_EQUAL; case 4: return GL_LEQUAL; case 5: return GL_GREATER; case 6: return GL_NOTEQUAL; case 7: return GL_GEQUAL; default: return GL_ALWAYS; }
+}
+GLenum stencilOpOf(uint32_t o) {
+    switch (o) { case 2: return GL_ZERO; case 3: return GL_REPLACE; case 4: return GL_INCR; case 5: return GL_DECR; case 6: return GL_INVERT; case 7: return GL_INCR_WRAP; case 8: return GL_DECR_WRAP; default: return GL_KEEP; }
+}
+GLenum blendOpOf(uint32_t o) {
+    switch (o) { case 2: return GL_FUNC_SUBTRACT; case 3: return GL_FUNC_REVERSE_SUBTRACT; case 4: return GL_MIN; case 5: return GL_MAX; default: return GL_FUNC_ADD; }
+}
+
+void applyRaster(bool rhw) {
+    const uint32_t* rs = S.rs;
+    // blending
+    if (rs[RS_ALPHABLENDENABLE]) {
+        glEnable(GL_BLEND);
+        uint32_t sb = rs[RS_SRCBLEND], db = rs[RS_DESTBLEND];
+        if (sb == 12) { sb = 5; db = 6; } else if (sb == 13) { sb = 6; db = 5; }
+        uint32_t sba = rs[RS_SRCBLENDALPHA], dba = rs[RS_DESTBLENDALPHA], opa = rs[RS_BLENDOPALPHA];
+        if (!rs[RS_SEPARATEALPHABLENDENABLE]) { sba = sb; dba = db; opa = rs[RS_BLENDOP]; }
+        glBlendFuncSeparate(blendOf(sb), blendOf(db), blendOf(sba), blendOf(dba));
+        glBlendEquationSeparate(blendOpOf(rs[RS_BLENDOP]), blendOpOf(opa));
+        float bf[4]; argb(rs[RS_BLENDFACTOR], bf); glBlendColor(bf[0], bf[1], bf[2], bf[3]);
+    } else glDisable(GL_BLEND);
+    // depth
+    if (rs[RS_ZENABLE]) { glEnable(GL_DEPTH_TEST); glDepthFunc(cmpOf(rs[RS_ZFUNC])); }
+    else glDisable(GL_DEPTH_TEST);
+    glDepthMask(rs[RS_ZWRITEENABLE] && rs[RS_ZENABLE] ? GL_TRUE : GL_FALSE);
+    const float bias = f32(rs[RS_DEPTHBIAS]), slope = f32(rs[RS_SLOPESCALEDEPTHBIAS]);
+    if (bias != 0 || slope != 0) { glEnable(GL_POLYGON_OFFSET_FILL); glPolygonOffset(slope, bias * 16777215.f); }
+    else glDisable(GL_POLYGON_OFFSET_FILL);
+    // culling (see the top of the file)
+    if (rs[RS_CULLMODE] == 1) glDisable(GL_CULL_FACE);
+    else { glEnable(GL_CULL_FACE); glFrontFace(GL_CCW); glCullFace(rs[RS_CULLMODE] == 3 ? GL_BACK : GL_FRONT); }
+    // stencil
+    if (rs[RS_STENCILENABLE]) {
+        glEnable(GL_STENCIL_TEST);
+        glStencilFuncSeparate(GL_FRONT_AND_BACK, cmpOf(rs[RS_STENCILFUNC]), (GLint)rs[RS_STENCILREF], rs[RS_STENCILMASK]);
+        glStencilOpSeparate(GL_FRONT_AND_BACK, stencilOpOf(rs[RS_STENCILFAIL]), stencilOpOf(rs[RS_STENCILZFAIL]), stencilOpOf(rs[RS_STENCILPASS]));
+        if (rs[RS_TWOSIDEDSTENCILMODE]) {
+            // D3D's "CCW" faces are GL's back faces (see the top)
+            glStencilFuncSeparate(GL_BACK, cmpOf(rs[RS_CCW_STENCILFUNC]), (GLint)rs[RS_STENCILREF], rs[RS_STENCILMASK]);
+            glStencilOpSeparate(GL_BACK, stencilOpOf(rs[RS_CCW_STENCILFAIL]), stencilOpOf(rs[RS_CCW_STENCILZFAIL]), stencilOpOf(rs[RS_CCW_STENCILPASS]));
+        }
+        glStencilMask(rs[RS_STENCILWRITEMASK]);
+    } else { glDisable(GL_STENCIL_TEST); }
+    const uint32_t cw = rs[RS_COLORWRITEENABLE];
+    glColorMask(cw & 1, (cw >> 1) & 1, (cw >> 2) & 1, GL_FALSE);
+    // viewport, depth range, scissor
+    glViewport((GLint)S.vp.x, (GLint)S.vp.y, (GLsizei)S.vp.w, (GLsizei)S.vp.h);
+    if (rhw) glDepthRangef(0, 1); else glDepthRangef(S.vp.minz, S.vp.maxz);
+    if (rs[RS_SCISSORTESTENABLE]) {
+        glEnable(GL_SCISSOR_TEST);
+        glScissor((GLint)S.scissor[0], (GLint)S.scissor[1], (GLsizei)(S.scissor[2] - S.scissor[0]), (GLsizei)(S.scissor[3] - S.scissor[1]));
+    } else glDisable(GL_SCISSOR_TEST);
+}
+
+void setUniforms(const Prog& p, const Layout& L) {
+    if (p.uC >= 0) glUniform4fv(p.uC, 256, &S.vsConst[0][0]);
+    const Mat wv = mul(S.world, S.view);
+    glUniformMatrix4fv(p.uWV, 1, GL_FALSE, wv.m);
+    glUniformMatrix4fv(p.uProj, 1, GL_FALSE, S.proj.m);
+    float n3[9]; inv3(wv, n3);
+    glUniformMatrix3fv(p.uNrm, 1, GL_TRUE, n3);   // GLSL matrix = (WV3)^-1: n_eye = (WV3)^-1 * n ... as columns, see top
+    glUniform4f(p.uVp, (float)S.vp.x, (float)S.vp.y, (float)S.vp.w, (float)S.vp.h);
+    glUniform4f(p.uFix, 1.f / (float)S.vp.w, 1.f / (float)S.vp.h, 0, 0);
+    if (p.uMatD >= 0) {
+        glUniform4fv(p.uMatD, 1, S.mat.diffuse); glUniform4fv(p.uMatA, 1, S.mat.ambient);
+        glUniform4fv(p.uMatS, 1, S.mat.specular); glUniform4fv(p.uMatE, 1, S.mat.emissive); glUniform1f(p.uMatP, S.mat.power);
+        float a[4]; argb(S.rs[RS_AMBIENT], a); glUniform4fv(p.uAmb, 1, a);
+        float ld[32], ls[32], la[32], lp[32], ldir[32], latt[32], lspot[32], lt[32] = {0};
+        for (int i = 0; i < 8; ++i) {
+            const Light& l = S.lights[i];
+            std::memcpy(ld + 4 * i, l.diffuse, 16); std::memcpy(ls + 4 * i, l.specular, 16); std::memcpy(la + 4 * i, l.ambient, 16);
+            float e[3]; xformPoint(S.view, l.pos, e); lp[4 * i] = e[0]; lp[4 * i + 1] = e[1]; lp[4 * i + 2] = e[2]; lp[4 * i + 3] = 1;
+            xformDir(S.view, l.dir, e);
+            const float len = std::sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+            for (int k = 0; k < 3; ++k) ldir[4 * i + k] = len > 0 ? e[k] / len : 0;
+            ldir[4 * i + 3] = 0;
+            latt[4 * i] = l.att0; latt[4 * i + 1] = l.att1; latt[4 * i + 2] = l.att2; latt[4 * i + 3] = l.range;
+            lt[4 * i] = l.on ? (float)l.type : 0.f;
+            lspot[4 * i] = std::cos(l.theta * 0.5f); lspot[4 * i + 1] = std::cos(l.phi * 0.5f); lspot[4 * i + 2] = l.falloff; lspot[4 * i + 3] = 0;
+        }
+        glUniform4fv(p.uLD, 8, ld); glUniform4fv(p.uLS, 8, ls); glUniform4fv(p.uLA, 8, la); glUniform4fv(p.uLP, 8, lp);
+        glUniform4fv(p.uLDir, 8, ldir); glUniform4fv(p.uLAtt, 8, latt); glUniform4fv(p.uLSpot, 8, lspot); glUniform4fv(p.uLType, 8, lt);
+    }
+    if (p.uTexM >= 0) { float t[128]; for (int i = 0; i < 8; ++i) std::memcpy(t + 16 * i, S.tex[i].m, 64); glUniformMatrix4fv(p.uTexM, 8, GL_FALSE, t); }
+    float c[4];
+    argb(S.rs[RS_TEXTUREFACTOR], c); glUniform4fv(p.uTF, 1, c);
+    argb(S.rs[RS_FOGCOLOR], c); glUniform4fv(p.uFogC, 1, c);
+    glUniform4f(p.uFogP, f32(S.rs[RS_FOGSTART]), f32(S.rs[RS_FOGEND]), f32(S.rs[RS_FOGDENSITY]), 0);
+    glUniform1f(p.uARef, (float)(S.rs[RS_ALPHAREF] & 0xff));
+    if (p.uConst >= 0) { float k[32]; for (int i = 0; i < 8; ++i) argb(S.tss[i][TSS_CONSTANT], k + 4 * i); glUniform4fv(p.uConst, 8, k); }
+    (void)L;
+}
+
+// One stream's attributes from the buffer bound to GL_ARRAY_BUFFER.
+void attribsOf(const Layout& L, int stream, uint32_t stride, uintptr_t base) {
+    for (const Attr& a : L.attrs) {
+        if (a.stream != stream) continue;
+        glEnableVertexAttribArray(a.loc);
+        glVertexAttribPointer(a.loc, a.comps, a.type, a.norm ? GL_TRUE : GL_FALSE, (GLsizei)stride, (const void*)(base + (uintptr_t)a.offset));
+    }
+}
+void attribsOff() { for (int i = 0; i < 16; ++i) glDisableVertexAttribArray(i); }
+void attribs(const Layout& L, uint32_t stride, uintptr_t base) { attribsOff(); attribsOf(L, 0, stride, base); }
+// every stream the layout reads, from the engine's vertex buffers
+bool streamAttribs(const Layout& L, int32_t baseVertex) {
+    attribsOff();
+    bool used[16] = {false};
+    for (const Attr& a : L.attrs) if (a.stream < 16) used[a.stream] = true;
+    for (int s2 = 0; s2 < 16; ++s2) {
+        if (!used[s2]) continue;
+        const State::Stream& st = S.st[s2];
+        if (!st.vb || !bufferFor(st.vb, GL_ARRAY_BUFFER)) return false;
+        const uint32_t stride = st.stride ? st.stride : (uint32_t)L.size;
+        const int64_t off = (int64_t)st.offset + (int64_t)baseVertex * stride;
+        if (off < 0) { warnOnce("negative base vertex"); return false; }
+        attribsOf(L, s2, stride, (uintptr_t)off);
+    }
+    return true;
+}
+
+GLenum primMode(uint32_t t) {
+    switch (t) { case 1: return GL_POINTS; case 2: return GL_LINES; case 3: return GL_LINE_STRIP; case 5: return GL_TRIANGLE_STRIP; case 6: return GL_TRIANGLE_FAN; default: return GL_TRIANGLES; }
+}
+uint32_t vertsFor(uint32_t t, uint32_t prims) {
+    switch (t) { case 1: return prims; case 2: return prims * 2; case 3: return prims + 1; case 4: return prims * 3; default: return prims + 2; }
+}
+
+int gTraceLeft = -1;
+void traceDraw(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint32_t data, uint32_t stride, uint32_t firstVertex) {
+    if (gTraceLeft < 0) { const char* e = std::getenv("D3D9GL_TRACE"); gTraceLeft = e ? std::atoi(e) : 0; }
+    if (gTraceLeft <= 0) return;
+    if (const char* o = std::getenv("D3D9GL_TRACE_ONLY")) if (std::strcmp(o, what)) return;
+    static int skip = std::getenv("D3D9GL_TRACE_SKIP") ? std::atoi(std::getenv("D3D9GL_TRACE_SKIP")) : 0;
+    if (skip > 0) { --skip; return; }
+    gTraceLeft--;
+    const Layout L = layoutOf(S.fvf);
+    std::fprintf(stderr, "[draw] %s type %u prims %u fvf %x stride %u | z %u zw %u cull %u blend %u (%u,%u) atest %u light %u fog %u | vp %u %u %u %u | tex0 %x op %u/%u args %x %x | stages %d\n",
+                 what, type, prims, S.fvf, stride, S.rs[RS_ZENABLE], S.rs[RS_ZWRITEENABLE], S.rs[RS_CULLMODE], S.rs[RS_ALPHABLENDENABLE], S.rs[RS_SRCBLEND], S.rs[RS_DESTBLEND],
+                 S.rs[RS_ALPHATESTENABLE], S.rs[RS_LIGHTING], S.rs[RS_FOGENABLE], S.vp.x, S.vp.y, S.vp.w, S.vp.h, S.textures[0], S.tss[0][TSS_COLOROP], S.tss[0][TSS_ALPHAOP],
+                 S.tss[0][TSS_COLORARG1], S.tss[0][TSS_COLORARG2], activeStages());
+    for (int i = 0; i < activeStages(); ++i)
+        std::fprintf(stderr, "    stage %d tex %08x cop %u (%x %x %x) aop %u (%x %x %x) res %u tci %x ttf %x\n", i, S.textures[i], S.tss[i][TSS_COLOROP], S.tss[i][TSS_COLORARG1], S.tss[i][TSS_COLORARG2], S.tss[i][TSS_COLORARG0],
+                     S.tss[i][TSS_ALPHAOP], S.tss[i][TSS_ALPHAARG1], S.tss[i][TSS_ALPHAARG2], S.tss[i][TSS_ALPHAARG0], S.tss[i][TSS_RESULTARG], S.tss[i][TSS_TEXCOORDINDEX], S.tss[i][TSS_TEXTURETRANSFORMFLAGS]);
+    std::fprintf(stderr, "    mat d %.2f %.2f %.2f %.2f a %.2f %.2f %.2f e %.2f %.2f %.2f | amb %08x tf %08x aref %u afunc %u colvtx %u src %u %u %u %u | lights", S.mat.diffuse[0], S.mat.diffuse[1], S.mat.diffuse[2], S.mat.diffuse[3],
+                 S.mat.ambient[0], S.mat.ambient[1], S.mat.ambient[2], S.mat.emissive[0], S.mat.emissive[1], S.mat.emissive[2], S.rs[RS_AMBIENT], S.rs[RS_TEXTUREFACTOR], S.rs[RS_ALPHAREF], S.rs[RS_ALPHAFUNC],
+                 S.rs[RS_COLORVERTEX], S.rs[RS_DIFFUSEMATERIALSOURCE], S.rs[RS_SPECULARMATERIALSOURCE], S.rs[RS_AMBIENTMATERIALSOURCE], S.rs[RS_EMISSIVEMATERIALSOURCE]);
+    for (int i = 0; i < 8; ++i) if (S.lights[i].on) std::fprintf(stderr, " [%d t%u d %.2f %.2f %.2f a %.2f]", i, S.lights[i].type, S.lights[i].diffuse[0], S.lights[i].diffuse[1], S.lights[i].diffuse[2], S.lights[i].ambient[0]);
+    std::fprintf(stderr, "\n");
+    if (data) for (uint32_t v = 0; v < 3; ++v) {
+        const uint32_t b = data + (firstVertex + v) * stride;
+        std::fprintf(stderr, "    v%u pos %g %g %g %g", v, f32(m.r32(b)), f32(m.r32(b + 4)), f32(m.r32(b + 8)), L.rhw ? f32(m.r32(b + 12)) : 1.f);
+        if (L.diffuse) std::fprintf(stderr, " col %08x", m.r32(b + (uint32_t)L.offDiffuse));
+        if (L.ntex) std::fprintf(stderr, " uv %g %g", f32(m.r32(b + (uint32_t)L.offTex[0])), f32(m.r32(b + (uint32_t)L.offTex[0] + 4)));
+        std::fprintf(stderr, "\n");
+    }
+    if (!L.rhw) {
+        auto pm = [&](const char* n, const Mat& M) { std::fprintf(stderr, "    %s", n); for (int i = 0; i < 16; ++i) std::fprintf(stderr, " %.3g", M.m[i]); std::fprintf(stderr, "\n"); };
+        pm("world", S.world); pm("view", S.view); pm("proj", S.proj);
+    }
+}
+
+// everything a draw needs except the vertex source
+bool prepare(Layout& L, Prog*& P) {
+    if (S.vs && !gVShaders.count(S.vs)) { warnOnce("draw with an unknown vertex shader"); return false; }
+    if (S.ps) warnOnce("pixel shader set (ignored; fixed-function used)");
+    bindTarget();
+    L = currentLayout();
+    if (S.vs) { char b[96]; std::snprintf(b, sizeof b, "vertex shader %08x with fvf %x decl %08x", S.vs, S.fvf, S.decl); warnOnce(b); }
+    if (L.attrs.empty()) { warnOnce("draw with no vertex format"); return false; }
+    const int nst = activeStages();
+    bool cube[8] = {false};
+    GLuint ids[8] = {0};
+    int levels[8] = {0};
+    for (int i = 0; i < nst; ++i) {
+        if (!usesTexture(i) || !S.textures[i]) continue;
+        ids[i] = textureFor(S.textures[i], cube[i]);
+        if (ids[i]) levels[i] = gTex[S.textures[i]].levels;
+    }
+    P = &program(L, nst, cube);
+    glUseProgram(P->id);
+    for (int i = 0; i < nst; ++i) {
+        glActiveTexture(GL_TEXTURE0 + i);
+        if (cube[i]) { glBindTexture(GL_TEXTURE_2D, 0); glBindTexture(GL_TEXTURE_CUBE_MAP, ids[i] ? ids[i] : gWhiteCube); }
+        else { glBindTexture(GL_TEXTURE_CUBE_MAP, 0); glBindTexture(GL_TEXTURE_2D, ids[i] ? ids[i] : gWhite); }
+        glBindSampler(i, gSamplers[i]);
+        applySampler(i, ids[i] ? levels[i] : 1);
+    }
+    applyRaster(L.rhw);
+    setUniforms(*P, L);
+    glBindVertexArray(gVao);
+    return true;
+}
+
+void drawIndexed(const uint32_t* a) {
+    const uint32_t type = a[0]; const int32_t base = (int32_t)a[1]; const uint32_t start = a[4], prims = a[5];
+    if (!prims || !S.vb || !S.ib) return;
+    if (gTraceLeft) { x86::ComInfo* vb = x86::comInfo(S.vb); x86::ComInfo* ib = x86::comInfo(S.ib);
+        uint32_t first = 0; if (ib && ib->data) first = ib->format == FMT_INDEX32 ? x86::currentMachine()->r32(ib->data + 4 * start) : x86::currentMachine()->r16(ib->data + 2 * start);
+        traceDraw(*x86::currentMachine(), "DIP", type, prims, vb ? vb->data + S.vbOffset : 0, S.vbStride, (uint32_t)(base + (int32_t)first)); }
+    Layout L; Prog* P;
+    if (!prepare(L, P)) return;
+    if (!streamAttribs(L, base)) return;
+    x86::ComInfo* ib = x86::comInfo(S.ib);
+    if (!ib || !bufferFor(S.ib, GL_ELEMENT_ARRAY_BUFFER)) return;
+    const bool i32 = ib->format == FMT_INDEX32;
+    glDrawElements(primMode(type), (GLsizei)vertsFor(type, prims), i32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT, (const void*)(uintptr_t)(start * (i32 ? 4 : 2)));
+    gStats.draws++; gStats.prims += prims;
+    if (gActiveQuery) gActiveQuery->pixels += prims * 32;
+}
+
+void drawPlain(const uint32_t* a) {
+    const uint32_t type = a[0], startV = a[1], prims = a[2];
+    if (!prims || !S.vb) return;
+    Layout L; Prog* P;
+    if (!prepare(L, P)) return;
+    if (!streamAttribs(L, 0)) return;
+    glDrawArrays(primMode(type), (GLint)startV, (GLsizei)vertsFor(type, prims));
+    gStats.draws++; gStats.prims += prims;
+}
+
+void drawUP(x86::M& m, const uint32_t* a, bool indexed) {
+    // DrawPrimitiveUP(type, prims, data, stride)
+    // DrawIndexedPrimitiveUP(type, minIndex, numVertices, prims, indices, indexFormat, data, stride)
+    const uint32_t type = a[0];
+    const uint32_t prims = indexed ? a[3] : a[1];
+    const uint32_t data = indexed ? a[6] : a[2], stride = indexed ? a[7] : a[3];
+    if (!prims || !data) return;
+    if (gTraceLeft) traceDraw(m, indexed ? "DIPUP" : "DPUP", type, prims, data, stride, 0);
+    Layout L; Prog* P;
+    if (!prepare(L, P)) return;
+    const uint32_t nidx = vertsFor(type, prims);
+    const uint32_t nverts = indexed ? a[1] + a[2] : nidx;
+    glBindBuffer(GL_ARRAY_BUFFER, gUpBuf);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)nverts * stride, m.p(data), GL_STREAM_DRAW);
+    attribs(L, stride, 0);
+    if (indexed) {
+        const bool i32 = a[5] == FMT_INDEX32;
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gUpIdx);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)nidx * (i32 ? 4 : 2), m.p(a[4]), GL_STREAM_DRAW);
+        glDrawElements(primMode(type), (GLsizei)nidx, i32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT, nullptr);
+    } else glDrawArrays(primMode(type), 0, (GLsizei)nidx);
+    gStats.draws++; gStats.prims += prims;
+}
+
+void clear(x86::M& m, const uint32_t* a) {
+    const uint32_t count = a[0], rects = a[1], flags = a[2], color = a[3], stencil = a[5];
+    const float z = f32(a[4]);
+    bindTarget();
+    if (!(flags & 2) || S.ds == kNoDepth) { /* nothing to clear there */ }
+    float c[4]; argb(color, c);
+    glClearColor(c[0], c[1], c[2], 1.f);
+    glClearDepthf(z); glClearStencil((GLint)stencil);
+    glColorMask(1, 1, 1, 0); glDepthMask(1); glStencilMask(0xff);
+    GLbitfield bits = 0;
+    if (flags & 1) bits |= GL_COLOR_BUFFER_BIT;
+    if (flags & 2) bits |= GL_DEPTH_BUFFER_BIT;
+    if (flags & 4) bits |= GL_STENCIL_BUFFER_BIT;
+    glEnable(GL_SCISSOR_TEST);
+    auto rect = [&](int x0, int y0, int x1, int y1) {
+        // within the viewport
+        x0 = std::max(x0, (int)S.vp.x); y0 = std::max(y0, (int)S.vp.y);
+        x1 = std::min(x1, (int)(S.vp.x + S.vp.w)); y1 = std::min(y1, (int)(S.vp.y + S.vp.h));
+        if (x1 <= x0 || y1 <= y0) return;
+        glScissor(x0, y0, x1 - x0, y1 - y0);
+        glClear(bits);
+    };
+    if (count && rects) for (uint32_t i = 0; i < count; ++i) rect((int)m.r32(rects + 16 * i), (int)m.r32(rects + 16 * i + 4), (int)m.r32(rects + 16 * i + 8), (int)m.r32(rects + 16 * i + 12));
+    else rect(0, 0, gTargetW, gTargetH);
+    glDisable(GL_SCISSOR_TEST);
+}
+
+} // namespace
+
+bool init(std::string* err) {
+    defaults();
+    glGenVertexArrays(1, &gVao);
+    glGenBuffers(1, &gUpBuf); glGenBuffers(1, &gUpIdx);
+    glGenSamplers(8, gSamplers);
+    const uint8_t white[4] = {255, 255, 255, 255};
+    glGenTextures(1, &gWhite); glBindTexture(GL_TEXTURE_2D, gWhite);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
+    glGenTextures(1, &gWhiteCube); glBindTexture(GL_TEXTURE_CUBE_MAP, gWhiteCube);
+    for (int f = 0; f < 6; ++f) glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
+    makeBackBuffer(800, 600);
+    if (glGetError() != GL_NO_ERROR) { if (err) *err = "GL error during init"; return false; }
+    gReady = true;
+    return true;
+}
+
+void observe(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a) {
+    if (!gReady) return;
+    const Me me = methodOf(method);
+    if (me == ME_OTHER) return;
+    {
+        static std::thread::id glThread = std::this_thread::get_id();   // init() runs on the GL thread
+        if (std::this_thread::get_id() != glThread) {
+            static std::set<std::string> said;
+            static std::mutex mu;
+            std::lock_guard<std::mutex> lk(mu);
+            if (said.insert(ci.iface + "::" + method).second) std::fprintf(stderr, "[d3d9gl] %s::%s from another thread\n", ci.iface.c_str(), method);
+        }
+    }
+    const bool dev = ci.iface == "IDirect3DDevice9";
+    if (me == ME_Release) {
+        if (ci.refs == 0) {
+            auto t = gTex.find(self); if (t != gTex.end()) { glDeleteTextures(1, &t->second.id); gTex.erase(t); }
+            auto b = gBuf.find(self); if (b != gBuf.end()) { glDeleteBuffers(1, &b->second.id); gBuf.erase(b); }
+        }
+        return;
+    }
+    if (me == ME_CreateDevice) {
+        // the device object is in the out-parameter; its size was recorded by x86com
+        const uint32_t devObj = m.r32(a[5]);
+        x86::ComInfo* di = x86::comInfo(devObj);
+        int w = di && di->width ? (int)di->width : 800, h = di && di->height ? (int)di->height : 600;
+        if (a[4]) gWantFullscreen = m.r32(a[4] + 32) == 0;   // D3DPRESENT_PARAMETERS.Windowed
+        std::fprintf(stderr, "[d3d9gl] device %dx%d%s\n", w, h, gWantFullscreen ? " full screen" : "");
+        defaults();
+        glBindFramebuffer(GL_FRAMEBUFFER, gFbo);
+        makeBackBuffer(w, h);
+        gTargetDirty = true;
+        return;
+    }
+    if (ci.iface == "IDirect3DQuery9") {
+        Query& q = gQueries[self];
+        if (me == ME_Issue) {
+            if (q.type != 9) { q.issued = true; return; }
+            if (!q.id) glGenQueries(1, &q.id);
+            if (a[0] & 2) {          // D3DISSUE_BEGIN
+                if (gActiveQuery && gActiveQuery != &q) { glEndQuery(kOcclusionTarget); gActiveQuery->active = false; }
+                bindTarget();
+                glBeginQuery(kOcclusionTarget, q.id); q.active = true; q.pixels = 0; gActiveQuery = &q;
+            } else if (a[0] & 1) {   // D3DISSUE_END
+                if (q.active) { glEndQuery(kOcclusionTarget); q.active = false; if (gActiveQuery == &q) gActiveQuery = nullptr; }
+                q.issued = true;
+            }
+        } else if (me == ME_GetData) {
+            // (pData, size, flags): the result is waited for, so it is always ready
+            uint32_t v = 1;
+            if (q.type == 9 && q.id && q.issued) {
+                GLuint r = 0;
+                glGetQueryObjectuiv(q.id, GL_QUERY_RESULT, &r);
+#if defined(SLRR_GL_DESKTOP)
+                v = r;
+#else
+                v = r ? (uint32_t)std::max<uint64_t>(q.pixels, 1) : 0;
+#endif
+            }
+            if (a[0] && a[1] >= 4) m.w32(a[0], v);
+            m.eax = 0;
+        } else if (me == ME_Release && ci.refs == 0) {
+            if (q.id) glDeleteQueries_safe(q.id);
+            gQueries.erase(self);
+        }
+        return;
+    }
+    if (!dev) return;
+    switch (me) {
+    case ME_CreateTexture: case ME_CreateCubeTexture: {
+        // (w, h, levels, usage, format, pool, out) / (edge, levels, usage, format, pool, out)
+        const bool cube = me == ME_CreateCubeTexture;
+        const uint32_t usage = cube ? a[2] : a[3], fmt = cube ? a[3] : a[4], out = cube ? a[5] : a[6];
+        const uint32_t obj = out ? m.r32(out) : 0;
+        if (obj && (usage & 1)) makeGpuTexture(obj, a[0], cube ? a[0] : a[1], cube);
+        if (obj && (usage & 2 || isDepthFormat(fmt))) warnOnce("depth texture (shadow map?) created");
+        break;
+    }
+    case ME_CreateVertexShader: {
+        {
+            const uint32_t o = a[1] ? m.r32(a[1]) : 0;
+            uint32_t n = 0; while (n < 65536 && m.r32(a[0] + 4 * n) != 0x0000ffffu) ++n;
+            if (o) gVShaders[o].assign((const uint32_t*)m.p(a[0]), (const uint32_t*)m.p(a[0]) + n + 1);
+        }
+        if (const char* d = std::getenv("D3D9GL_SHADER_DUMP")) {
+            uint32_t n = 0; while (n < 65536 && m.r32(a[0] + 4 * n) != 0x0000ffffu) ++n;
+            char path[512]; std::snprintf(path, sizeof path, "%s/vs_%08x.bin", d, m.r32(a[1]));
+            if (FILE* f = std::fopen(path, "wb")) { std::fwrite(m.p(a[0]), 4, n + 1, f); std::fclose(f); }
+        }
+        break;
+    }
+    case ME_CreateQuery: { const uint32_t o = a[1] ? m.r32(a[1]) : 0; if (o) gQueries[o].type = a[0]; break; }
+    case ME_GetBackBuffer: { const uint32_t o = m.r32(a[3]); if (o) gSurfKind[o] = 1; break; }
+    case ME_GetRenderTarget: { const uint32_t o = m.r32(a[1]); if (o) { if (!S.rt) gSurfKind[o] = 1; else gSurfAlias[o] = S.rt; } break; }
+    case ME_GetDepthStencilSurface: { const uint32_t o = m.r32(a[0]); if (o) { if (!S.ds) gSurfKind[o] = 2; else if (S.ds != kNoDepth) gSurfAlias[o] = S.ds; } break; }
+    case ME_SetRenderTarget:
+        if (a[0] == 0) {
+            const uint32_t r = resolveSurf(a[1]);
+            S.rt = (!r || gSurfKind[r] == 1) ? 0 : r;
+            gTargetDirty = true;
+            // D3D9 resets the viewport and scissor to the new target
+            uint32_t w = (uint32_t)gW, h = (uint32_t)gH;
+            if (S.rt) if (x86::ComInfo* ci = x86::comInfo(S.rt)) { w = ci->width; h = ci->height; }
+            S.vp = Viewport{0, 0, w, h, 0, 1};
+            S.scissor[0] = S.scissor[1] = 0; S.scissor[2] = w; S.scissor[3] = h;
+        } else if (a[1]) warnOnce("multiple render targets");
+        break;
+    case ME_SetDepthStencilSurface: {
+        const uint32_t d = resolveSurf(a[0]);
+        S.ds = !d ? kNoDepth : gSurfKind[d] == 2 ? 0 : d;
+        gTargetDirty = true;
+        break;
+    }
+    case ME_SetRenderState: if (a[0] < 256) S.rs[a[0]] = a[1]; break;
+    case ME_SetTransform: case ME_MultiplyTransform: {
+        Mat v; std::memcpy(v.m, m.p(a[1]), 64);
+        Mat* t = a[0] == 2 ? &S.view : a[0] == 3 ? &S.proj : a[0] == 256 ? &S.world : (a[0] >= 16 && a[0] < 24) ? &S.tex[a[0] - 16] : nullptr;
+        if (t) *t = me == ME_SetTransform ? v : mul(v, *t);
+        break;
+    }
+    case ME_SetTexture: if (a[0] < 8) S.textures[a[0]] = a[1]; break;
+    case ME_SetMaterial: std::memcpy(&S.mat, m.p(a[0]), 68); break;
+    case ME_SetLight: if (a[0] < 8) {
+        Light& l = S.lights[a[0]]; const bool on = l.on;
+        const uint8_t* p = m.p(a[1]);
+        std::memcpy(&l.type, p, 4); std::memcpy(l.diffuse, p + 4, 16); std::memcpy(l.specular, p + 20, 16); std::memcpy(l.ambient, p + 36, 16);
+        std::memcpy(l.pos, p + 52, 12); std::memcpy(l.dir, p + 64, 12);
+        std::memcpy(&l.range, p + 76, 4); std::memcpy(&l.falloff, p + 80, 4); std::memcpy(&l.att0, p + 84, 4); std::memcpy(&l.att1, p + 88, 4);
+        std::memcpy(&l.att2, p + 92, 4); std::memcpy(&l.theta, p + 96, 4); std::memcpy(&l.phi, p + 100, 4);
+        l.on = on;
+    } else warnOnce("light index >= 8");
+        break;
+    case ME_LightEnable: if (a[0] < 8) S.lights[a[0]].on = a[1] != 0; break;
+    case ME_SetFVF: S.fvf = a[0]; S.decl = 0; break;
+    case ME_SetVertexDeclaration: S.decl = a[0]; if (a[0]) S.fvf = 0; break;
+    case ME_SetVertexShader: S.vs = a[0]; break;
+    case ME_SetPixelShader: S.ps = a[0]; break;
+    case ME_SetViewport: {
+        S.vp.x = m.r32(a[0]); S.vp.y = m.r32(a[0] + 4); S.vp.w = m.r32(a[0] + 8); S.vp.h = m.r32(a[0] + 12);
+        S.vp.minz = f32(m.r32(a[0] + 16)); S.vp.maxz = f32(m.r32(a[0] + 20));
+        if (!S.vp.w) S.vp.w = 1;
+        if (!S.vp.h) S.vp.h = 1;
+        break;
+    }
+    case ME_SetScissorRect: for (int i = 0; i < 4; ++i) S.scissor[i] = m.r32(a[0] + 4 * i); break;
+    case ME_SetStreamSource:
+        if (a[0] < 16) { S.st[a[0]].vb = a[1]; S.st[a[0]].offset = a[2]; S.st[a[0]].stride = a[3]; }
+        if (a[0] == 0) { S.vb = a[1]; S.vbOffset = a[2]; S.vbStride = a[3]; }
+        break;
+    case ME_SetVertexShaderConstantF:
+        // (start, data, count)
+        for (uint32_t k = 0; k < a[2] && a[0] + k < 256; ++k)
+            for (int c = 0; c < 4; ++c) S.vsConst[a[0] + k][c] = f32(m.r32(a[1] + 16 * k + 4 * c));
+        break;
+    case ME_CreateVertexDeclaration: {
+        const uint32_t o = a[1] ? m.r32(a[1]) : 0;
+        if (!o) break;
+        std::vector<DeclEl> els;
+        for (uint32_t p2 = a[0]; els.size() < 64; p2 += 8) {
+            DeclEl e; e.stream = m.r16(p2); e.offset = m.r16(p2 + 2); e.type = m.r8(p2 + 4); e.method = m.r8(p2 + 5); e.usage = m.r8(p2 + 6); e.index = m.r8(p2 + 7);
+            if (e.stream == 0xff) break;
+            els.push_back(e);
+        }
+        gDecls[o] = els;
+        break;
+    }
+    case ME_SetIndices: S.ib = a[0]; break;
+    case ME_SetTextureStageState: if (a[0] < 8 && a[1] < 33) S.tss[a[0]][a[1]] = a[2]; break;
+    case ME_SetSamplerState: if (a[0] < 16 && a[1] < 14) S.ss[a[0]][a[1]] = a[2]; break;
+    case ME_Clear: clear(m, a); break;
+    case ME_DrawIndexedPrimitive: drawIndexed(a); break;
+    case ME_DrawPrimitive: drawPlain(a); break;
+    case ME_DrawPrimitiveUP: drawUP(m, a, false); break;
+    case ME_DrawIndexedPrimitiveUP: drawUP(m, a, true); break;
+    case ME_Present:
+        gStats.frames++;
+        if (gPresent) gPresent(gStats.frames, gPresentUser);
+        gTargetDirty = true;
+        break;
+    case ME_StretchRect: warnOnce("StretchRect"); break;
+    case ME_UpdateSurface: warnOnce("UpdateSurface"); break;
+    case ME_UpdateTexture: warnOnce("UpdateTexture"); break;
+    case ME_ColorFill: warnOnce("ColorFill"); break;
+    case ME_GetRenderTargetData: warnOnce("GetRenderTargetData"); break;
+    case ME_Reset: {
+        // (D3DPRESENT_PARAMETERS*): a new back buffer size, everything else default again
+        const int w = (int)m.r32(a[0]), h = (int)m.r32(a[0] + 4);
+        gWantFullscreen = m.r32(a[0] + 32) == 0;
+        std::fprintf(stderr, "[d3d9gl] reset %dx%d%s\n", w, h, gWantFullscreen ? " full screen" : "");
+        defaults();
+        makeBackBuffer(w > 0 ? w : gW, h > 0 ? h : gH);
+        gTargetDirty = true;
+        break;
+    }
+    default: break;
+    }
+}
+
+void setPresentCallback(PresentFn f, void* user) { gPresent = f; gPresentUser = user; }
+
+bool readFrame(std::vector<uint8_t>& rgba, int& w, int& h) {
+    if (!gReady) return false;
+    w = gW; h = gH;
+    std::vector<uint8_t> up((size_t)w * h * 4);
+    glBindFramebuffer(GL_FRAMEBUFFER, gFbo);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, up.data());
+    rgba.swap(up);
+    for (size_t i = 3; i < rgba.size(); i += 4) rgba[i] = 255;
+    return true;
+}
+unsigned backBufferTexture() { return gColor; }
+void fitRect(int w, int h, int& x, int& y, int& fw, int& fh) {
+    if (gW <= 0 || gH <= 0 || w <= 0 || h <= 0) { x = y = 0; fw = w; fh = h; return; }
+    if ((int64_t)w * gH > (int64_t)h * gW) { fh = h; fw = (int)((int64_t)h * gW / gH); }
+    else { fw = w; fh = (int)((int64_t)w * gH / gW); }
+    x = (w - fw) / 2; y = (h - fh) / 2;
+}
+bool wantsFullscreen() { return gWantFullscreen; }
+void presentToDefault(int w, int h) {
+    if (!gReady) return;
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, gFbo);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glColorMask(1, 1, 1, 1);
+    int x, y, fw, fh;
+    fitRect(w, h, x, y, fw, fh);
+    if (fw != w || fh != h) {   // bars where the window's shape is not the frame's
+        glViewport(0, 0, w, h);
+        glClearColor(0, 0, 0, 1);
+        glClear(GL_COLOR_BUFFER_BIT);
+    }
+    // stored top row first; the window's row 0 is its bottom
+    glBlitFramebuffer(0, 0, gW, gH, x, h - y, x + fw, h - y - fh, GL_COLOR_BUFFER_BIT, (fw == gW && fh == gH) ? GL_NEAREST : GL_LINEAR);
+    glBindFramebuffer(GL_FRAMEBUFFER, gFbo);
+    gTargetDirty = true;
+}
+void backBufferSize(int& w, int& h) { w = gW; h = gH; }
+Stats stats() { return gStats; }
+
+} // namespace d3d9gl
+} // namespace slrr

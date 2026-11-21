@@ -1,0 +1,223 @@
+package org.slrr.vm;
+
+import android.app.NativeActivity;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import java.io.File;
+import java.io.RandomAccessFile;
+
+/**
+ * The game. Everything below this is C++: NativeActivity hands the window to
+ * android_main() in androidmain.cpp and gets out of the way.
+ *
+ * Two things live here that the native side cannot do for itself.
+ *
+ * A LOADING OVERLAY. Reading sixteen packs and turning the city into batches
+ * takes six seconds on a warm desktop and minutes on a phone reading through
+ * Android's storage emulation, and none of it can draw anything, because the
+ * renderer does not exist yet. Without this the screen is black for the whole
+ * load and a run that died looks exactly like a run that is working. The
+ * overlay tails the native side's own log, so what it shows is the host's
+ * real progress and not an animation pretending to be one.
+ *
+ * FULL SCREEN, LATE. Going immersive before the game is drawing is what left
+ * the system UI wedged: the activity takes the window, hides the navigation
+ * bars, and then spends minutes loading without ever presenting a frame, so
+ * there is nothing to come back to and nothing responding to a swipe. Now the
+ * overlay is an ordinary window with the bars where they belong, and full
+ * screen is entered only once a frame has actually reached the display.
+ */
+public class GameActivity extends NativeActivity {
+
+    private LinearLayout overlay;
+    private TextView statusLine, elapsedLine, hintLine;
+    private Handler handler;
+    private long startedAt;
+    private boolean running = false;
+    private long lastLogSize = -1;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        super.onCreate(state);
+
+        startedAt = System.currentTimeMillis();
+        handler = new Handler(Looper.getMainLooper());
+        addContentView(buildOverlay(), new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        handler.post(poll);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (handler != null) handler.removeCallbacks(poll);
+        super.onDestroy();
+        // End the process, now that Android has taken the window back and
+        // restored the system bars. The host is full of statics - the loaded
+        // corpus, the texture cache, the scheduler - and a second launch into
+        // the same process would inherit all of them. Doing this from the
+        // native side instead killed the process while it still owned a
+        // full-screen window, which is what left the system UI unreachable.
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override public void run() {
+                android.os.Process.killProcess(android.os.Process.myPid());
+            }
+        }, 250);
+    }
+
+    private View buildOverlay() {
+        int pad = Ui.dp(this, 24);
+        overlay = new LinearLayout(this);
+        overlay.setOrientation(LinearLayout.VERTICAL);
+        overlay.setGravity(Gravity.CENTER);
+        overlay.setBackgroundColor(Ui.BG);
+        overlay.setPadding(pad, pad, pad, pad);
+        // Swallow touches so a stray thumb during a long load does not reach
+        // the game underneath and start it steering.
+        overlay.setClickable(true);
+
+        TextView title = new TextView(this);
+        title.setText("Loading");
+        title.setTextColor(Ui.TEXT);
+        title.setTextSize(24);
+        title.setLetterSpacing(0.12f);
+        overlay.addView(title);
+
+        ProgressBar bar = new ProgressBar(this);
+        bar.setIndeterminate(true);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 36), Ui.dp(this, 36));
+        bp.topMargin = Ui.dp(this, 18);
+        bp.bottomMargin = Ui.dp(this, 18);
+        overlay.addView(bar, bp);
+
+        statusLine = new TextView(this);
+        statusLine.setText("starting…");
+        statusLine.setTextColor(Ui.DIM);
+        statusLine.setTextSize(12);
+        statusLine.setTypeface(Typeface.MONOSPACE);
+        statusLine.setGravity(Gravity.CENTER);
+        overlay.addView(statusLine);
+
+        elapsedLine = new TextView(this);
+        elapsedLine.setTextColor(Ui.DIM);
+        elapsedLine.setTextSize(12);
+        elapsedLine.setGravity(Gravity.CENTER);
+        elapsedLine.setPadding(0, Ui.dp(this, 8), 0, 0);
+        overlay.addView(elapsedLine);
+
+        hintLine = new TextView(this);
+        hintLine.setTextColor(0xFF6A7280);
+        hintLine.setTextSize(11);
+        hintLine.setGravity(Gravity.CENTER);
+        hintLine.setPadding(0, Ui.dp(this, 22), 0, 0);
+        hintLine.setText("Reading the install and building the city.");
+        overlay.addView(hintLine);
+
+        return overlay;
+    }
+
+    private File logFile() {
+        File ext = getExternalFilesDir(null);
+        return new File(ext != null ? ext : getFilesDir(), "last-run.log");
+    }
+
+    private final Runnable poll = new Runnable() {
+        @Override
+        public void run() {
+            if (!running) {
+                String last = tailLine();
+                if (last != null) {
+                    if (last.contains("running")) {
+                        goRunning();
+                    } else {
+                        statusLine.setText(last);
+                    }
+                }
+                long secs = (System.currentTimeMillis() - startedAt) / 1000;
+                elapsedLine.setText(secs < 60
+                        ? (secs + "s")
+                        : (secs / 60 + "m " + secs % 60 + "s"));
+                if (secs > 120) {
+                    hintLine.setText("Taking longer than expected. If the line "
+                                   + "above stops changing, the memory figure "
+                                   + "in it is the thing to look at.");
+                }
+            }
+            handler.postDelayed(this, 250);
+        }
+    };
+
+    private void goRunning() {
+        running = true;
+        if (overlay != null) overlay.setVisibility(View.GONE);
+        goImmersive();
+    }
+
+    /** The last non-empty line of the native log, cheaply. */
+    private String tailLine() {
+        File f = logFile();
+        if (!f.isFile()) return null;
+        long len = f.length();
+        if (len == lastLogSize) return null;      // nothing new since last time
+        lastLogSize = len;
+        RandomAccessFile raf = null;
+        try {
+            raf = new RandomAccessFile(f, "r");
+            int want = (int) Math.min(len, 4096L);
+            raf.seek(len - want);
+            byte[] buf = new byte[want];
+            raf.readFully(buf);
+            String s = new String(buf, "UTF-8");
+            String[] lines = s.split("\n");
+            for (int i = lines.length - 1; i >= 0; i--) {
+                String t = lines[i].trim();
+                if (!t.isEmpty()) return t;
+            }
+        } catch (Exception e) {
+            return null;
+        } finally {
+            try { if (raf != null) raf.close(); } catch (Exception ignored) {}
+        }
+        return null;
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && running) goImmersive();
+    }
+
+    private void goImmersive() {
+        View v = getWindow().getDecorView();
+        // IMMERSIVE, not IMMERSIVE_STICKY. Sticky keeps re-hiding the bars
+        // after every swipe, which is right for a game that is responding and
+        // very wrong for one that is not - it was how the system UI ended up
+        // unreachable.
+        v.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+              | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+              | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+              | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+              | View.SYSTEM_UI_FLAG_FULLSCREEN
+              | View.SYSTEM_UI_FLAG_IMMERSIVE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            getWindow().getAttributes().layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams
+                    .LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
+    }
+}

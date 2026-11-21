@@ -1,0 +1,135 @@
+scanned 138 .java files
+
+=== written, wired, switched off: 3 ===
+(defined in script, every call to it commented out)
+
+  SetIntOnRawAddress()  defined system/Scripts/lang/src/RawEdit.java:92  - 8 commented calls
+      src/Catalog.java:516  RawEdit.SetIntOnRawAddress(RawEdit.Address_I_cfg_mem_texture_max, 0);
+      src/Catalog.java:517  RawEdit.SetIntOnRawAddress(RawEdit.Address_I_cfg_mem_vertex_max, 0);
+      src/Catalog.java:532  RawEdit.SetIntOnRawAddress(RawEdit.Address_I_cfg_mem_texture_max, old_mem_texture_max);
+      src/Catalog.java:533  RawEdit.SetIntOnRawAddress(RawEdit.Address_I_cfg_mem_vertex_max, old_mem_vertex_max);
+
+  GetIntFromRawAddress()  defined system/Scripts/lang/src/RawEdit.java:80  - 4 commented calls
+      src/Catalog.java:514  old_mem_vertex_max = RawEdit.GetIntFromRawAddress(RawEdit.Address_I_cfg_mem_vertex_max);
+      src/Catalog.java:515  old_mem_texture_max = RawEdit.GetIntFromRawAddress(RawEdit.Address_I_cfg_mem_texture_max);
+      sl/Scripts/game/src/Catalog.java:514  old_mem_vertex_max = RawEdit.GetIntFromRawAddress(RawEdit.Address_I_cfg_mem_vertex_max);
+      sl/Scripts/game/src/Catalog.java:515  old_mem_texture_max = RawEdit.GetIntFromRawAddress(RawEdit.Address_I_cfg_mem_texture_max);
+
+  UpdateCamber()  defined parts/scripts/bodypart/Src/Chassis.java:1282  - 2 commented calls
+      parts/scripts/bodypart/Src/Chassis.java:590  UpdateCamber(i);
+      parts/scripts/bodypart/Src/Chassis.java:1276  UpdateCamber(i);
+
+=== commented-out declarations whose name live code still uses: 38 ===
+
+  cheat_car  (50 commented sites, 4 live mentions)
+      src/GameLogic.java:352  int cheat_car = cars.racers.Einvagen:0x00000006r; // 110 GT
+      src/GameLogic.java:353  int cheat_car = cars.racers.Einvagen:0x00000112r; // 110 GTK (110 GT Kompressor)
+      src/GameLogic.java:354  int cheat_car = cars.racers.Einvagen:0x00000113r; // 140 GTA
+
+  size  (2 commented sites, 48 live mentions)
+      src/Catalog.java:1460  float size = CurrentCar.chassis.getInfo(GameType.GII_SIZE)/100.0;
+      sl/Scripts/game/src/Catalog.java:1460  float size = CurrentCar.chassis.getInfo(GameType.GII_SIZE)/100.0;
+
+  pgNumberR  (2 commented sites, 30 live mentions)
+      src/Catalog.java:1568  pgNumberR=pageNumberR[0];
+      sl/Scripts/game/src/Catalog.java:1568  pgNumberR=pageNumberR[0];
+
+  pgNumberL  (2 commented sites, 30 live mentions)
+      src/Catalog.java:1567  pgNumberL=pageNumberL[0];
+      sl/Scripts/game/src/Catalog.java:1567  pgNumberL=pageNumberL[0];
+
+  old_mem_vertex_max  (2 commented sites, 2 live mentions)
+      src/Catalog.java:514  old_mem_vertex_max = RawEdit.GetIntFromRawAddress(RawEdit.Address_I_cfg_mem_vertex_max);
+      sl/Scripts/game/src/Catalog.java:514  old_mem_vertex_max = RawEdit.GetIntFromRawAddress(RawEdit.Address_I_cfg_mem_vertex_max);
+
+  old_mem_texture_max  (2 commented sites, 2 live mentions)
+      src/Catalog.java:515  old_mem_texture_max = RawEdit.GetIntFromRawAddress(RawEdit.Address_I_cfg_mem_texture_max);
+      sl/Scripts/game/src/Catalog.java:515  old_mem_texture_max = RawEdit.GetIntFromRawAddress(RawEdit.Address_I_cfg_mem_texture_max);
+
+  controller  (2 commented sites, 67 live mentions)
+      src/GameLogic.java:283  player2.controller=new Controller( player2, "0 0 1" );
+      sl/Scripts/game/src/GameLogic.java:283  player2.controller=new Controller( player2, "0 0 1" );
+
+  controlSet2  (2 commented sites, 2 live mentions)
+      src/GameLogic.java:292  controlSet2 = new ControlSet();
+      sl/Scripts/game/src/GameLogic.java:292  controlSet2 = new ControlSet();
+
+  controlFile  (2 commented sites, 2 live mentions)
+      src/GameLogic.java:285  player2.controller.controlFile = "save/controls/Player2_control_set";
+      sl/Scripts/game/src/GameLogic.java:285  player2.controller.controlFile = "save/controls/Player2_control_set";
+
+  body  (2 commented sites, 25 live mentions)
+      src/Catalog.java:3068  String body = "Do you want to buy this " + item.getName()  + " for $" + price + " ? \n \n Note: ";
+      sl/Scripts/game/src/Catalog.java:3068  String body = "Do you want to buy this " + item.getName()  + " for $" + price + " ? \n \n Note: ";
+
+  CamThread  (2 commented sites, 2 live mentions)
+      src/Catalog.java:566  CamThread = new Thread( this, "Cam Animate Refresher" );
+      sl/Scripts/game/src/Catalog.java:566  CamThread = new Thread( this, "Cam Animate Refresher" );
+
+  vstifrate  (1 commented site, 4 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:175  vstifrate = vehicle tire stiffness rate at veh speed and veh air pressure //
+
+  vsrd  (1 commented site, 3 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:184  vsrd = vehicle speed dynamic rolling radius at veh speed, veh load and veh air pressure //
+
+  vsecwth  (1 commented site, 3 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:205  vsecwth = vehicle section width at veh speed, veh load and veh air pressure //
+
+  vsecht  (1 commented site, 5 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:193  vsecht = vehicle section height at veh speed, veh load and veh air pressure //
+
+  vdfl  (1 commented site, 3 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:181  vdfl = spec. tire stiffness rate at max load and spec air pressure //
+
+  vcpw  (1 commented site, 5 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:199  vcpw = vehicle contact patch width at veh load and veh air pressure //
+
+  vcpl  (1 commented site, 2 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:211  vcpl = vehicle contact patch length at veh load and veh air pressure //
+
+  value  (1 commented site, 256 live mentions)
+      parts/scripts/rgearpart/src/Swaybar.java:32  value = HUF2USD(force);
+
+  stifrate  (1 commented site, 2 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:172  stifrate = spec. tire stiffness rate at max load and spec air pressure //
+
+  statcpw  (1 commented site, 4 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:196  statcpw = contact patch static width//
+
+  statcpl  (1 commented site, 2 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:208  statcpl = contact patch length//
+
+  sfx_starter_rpm  (1 commented site, 2 live mentions)
+      parts/scripts/bodypart/Src/Chassis.java:638  sfx_starter_rpm = engine.sfx_starter_rpm;
+
+  secwth  (1 commented site, 7 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:130  secwth = the section width changes 5mm for every .5” change in rim width//
+
+  secht  (1 commented site, 7 live mentions)
+      parts/scripts/rgearpart/reciprocatingrgearpart/src/TyreCalculations.java:145  secht = the section height changes 2.5mm for every .5” change in rim width//
+
+=== large sentinel assignments: 76 ===
+(>= 9999, the idiom SLRR uses to disable the instant centres)
+  src/GameLogic.java:21  final static int INITIAL_PLAYER_MONEY = 20000;
+  src/GameLogic.java:96  final static int ROC_ENTRYFEE  = 100000;
+  parts/MrSir_Running_Gear/scripts/springs/src/MrSir_Spring.java:29  /*force	= 20000.0*0.75;
+  parts/scripts/bodypart/Src/Chassis.java:29  float	RPM_limit = 20000.0;
+  parts/scripts/bodypart/Src/Chassis.java:408  RPM_limit = 12000.0;
+  parts/scripts/rgearpart/src/Spring.java:14  float	force	= 20000.0;
+  parts/scripts/rgearpart/src/Suspension.java:14  float	VICx = 10000.0;
+  parts/scripts/rgearpart/src/Suspension.java:15  float	VICy = 10000.0;
+  parts/scripts/rgearpart/src/Suspension.java:19  float	LICy = 10000.0;
+  parts/scripts/rgearpart/src/Suspension.java:20  float	LICz = 10000.0;
+  parts/scripts/rgearpart/reciprocatingrgearpart/src/Tyre.java:115  loadcap = 30000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Sport_rear.java:11  force = 30000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Sport_rear.java:14  min_force = 35000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Sport_rear.java:15  max_force = 25000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Baiern_GT_front.java:12  force = 25000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Racing_rear.java:11  force = 40000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Racing_rear.java:14  min_force = 50000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Racing_rear.java:15  max_force = 35000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Street_rear.java:14  min_force = 30000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Street_rear.java:15  max_force = 20000.0;
+  parts/swaybars/scripts/sways/src/swaybar_Einvagen_GTA_rear.java:11  force = 12500.0;
+  parts/swaybars/scripts/sways/src/swaybar_Einvagen_GTA_front.java:11  force = 15500.0;
+  parts/swaybars/scripts/sways/src/swaybar_Einvagen_GTK_front.java:12  force = 10500.0;

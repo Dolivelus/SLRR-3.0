@@ -1,0 +1,429 @@
+// The platform under the translated engine. See enginehost.h.
+#include "enginehost.h"
+
+#if defined(SLRR_HAVE_GL) && defined(SLRR_HAVE_ENGINE)
+#include "audio.h"
+#include "d3d9gl.h"
+#include "glrender.h"
+#include "texture.h"
+#include "window.h"
+#include "x86com.h"
+#include "x86dsound.h"
+#include "x86host.h"
+#include <algorithm>
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <mmsystem.h>
+#endif
+#include <chrono>
+#include <csignal>
+#include <unistd.h>
+#if !defined(_WIN32) && !defined(__ANDROID__)
+#include <execinfo.h>
+#endif
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <thread>
+
+namespace slrr {
+
+namespace {
+
+const uint32_t kStaticInit[] = {
+#include "gen/boot_inits.inc"
+};
+
+struct Host;
+Host* gHost = nullptr;
+GlRenderer* gHostGl = nullptr;
+
+// The window's keyboard and mouse as the engine's DirectInput devices.
+struct Host : x86::InputProvider {
+    EngineOptions opt;
+    Window win;
+    bool windowed = false;
+    bool direct = false;                 // GL draws into the window itself (no read back)
+    int winW = 0, winH = 0;              // the window's client size: kept equal to the back buffer
+    uint64_t frame = 0;
+    std::chrono::steady_clock::time_point last = std::chrono::steady_clock::now();
+    // keyboard: the held state the engine last saw, and the transitions it
+    // has not read yet (GetDeviceData)
+    bool held[256] = {false};
+    struct Ev { uint8_t dik; bool down; uint32_t ms; };
+    std::deque<Ev> queue;
+    uint32_t seq = 0;
+    // mouse: the pointer in back-buffer pixels
+    float px = 400, py = 300, lastPx = 400, lastPy = 300;
+    float wheel = 0;
+    bool btn[3] = {false, false, false};
+    int fsOverride = -1;                 // Alt+Enter: 1 full screen, 0 a window, -1 as the game asks
+    bool altEnter = false;
+    int msgX = -1, msgY = -1;            // what the window procedure was last told
+    bool msgBtn[3] = {false, false, false};
+
+    bool scriptedKey(int dik) const {
+        for (const auto& k : opt.keys) if (k.dik == dik && (int64_t)frame >= k.frame && (int64_t)frame < k.frame + 6) return true;
+        return false;
+    }
+
+    // after each frame: read the window, update what the engine will see
+    void poll(int bw, int bh) {
+        if (windowed) {
+            if (!win.pump()) { std::fprintf(stderr, "[engine] window closed\n"); std::fflush(stdout); std::_Exit(0); }
+            float x01, y01;
+            if (win.pointer(x01, y01)) {
+                // fractions of the window; the frame may sit between bars in it
+                int lx, ly, lw, lh;
+                d3d9gl::fitRect(winW, winH, lx, ly, lw, lh);
+                const float fx = lw > 0 ? (x01 * winW - lx) / lw : x01, fy = lh > 0 ? (y01 * winH - ly) / lh : y01;
+                px = std::min(std::max(fx, 0.f), 1.f) * bw; py = std::min(std::max(fy, 0.f), 1.f) * bh;
+            }
+            const bool ae = (win.heldDik(0x38) || win.heldDik(0xB8)) && win.heldDik(0x1C);
+            if (ae && !altEnter) fsOverride = win.fullscreen() ? 0 : 1;
+            altEnter = ae;
+            for (int b = 0; b < 3; ++b) btn[b] = win.button(b);
+            wheel += win.takeWheel();
+        }
+        for (const auto& c : opt.clicks) {
+            if ((int64_t)frame == c.frame) { px = c.x * bw; py = c.y * bh; }
+            if ((int64_t)frame >= c.frame + 2 && (int64_t)frame < c.frame + 6) btn[0] = true;
+            if ((int64_t)frame == c.frame + 6) btn[0] = false;
+        }
+        x86::setEngineCursor((int)px, (int)py);
+        x86::setEngineAsyncKey(1, btn[0]); x86::setEngineAsyncKey(2, btn[1]); x86::setEngineAsyncKey(4, btn[2]);
+        // the same as window messages, for the engine's window procedure
+        // (its cursor follows WM_MOUSEMOVE when the SysCursor option is on)
+        const uint32_t lp = ((uint32_t)(int)py << 16) | ((uint32_t)(int)px & 0xffff);
+        const uint32_t mk = (btn[0] ? 1u : 0u) | (btn[1] ? 2u : 0u) | (btn[2] ? 0x10u : 0u);
+        if ((int)px != msgX || (int)py != msgY) { x86::postEngineMessage(0x200, mk, lp); msgX = (int)px; msgY = (int)py; }
+        static const uint32_t kDown[3] = {0x201, 0x204, 0x207};
+        for (int b = 0; b < 3; ++b) if (btn[b] != msgBtn[b]) { x86::postEngineMessage(kDown[b] + (btn[b] ? 0 : 1), mk, lp); msgBtn[b] = btn[b]; }
+        if (windowed) for (int ch : win.takeChars()) x86::postEngineMessage(0x102, (uint32_t)ch, 1);
+        const uint32_t ms = (uint32_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+        for (int k = 1; k < 256; ++k) {
+            const bool h = (windowed && win.heldDik(k)) || scriptedKey(k);
+            if (h != held[k]) {
+                held[k] = h; x86::setEngineKey(k, h); if (queue.size() < 256) queue.push_back({(uint8_t)k, h, ms});
+                static const bool trace = std::getenv("SLRR_ENGINE_KEY_TRACE") != nullptr;
+                if (trace) std::fprintf(stderr, "[engine] key %02x %s at frame %llu\n", k, h ? "down" : "up", (unsigned long long)frame);
+            }
+        }
+    }
+
+    void state(int kind, uint8_t* buf, uint32_t size) override {
+        if (kind == 0) { for (uint32_t k = 0; k < size && k < 256; ++k) buf[k] = held[k] ? 0x80 : 0; return; }
+        if (kind == 1 && size >= 16) {
+            // DIMOUSESTATE(2): lX lY lZ, then the buttons
+            const int32_t dx = (int32_t)(px - lastPx), dy = (int32_t)(py - lastPy), dz = (int32_t)(wheel * 120);
+            lastPx += (float)dx; lastPy += (float)dy; wheel -= (float)dz / 120.f;
+            std::memcpy(buf, &dx, 4); std::memcpy(buf + 4, &dy, 4); std::memcpy(buf + 8, &dz, 4);
+            static const bool trace = std::getenv("SLRR_ENGINE_MOUSE_TRACE") != nullptr;
+            if (trace && (dx || dy || btn[0])) std::fprintf(stderr, "[engine] mouse frame %llu d %d %d btn %d\n", (unsigned long long)frame, dx, dy, btn[0]);
+            for (int b = 0; b < 3; ++b) buf[12 + b] = btn[b] ? 0x80 : 0;
+        }
+    }
+    uint32_t events(int kind, uint8_t* out, uint32_t max, uint32_t objSize) override {
+        if (kind != 0 || objSize < 16) return 0;
+        uint32_t n = 0;
+        while (n < max && !queue.empty()) {
+            const Ev e = queue.front(); queue.pop_front();
+            uint8_t* r = out + (size_t)n * objSize;
+            std::memset(r, 0, objSize);
+            const uint32_t ofs = e.dik, data = e.down ? 0x80 : 0, s = ++seq;
+            std::memcpy(r, &ofs, 4); std::memcpy(r + 4, &data, 4); std::memcpy(r + 8, &e.ms, 4); std::memcpy(r + 12, &s, 4);
+            ++n;
+        }
+        return n;
+    }
+};
+
+// The window for a back buffer: the same size, unless that does not fit on
+// the desktop (or fullscreen), then scaled to fit with the aspect kept. The
+// mouse is passed as fractions of the window, so it maps either way.
+void windowSizeFor(int bw, int bh, bool fullscreen, int& ww, int& wh) {
+    int maxW = 1 << 16, maxH = 1 << 16;
+#if defined(_WIN32)
+    RECT r;
+    if (fullscreen) { maxW = GetSystemMetrics(SM_CXSCREEN); maxH = GetSystemMetrics(SM_CYSCREEN); }
+    else if (SystemParametersInfoA(SPI_GETWORKAREA, 0, &r, 0)) { maxW = (r.right - r.left) - 16; maxH = (r.bottom - r.top) - 40; }
+#else
+    (void)fullscreen;
+#endif
+    ww = bw; wh = bh;
+    if (fullscreen && maxW < (1 << 16)) { ww = maxW; wh = maxH; return; }
+    if (ww > maxW || wh > maxH) {
+        const double k = std::min((double)maxW / bw, (double)maxH / bh);
+        ww = (int)(bw * k); wh = (int)(bh * k);
+    }
+}
+
+void onPresent(uint64_t frame, void*) {
+    Host& h = *gHost;
+    h.frame = frame;
+    int bw, bh;
+    d3d9gl::backBufferSize(bw, bh);
+    x86::setEngineWindowSize((uint32_t)bw, (uint32_t)bh);   // the engine's window is its back buffer
+    const bool record = !h.opt.recordDir.empty() && h.opt.recordEvery > 0 && frame % (uint64_t)h.opt.recordEvery == 0;
+    // The window is the engine's back buffer, whatever video mode the game's
+    // options chose (Window::present only blits a frame of its own size, so
+    // a mismatch left the window white): resize it to the new mode.
+    if (h.windowed) {
+        // full screen: what the game's options ask for (its device's
+        // Windowed flag), unless the command line or Alt+Enter says otherwise
+        const bool wantFs = h.fsOverride >= 0 ? h.fsOverride == 1
+                          : !h.opt.windowed && (h.opt.fullscreen || d3d9gl::wantsFullscreen());
+        const bool wasFs = h.win.fullscreen();
+        if (wantFs || wasFs) h.win.setFullscreen(wantFs);   // (also puts a full screen window back over the monitor)
+        int ww, wh;
+        if (h.win.fullscreen()) {
+            // the window covers the monitor; the frame is fitted into it, never the other way
+            int cw, ch;
+            if (h.win.clientSize(cw, ch) && (cw != h.winW || ch != h.winH || !wasFs)) {
+                h.winW = cw; h.winH = ch;
+                std::fprintf(stderr, "[engine] full screen %dx%d for a %dx%d back buffer\n", cw, ch, bw, bh);
+            }
+            ww = h.winW; wh = h.winH;
+        } else windowSizeFor(bw, bh, false, ww, wh);
+        if (wasFs && !h.win.fullscreen()) { int cw, ch; if (h.win.clientSize(cw, ch)) { h.winW = cw; h.winH = ch; } }
+        if (!h.win.fullscreen() && (ww != h.winW || wh != h.winH)) {
+            if (h.win.resize(ww, wh)) {
+                h.winW = ww; h.winH = wh;
+                std::fprintf(stderr, "[engine] window %dx%d for a %dx%d back buffer\n", ww, wh, bw, bh);
+            } else if (!h.direct) { h.windowed = false; std::fprintf(stderr, "[engine] could not resize the window to %dx%d\n", ww, wh); }
+        }
+    }
+    // the main thread is outside engine code until it returns from Present:
+    // the loader thread gets the CPU meanwhile
+    const int cpu = x86::cpuSuspend();
+    if (h.direct) {
+        d3d9gl::presentToDefault(h.winW, h.winH);
+        gHostGl->present();
+    }
+    if ((h.windowed && !h.direct) || record) {
+        Image im; int w, hh;
+        if (d3d9gl::readFrame(im.rgba, w, hh)) {
+            im.width = (uint32_t)w; im.height = (uint32_t)hh;
+            if (h.windowed && !h.direct) {
+                if (w == h.winW && hh == h.winH) h.win.present(im.rgba.data(), w, hh);
+                else {
+                    // the window is smaller than the frame: nearest-neighbour down to it
+                    static std::vector<uint8_t> scaled;
+                    scaled.resize((size_t)h.winW * h.winH * 4);
+                    for (int y = 0; y < h.winH; ++y) {
+                        const int sy = y * hh / h.winH;
+                        for (int x = 0; x < h.winW; ++x)
+                            std::memcpy(&scaled[((size_t)y * h.winW + x) * 4], &im.rgba[((size_t)sy * w + (size_t)(x * w / h.winW)) * 4], 4);
+                    }
+                    h.win.present(scaled.data(), h.winW, h.winH);
+                }
+            }
+            if (record) {
+                char path[1024];
+                std::snprintf(path, sizeof path, "%s/engine%06llu.png", h.opt.recordDir.c_str(), (unsigned long long)frame);
+                writePng(path, im);
+                static const auto t0 = std::chrono::steady_clock::now();
+                std::printf("frame %llu -> %s (%.1f s, heap at %08x)\n", (unsigned long long)frame, path,
+                            std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), x86::space().heapNext);
+            }
+        }
+    }
+    h.poll(bw, bh);
+    if (!h.opt.wavPath.empty()) audioAdvance(1.f / (h.opt.fps > 0 ? (float)h.opt.fps : 60.f));
+    if (h.opt.frames > 0 && frame >= (uint64_t)h.opt.frames) {
+        const auto st = d3d9gl::stats();
+        std::printf("engine: %llu frames, %llu draws, %llu programs\n", (unsigned long long)st.frames, (unsigned long long)st.draws, (unsigned long long)st.programs);
+        std::fflush(stdout);
+        std::_Exit(0);
+    }
+    if (h.opt.fps > 0) {
+        const auto period = std::chrono::microseconds(1000000 / h.opt.fps);
+        const auto next = h.last + period;
+        const auto now = std::chrono::steady_clock::now();
+        if (next > now) std::this_thread::sleep_for(next - now);
+        h.last = std::max(next, now - period);
+    }
+    x86::cpuResume(cpu);
+}
+
+// The engine thread that crashed: its registers, and the blocks it last
+// entered when the engine was built with X86_TRACE_PC.
+void printMachine(int fd) {
+    x86::M* m = x86::currentMachine();
+    if (!m) return;
+    char b[512];
+    int l = std::snprintf(b, sizeof b, "[engine] eax %08x ecx %08x edx %08x ebx %08x esp %08x ebp %08x esi %08x edi %08x pc %08x heap %08x\n[engine] ring:",
+                          m->eax, m->ecx, m->edx, m->ebx, m->esp, m->ebp, m->esi, m->edi, m->pc, x86::space().heapNext);
+    if (l > 0) { if (fd >= 0) { ssize_t w = write(fd, b, (size_t)l); (void)w; } else std::fputs(b, stderr); }
+    for (int k = 24; k >= 1; --k) {
+        const uint64_t e = m->ring[(m->ringi - k) & 63];
+        if (!e) continue;
+        l = std::snprintf(b, sizeof b, " %08x", (uint32_t)e);
+        if (l > 0) { if (fd >= 0) { ssize_t w = write(fd, b, (size_t)l); (void)w; } else std::fputs(b, stderr); }
+    }
+    if (fd >= 0) { ssize_t w = write(fd, "\n", 1); (void)w; } else std::fputs("\n", stderr);
+}
+
+// A crash in the translated engine: say where, so a log from a machine with
+// no debugger can be mapped back to an engine function (f_XXXXXX) against
+// the unstripped build. The frames are a scan of the stack for addresses in
+// this executable's code - not exact, but the right functions are in it.
+#if defined(_WIN32)
+LONG WINAPI crashReport(EXCEPTION_POINTERS* ep) {
+    const HMODULE mod = GetModuleHandleA(nullptr);
+    const uintptr_t base = (uintptr_t)mod;
+    const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*)(base + ((const IMAGE_DOS_HEADER*)base)->e_lfanew);
+    const uintptr_t end = base + nt->OptionalHeader.SizeOfImage;
+    const uintptr_t pc = (uintptr_t)ep->ExceptionRecord->ExceptionAddress;
+    std::fprintf(stderr, "\n[engine] CRASH: exception %08lx at %p (exe+%llx)", ep->ExceptionRecord->ExceptionCode,
+                 (void*)pc, (unsigned long long)(pc - base));
+    if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && ep->ExceptionRecord->NumberParameters >= 2)
+        std::fprintf(stderr, " %s %p", ep->ExceptionRecord->ExceptionInformation[0] ? "writing" : "reading",
+                     (void*)ep->ExceptionRecord->ExceptionInformation[1]);
+    printMachine(-1);
+    std::fprintf(stderr, "[engine] stack:");
+#if defined(_M_X64) || defined(__x86_64__)
+    const uintptr_t* sp = (const uintptr_t*)ep->ContextRecord->Rsp;
+#else
+    const uintptr_t* sp = (const uintptr_t*)ep->ContextRecord->Esp;
+#endif
+    int shown = 0;
+    for (int i = 0; i < 4096 && shown < 40; ++i) {
+        MEMORY_BASIC_INFORMATION mbi;
+        if ((i & 511) == 0 && (!VirtualQuery(sp + i, &mbi, sizeof mbi) || mbi.State != MEM_COMMIT)) break;
+        const uintptr_t v = sp[i];
+        if (v > base + 0x1000 && v < end) { std::fprintf(stderr, " exe+%llx", (unsigned long long)(v - base)); ++shown; }
+    }
+    std::fprintf(stderr, "\n");
+    std::fflush(stderr);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+void installCrashReport() { SetUnhandledExceptionFilter(crashReport); }
+#elif defined(__ANDROID__)
+void installCrashReport() {}
+#else
+void crashSignal(int sig, siginfo_t* si, void*) {
+    void* fr[64];
+    const int n = backtrace(fr, 64);
+    char b[160];
+    const uintptr_t a = (uintptr_t)si->si_addr, base = (uintptr_t)x86::space().base;
+    const int l = (a >= base && a - base < (1ull << 32))
+        ? std::snprintf(b, sizeof b, "\n[engine] CRASH: signal %d at engine address %08llx\n", sig, (unsigned long long)(a - base))
+        : std::snprintf(b, sizeof b, "\n[engine] CRASH: signal %d at %p\n", sig, si->si_addr);
+    if (l > 0) { ssize_t w = write(2, b, (size_t)l); (void)w; }
+    printMachine(2);
+    backtrace_symbols_fd(fr, n, 2);
+    std::_Exit(128 + sig);
+}
+void installCrashReport() {
+    if (std::getenv("SLRR_NO_CRASH_REPORT")) return;
+    struct sigaction sa = {};
+    sa.sa_sigaction = crashSignal;
+    sa.sa_flags = SA_ONSTACK | SA_SIGINFO;
+    static char altstack[1 << 16];
+    stack_t ss = {}; ss.ss_sp = altstack; ss.ss_size = sizeof altstack;
+    sigaltstack(&ss, nullptr);
+    sigaction(SIGSEGV, &sa, nullptr); sigaction(SIGBUS, &sa, nullptr); sigaction(SIGFPE, &sa, nullptr); sigaction(SIGILL, &sa, nullptr);
+}
+#endif
+
+} // namespace
+
+bool engineAvailable() { return true; }
+
+int runEngine(const std::string& root, const EngineOptions& o) {
+    static Host host;
+    gHost = &host;
+    installCrashReport();
+#if defined(_WIN32)
+    // Draw at the monitor's real resolution. A program that does not say it
+    // is DPI aware gets its window bitmap-stretched by Windows at any display
+    // scale above 100%, which blurs every pixel the game draws.
+    {
+        typedef BOOL (WINAPI *SetCtx)(HANDLE);
+        const HMODULE u32 = GetModuleHandleA("user32.dll");
+        SetCtx f = u32 ? (SetCtx)(void*)GetProcAddress(u32, "SetProcessDpiAwarenessContext") : nullptr;
+        if (!f || !f((HANDLE)(intptr_t)-4 /* PER_MONITOR_AWARE_V2 */)) SetProcessDPIAware();
+    }
+    // what the original does first: 1 ms timer resolution. Without it every
+    // Sleep and timed wait the engine and its loader make (and the frame
+    // pacing) is rounded up to Windows' 15.6 ms tick.
+    timeBeginPeriod(1);
+#endif
+    host.opt = o;
+    if (!x86::space().init(root + "/Slrr_GI.exe")) { std::fprintf(stderr, "engine: %s\n", x86::space().error.c_str()); return 1; }
+    x86::setGameRoot(root);
+    x86::setEngineWindowSize((uint32_t)o.width, (uint32_t)o.height);
+    host.px = host.lastPx = o.width * 0.5f; host.py = host.lastPy = o.height * 0.5f;
+
+    // a GL context for the engine's renderer (offscreen; frames are read back)
+    // the window first, so GL can draw straight into it
+    if (!o.headless && host.win.open(o.width, o.height, "Street Legal Racing: Redline", o.fullscreen)) {
+        host.windowed = true;
+        host.win.setEscQuits(false);
+        host.winW = o.width; host.winH = o.height;
+    }
+    static GlRenderer gl;
+    gHostGl = &gl;
+    std::string err;
+    bool glOk = false;
+    if (host.windowed && !std::getenv("SLRR_ENGINE_READBACK")) {
+        GlTarget tgt;
+#if defined(_WIN32)
+        tgt.platform = GlTarget::kWin32;
+        tgt.nativeWindow = (void*)(uintptr_t)host.win.nativeWindow();
+#else
+        tgt.platform = GlTarget::kX11;
+        tgt.nativeDisplay = host.win.nativeDisplay();
+        tgt.nativeWindow = (void*)(uintptr_t)host.win.nativeWindow();
+#endif
+        glOk = gl.init(o.width, o.height, &err, &tgt) && gl.windowed();
+        host.direct = glOk;
+        if (!glOk) std::fprintf(stderr, "[engine] GL in the window: %s; reading frames back instead\n", err.c_str());
+    }
+    if (!glOk && !gl.init(o.width, o.height, &err)) { std::fprintf(stderr, "engine: no GL (%s)\n", err.c_str()); return 1; }
+    std::fprintf(stderr, "[engine] GL: %s (%s)\n", gl.info().c_str(), host.direct ? "drawing into the window" : "frames read back");
+    if (!d3d9gl::init(&err)) { std::fprintf(stderr, "engine: %s\n", err.c_str()); return 1; }
+    d3d9gl::setPresentCallback(onPresent, nullptr);
+    x86::setComObserver(d3d9gl::observe);
+    x86::setInputProvider(&host);
+
+    // sound: the engine's DirectSound buffers, mixed into the host's device
+    audioSetRoot(root);
+    audioSetExternalSource([](float* out, int frames) { x86::dsMix(out, frames, 44100); });
+    if (!o.wavPath.empty()) audioDumpTo(o.wavPath);
+    else { std::string why; if (!audioOpen(&why)) std::fprintf(stderr, "engine: no sound (%s)\n", why.c_str()); }
+
+    if (!host.windowed && o.recordDir.empty() && o.frames == 0)
+        std::fprintf(stderr, "engine: no window and nothing recorded (pass record DIR or frames N)\n");
+
+    // the engine's main thread: the C runtime's static constructors, then
+    // its WinMain (resources, game, device, the main loop)
+    static x86::M m;
+    x86::initMachine(m, 0x0fe00000u);
+    x86::cpuAcquire();
+    for (uint32_t f : kStaticInit) x86::call(m, f, 0, {}, true);
+    x86::call(m, 0x58c700, 0, {});
+    std::printf("engine: main returned\n");
+    std::fflush(stdout);
+    std::_Exit(0);
+}
+
+} // namespace slrr
+
+#else   // built without the translated engine or without GL
+#include <cstdio>
+
+namespace slrr {
+bool engineAvailable() { return false; }
+int runEngine(const std::string&, const EngineOptions&) {
+    std::fprintf(stderr, "this build has no translated engine (src/gen) or no GL\n");
+    return 1;
+}
+} // namespace slrr
+
+#endif

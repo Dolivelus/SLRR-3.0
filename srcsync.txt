@@ -1,0 +1,93 @@
+found 133 .java files with a .class beside them
+
+=== out of sync: 30 of 133 ===
+
+  parts/scripts/bodypart/Src/Bumper.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/DecorativeBodyPart.java
+      in .java only (source newer): SetAgainDecorPart
+
+  parts/scripts/bodypart/Src/ExtraLights.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/GrilleGuard.java
+      in .java only (source newer): SetAgain, buildTuningMenu, deg2rad, endTuningSession, getparent, getparentSlotID, handleMessage, install
+
+  parts/scripts/bodypart/Src/Headlights.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/IndicatorLights.java
+      in .java only (source newer): SetAgain, buildTuningMenu, deg2rad, endTuningSession, getparent, getparentSlotID, handleMessage, install
+
+  parts/scripts/bodypart/Src/Mirror.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/Quarterpanel.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/RearSeat.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/RollBar.java
+      in .java only (source newer): SetAgain, buildTuningMenu, deg2rad, endTuningSession, getparent, getparentSlotID, handleMessage, install
+
+  parts/scripts/bodypart/Src/RollCage.java
+      in .java only (source newer): SetAgain, buildTuningMenu, deg2rad, endTuningSession, getparent, getparentSlotID, handleMessage, install
+
+  parts/scripts/bodypart/Src/Sideskirt.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/Splitter.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/SteeringWheel.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/Taillights.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/TargaTop.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/Window.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/Windshield.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/bodypart/Src/Wing.java
+      in .java only (source newer): SetAgainWing
+
+  parts/scripts/enginepart/src/AirCooler.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/enginepart/src/Battery.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/enginepart/src/Driveshaft.java
+      in .java only (source newer): SetAgain, buildTuningMenu, deg2rad, endTuningSession, getparent, getparentSlotID, handleMessage, install
+
+  parts/scripts/enginepart/src/ExhaustPipe.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/enginepart/src/ExhaustTip.java
+      in .java only (source newer): SetAgain
+
+  parts/scripts/enginepart/src/IgnitionModule.java
+      in .java only (source newer): SetAgain, buildTuningMenu, deg2rad, endTuningSession, getparent, getparentSlotID, handleMessage, install
+
+  parts/scripts/enginepart/src/Radiator.java
+      in .java only (source newer): SetAgain, buildTuningMenu, deg2rad, endTuningSession, getparent, getparentSlotID, handleMessage, install
+
+  parts/scripts/rgearpart/src/Swaybar.java
+      in .java only (source newer): SetAgain
+
+  sl/Scripts/game/src/Catalog.java
+      in .java only (source newer): BuyCatalogItemDialog, CatalogInventory, CatalogInventoryPanel
+
+  sl/Scripts/game/src/OptionsDialog.java
+      in .java only (source newer): ControlsFileReqDialog, UR_Dialog
+
+  system/Scripts/lang/src/RawEdit.java
+      in .java only (source newer): FloatValueAddress, IntValueAddress

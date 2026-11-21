@@ -1,0 +1,97 @@
+# Dragster (gameplay-tuned, see header)
+#
+# Extracted from a freely distributed Racer (racer.nl) car package by
+# tools/racerpac.py. Racer stores Pacejka a/b/c sets directly in car.ini, in
+# the published-table convention: Fz in kN, slip angle in degrees, slip ratio
+# in percent, camber in degrees. No conversion was applied.
+#
+# Racer inherits with `pacejka~pacejka`, so this is the base block merged with
+# the per-wheel override. Racer also comments inline with ';' after a value
+# (e.g. `a3=3200;2800`), which has been stripped.
+#
+# PROVENANCE: community-authored sim data, not a measured fit. Peak values and
+# curve shape are what the car's author tuned for feel. Treat the *relationships*
+# between categories as the useful signal, not any single absolute.
+#
+# MEASURED BEHAVIOUR at Fz = 4 kN, as evaluated by tools/tyrecheck:
+#   lateral  peak mu 1.688 at 27.35 deg, sliding/peak 0.726,
+#            cornering stiffness 500 N/deg
+#   longit.  peak mu 3.599 at 150.0% slip
+#   aligning peak Mz at 0.10 of the peak-Fy slip angle
+#
+# WARNING: longitudinal peak mu of 3.60 at 150% slip is not
+# physical for a tyre. This is a gameplay-tuned set for a
+# top-fuel dragster on a prepped surface. b1 is POSITIVE, so
+# grip rises with load. Useful as an upper bound, not a tyre.
+# NOTE: a lateral peak at 27.4 deg is far later than a real tyre
+# (road 7-10, race 4-8). Authored for feel, not measurement.
+
+[tyre]
+name  = Dragster (gameplay-tuned, see header)
+units = pacejka94
+
+
+[lateral]
+a0   = 1.692
+a1   = 0
+a2   = 1688
+a3   = 4140
+a4   = 66.026
+a5   = 0
+a6   = -0.3589
+a7   = 1
+a8   = 0
+a9   = -0.00611
+a10  = -0.03224
+a11  = 0
+a12  = 0
+a13  = 0
+a14  = 0
+a15  = 0
+a16  = 0
+a17  = 0
+
+[longitudinal]
+b0   = 1.012
+b1   = 25
+b2   = 3500
+b3   = 0
+b4   = 73
+b5   = -0.388
+b6   = -0.014
+b7   = -0.12
+b8   = 0
+b9   = 0
+b10  = 0
+b11  = 0
+b12  = 0
+b13  = 0
+
+[aligning]
+c0   = 2.068
+c1   = -6.49
+c2   = -21.85
+c3   = 0.416
+c4   = -21.31
+c5   = 0.02942
+c6   = 0
+c7   = -1.197
+c8   = 5.228
+c9   = -14.84
+c10  = 0
+c11  = 0
+c12  = -0.00374
+c13  = 0.03891
+c14  = 0
+c15  = 0
+c16  = 0.639
+c17  = 1.693
+c18  = 0
+c19  = 0
+c20  = 0
+
+[limits]
+maxLoad    = 8000
+rollRes    = 0.012
+loadSmooth = 2.5
+bearing    = 20

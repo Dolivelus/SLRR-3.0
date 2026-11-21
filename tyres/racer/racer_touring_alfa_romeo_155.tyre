@@ -1,0 +1,91 @@
+# Alfa Romeo 155 (DTM-era touring car, slicks)
+#
+# Extracted from a freely distributed Racer (racer.nl) car package by
+# tools/racerpac.py. Racer stores Pacejka a/b/c sets directly in car.ini, in
+# the published-table convention: Fz in kN, slip angle in degrees, slip ratio
+# in percent, camber in degrees. No conversion was applied.
+#
+# Racer inherits with `pacejka~pacejka`, so this is the base block merged with
+# the per-wheel override. Racer also comments inline with ';' after a value
+# (e.g. `a3=3200;2800`), which has been stripped.
+#
+# PROVENANCE: community-authored sim data, not a measured fit. Peak values and
+# curve shape are what the car's author tuned for feel. Treat the *relationships*
+# between categories as the useful signal, not any single absolute.
+#
+# MEASURED BEHAVIOUR at Fz = 4 kN, as evaluated by tools/tyrecheck:
+#   lateral  peak mu 1.557 at 5.84 deg, sliding/peak 0.699,
+#            cornering stiffness 2709 N/deg
+#   longit.  peak mu 1.480 at 9.0% slip
+#   aligning peak Mz at 0.41 of the peak-Fy slip angle
+#
+
+[tyre]
+name  = Alfa Romeo 155 (DTM-era touring car, slicks)
+units = pacejka94
+
+
+[lateral]
+a0   = 1.55
+a1   = -40
+a2   = 1700
+a3   = 3200
+a4   = 7.2
+a5   = 0.014
+a6   = -0.24
+a7   = 1
+a8   = -0.03
+a9   = -0.0013
+a10  = -0.15
+a11  = 17.8
+a12  = -2.4
+a13  = 0
+a14  = -8.5
+a15  = 0
+a16  = 0
+a17  = 0
+
+[longitudinal]
+b0   = 1.65
+b1   = -80
+b2   = 1800
+b3   = 23.3
+b4   = 390
+b5   = 0.05
+b6   = 0
+b7   = 0.055
+b8   = -0.024
+b9   = 0.014
+b10  = 0.26
+b11  = 0
+b12  = 0
+b13  = 0
+
+[aligning]
+c0   = 2.2
+c1   = -4.1
+c2   = -4.2
+c3   = -1.8
+c4   = -9.1
+c5   = 0.0225
+c6   = 0
+c7   = 0.044
+c8   = -0.58
+c9   = 0.18
+c10  = 0.043
+c11  = 0.048
+c12  = -0.0035
+c13  = -0.18
+c14  = 0.14
+c15  = -1.029
+c16  = 0.27
+c17  = -1.1
+c18  = 0
+c19  = 0
+c20  = 0
+
+[limits]
+maxLoad    = 8000
+rollRes    = 0.012
+loadSmooth = 2.5
+bearing    = 20

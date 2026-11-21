@@ -1,0 +1,5 @@
+# DIR FN ESP ECX EBX ESI EDI EBP REPEAT
+/tmp/claude-0/pairbot 42d6a0 17cfd6c a796e18 0 284d888 27c762c 17cfdbc 1
+/tmp/claude-0/pairtraffic 463ac0 17cfd8c 7b488b8 a382cb0 27a4364 11 17cfdb8 1
+/tmp/claude-0/pair2 4a5190 17cfd98 6409c4 636338 0 0 17cfdbc 1
+/tmp/claude-0/pair2 4a5190 17cfd98 6409c4 636338 0 0 17cfdbc 400

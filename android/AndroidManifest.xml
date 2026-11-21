@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Two activities. LauncherActivity is ordinary Java: it finds the game, picks
+  a mode, and writes launch.cfg. GameActivity is a NativeActivity subclass
+  and everything under it is C++ - android_main() in src/androidmain.cpp,
+  reached through the NDK's native_app_glue, with android.app.lib_name below
+  naming the library to load.
+
+  The game itself is NOT packaged. It is 686 MB and it is the user's own
+  copy; the launcher points the host at wherever it lives.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="org.slrr.vm">
+
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- The app's own external directory needs no permission at all, and
+         adb push writes straight into it. These two are only for pointing
+         the launcher at an install that lives somewhere else: the host
+         opens those files directly, tens of thousands of times during a
+         load, so the document picker is not a workable substitute. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+                     android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+
+    <application
+        android:label="SLRR"
+        android:allowBackup="false"
+        android:isGame="true"
+        android:extractNativeLibs="false"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:debuggable="true">
+
+        <activity
+            android:name=".LauncherActivity"
+            android:label="SLRR"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:configChanges="keyboardHidden|screenSize|density|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".GameActivity"
+            android:label="SLRR"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|density|uiMode"
+            android:resizeableActivity="false"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+
+            <meta-data android:name="android.app.lib_name"
+                       android:value="slrr_vm" />
+        </activity>
+    </application>
+</manifest>
