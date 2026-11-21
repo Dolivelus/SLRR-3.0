@@ -564,6 +564,13 @@ bool GlRenderer::present() {
     return SwapBuffers((HDC)dpy_) == TRUE;
 }
 
+bool GlRenderer::setSwapInterval(int n) {
+    if (!ok_ || !windowed_) return false;
+    typedef BOOL (WINAPI *SwapFn)(int);
+    static SwapFn f = (SwapFn)(void*)wglGetProcAddress("wglSwapIntervalEXT");
+    return f && f(n);
+}
+
 void GlRenderer::shutdown() {
     if (ctx_) {
         releaseGpuObjects();
@@ -752,6 +759,11 @@ void GlRenderer::shutdown() {
 bool GlRenderer::present() {
     if (!ok_ || !windowed_ || !surf_) return false;
     return eglSwapBuffers((EGLDisplay)dpy_, (EGLSurface)surf_) == EGL_TRUE;
+}
+
+bool GlRenderer::setSwapInterval(int n) {
+    if (!ok_ || !windowed_) return false;
+    return eglSwapInterval((EGLDisplay)dpy_, n) == EGL_TRUE;
 }
 
 #endif  // _WIN32 vs EGL
@@ -1685,6 +1697,7 @@ float GlRenderer::depthAt(int, int) { return -1.f; }
 uint32_t GlRenderer::textureFor(const TextureFile*, const Image*) { return 0; }
 bool GlRenderer::readback(Image&) { return false; }
 bool GlRenderer::present() { return false; }
+bool GlRenderer::setSwapInterval(int) { return false; }
 void GlRenderer::rbDraw(const Mat4&, const DrawItem*, size_t) {}
 void GlRenderer::rbClear(uint8_t, uint8_t, uint8_t) {}
 void GlRenderer::rbClearDepth() {}

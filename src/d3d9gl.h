@@ -45,7 +45,7 @@ void fitRect(int w, int h, int& x, int& y, int& fw, int& fh);
 // The engine created or reset its device with Windowed = FALSE.
 bool wantsFullscreen();
 
-struct Stats { uint64_t frames = 0, draws = 0, prims = 0, programs = 0, textureUploads = 0, unsupported = 0; };
+struct Stats { uint64_t frames = 0, draws = 0, prims = 0, programs = 0, textureUploads = 0, unsupported = 0; double uploadMs = 0, glMs = 0; };
 Stats stats();
 
 } // namespace d3d9gl

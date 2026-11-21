@@ -403,6 +403,30 @@ Added since:
 - **BORDER texture addressing** is GL's CLAMP_TO_BORDER with the sampler's
   border colour, for the projected car shadows.
 
+- **The engine's heap.** malloc/free/realloc and HeapAlloc/HeapFree were a
+  bump allocator whose free did nothing; Delo's city run reached 2.7 GB of the
+  4 GB space and crashed. `Space::heapAlloc` now has size classes (powers of
+  two to 64 KB, then 4 KB steps) with free lists, a 16-byte header (capacity,
+  tag, in use) so a foreign or doubly freed pointer is ignored, and
+  MapViewOfFile views come from it and go back at UnmapViewOfFile. 105 MB in
+  use after loading Valo City, flat while driving.
+- **Preemption.** The one-CPU lock handed over only at Win32 calls and
+  blocking calls; the loader can run for hundreds of ms without one (JPEG to
+  DXT conversion), so the frame waited (3-8 fps on Delo's RTX 3060). Every
+  translated block now checks `gCpuWanted` (`X86_PREEMPT` in the `X86_PC`
+  macro) and hands over once its slice is used: the main thread 4 ms, workers
+  1 ms while playing and 8 ms while the engine loads.
+- **Loading is per frame.** The resource manager's step (0x5378D0) finishes
+  at most `[0x618D6C]` = 20 loaded jobs per frame, and LoadingScreen waits on
+  the busy flag at `[0x618D48]+0x106ED4` (debounced over 32 frames). While it
+  is set the host drops the frame cap and vsync (`wglSwapIntervalEXT(0)`).
+- **Vertex/index buffers** upload only the range locked since the last draw
+  (`ComInfo::dirtyLo/dirtyHi`, glBufferSubData); the engine appends small
+  pieces to large dynamic buffers.
+- **`[perf]`** in the log every 5 s: fps, then per frame the engine's own
+  code, D3D-on-GL (textures separately), waiting for the loader thread,
+  presenting and the frame cap, and whether the engine was loading.
+
 Still to do: StretchRect/UpdateSurface, the D3D hardware cursor, and local
 constants (`def`) in shaders.
 

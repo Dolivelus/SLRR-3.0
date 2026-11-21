@@ -156,6 +156,9 @@ struct Profiler {
         std::thread([this] {
             for (;;) {
                 std::this_thread::sleep_for(std::chrono::microseconds(500));
+                static const char* range = std::getenv("SLRR_PROFILE_FRAMES");   // "FROM-TO"
+                static long from = range ? std::atol(range) : 0, to = range && std::strchr(range, '-') ? std::atol(std::strchr(range, '-') + 1) : -1;
+                if (gHost && ((long)gHost->frame < from || (to >= 0 && (long)gHost->frame > to))) continue;
                 const auto ms = x86::allMachines();
                 std::lock_guard<std::mutex> lk(mu);
                 for (size_t i = 0; i < ms.size(); ++i) hits[{(int)i, ms[i]->pc}]++;
@@ -193,9 +196,37 @@ void windowSizeFor(int bw, int bh, bool fullscreen, int& ww, int& wh) {
     }
 }
 
+// Where the time goes, every few seconds in the log: the engine's own work
+// per frame (simulation, scripts, building the frame), drawing it on the
+// card, and waiting for the frame cap.
+struct Perf {
+    using clk = std::chrono::steady_clock;
+    clk::time_point last = clk::now(), leftPresent = clk::now();
+    double engineMs = 0, drawMs = 0, paceMs = 0;
+    uint64_t frames = 0, loadingFrames = 0;
+    double upMs0 = 0, gl0 = 0, wait0 = 0, resumeWait = 0;
+} gPerf;
+
+// The engine's background loader is busy (0x47C3B0: the resource manager's
+// flag at +0x106ED4, which LoadingScreen waits on).
+bool engineLoading() {
+    const uint32_t rm = x86::currentMachine() ? x86::currentMachine()->r32(0x618d48) : 0;
+    return rm && x86::currentMachine()->r32(rm + 0x106ed4) != 0;
+}
+
 void onPresent(uint64_t frame, void*) {
     Host& h = *gHost;
     h.frame = frame;
+    const auto tIn = Perf::clk::now();
+    gPerf.engineMs += std::chrono::duration<double, std::milli>(tIn - gPerf.leftPresent).count();
+    // While the engine loads, every frame is a step of the loader (each
+    // frame takes a bounded number of finished jobs): no frame cap and no
+    // waiting for the display's refresh then, as the original's loading
+    // screen ran as fast as it could.
+    const bool loading = engineLoading();
+    x86::cpuSetLoading(loading);
+    static int swapInterval = -1;
+    if (h.direct && swapInterval != (loading ? 0 : 1)) { swapInterval = loading ? 0 : 1; gHostGl->setSwapInterval(swapInterval); }
     int bw, bh;
     d3d9gl::backBufferSize(bw, bh);
     x86::setEngineWindowSize((uint32_t)bw, (uint32_t)bh);   // the engine's window is its back buffer
@@ -231,10 +262,12 @@ void onPresent(uint64_t frame, void*) {
     // the main thread is outside engine code until it returns from Present:
     // the loader thread gets the CPU meanwhile
     const int cpu = x86::cpuSuspend();
+    const auto tDraw = Perf::clk::now();
     if (h.direct) {
         d3d9gl::presentToDefault(h.winW, h.winH);
         gHostGl->present();
     }
+    gPerf.drawMs += std::chrono::duration<double, std::milli>(Perf::clk::now() - tDraw).count();
     if ((h.windowed && !h.direct) || record) {
         Image im; int w, hh;
         if (d3d9gl::readFrame(im.rgba, w, hh)) {
@@ -258,8 +291,8 @@ void onPresent(uint64_t frame, void*) {
                 std::snprintf(path, sizeof path, "%s/engine%06llu.png", h.opt.recordDir.c_str(), (unsigned long long)frame);
                 writePng(path, im);
                 static const auto t0 = std::chrono::steady_clock::now();
-                std::printf("frame %llu -> %s (%.1f s, heap at %08x)\n", (unsigned long long)frame, path,
-                            std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), x86::space().heapNext);
+                std::printf("frame %llu -> %s (%.1f s, heap at %08x, %llu MB in use)\n", (unsigned long long)frame, path,
+                            std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), x86::space().heapNext, (unsigned long long)(x86::space().heapInUse >> 20));
                 std::fflush(stdout);
             }
         }
@@ -273,14 +306,34 @@ void onPresent(uint64_t frame, void*) {
         gProf.dump();
         std::_Exit(0);
     }
-    if (h.opt.fps > 0) {
+    const auto tPace = Perf::clk::now();
+    if (h.opt.fps > 0 && !loading) {
         const auto period = std::chrono::microseconds(1000000 / h.opt.fps);
         const auto next = h.last + period;
         const auto now = std::chrono::steady_clock::now();
         if (next > now) std::this_thread::sleep_for(next - now);
         h.last = std::max(next, now - period);
-    }
+    } else h.last = std::chrono::steady_clock::now();
+    if (loading) std::this_thread::yield();   // the loader thread's turn
+    const double w1 = x86::cpuWaitedMs();
     x86::cpuResume(cpu);
+    gPerf.resumeWait += x86::cpuWaitedMs() - w1;
+    const auto tOut = Perf::clk::now();
+    gPerf.paceMs += std::chrono::duration<double, std::milli>(tOut - tPace).count();
+    gPerf.frames++; if (loading) gPerf.loadingFrames++;
+    gPerf.leftPresent = tOut;
+    const double span = std::chrono::duration<double>(tOut - gPerf.last).count();
+    if (span >= 5.0 && gPerf.frames) {
+        const auto st = d3d9gl::stats();
+        const double n = (double)gPerf.frames;
+        const double waitAll = x86::cpuWaitedMs() - gPerf.wait0, waitIn = waitAll - gPerf.resumeWait, gl = st.glMs - gPerf.gl0;
+        std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D-on-GL %.1f ms (textures %.1f), waiting for the loader thread %.1f ms, present %.1f ms, cap %.1f ms | %s\n",
+                     n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (st.uploadMs - gPerf.upMs0) / n, waitAll / n, gPerf.drawMs / n, (gPerf.paceMs - gPerf.resumeWait) / n,
+                     gPerf.loadingFrames ? (gPerf.loadingFrames == gPerf.frames ? "loading" : "loading part of the time") : "playing");
+        gPerf = Perf{};
+        gPerf.upMs0 = st.uploadMs; gPerf.gl0 = st.glMs; gPerf.wait0 = x86::cpuWaitedMs();
+        gPerf.leftPresent = tOut;
+    }
 }
 
 // The engine thread that crashed: its registers, and the blocks it last
@@ -439,6 +492,7 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     // its WinMain (resources, game, device, the main loop)
     static x86::M m;
     x86::initMachine(m, 0x0fe00000u);
+    x86::cpuSetMain();
     x86::cpuAcquire();
     for (uint32_t f : kStaticInit) x86::call(m, f, 0, {}, true);
     x86::call(m, 0x58c700, 0, {});

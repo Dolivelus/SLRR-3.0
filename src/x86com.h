@@ -17,6 +17,7 @@ struct ComInfo {
     std::map<uint32_t, uint32_t> levelData;                    // texture level (face*32+level) -> memory
     uint32_t parent = 0, sub = 0;                              // a texture's surface: the texture, face*32+level
     uint32_t gen = 0;                                          // bumped when the engine may have written the memory
+    uint32_t dirtyLo = 0xffffffffu, dirtyHi = 0;               // buffers: bytes locked since the renderer last took them
 };
 
 uint32_t comCreate(const char* iface);

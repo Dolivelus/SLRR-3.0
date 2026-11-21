@@ -25,6 +25,8 @@ PFN_GLBINDRENDERBUFFER slrr_glBindRenderbuffer = nullptr;
 PFN_GLBINDVERTEXARRAY slrr_glBindVertexArray = nullptr;
 #undef glBufferData
 PFN_GLBUFFERDATA slrr_glBufferData = nullptr;
+#undef glBufferSubData
+PFN_GLBUFFERSUBDATA slrr_glBufferSubData = nullptr;
 #undef glCheckFramebufferStatus
 PFN_GLCHECKFRAMEBUFFERSTATUS slrr_glCheckFramebufferStatus = nullptr;
 #undef glCompileShader
@@ -174,6 +176,8 @@ bool slrrGlLoad() {
     if (!slrr_glBindVertexArray) { ok = false; if (!missing) missing = "glBindVertexArray"; }
     slrr_glBufferData = (PFN_GLBUFFERDATA)loadOne("glBufferData");
     if (!slrr_glBufferData) { ok = false; if (!missing) missing = "glBufferData"; }
+    slrr_glBufferSubData = (PFN_GLBUFFERSUBDATA)loadOne("glBufferSubData");
+    if (!slrr_glBufferSubData) { ok = false; if (!missing) missing = "glBufferSubData"; }
     slrr_glCheckFramebufferStatus = (PFN_GLCHECKFRAMEBUFFERSTATUS)loadOne("glCheckFramebufferStatus");
     if (!slrr_glCheckFramebufferStatus) { ok = false; if (!missing) missing = "glCheckFramebufferStatus"; }
     slrr_glCompileShader = (PFN_GLCOMPILESHADER)loadOne("glCompileShader");

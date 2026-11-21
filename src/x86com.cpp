@@ -11,6 +11,7 @@
 // (setComObserver) and draw them.
 #include "x86host.h"
 #include "x86com.h"
+#include <algorithm>
 #include "x86dsound.h"
 #include <chrono>
 #include <cstdio>
@@ -262,7 +263,12 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         if (mn == "GetDC") { m.w32(a[0], 0x2000); m.eax = 0; return true; }
     }
     if (in == "IDirect3DVertexBuffer9" || in == "IDirect3DIndexBuffer9") {
-        if (mn == "Lock") { m.w32(a[2], ci.data + a[0]); ci.gen++; m.eax = 0; return true; }
+        if (mn == "Lock") {
+            // Lock(offset, size, ppData, flags): size 0 is the whole buffer
+            const uint32_t off = std::min(a[0], ci.bytes), n = a[1] ? std::min(a[1], ci.bytes - off) : ci.bytes - off;
+            ci.dirtyLo = std::min(ci.dirtyLo, off); ci.dirtyHi = std::max(ci.dirtyHi, off + n);
+            m.w32(a[2], ci.data + a[0]); ci.gen++; m.eax = 0; return true;
+        }
         if (mn == "Unlock") { ci.gen++; m.eax = 0; return true; }
         if (mn == "GetDesc") {
             const uint32_t d = a[0]; std::memset(m.p(d), 0, 24);

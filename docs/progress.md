@@ -49,12 +49,23 @@ in [host-vm-status.md](host-vm-status.md).
 | slow loading (part) | Windows' 15.6 ms timer tick; DXT decoded on the CPU |
 | blurry everything at display scaling > 100% | not DPI aware |
 | Valo City crash (random place, about every other time) | the engine's loader and main threads are only safe on one core; engine threads now take turns |
+| crash after a while in the city; memory climbing to GBs | the engine's `free` did nothing; there is now a heap that reuses freed blocks (about 105 MB in use after loading Valo City, steady) |
+| 3-8 fps while loading and in the city | the threads handed the CPU over only at Win32 calls, so the main thread waited out long loader stretches; they now hand over every few ms like a real core's scheduler |
+| loading held to 60 fps | the loader finishes at most 20 resources per frame; while it is busy there is no frame cap and no vsync |
+| whole vertex buffers re-sent to the GPU on every small write | only the locked range is uploaded now |
 
 ## Open
 
-- **Loading times** are still too long. Profiling is underway.
-- **Memory**: the engine's `free` is a no-op (nothing is ever reused), so
-  memory grows by tens of MB a minute in the city. A real allocator is next.
+- **Loading times and frame rate**: the fixes above are new. The `[perf]`
+  line in the log (every 5 s) splits each frame into engine code, the
+  D3D-on-GL layer, waiting for the loader and presenting - that is the data
+  for the next round.
+- **The 4 GB limit**: the engine is 32-bit code; its pointers are 32 bits
+  wide, so its own data lives in one 4 GB space (the original had 2 GB). The
+  x64 host cannot widen that without changing every structure the engine
+  uses. What it does give: GPU resources, the host's buffers and the sound
+  mixer live outside those 4 GB, and the whole 4 GB is the engine's (no
+  Windows DLLs inside it).
 - **The dark arc on the ground** at the car dealer (likely the projected car
   shadow): BORDER texture addressing is now done properly; to be checked.
 - D3D9 calls not yet seen in use: StretchRect, UpdateSurface, ColorFill, the

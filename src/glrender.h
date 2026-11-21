@@ -132,6 +132,9 @@ public:
     // Window-surface mode only: show the frame. Returns false when there is
     // no window surface, which is the caller's cue to read back and blit.
     bool present();
+    // Wait for the display's refresh at each present (1) or not (0), where
+    // the driver lets the program choose. False if it cannot be set.
+    bool setSwapInterval(int n);
     bool windowed() const { return windowed_; }
 
     // The rasteriser's own entry points, on the card (see RasterBackend).

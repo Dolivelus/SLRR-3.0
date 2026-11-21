@@ -1,5 +1,6 @@
 // The address space and host calls for translated engine code. See x86host.h.
 #include "x86host.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -87,6 +88,65 @@ uint32_t Space::alloc(uint32_t n, uint32_t align) {
     heapNext = e;
     std::memset(base + a, 0, e - a);
     return a;
+}
+
+// Size classes: powers of two from 16 bytes to 64 KB, then 4 KB steps.
+// Each block has a 16-byte header (capacity, a tag, in use) so free can
+// check what it is given: the engine frees only its own blocks, but a
+// pointer from the host's never-freed space must not be taken in.
+namespace {
+const uint32_t kHeapTag = 0x48454150u;   // "HEAP"
+std::map<uint32_t, std::vector<uint32_t>> gFreeBlocks;   // capacity -> blocks
+uint32_t heapClass(uint32_t n) {
+    if (n <= 16) return 16;
+    if (n <= 65536) { uint32_t c = 32; while (c < n) c <<= 1; return c; }
+    return (n + 4095) & ~4095u;
+}
+}
+uint32_t Space::heapAlloc(uint32_t n) {
+    const uint32_t cap = heapClass(n ? n : 1);
+    uint32_t blk = 0;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gFreeBlocks.find(cap);
+        if (it != gFreeBlocks.end() && !it->second.empty()) { blk = it->second.back(); it->second.pop_back(); }
+        heapInUse += cap;
+    }
+    if (blk) {
+        std::memset(base + blk, 0, cap);
+    } else {
+        blk = alloc(cap + 16) + 16;
+    }
+    std::memcpy(base + blk - 16, &cap, 4);
+    std::memcpy(base + blk - 12, &kHeapTag, 4);
+    const uint32_t used = 1; std::memcpy(base + blk - 8, &used, 4);
+    return blk;
+}
+uint32_t Space::heapSize(uint32_t p) {
+    if (p < 0x10000010u || p >= heapNext) return 0;
+    uint32_t cap, tag;
+    std::memcpy(&cap, base + p - 16, 4); std::memcpy(&tag, base + p - 12, 4);
+    return tag == kHeapTag ? cap : 0;
+}
+void Space::heapFree(uint32_t p) {
+    const uint32_t cap = heapSize(p);
+    if (!cap) return;
+    std::lock_guard<std::mutex> lk(gMu);
+    uint32_t used; std::memcpy(&used, base + p - 8, 4);
+    if (!used) return;   // freed twice: the second is ignored
+    used = 0; std::memcpy(base + p - 8, &used, 4);
+    gFreeBlocks[cap].push_back(p);
+    heapInUse -= cap;
+}
+uint32_t Space::heapRealloc(uint32_t p, uint32_t n) {
+    if (!p) return heapAlloc(n);
+    const uint32_t cap = heapSize(p);
+    if (cap && n <= cap) return p;
+    const uint32_t q = heapAlloc(n);
+    const uint32_t keep = cap ? std::min(cap, n) : n;
+    std::memmove(base + q, base + p, keep);
+    heapFree(p);
+    return q;
 }
 
 namespace { thread_local M* tCurM = nullptr; std::mutex gAllMu; std::vector<M*> gAll; }
@@ -204,10 +264,13 @@ void import(M& m, uint32_t slot, const char* name) {
         else if (!std::strcmp(name, "GetSystemInfo")) { std::memset(m.p(a0), 0, 36); m.w32(a0 + 4, 4096); m.w32(a0 + 20, 1); m.w32(a0 + 28, 65536); }
         else if (!std::strcmp(name, "GetSystemTime")) { std::memset(m.p(a0), 0, 16); m.w16(a0, 2006); m.w16(a0 + 2, 1); m.w16(a0 + 6, 1); }
         else if (!std::strcmp(name, "HeapAlloc")) {
-            const uint32_t n = m.r32(m.esp + 12); m.eax = space().alloc(n);
+            const uint32_t n = m.r32(m.esp + 12); m.eax = space().heapAlloc(n);
         } else if (!std::strcmp(name, "HeapReAlloc")) {
-            const uint32_t p = m.r32(m.esp + 12), n = m.r32(m.esp + 16); m.eax = space().alloc(n);
-            if (p) std::memmove(m.p(m.eax), m.p(p), n);
+            const uint32_t p = m.r32(m.esp + 12), n = m.r32(m.esp + 16); m.eax = space().heapRealloc(p, n);
+        } else if (!std::strcmp(name, "HeapFree")) {
+            space().heapFree(m.r32(m.esp + 12));
+        } else if (!std::strcmp(name, "HeapSize")) {
+            const uint32_t c = space().heapSize(m.r32(m.esp + 12)); m.eax = c ? c : 0xffffffffu;
         }
         m.esp += 4 + 4u * (uint32_t)t.args;
         return;
@@ -280,8 +343,8 @@ void M::fxam() {
 
 // ---- hooks (calling convention: the generated code has pushed a fake
 // return address; args start at esp+4; emulate the callee's ret) ----
-void h_malloc(x86::M& m) { const uint32_t n = m.r32(m.esp + 4); m.eax = x86::space().alloc(n); m.esp += 4; }
-void h_free(x86::M& m) { m.esp += 4; }
+void h_malloc(x86::M& m) { const uint32_t n = m.r32(m.esp + 4); m.eax = x86::space().heapAlloc(n); m.esp += 4; }
+void h_free(x86::M& m) { x86::space().heapFree(m.r32(m.esp + 4)); m.esp += 4; }
 void h_ftol(x86::M& m) {
     const double v = m.ST(0); m.fpop();
     const int64_t r = (std::isfinite(v) && std::fabs(v) < 9.2e18) ? (int64_t)std::trunc(v) : (int64_t)0x8000000000000000ull;
@@ -344,9 +407,8 @@ void h_ret0_16(x86::M& m) { m.eax = 0; m.esp += 20; }
 void h_prof(x86::M& m) { m.esp += 4; }
 void h_realloc(x86::M& m) {
     const uint32_t p = m.r32(m.esp + 4), n = m.r32(m.esp + 8);
-    const uint32_t q = x86::space().alloc(n);
-    if (p && n) std::memmove(m.p(q), m.p(p), n);
-    m.eax = q; m.esp += 4;
+    if (p && !n) { x86::space().heapFree(p); m.eax = 0; m.esp += 4; return; }
+    m.eax = x86::space().heapRealloc(p, n); m.esp += 4;
 }
 void h_asin(x86::M& m) { m.ST(0) = std::asin(m.ST(0)); m.esp += 4; }
 void h_acos(x86::M& m) { m.ST(0) = std::acos(m.ST(0)); m.esp += 4; }

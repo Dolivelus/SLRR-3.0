@@ -23,6 +23,9 @@ void cpuRelease();
 int cpuSuspend();
 void cpuResume(int depth);
 void cpuMaybeYield();
+double cpuWaitedMs();   // how long this thread has waited for the CPU in all
+void cpuSetMain();      // this thread runs the frame (longer time slices)
+void cpuSetLoading(bool on);   // the engine is loading: workers get longer slices
 
 
 // The engine's address space: 4 GB reserved, the exe's sections mapped at
@@ -35,7 +38,14 @@ struct Space {
     bool ready = false;
     std::string error;
     bool init(const std::string& exePath);
-    uint32_t alloc(uint32_t n, uint32_t align = 16);
+    uint32_t alloc(uint32_t n, uint32_t align = 16);        // never freed (the host's own objects)
+    // The engine's heap (malloc/free/realloc, HeapAlloc/HeapFree): blocks
+    // are reused once freed, as the original's CRT heap does.
+    uint32_t heapAlloc(uint32_t n);
+    void heapFree(uint32_t p);
+    uint32_t heapSize(uint32_t p);                          // capacity, 0 if not a heap block
+    uint32_t heapRealloc(uint32_t p, uint32_t n);
+    uint64_t heapInUse = 0;
     bool commitRange(uint32_t at, uint32_t n);
     void free(uint32_t) {}
 };

@@ -273,13 +273,13 @@ bool fileImport(M& m, const char* name) {
         const long sz = std::ftell(f);
         const uint32_t off = arg(3);
         uint32_t n = arg(4) ? arg(4) : (uint32_t)(sz - (long)off);
-        const uint32_t mem = space().alloc(n ? n : 4, 4096);
+        const uint32_t mem = space().heapAlloc(n ? n : 4);   // given back at UnmapViewOfFile
         std::fseek(f, (long)off, SEEK_SET);
         if (std::fread(m.p(mem), 1, n, f) != n) {}
         std::fseek(f, cur, SEEK_SET);
         return done(mem, 5);
     }
-    if (!std::strcmp(name, "UnmapViewOfFile")) return done(1, 1);
+    if (!std::strcmp(name, "UnmapViewOfFile")) { space().heapFree(arg(0)); return done(1, 1); }
     if (!std::strcmp(name, "FileTimeToDosDateTime")) { if (arg(1)) m.w16(arg(1), 0x3561); if (arg(2)) m.w16(arg(2), 0); return done(1, 3); }
     if (!std::strcmp(name, "DosDateTimeToFileTime")) { if (arg(2)) { m.w32(arg(2), 0x2a8a8000u); m.w32(arg(2) + 4, 0x01c6f0a0u); } return done(1, 3); }
     if (!std::strcmp(name, "GetDriveTypeA")) return done(3, 1);

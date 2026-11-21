@@ -105,6 +105,7 @@ typedef void (APIENTRY *PFN_GLBINDFRAMEBUFFER)(GLenum target, GLuint framebuffer
 typedef void (APIENTRY *PFN_GLBINDRENDERBUFFER)(GLenum target, GLuint renderbuffer);
 typedef void (APIENTRY *PFN_GLBINDVERTEXARRAY)(GLuint array);
 typedef void (APIENTRY *PFN_GLBUFFERDATA)(GLenum target, GLsizeiptr size, const void* data, GLenum usage);
+typedef void (APIENTRY *PFN_GLBUFFERSUBDATA)(GLenum target, GLintptr offset, GLsizeiptr size, const void* data);
 typedef GLenum (APIENTRY *PFN_GLCHECKFRAMEBUFFERSTATUS)(GLenum target);
 typedef void (APIENTRY *PFN_GLCOMPILESHADER)(GLuint shader);
 typedef void (APIENTRY *PFN_GLCOMPRESSEDTEXIMAGE2D)(GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height, GLint border, GLsizei imageSize, const void* data);
@@ -166,6 +167,7 @@ extern PFN_GLBINDFRAMEBUFFER slrr_glBindFramebuffer;
 extern PFN_GLBINDRENDERBUFFER slrr_glBindRenderbuffer;
 extern PFN_GLBINDVERTEXARRAY slrr_glBindVertexArray;
 extern PFN_GLBUFFERDATA slrr_glBufferData;
+extern PFN_GLBUFFERSUBDATA slrr_glBufferSubData;
 extern PFN_GLCHECKFRAMEBUFFERSTATUS slrr_glCheckFramebufferStatus;
 extern PFN_GLCOMPILESHADER slrr_glCompileShader;
 extern PFN_GLCOMPRESSEDTEXIMAGE2D slrr_glCompressedTexImage2D;
@@ -234,6 +236,7 @@ bool slrrGlLoad();
 #define glBindRenderbuffer slrr_glBindRenderbuffer
 #define glBindVertexArray slrr_glBindVertexArray
 #define glBufferData slrr_glBufferData
+#define glBufferSubData slrr_glBufferSubData
 #define glCheckFramebufferStatus slrr_glCheckFramebufferStatus
 #define glCompileShader slrr_glCompileShader
 #define glCompressedTexImage2D slrr_glCompressedTexImage2D

@@ -18,6 +18,8 @@
 namespace slrr {
 namespace x86 {
 
+volatile int gCpuWanted = 0;
+
 // ---- one CPU ----
 // The engine was written for, and is only stable on, one processor: its
 // loader thread and main thread share resource lists with no locking beyond
@@ -35,12 +37,22 @@ thread_local int tCpuHeld = 0;
 thread_local std::chrono::steady_clock::time_point tCpuSince;
 bool cpuOn() { static const bool on = !std::getenv("SLRR_ENGINE_SMP"); return on; }
 }
+thread_local double tCpuWaitMs = 0;
+thread_local bool tCpuMain = false;
+double cpuWaitedMs() { return tCpuWaitMs; }
+void cpuSetMain() { tCpuMain = true; }
 void cpuAcquire() {
     if (!cpuOn() || tCpuHeld++) return;
+    const auto t0 = std::chrono::steady_clock::now();
     std::unique_lock<std::mutex> lk(gCpuMu);
     const uint64_t t = gCpuNext++;
-    gCpuCv.wait(lk, [&] { return gCpuServing == t; });
+    if (gCpuServing != t) {
+        __atomic_add_fetch(&gCpuWanted, 1, __ATOMIC_SEQ_CST);
+        gCpuCv.wait(lk, [&] { return gCpuServing == t; });
+        __atomic_sub_fetch(&gCpuWanted, 1, __ATOMIC_SEQ_CST);
+    }
     tCpuSince = std::chrono::steady_clock::now();
+    tCpuWaitMs += std::chrono::duration<double, std::milli>(tCpuSince - t0).count();
 }
 void cpuRelease() {
     if (!cpuOn() || !tCpuHeld || --tCpuHeld) return;
@@ -61,15 +73,19 @@ void cpuResume(int d) {
     cpuAcquire();
     tCpuHeld = d;
 }
+// The time slices: the main thread (the frame) runs up to 4 ms before it
+// lets a waiting worker in; workers (the loader) give way after 1 ms while
+// the game plays, so frames stay smooth, and after 8 ms while the engine is
+// loading, when the loader's work is what everyone waits for.
+std::atomic<bool> gCpuLoading{false};
+void cpuSetLoading(bool on) { gCpuLoading = on; }
 void cpuMaybeYield() {
-    if (!cpuOn() || !tCpuHeld) return;
-    if (std::chrono::steady_clock::now() - tCpuSince < std::chrono::milliseconds(2)) return;
-    {
-        std::lock_guard<std::mutex> lk(gCpuMu);
-        if (gCpuNext - gCpuServing <= 1) { tCpuSince = std::chrono::steady_clock::now(); return; }   // nobody waiting
-    }
+    if (!cpuOn() || !tCpuHeld || !gCpuWanted) return;
+    const auto slice = tCpuMain ? std::chrono::microseconds(4000) : std::chrono::microseconds(gCpuLoading ? 8000 : 1000);
+    if (std::chrono::steady_clock::now() - tCpuSince < slice) return;
     cpuResume(cpuSuspend());
 }
+void cpuPreempt() { cpuMaybeYield(); }
 
 namespace {
 enum Kind { K_SEM, K_EVENT, K_MUTEX, K_THREAD };

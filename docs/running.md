@@ -68,6 +68,11 @@ The interesting lines:
 [engine] CRASH: ...                            see below
 ```
 
+Every 5 seconds a `[perf]` line: frames per second, then per frame the
+engine's own code, the D3D-on-GL layer (texture uploads separately), time
+spent waiting for the loader thread, presenting, and the frame cap - and
+whether the engine was loading meanwhile.
+
 A crash prints the exception, the crashed engine thread's registers, the
 last engine code blocks it ran (`ring:` - addresses in Slrr_GI.exe) and a
 stack scan as offsets into slrr_vm.exe. The ring alone usually says which

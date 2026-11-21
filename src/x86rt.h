@@ -19,10 +19,18 @@
 #include <cstring>
 #include <string>
 
+namespace slrr { namespace x86 {
+// Another engine thread is waiting for the one CPU (x86threads.cpp): the
+// thread running checks this at every block, as a single core's scheduler
+// would preempt it, and hands the CPU over once its time slice is used.
+extern volatile int gCpuWanted;
+void cpuPreempt();
+} }
+#define X86_PREEMPT() (__builtin_expect(::slrr::x86::gCpuWanted != 0, 0) ? ::slrr::x86::cpuPreempt() : (void)0)
 #ifdef X86_TRACE_PC
-#define X86_PC(a) (m.pc = (a), m.ring[m.ringi++ & 63] = (a) | ((uint64_t)m.esp << 32))
+#define X86_PC(a) (m.pc = (a), m.ring[m.ringi++ & 63] = (a) | ((uint64_t)m.esp << 32), X86_PREEMPT())
 #else
-#define X86_PC(a) ((void)0)
+#define X86_PC(a) X86_PREEMPT()
 #endif
 
 namespace slrr {

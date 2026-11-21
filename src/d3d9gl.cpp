@@ -16,6 +16,7 @@
 //   are GL's CW (back) faces.
 // - The back buffer is X8R8G8B8: alpha is never written and reads as 1.
 #include "d3d9gl.h"
+#include <chrono>
 #include <set>
 #include <mutex>
 #include <thread>
@@ -325,6 +326,8 @@ GLuint textureFor(uint32_t obj, bool& cube) {
     static const bool noCache = std::getenv("D3D9GL_NOCACHE") != nullptr;
     if (t.id && t.gen == ci->gen && !noCache) return t.id;
     if (!t.id) glGenTextures(1, &t.id);
+    const auto upStart = std::chrono::steady_clock::now();
+    struct UpTime { std::chrono::steady_clock::time_point s; ~UpTime() { gStats.uploadMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - s).count(); } } upTime{upStart};
     t.gen = ci->gen; t.cube = isCube;
     const GLenum target = isCube ? GL_TEXTURE_CUBE_MAP : GL_TEXTURE_2D;
     glBindTexture(target, t.id);
@@ -504,11 +507,21 @@ GLuint bufferFor(uint32_t obj, GLenum target) {
     x86::ComInfo* ci = x86::comInfo(obj);
     if (!ci || !ci->data) return 0;
     Buf& b = gBuf[obj];
-    if (!b.id) glGenBuffers(1, &b.id);
+    const bool fresh = !b.id;
+    if (fresh) glGenBuffers(1, &b.id);
     glBindBuffer(target, b.id);
-    if (b.gen != ci->gen || b.bytes != ci->bytes) {
+    if (fresh || b.bytes != ci->bytes) {
         glBufferData(target, ci->bytes, x86::space().base + ci->data, GL_DYNAMIC_DRAW);
         b.gen = ci->gen; b.bytes = ci->bytes;
+        ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0;
+    } else if (b.gen != ci->gen) {
+        // only what was locked since: the engine appends small pieces to
+        // large dynamic buffers, and sending the whole buffer each time cost
+        // more than the frame
+        if (ci->dirtyHi > ci->dirtyLo)
+            glBufferSubData(target, ci->dirtyLo, ci->dirtyHi - ci->dirtyLo, x86::space().base + ci->data + ci->dirtyLo);
+        b.gen = ci->gen;
+        ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0;
     }
     return b.id;
 }
@@ -1384,7 +1397,17 @@ bool init(std::string* err) {
     return true;
 }
 
+void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a);
+// all of d3d9gl's work for one call, timed for the [perf] line
 void observe(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a) {
+    // Present runs the host's whole end of frame (presenting, pacing),
+    // which it times itself
+    if (method[0] == 'P' && !std::strcmp(method, "Present")) { observeImpl(m, self, ci, method, a); return; }
+    const auto t0 = std::chrono::steady_clock::now();
+    observeImpl(m, self, ci, method, a);
+    gStats.glMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a) {
     if (!gReady) return;
     const Me me = methodOf(method);
     if (me == ME_OTHER) return;
