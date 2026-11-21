@@ -1,0 +1,74 @@
+# Running SLRR 3.0
+
+```
+slrr_vm <game folder> --engine [options]
+```
+
+`<game folder>` is an SLRR install containing `Slrr_GI.exe`. The exe is
+only read: its sections are mapped and the translated code runs against
+them, so it has to be the exact build the translation was made from (the
+Miran Wichur mod, build 606).
+
+On Delo's machine, `PLAY-engine.bat` in the project folder runs
+`bin\slrr_vm.exe "SLRR" --engine` and writes the log to `logs\engine.log`.
+
+## The game's own settings
+
+Resolution, colour depth, full screen, texture detail, shadows, view range
+and the rest come from `save\game\options`, set in the in-game options. Two
+of them are worth knowing:
+
+- **video_windowed** (offset 8): 0 means full screen. The window then goes
+  borderless over the whole monitor, and the frame is fitted in with black
+  bars if the shapes differ.
+- **texture_size** (offset 28): how many mip levels the loader drops. 0 is
+  full resolution; 1 halves every texture. That's the "texture detail" slider.
+
+## Options
+
+| option | what it does |
+|---|---|
+| `windowed` | a window, even if the options say full screen |
+| `fullscreen` | full screen, even if the options say windowed |
+| `fps N` | cap presented frames per second (default 60, 0 = no cap) |
+| `size W H` | the window's first size (the engine resizes it to its mode) |
+| `headless` | no window: for recording or scripted runs |
+| `frames N` | stop after N frames |
+| `record DIR` / `every K` | write every K-th frame to DIR as PNG |
+| `wav PATH` | record the sound to a WAV file instead of playing it |
+| `key FRAME DIK` | press a key (DirectInput scan code) at a frame, for scripted runs |
+| `click FRAME X Y` | left click at a point given as fractions of the screen |
+
+Keys while playing: everything is the game's own controls.
+**Alt+Enter** toggles full screen; it is handled by the platform.
+
+## Environment switches
+
+| variable | effect |
+|---|---|
+| `SLRR_ANISO=n` | anisotropic filtering level (default 16, 1 = off) |
+| `SLRR_ENGINE_SMP=1` | let engine threads run in parallel (unsafe; see progress.md) |
+| `SLRR_PROFILE=FILE` | sample the engine threads; map with `tools/profmap.py` |
+| `SLRR_ENGINE_READBACK=1` | draw offscreen and copy frames to the window |
+| `D3D9GL_NO_S3TC=1` | decode DXT textures on the CPU instead of uploading them compressed |
+| `D3D9GL_TEXDUMP=DIR` | write every uploaded texture as PNG |
+| `X86_FILE_TRACE=1` | log every file the engine opens |
+| `SLRR_ENGINE_KEY_TRACE=1`, `SLRR_ENGINE_MOUSE_TRACE=1` | input as the engine sees it |
+
+## The log
+
+The interesting lines:
+
+```
+[engine] GL: 3.3.0 NVIDIA ... (drawing into the window)
+[d3d9gl] device 2560x1440 full screen         the mode the game asked for
+[engine] full screen 2560x1440 for a 2560x1440 back buffer
+[d3d9gl] DXT textures uploaded compressed
+[engine] MessageBox: ...                       an error the engine itself reported
+[engine] CRASH: ...                            see below
+```
+
+A crash prints the exception, the crashed engine thread's registers, the
+last engine code blocks it ran (`ring:` - addresses in Slrr_GI.exe) and a
+stack scan as offsets into slrr_vm.exe. The ring alone usually says which
+engine function failed.

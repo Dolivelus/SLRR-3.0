@@ -28,6 +28,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <mutex>
+#include <map>
 #include <thread>
 
 namespace slrr {
@@ -142,6 +144,35 @@ struct Host : x86::InputProvider {
     }
 };
 
+// SLRR_PROFILE=FILE: sample every engine thread's last block 2000 times a
+// second and write the counts (thread, block address) at exit. The blocks
+// are mapped to functions afterwards (tools/profmap.py).
+struct Profiler {
+    std::map<std::pair<int, uint32_t>, uint64_t> hits;
+    std::mutex mu;
+    std::string path;
+    void start(const char* p) {
+        path = p;
+        std::thread([this] {
+            for (;;) {
+                std::this_thread::sleep_for(std::chrono::microseconds(500));
+                const auto ms = x86::allMachines();
+                std::lock_guard<std::mutex> lk(mu);
+                for (size_t i = 0; i < ms.size(); ++i) hits[{(int)i, ms[i]->pc}]++;
+            }
+        }).detach();
+    }
+    void dump() {
+        if (path.empty()) return;
+        std::lock_guard<std::mutex> lk(mu);
+        if (FILE* f = std::fopen(path.c_str(), "w")) {
+            for (auto& kv : hits) std::fprintf(f, "%d %08x %llu\n", kv.first.first, kv.first.second, (unsigned long long)kv.second);
+            std::fclose(f);
+        }
+    }
+};
+Profiler gProf;
+
 // The window for a back buffer: the same size, unless that does not fit on
 // the desktop (or fullscreen), then scaled to fit with the aspect kept. The
 // mouse is passed as fractions of the window, so it maps either way.
@@ -229,6 +260,7 @@ void onPresent(uint64_t frame, void*) {
                 static const auto t0 = std::chrono::steady_clock::now();
                 std::printf("frame %llu -> %s (%.1f s, heap at %08x)\n", (unsigned long long)frame, path,
                             std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), x86::space().heapNext);
+                std::fflush(stdout);
             }
         }
     }
@@ -238,6 +270,7 @@ void onPresent(uint64_t frame, void*) {
         const auto st = d3d9gl::stats();
         std::printf("engine: %llu frames, %llu draws, %llu programs\n", (unsigned long long)st.frames, (unsigned long long)st.draws, (unsigned long long)st.programs);
         std::fflush(stdout);
+        gProf.dump();
         std::_Exit(0);
     }
     if (h.opt.fps > 0) {
@@ -339,6 +372,7 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     static Host host;
     gHost = &host;
     installCrashReport();
+    if (const char* pp = std::getenv("SLRR_PROFILE")) gProf.start(pp);
 #if defined(_WIN32)
     // Draw at the monitor's real resolution. A program that does not say it
     // is DPI aware gets its window bitmap-stretched by Windows at any display
