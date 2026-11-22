@@ -43,3 +43,12 @@
 53f090=objectShow
 4986f0=bodyUpdateBounds
 537790=resourceRequest
+498b10=resNodeDrainSpatial
+427160=engineTickTimers
+4988a0=resNodeUnionChildAabb
+5447d0=resHandlePrepareLod
+511940=rendererCollect
+# pass-through entries (not rewrites): the check replays them
+537240=passEnqueueLodLoad
+537d10=passTouchResNode
+4265c0=passQueueEvent

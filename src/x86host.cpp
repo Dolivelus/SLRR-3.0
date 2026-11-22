@@ -1,5 +1,6 @@
 // The address space and host calls for translated engine code. See x86host.h.
 #include "x86host.h"
+#include "x86verify.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -118,7 +119,7 @@ uint32_t heapClass(uint32_t n) {
     return (n + 4095) & ~4095u;
 }
 }
-uint32_t Space::heapAlloc(uint32_t n) {
+uint32_t Space::heapAlloc(uint32_t n, bool zero) {
     uint32_t cap = heapClass(n ? n : 1);
     uint32_t blk = 0;
     {
@@ -135,7 +136,7 @@ uint32_t Space::heapAlloc(uint32_t n) {
         heapInUse += cap;
     }
     if (blk) {
-        std::memset(base + blk, 0, cap);
+        if (zero) std::memset(base + blk, 0, cap);
     } else {
         blk = alloc(cap + 16) + 16;
     }
@@ -372,8 +373,45 @@ void M::fxam() {
 
 // ---- hooks (calling convention: the generated code has pushed a fake
 // return address; args start at esp+4; emulate the callee's ret) ----
-void h_malloc(x86::M& m) { const uint32_t n = m.r32(m.esp + 4); m.eax = x86::space().heapAlloc(n); m.esp += 4; }
-void h_free(x86::M& m) { x86::space().heapFree(m.r32(m.esp + 4)); m.esp += 4; }
+namespace {
+// Inside a check of a native rewrite (m.wlog set) the block's filling goes
+// through logged stores, so the check undoes and replays it like any other.
+uint32_t allocLogged(x86::M& m, uint32_t n) {
+    const uint32_t b = x86::space().heapAlloc(n, false), cap = x86::space().heapSize(b);
+    for (uint32_t i = 0; i < cap; i += 4) m.w32(b + i, 0);
+    return b;
+}
+void mallocImpl(x86::M& m) {
+    const uint32_t n = m.r32(m.esp + 4);
+    m.eax = m.wlog ? allocLogged(m, n) : x86::space().heapAlloc(n);
+    m.esp += 4;
+}
+void freeImpl(x86::M& m) { x86::space().heapFree(m.r32(m.esp + 4)); m.esp += 4; }
+void reallocImpl(x86::M& m) {
+    const uint32_t p = m.r32(m.esp + 4), n = m.r32(m.esp + 8);
+    m.esp += 4;
+    if (p && !n) { x86::space().heapFree(p); m.eax = 0; return; }
+    if (!m.wlog) { m.eax = x86::space().heapRealloc(p, n); return; }
+    if (!p) { m.eax = allocLogged(m, n); return; }
+    const uint32_t cap = x86::space().heapSize(p);
+    if (cap && n <= cap) { m.eax = p; return; }
+    const uint32_t q = allocLogged(m, n), keep = cap ? std::min(cap, n) : n;
+    for (uint32_t i = 0; i < keep; ++i) m.w8(q + i, m.r8(p + i));
+    x86::space().heapFree(p);
+    m.eax = q;
+}
+} // namespace
+// Inside a check of a native rewrite (x86verify), the allocator calls of
+// the translation's run are replayed in the rewrite's, so both get the same
+// blocks and nothing is freed twice.
+#ifdef X86_WLOG
+#define X86_ALLOC_HOOK(name, key) void h_##name(x86::M& m) { if (m.wlog) x86::nestedCall(m, key, name##Impl); else name##Impl(m); }
+#else
+#define X86_ALLOC_HOOK(name, key) void h_##name(x86::M& m) { name##Impl(m); }
+#endif
+X86_ALLOC_HOOK(malloc, 0x54f560u)
+X86_ALLOC_HOOK(free, 0x54f5b0u)
+X86_ALLOC_HOOK(realloc, 0x5d6c9bu)
 void h_ftol(x86::M& m) {
     const double v = m.ST(0); m.fpop();
     const int64_t r = (std::isfinite(v) && std::fabs(v) < 9.2e18) ? (int64_t)std::trunc(v) : (int64_t)0x8000000000000000ull;
@@ -434,11 +472,6 @@ void h_ret0_8(x86::M& m) { m.eax = 0; m.esp += 12; }
 void h_ret0_12(x86::M& m) { m.eax = 0; m.esp += 16; }
 void h_ret0_16(x86::M& m) { m.eax = 0; m.esp += 20; }
 void h_prof(x86::M& m) { m.esp += 4; }
-void h_realloc(x86::M& m) {
-    const uint32_t p = m.r32(m.esp + 4), n = m.r32(m.esp + 8);
-    if (p && !n) { x86::space().heapFree(p); m.eax = 0; m.esp += 4; return; }
-    m.eax = x86::space().heapRealloc(p, n); m.esp += 4;
-}
 void h_asin(x86::M& m) { m.ST(0) = std::asin(m.ST(0)); m.esp += 4; }
 void h_acos(x86::M& m) { m.ST(0) = std::acos(m.ST(0)); m.esp += 4; }
 void h_proftime(x86::M& m) { m.fpush(0.0); m.esp += 4; }

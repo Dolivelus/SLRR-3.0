@@ -11,7 +11,7 @@ namespace slrr {
 namespace x86 {
 
 namespace {
-struct Tally { uint64_t calls = 0, bad = 0; };
+struct Tally { uint64_t calls = 0, bad = 0, replayed = 0, missed = 0; };
 std::mutex gMu;
 std::map<std::string, Tally> gTally;
 
@@ -25,7 +25,66 @@ bool listed(const char* list, const char* name) {
 
 // The stack below where both versions leave esp is their scratch.
 bool deadStack(uint32_t a, uint32_t esp) { return a < esp && esp - a <= 0x10000u; }
+
+// nested native calls of one check (x86verify.h, nestedCall)
+struct NestRec {
+    uint32_t addr, args[4], self, entryEsp, exitEsp, eax, ecx, edx;
+    int pushed, exitTop; double st[8]; uint16_t fsw;
+    std::vector<std::pair<uint32_t, uint8_t>> bytes;   // what it left in memory (not its stack)
+};
+struct NestState { int phase = 0, depth = 0; std::vector<NestRec> recs; size_t next = 0; uint64_t replayed = 0, missed = 0; };
+thread_local NestState* gNest = nullptr;
 } // namespace
+void cpuNoYield(int d);   // x86threads.cpp
+
+void nestedCall(M& m, uint32_t addr, Fn native) {
+    NestState* const s = gNest;
+    if (!s || s->depth) { native(m); return; }
+    if (s->phase == 1) {
+        NestRec r;
+        r.addr = addr; r.self = m.ecx; r.entryEsp = m.esp;
+        for (int k = 0; k < 4; ++k) r.args[k] = m.r32(m.esp + 4 + 4 * k);
+        const size_t b = m.wlog->size();
+        const int top0 = m.top;
+        s->depth++; native(m); s->depth--;
+        r.exitEsp = m.esp; r.eax = m.eax; r.ecx = m.ecx; r.edx = m.edx;
+        r.pushed = (top0 - m.top) & 7; r.exitTop = m.top; std::memcpy(r.st, m.st, sizeof r.st); r.fsw = m.fsw;
+        for (size_t i = b; i < m.wlog->size(); ++i) {
+            const WriteRec& w = (*m.wlog)[i];
+            for (uint32_t k = 0; k < w.size; ++k)
+                if (!deadStack(w.addr + k, r.exitEsp)) r.bytes.push_back({w.addr + k, m.mem[w.addr + k]});
+        }
+        s->recs.push_back(std::move(r));
+        return;
+    }
+    // the same call: the arguments the callee pops all equal; for one that
+    // pops none (cdecl, or a method without arguments) the first argument
+    // or `this`. A few records may be skipped (calls the rewrite does not make).
+    auto same = [&](const NestRec& r) {
+        if (r.addr != addr) return false;
+        const uint32_t n = (r.exitEsp - r.entryEsp - 4) / 4;
+        if (n) { for (uint32_t k = 0; k < n && k < 4; ++k) if (r.args[k] != m.r32(m.esp + 4 + 4 * k)) return false; return true; }
+        return r.args[0] == m.r32(m.esp + 4) || r.self == m.ecx;
+    };
+    size_t hit = s->recs.size();
+    for (size_t k = s->next; k < s->recs.size() && k < s->next + 8; ++k) if (same(s->recs[k])) { hit = k; break; }
+    if (hit < s->recs.size()) {
+        s->next = hit + 1;
+        const NestRec& r = s->recs[hit];
+        for (const auto& kv : r.bytes) m.w8(kv.first, kv.second);
+        m.esp += r.exitEsp - r.entryEsp;
+        m.eax = r.eax; m.ecx = r.ecx; m.edx = r.edx;
+        if (r.pushed && r.pushed < 4) {          // values it returned on the x87 stack
+            m.top = (m.top - r.pushed) & 7;
+            for (int k = 0; k < r.pushed; ++k) m.st[(m.top + k) & 7] = r.st[(r.exitTop + k) & 7];
+        } else if (r.pushed) m.top = (m.top + 8 - r.pushed) & 7;   // or popped
+        m.fsw = r.fsw;
+        s->replayed++;
+        return;
+    }
+    s->missed++;
+    s->depth++; native(m); s->depth--;
+}
 
 bool verifyOn(const char* name) {
     static const char* v = std::getenv("SLRR_VERIFY");
@@ -35,7 +94,8 @@ bool verifyOn(const char* name) {
     if (v && !said) { said = true; std::fprintf(stderr, "[verify] SLRR_VERIFY needs a build configured with -DSLRR_VERIFY_BUILD=ON\n"); }
     return false;
 #else
-    return v && listed(v, name);
+    // pass-through entries (src/native/passthrough.cpp) only exist to be replayed
+    return v && std::strncmp(name, "pass", 4) != 0 && listed(v, name);
 #endif
 }
 
@@ -45,10 +105,15 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name) {
     std::vector<WriteRec>* const outer = m.wlog;   // (nested rewrites: not verified inside another)
     if (outer) { native(m); return true; }
 
+    cpuNoYield(1);
     const M start = m;
+    NestState nest;
+    NestState* const nestOuter = gNest;
+    gNest = &nest;
     // 1. the translation
     std::vector<WriteRec> logT;
     m.wlog = &logT;
+    nest.phase = 1;
     tr(m);
     m.wlog = nullptr;
     const M afterT = m;
@@ -60,8 +125,11 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name) {
     m = start;
     std::vector<WriteRec> logN;
     m.wlog = &logN;
+    nest.phase = 2;
     native(m);
     m.wlog = nullptr;
+    gNest = nestOuter;
+    cpuNoYield(-1);
 
     // 3. compare
     std::string diff;
@@ -96,12 +164,14 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name) {
     std::lock_guard<std::mutex> lk(gMu);
     Tally& t = gTally[name];
     t.calls++;
+    t.replayed += nest.replayed; t.missed += nest.missed;
     if (shown) {
         t.bad++;
         if (t.bad <= 20) std::fprintf(stderr, "[verify] %s (%08x) differs (%d):%s\n", name, addr, shown, diff.c_str());
     }
     if ((t.calls & (t.calls - 1)) == 0 && (t.calls == 1 || t.calls >= 256))
-        std::fprintf(stderr, "[verify] %s: %llu calls, %llu differ\n", name, (unsigned long long)t.calls, (unsigned long long)t.bad);
+        std::fprintf(stderr, "[verify] %s: %llu calls, %llu differ (nested calls replayed %llu, run again %llu)\n", name, (unsigned long long)t.calls,
+                     (unsigned long long)t.bad, (unsigned long long)t.replayed, (unsigned long long)t.missed);
     return shown == 0;
 }
 

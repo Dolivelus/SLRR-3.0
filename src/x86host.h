@@ -42,7 +42,7 @@ struct Space {
     uint32_t alloc(uint32_t n, uint32_t align = 16);        // never freed (the host's own objects)
     // The engine's heap (malloc/free/realloc, HeapAlloc/HeapFree): blocks
     // are reused once freed, as the original's CRT heap does.
-    uint32_t heapAlloc(uint32_t n);
+    uint32_t heapAlloc(uint32_t n, bool zero = true);       // zero = false: the caller fills it
     void heapFree(uint32_t p);
     uint32_t heapSize(uint32_t p);                          // capacity, 0 if not a heap block
     uint32_t heapRealloc(uint32_t p, uint32_t n);

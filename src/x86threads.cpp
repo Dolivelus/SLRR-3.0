@@ -84,8 +84,13 @@ void cpuResume(int d) {
 // loading, when the loader's work is what everyone waits for.
 std::atomic<bool> gCpuLoading{false};
 void cpuSetLoading(bool on) { gCpuLoading = on; }
+// while a native rewrite is checked against its translation (x86verify) the
+// thread keeps the CPU: another thread running between the two runs would
+// see, or change, state the check is about to undo
+thread_local int tNoYield = 0;
+void cpuNoYield(int d) { tNoYield += d; }
 void cpuMaybeYield() {
-    if (!cpuOn() || !tCpuHeld || !gCpuWanted) return;
+    if (!cpuOn() || !tCpuHeld || !gCpuWanted || tNoYield) return;
     const auto slice = tCpuMain ? std::chrono::microseconds(4000) : std::chrono::microseconds(gCpuLoading ? 8000 : 1000);
     if (std::chrono::steady_clock::now() - tCpuSince < slice) return;
     cpuResume(cpuSuspend());

@@ -25,10 +25,18 @@ bool verifyOn(const char* name);
 // native version left it. Returns true when they agree.
 bool verifyCall(M& m, uint32_t addr, Fn native, const char* name);
 
+// A native rewrite called while another is being checked: during the
+// translation's run its stores and result are recorded; when the rewrite
+// makes the same call (same function, same first argument, in order) the
+// record is replayed instead of running it again. So callees that queue
+// loads or allocate are seen once, as in the game.
+void nestedCall(M& m, uint32_t addr, Fn native);
+
 // A native rewrite's entry: verified when asked, else called directly.
 // (only a build that records stores can check; any other calls the rewrite directly)
 inline void nativeEntry(M& m, uint32_t addr, Fn native, const char* name) {
 #ifdef X86_WLOG
+    if (m.wlog) { nestedCall(m, addr, native); return; }
     if (verifyOn(name)) { verifyCall(m, addr, native, name); return; }
 #else
     (void)addr; (void)name;
