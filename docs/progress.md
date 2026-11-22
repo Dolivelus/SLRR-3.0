@@ -53,6 +53,7 @@ in [host-vm-status.md](host-vm-status.md).
 | 3-8 fps while loading and in the city | the threads handed the CPU over only at Win32 calls, so the main thread waited out long loader stretches; they now hand over every few ms like a real core's scheduler |
 | loading held to 60 fps | the loader finishes at most 20 resources per frame; while it is busy there is no frame cap and no vsync |
 | whole vertex buffers re-sent to the GPU on every small write | only the locked range is uploaded now |
+| loading screens taking many frames | the resource manager finishes at most 20 loaded resources a frame (`[0x618D6C]`), and every loading frame also builds the whole scene. After a second of loading the limit is now 1000 (`SLRR_LOAD_BATCH`); short streaming bursts while driving keep 20. Valo City here: 35 s to 16 s on top of the fix below |
 | the loader thread spinning after a few minutes of play (slow city loading, low city fps) | file handles counted up from 0x1000 and after a few thousand opens reached the range the semaphores used (0x5004...): closing a file closed one of the loader's semaphores, and waiting on a closed handle returns at once. The waitable objects now have their own range. City loading here went from 148 s to 44 s, the city frame from about 58 ms to 24 ms |
 
 ## Toward real x64 source

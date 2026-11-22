@@ -293,6 +293,21 @@ void onPresent(uint64_t frame, void*) {
     // screen ran as fast as it could.
     const bool loading = engineLoading();
     x86::cpuSetLoading(loading);
+    {
+        // The resource manager finishes at most [0x618D6C] loaded resources
+        // a frame (20), so streaming while driving never costs a frame much.
+        // Behind a loading screen that only makes loading take more frames,
+        // each of which also builds the whole scene: there it takes many.
+        // Streaming while driving also sets the busy flag, in short bursts:
+        // only a load that has gone on for a second counts.
+        static const uint32_t batch = std::getenv("SLRR_LOAD_BATCH") ? (uint32_t)std::atoi(std::getenv("SLRR_LOAD_BATCH")) : 1000;
+        static int loadingFor = 0;
+        loadingFor = loading ? loadingFor + 1 : 0;
+        if (x86::M* cm = x86::currentMachine()) {
+            const uint32_t want = loadingFor > 60 && batch ? batch : 20;
+            if (cm->r32(0x618d6c) != want) cm->w32(0x618d6c, want);
+        }
+    }
     if (!loading) h.scriptFrame++;
     static int swapInterval = -1;
     if (h.direct && swapInterval != (loading ? 0 : 1)) { swapInterval = loading ? 0 : 1; gHostGl->setSwapInterval(swapInterval); }
