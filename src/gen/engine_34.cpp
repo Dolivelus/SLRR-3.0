@@ -49,12 +49,8 @@ void f_42a430(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42b000(x86::M& m);
 void f_42c200(x86::M& m);
-void f_431640(x86::M& m);
 void f_4369e0(x86::M& m);
 void f_43f490(x86::M& m);
-void f_43f710(x86::M& m);
-void f_441640(x86::M& m);
-void f_444200(x86::M& m);
 void f_445640(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45ea80(x86::M& m);
@@ -76,7 +72,6 @@ void f_49db30(x86::M& m);
 void f_4ad4a0(x86::M& m);
 void f_4b6a80(x86::M& m);
 void f_4bd640(x86::M& m);
-void f_4be8e0(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4c68e0(x86::M& m);
@@ -93,13 +88,10 @@ void f_4e7760(x86::M& m);
 void f_4e7800(x86::M& m);
 void f_4e7a10(x86::M& m);
 void f_4e7ad0(x86::M& m);
-void f_4ea130(x86::M& m);
 void f_4f5df0(x86::M& m);
 void f_4fe130(x86::M& m);
 void f_4ff710(x86::M& m);
-void f_50c9b0(x86::M& m);
 void f_513710(x86::M& m);
-void f_514b50(x86::M& m);
 void f_516c20(x86::M& m);
 void f_519110(x86::M& m);
 void f_51a140(x86::M& m);
@@ -135,7 +127,6 @@ void f_54cdd0(x86::M& m);
 void f_54cec0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54f140(x86::M& m);
-void f_54f3d0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_54f680(x86::M& m);
 void f_551120(x86::M& m);
@@ -1191,7 +1182,7 @@ L_42c200: X86_PCL(0x42c200u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ecx + 0x18u)), r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); x86::wr32(m, MEM, (uint32_t)(ecx + 0x18u), r_); }  // 42c208 inc dword ptr [ecx + 0x18]
     esp += 4u; { X86_SO; return; }  // 42c20b ret 
 }
-void f_431640(x86::M& m) {
+void t_431640(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x431640u);
 L_431640: X86_PCL(0x431640u);
@@ -1322,7 +1313,7 @@ L_4317bd: X86_PCL(0x4317bdu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4317ed pop ebx
     esp += 16u; { X86_SO; return; }  // 4317ee ret 0xc
 }
-void f_43f710(x86::M& m) {  // IDA: Chassis_detachPartSlot
+void t_43f710(x86::M& m) {  // IDA: Chassis_detachPartSlot
     X86_LOCALS;
     X86_PCL(0x43f710u);
 L_43f710: X86_PCL(0x43f710u);
@@ -1462,7 +1453,7 @@ L_43f847: X86_PCL(0x43f847u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 43f84b pop ecx
     esp += 12u; { X86_SO; return; }  // 43f84c ret 8
 }
-void f_441640(x86::M& m) {  // IDA: java_game_parts_WheelRef_setHBrake
+void t_441640(x86::M& m) {  // IDA: java_game_parts_WheelRef_setHBrake
     X86_LOCALS;
     X86_PCL(0x441640u);
 L_441640: X86_PCL(0x441640u);
@@ -1507,7 +1498,7 @@ L_4416b9: X86_PCL(0x4416b9u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4416b9 pop ecx
     esp += 4u; { X86_SO; return; }  // 4416ba ret 
 }
-void f_444200(x86::M& m) {
+void t_444200(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x444200u);
 L_444200: X86_PCL(0x444200u);
@@ -2973,7 +2964,7 @@ L_4bd640: X86_PCL(0x4bd640u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x39cu), eax);  // 4bd644 mov dword ptr [ecx + 0x39c], eax
     esp += 8u; { X86_SO; return; }  // 4bd64a ret 4
 }
-void f_4be8e0(x86::M& m) {
+void t_4be8e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4be8e0u);
 L_4be8e0: X86_PCL(0x4be8e0u);
@@ -5724,7 +5715,7 @@ L_4e6a80: X86_PCL(0x4e6a80u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x8u), eax);  // 4e6a9b mov dword ptr [ecx + 8], eax
     esp += 8u; { X86_SO; return; }  // 4e6a9e ret 4
 }
-void f_4ea130(x86::M& m) {
+void t_4ea130(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4ea130u);
 L_4ea130: X86_PCL(0x4ea130u);
@@ -5957,7 +5948,7 @@ L_4ff870: X86_PCL(0x4ff870u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4ff874 pop ecx
     esp += 8u; { X86_SO; return; }  // 4ff875 ret 4
 }
-void f_50c9b0(x86::M& m) {
+void t_50c9b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x50c9b0u);
 L_50c9b0: X86_PCL(0x50c9b0u);
@@ -6072,7 +6063,7 @@ L_513710: X86_PCL(0x513710u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 51371b pop ecx
     esp += 4u; { X86_SO; return; }  // 51371c ret 
 }
-void f_514b50(x86::M& m) {
+void t_514b50(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x514b50u);
 L_514b50: X86_PCL(0x514b50u);
@@ -6983,7 +6974,7 @@ L_54ac43: X86_PCL(0x54ac43u);
 L_54ac4f: X86_PCL(0x54ac4fu);
     esp += 4u; { X86_SO; return; }  // 54ac4f ret 
 }
-void f_54f3d0(x86::M& m) {
+void t_54f3d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x54f3d0u);
 L_54f3d0: X86_PCL(0x54f3d0u);

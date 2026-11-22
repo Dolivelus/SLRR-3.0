@@ -61,12 +61,9 @@ void f_42a9e0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42b040(x86::M& m);
 void f_42bcb0(x86::M& m);
-void f_42c0f0(x86::M& m);
 void f_42cec0(x86::M& m);
-void f_42cf20(x86::M& m);
 void f_43c520(x86::M& m);
 void f_43e3e0(x86::M& m);
-void f_441a10(x86::M& m);
 void f_442500(x86::M& m);
 void f_4427e0(x86::M& m);
 void f_4437a0(x86::M& m);
@@ -1154,7 +1151,7 @@ L_41c366: X86_PCL(0x41c366u);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 41c36f add esp, 0x20
     esp += 12u; { X86_SO; return; }  // 41c372 ret 8
 }
-void f_42c0f0(x86::M& m) {
+void t_42c0f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42c0f0u);
 L_42c0f0: X86_PCL(0x42c0f0u);
@@ -1189,7 +1186,7 @@ L_42c129: X86_PCL(0x42c129u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42c13a pop esi
     esp += 4u; { X86_SO; return; }  // 42c13b ret 
 }
-void f_42cf20(x86::M& m) {
+void t_42cf20(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42cf20u);
 L_42cf20: X86_PCL(0x42cf20u);
@@ -1324,7 +1321,7 @@ L_42d05e: X86_PCL(0x42d05eu);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 42d064 add esp, 0x10
     esp += 12u; { X86_SO; return; }  // 42d067 ret 8
 }
-void f_441a10(x86::M& m) {  // IDA: WheelRef_setOppWheel
+void t_441a10(x86::M& m) {  // IDA: WheelRef_setOppWheel
     X86_LOCALS;
     X86_PCL(0x441a10u);
 L_441a10: X86_PCL(0x441a10u);

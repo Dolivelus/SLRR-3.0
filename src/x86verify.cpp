@@ -58,7 +58,12 @@ void cpuNoYield(int d);   // x86threads.cpp
 
 void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
     NestState* const s = gNest;
-    if (!s || s->depth) { native(m); return; }
+    if (!s || s->depth) {
+        // deeper inside the translation's run: still the translation (the reference never runs a rewrite)
+        if (s && s->phase == 1 && hasTranslation) { if (const Fn t = translated(addr)) { t(m); return; } }
+        native(m);
+        return;
+    }
     if (s->phase == 1) {
         NestRec r;
         r.addr = addr; r.self = m.ecx; r.entryEsp = m.esp;

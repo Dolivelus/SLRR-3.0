@@ -391,3 +391,80 @@
 442210 compile: error: expected unqualified-id before ‘this’
 45d910 compile: error: ‘s_CallInfo’ was not declared in this scope
 53e620 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
+4423e0 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
+442500 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
+4427e0 convert: declaration /*@004427fa:-16*/JVM_RegisterNative(DAT_0063641c,s_java.game.parts.bodypart.Chassis_0060e6e0,s_getTorque_0060e6d4,
+442f90 compile: error: ‘s_’ was not declared in this scope
+4431c0 compile: error: ‘s_’ was not declared in this scope
+4432b0 compile: error: ‘s_’ was not declared in this scope
+443310 compile: error: ‘s_’ was not declared in this scope
+443390 compile: error: ‘s_’ was not declared in this scope
+4433e0 compile: error: ‘s_’ was not declared in this scope
+4435b0 compile: error: ‘s_’ was not declared in this scope
+443690 compile: error: ‘s_’ was not declared in this scope
+4437a0 compile: error: ‘s_’ was not declared in this scope
+4438d0 compile: error: ‘iRam00000004’ was not declared in this scope; did you mean ‘UNK_00000004’?
+443a00 compile: error: ‘s_’ was not declared in this scope
+443a60 compile: error: ‘s_’ was not declared in this scope
+443b00 compile: error: ‘s_’ was not declared in this scope
+443d40 compile: error: ‘s_’ was not declared in this scope
+443ea0 convert: declaration if (*(int *)(param_2 + 0x120) == 0) {
+443ef0 compile: error: ‘s_’ was not declared in this scope
+443f90 compile: error: ‘s_’ was not declared in this scope
+444080 compile: error: ‘s_’ was not declared in this scope
+4440e0 compile: error: stray ‘#’ in program
+444190 compile: error: ‘s_’ was not declared in this scope
+444260 compile: error: ‘s_’ was not declared in this scope
+444310 compile: error: ‘s_’ was not declared in this scope
+4443c0 compile: error: ‘s_’ was not declared in this scope
+444570 compile: error: ‘s_’ was not declared in this scope
+4445f0 compile: error: ‘s_’ was not declared in this scope
+444710 convert: declaration if (*(int *)(param_2 + 0x120) == 0) {
+444730 convert: local type r
+444740 compile: error: ‘s_’ was not declared in this scope
+444810 compile: error: ‘s_’ was not declared in this scope
+444990 compile: error: ‘s_’ was not declared in this scope
+444a60 compile: error: ‘s_’ was not declared in this scope
+444ae0 compile: error: ‘s_’ was not declared in this scope
+444b60 compile: error: ‘s_’ was not declared in this scope
+444cb0 compile: error: ‘s_’ was not declared in this scope
+444e00 compile: error: ‘s_’ was not declared in this scope
+444e80 compile: error: ‘s_’ was not declared in this scope
+444f20 compile: error: ‘s_’ was not declared in this scope
+444fc0 compile: error: ‘s_’ was not declared in this scope
+445060 compile: error: ‘s_’ was not declared in this scope
+445120 compile: error: ‘s_’ was not declared in this scope
+4451b0 compile: error: ‘s_’ was not declared in this scope
+445260 compile: error: ‘s_’ was not declared in this scope
+445310 compile: error: ‘s_’ was not declared in this scope
+4453c0 compile: error: ‘s_’ was not declared in this scope
+445470 compile: error: ‘s_’ was not declared in this scope
+445520 compile: error: ‘s_’ was not declared in this scope
+4455b0 compile: error: ‘s_’ was not declared in this scope
+445640 compile: error: ‘s_’ was not declared in this scope
+4456d0 compile: error: ‘s_’ was not declared in this scope
+445760 compile: error: expected unqualified-id before ‘this’
+445890 compile: error: expected unqualified-id before ‘this’
+4459c0 compile: error: expected unqualified-id before ‘this’
+445af0 compile: error: ‘s_’ was not declared in this scope
+445b80 compile: error: ‘s_’ was not declared in this scope
+445c80 compile: error: ‘s_’ was not declared in this scope
+445d50 compile: error: ‘s_’ was not declared in this scope
+445e00 compile: error: expected unqualified-id before ‘this’
+445ef0 convert: local type r
+445f00 compile: error: ‘s_’ was not declared in this scope
+445fc0 compile: error: ‘s_’ was not declared in this scope
+446000 compile: error: ‘s_’ was not declared in this scope
+446050 compile: error: ‘s_’ was not declared in this scope
+4460a0 compile: error: ‘s_’ was not declared in this scope
+446100 compile: error: ‘s_’ was not declared in this scope
+446160 convert: declaration if (*(int *)(param_2 + 0x120) == 0) {
+446180 compile: error: ‘s_frontend’ was not declared in this scope
+447530 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
+447830 compile: error: expected unqualified-id before ‘this’
+447b30 compile: error: ‘s_java’ was not declared in this scope
+448030 compile: error: ‘s_java’ was not declared in this scope
+448430 convert: unaff_retaddr
+448f20 compile: error: ‘fsin’ was not declared in this scope; did you mean ‘sin’?
+449570 compile: error: expected unqualified-id before ‘this’
+449680 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?

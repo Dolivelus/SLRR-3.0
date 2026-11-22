@@ -56,7 +56,6 @@ void f_436880(x86::M& m);
 void f_436ab0(x86::M& m);
 void f_43c4ec(x86::M& m);
 void f_43cb80(x86::M& m);
-void f_4414d0(x86::M& m);
 void f_443ef0(x86::M& m);
 void f_445fc0(x86::M& m);
 void f_446160(x86::M& m);
@@ -87,7 +86,6 @@ void f_4c0d20(x86::M& m);
 void f_4c49e0(x86::M& m);
 void f_4ca300(x86::M& m);
 void f_4d09e0(x86::M& m);
-void f_4d0d20(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e6890(x86::M& m);
 void f_4e6ab0(x86::M& m);
@@ -121,7 +119,6 @@ void f_52c9e0(x86::M& m);
 void f_530230(x86::M& m);
 void f_536820(x86::M& m);
 void f_5389e0(x86::M& m);
-void f_53fef0(x86::M& m);
 void f_540120(x86::M& m);
 void f_541810(x86::M& m);
 void f_541fc0(x86::M& m);
@@ -136,7 +133,6 @@ void f_548090(x86::M& m);
 void f_54ac50(x86::M& m);
 void f_54d650(x86::M& m);
 void f_54d810(x86::M& m);
-void f_54eab0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
@@ -1248,7 +1244,7 @@ L_43cd34: X86_PCL(0x43cd34u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 43cd6b add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 43cd6e ret 
 }
-void f_4414d0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setMaxLen
+void t_4414d0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setMaxLen
     X86_LOCALS;
     X86_PCL(0x4414d0u);
 L_4414d0: X86_PCL(0x4414d0u);
@@ -3176,7 +3172,7 @@ L_4d0a43: X86_PCL(0x4d0a43u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4d0a44 pop esi
     esp += 8u; { X86_SO; return; }  // 4d0a45 ret 4
 }
-void f_4d0d20(x86::M& m) {
+void t_4d0d20(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d0d20u);
 L_4d0d20: X86_PCL(0x4d0d20u);
@@ -4952,7 +4948,7 @@ L_5389e0: X86_PCL(0x5389e0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 538a16 pop esi
     esp += 8u; { X86_SO; return; }  // 538a17 ret 4
 }
-void f_53fef0(x86::M& m) {  // IDA: Animation_drainQueue
+void t_53fef0(x86::M& m) {  // IDA: Animation_drainQueue
     X86_LOCALS;
     X86_PCL(0x53fef0u);
 L_53fef0: X86_PCL(0x53fef0u);
@@ -5352,7 +5348,7 @@ L_54d810: X86_PCL(0x54d810u);
     x86::wrf(m, MEM, (uint32_t)(eax + ecx + 0x20u), m.ST(0)); m.fpop();  // 54d81e fstp dword ptr [eax + ecx + 0x20]
     esp += 12u; { X86_SO; return; }  // 54d822 ret 8
 }
-void f_54eab0(x86::M& m) {  // IDA: Mat3x4_mulLeft
+void t_54eab0(x86::M& m) {  // IDA: Mat3x4_mulLeft
     X86_LOCALS;
     X86_PCL(0x54eab0u);
 L_54eab0: X86_PCL(0x54eab0u);

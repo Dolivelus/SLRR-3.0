@@ -44,7 +44,6 @@ void f_423f00(x86::M& m);
 void f_4255e0(x86::M& m);
 void f_425a90(x86::M& m);
 void f_426470(x86::M& m);
-void f_427210(x86::M& m);
 void f_428fc0(x86::M& m);
 void f_428fd0(x86::M& m);
 void f_429010(x86::M& m);
@@ -67,7 +66,6 @@ void f_44d040(x86::M& m);
 void f_44d410(x86::M& m);
 void f_44d4f0(x86::M& m);
 void f_44d620(x86::M& m);
-void f_44dc30(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dc30(x86::M& m);
 void f_45dc70(x86::M& m);
@@ -116,7 +114,6 @@ void f_524fa0(x86::M& m);
 void f_525140(x86::M& m);
 void f_52c4b0(x86::M& m);
 void f_5358f0(x86::M& m);
-void f_536ed0(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_538440(x86::M& m);
 void f_539880(x86::M& m);
@@ -850,7 +847,7 @@ L_425a90: X86_PCL(0x425a90u);
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 425aae add esp, 0x14
     esp += 4u; { X86_SO; return; }  // 425ab1 ret 
 }
-void f_427210(x86::M& m) {  // IDA: Engine_autoRegisterSimCallbacks
+void t_427210(x86::M& m) {  // IDA: Engine_autoRegisterSimCallbacks
     X86_LOCALS;
     X86_PCL(0x427210u);
 L_427210: X86_PCL(0x427210u);
@@ -2271,7 +2268,7 @@ L_7c0292: X86_PCL(0x7c0292u);
     eax = ecx;  // 7c0298 mov eax, ecx
     goto L_4424fb;  // 7c029a jmp 0x4424fb
 }
-void f_44dc30(x86::M& m) {
+void t_44dc30(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x44dc30u);
 L_44dc30: X86_PCL(0x44dc30u);
@@ -4896,7 +4893,7 @@ L_53598b: X86_PCL(0x53598bu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53599f pop esi
     esp += 4u; { X86_SO; return; }  // 5359a0 ret 
 }
-void f_536ed0(x86::M& m) {  // IDA: ResourceEngine_AllocLocalRid
+void t_536ed0(x86::M& m) {  // IDA: ResourceEngine_AllocLocalRid
     X86_LOCALS;
     X86_PCL(0x536ed0u);
 L_536ed0: X86_PCL(0x536ed0u);

@@ -44,7 +44,6 @@ void f_42a9e0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42bcb0(x86::M& m);
 void f_42d430(x86::M& m);
-void f_42fcb0(x86::M& m);
 void f_4431c0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
@@ -75,7 +74,6 @@ void f_4be840(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4c6a10(x86::M& m);
-void f_4d5430(x86::M& m);
 void f_4ddbe0(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5890(x86::M& m);
@@ -161,7 +159,6 @@ void f_54cf00(x86::M& m);
 void f_54cf50(x86::M& m);
 void f_54d1c0(x86::M& m);
 void f_54d290(x86::M& m);
-void f_54dbe0(x86::M& m);
 void f_54f620(x86::M& m);
 void f_550e50(x86::M& m);
 void f_551120(x86::M& m);
@@ -835,7 +832,7 @@ L_42d430: X86_PCL(0x42d430u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x18u), 0x0u);  // 42d430 mov dword ptr [ecx + 0x18], 0
     esp += 4u; { X86_SO; return; }  // 42d437 ret 
 }
-void f_42fcb0(x86::M& m) {
+void t_42fcb0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42fcb0u);
 L_42fcb0: X86_PCL(0x42fcb0u);
@@ -2319,7 +2316,7 @@ L_4c6a10: X86_PCL(0x4c6a10u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c6a20 pop esi
     esp += 4u; { X86_SO; return; }  // 4c6a21 ret 
 }
-void f_4d5430(x86::M& m) {
+void t_4d5430(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d5430u);
 L_4d5430: X86_PCL(0x4d5430u);
@@ -5595,7 +5592,7 @@ L_54d2c5: X86_PCL(0x54d2c5u);
     { uint32_t a_ = esp, b_ = 0x100u, r_ = (a_ + b_);  esp = r_; }  // 54d2f3 add esp, 0x100
     esp += 4u; { X86_SO; return; }  // 54d2f9 ret 
 }
-void f_54dbe0(x86::M& m) {  // IDA: Input_Device_tickAxes
+void t_54dbe0(x86::M& m) {  // IDA: Input_Device_tickAxes
     X86_LOCALS;
     X86_PCL(0x54dbe0u);
 L_54dbe0: X86_PCL(0x54dbe0u);

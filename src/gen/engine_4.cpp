@@ -27,16 +27,13 @@ void f_429060(x86::M& m);
 void f_4290f0(x86::M& m);
 void f_42a800(x86::M& m);
 void f_42ab50(x86::M& m);
-void f_42b910(x86::M& m);
 void f_42c140(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_42d6a0(x86::M& m);
-void f_42f770(x86::M& m);
 void f_436210(x86::M& m);
 void f_4367a0(x86::M& m);
 void f_436880(x86::M& m);
 void f_4375d0(x86::M& m);
-void f_43c260(x86::M& m);
 void f_43dff0(x86::M& m);
 void f_444260(x86::M& m);
 void f_45d910(x86::M& m);
@@ -488,7 +485,7 @@ L_426164: X86_PCL(0x426164u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 426167 pop esi
     esp += 4u; { X86_SO; return; }  // 426168 ret 
 }
-void f_42b910(x86::M& m) {
+void t_42b910(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42b910u);
 L_42b910: X86_PCL(0x42b910u);
@@ -1211,7 +1208,7 @@ L_42df4a: X86_PCL(0x42df4au);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 42df4f pop ebp
     esp += 12u; { X86_SO; return; }  // 42df50 ret 8
 }
-void f_42f770(x86::M& m) {
+void t_42f770(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42f770u);
 L_42f770: X86_PCL(0x42f770u);
@@ -1643,7 +1640,7 @@ L_437676: X86_PCL(0x437676u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 43767e pop ebx
     esp += 12u; { X86_SO; return; }  // 43767f ret 8
 }
-void f_43c260(x86::M& m) {  // IDA: Chassis_applyWearTick
+void t_43c260(x86::M& m) {  // IDA: Chassis_applyWearTick
     X86_LOCALS;
     X86_PCL(0x43c260u);
 L_43c260: X86_PCL(0x43c260u);

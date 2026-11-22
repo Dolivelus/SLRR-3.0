@@ -35,7 +35,6 @@ void f_4368f0(x86::M& m);
 void f_4369e0(x86::M& m);
 void f_43bbd0(x86::M& m);
 void f_43ee70(x86::M& m);
-void f_43f280(x86::M& m);
 void f_4451b0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
@@ -52,10 +51,8 @@ void f_4774a0(x86::M& m);
 void f_47a5f0(x86::M& m);
 void f_47bf10(x86::M& m);
 void f_48aaf0(x86::M& m);
-void f_48b280(x86::M& m);
 void f_48ce30(x86::M& m);
 void f_48cfb0(x86::M& m);
-void f_48f0e0(x86::M& m);
 void f_497280(x86::M& m);
 void f_49b670(x86::M& m);
 void f_4a7bd0(x86::M& m);
@@ -97,7 +94,6 @@ void f_50b280(x86::M& m);
 void f_50cbd0(x86::M& m);
 void f_50d350(x86::M& m);
 void f_5146c0(x86::M& m);
-void f_514860(x86::M& m);
 void f_51c860(x86::M& m);
 void f_520a00(x86::M& m);
 void f_5211b0(x86::M& m);
@@ -111,7 +107,6 @@ void f_535560(x86::M& m);
 void f_53dca0(x86::M& m);
 void f_53fbd0(x86::M& m);
 void f_540270(x86::M& m);
-void f_5411b0(x86::M& m);
 void f_5413c0(x86::M& m);
 void f_544590(x86::M& m);
 void f_544700(x86::M& m);
@@ -846,7 +841,7 @@ L_43bd78: X86_PCL(0x43bd78u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 43bd80 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 43bd83 ret 
 }
-void f_43f280(x86::M& m) {
+void t_43f280(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x43f280u);
 L_43f280: X86_PCL(0x43f280u);
@@ -1595,7 +1590,7 @@ L_47bf10: X86_PCL(0x47bf10u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 47bf21 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 47bf24 ret 
 }
-void f_48b280(x86::M& m) {  // IDA: GameRef_GetWorldPos
+void t_48b280(x86::M& m) {  // IDA: GameRef_GetWorldPos
     X86_LOCALS;
     X86_PCL(0x48b280u);
 L_48b280: X86_PCL(0x48b280u);
@@ -1633,7 +1628,7 @@ L_48b2c9: X86_PCL(0x48b2c9u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48b2ca pop esi
     esp += 8u; { X86_SO; return; }  // 48b2cb ret 4
 }
-void f_48f0e0(x86::M& m) {  // IDA: Chassis_SfxTable_play
+void t_48f0e0(x86::M& m) {  // IDA: Chassis_SfxTable_play
     X86_LOCALS;
     X86_PCL(0x48f0e0u);
 L_48f0e0: X86_PCL(0x48f0e0u);
@@ -4958,7 +4953,7 @@ L_5146c0: X86_PCL(0x5146c0u);
     x86::M::setlo8(eax, (F.c_e()) ? 1u : 0u);  // 5146c7 sete al
     esp += 4u; { X86_SO; return; }  // 5146ca ret 
 }
-void f_514860(x86::M& m) {
+void t_514860(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x514860u);
 L_514860: X86_PCL(0x514860u);
@@ -6107,7 +6102,7 @@ L_53fc5a: X86_PCL(0x53fc5au);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 53fc78 pop edi
     esp += 8u; { X86_SO; return; }  // 53fc79 ret 4
 }
-void f_5411b0(x86::M& m) {  // IDA: RenderInst_findOrInsertBone
+void t_5411b0(x86::M& m) {  // IDA: RenderInst_findOrInsertBone
     X86_LOCALS;
     X86_PCL(0x5411b0u);
 L_5411b0: X86_PCL(0x5411b0u);

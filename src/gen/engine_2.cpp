@@ -133,14 +133,12 @@ void f_4e6b50(x86::M& m);
 void f_4e6bf0(x86::M& m);
 void f_4ebdf0(x86::M& m);
 void f_4f64f0(x86::M& m);
-void f_507df0(x86::M& m);
 void f_50cfd0(x86::M& m);
 void f_50d710(x86::M& m);
 void f_514c20(x86::M& m);
 void f_515ec0(x86::M& m);
 void f_5208e0(x86::M& m);
 void f_524c20(x86::M& m);
-void f_526060(x86::M& m);
 void f_526c70(x86::M& m);
 void f_52b230(x86::M& m);
 void f_52ca30(x86::M& m);
@@ -5733,7 +5731,7 @@ L_4ebf30: X86_PCL(0x4ebf30u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4ebf31 pop ebp
     esp += 8u; { X86_SO; return; }  // 4ebf32 ret 4
 }
-void f_507df0(x86::M& m) {  // IDA: AsyncLoad_Type0_AgeSweep
+void t_507df0(x86::M& m) {  // IDA: AsyncLoad_Type0_AgeSweep
     X86_LOCALS;
     X86_PCL(0x507df0u);
 L_507df0: X86_PCL(0x507df0u);
@@ -6000,7 +5998,7 @@ L_524c52: X86_PCL(0x524c52u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 524c5b pop esi
     esp += 4u; { X86_SO; return; }  // 524c5c ret 
 }
-void f_526060(x86::M& m) {
+void t_526060(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x526060u);
 L_526060: X86_PCL(0x526060u);

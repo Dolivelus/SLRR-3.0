@@ -142,11 +142,13 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State: of the 703 hottest engine functions tried, 310 convert and compile,
-50 ran in the test drive and 13 match exactly; a run with all of them
-checked still crashes in the translation of 0x510FC0 (the combination is
-being bisected), so none are in the game yet. The script VM and the
-file/thread layer (below 0x426000, above 0x553000) are left out for now.
+State: of the 793 hottest engine functions tried, 323 convert and compile,
+81 ran in the test drive and 20 match exactly. Nested rewrites inside the
+translation's run now run their translation at every depth (a deeper one
+ran its rewrite and could spoil the reference); with that a run with all
+of them checked completes. None are in the game yet: the 20 go in after a
+normal run with them. The script VM and the file/thread layer (below
+0x426000, above 0x553000) are left out for now.
 
 ## The IDA database (2026-11-22)
 

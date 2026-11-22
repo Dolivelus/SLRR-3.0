@@ -28,7 +28,6 @@ void f_425a90(x86::M& m);
 void f_426470(x86::M& m);
 void f_4265c0(x86::M& m);
 void f_426800(x86::M& m);
-void f_4283f0(x86::M& m);
 void f_428fc0(x86::M& m);
 void f_428fd0(x86::M& m);
 void f_429060(x86::M& m);
@@ -49,7 +48,6 @@ void f_4368f0(x86::M& m);
 void f_4369b0(x86::M& m);
 void f_438590(x86::M& m);
 void f_43d080(x86::M& m);
-void f_441d10(x86::M& m);
 void f_444730(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45db90(x86::M& m);
@@ -121,7 +119,6 @@ void f_4f20d0(x86::M& m);
 void f_4f2800(x86::M& m);
 void f_4f5f50(x86::M& m);
 void f_4fc590(x86::M& m);
-void f_4fd220(x86::M& m);
 void f_4fd560(x86::M& m);
 void f_4fd580(x86::M& m);
 void f_4fdb70(x86::M& m);
@@ -396,7 +393,7 @@ L_426800: X86_PCL(0x426800u);
     esp -= 4; X86_SO; f_4265c0(m); X86_SI;  // 426819 call 0x4265c0
     esp += 24u; { X86_SO; return; }  // 42681e ret 0x14
 }
-void f_4283f0(x86::M& m) {  // IDA: Engine_setTimeWarp
+void t_4283f0(x86::M& m) {  // IDA: Engine_setTimeWarp
     X86_LOCALS;
     X86_PCL(0x4283f0u);
 L_4283f0: X86_PCL(0x4283f0u);
@@ -718,7 +715,7 @@ L_43d25d: X86_PCL(0x43d25du);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 43d270 pop ebp
     esp += 4u; { X86_SO; return; }  // 43d271 ret 
 }
-void f_441d10(x86::M& m) {  // IDA: java_game_parts_WheelRef_setPos
+void t_441d10(x86::M& m) {  // IDA: java_game_parts_WheelRef_setPos
     X86_LOCALS;
     X86_PCL(0x441d10u);
 L_441d10: X86_PCL(0x441d10u);
@@ -1689,7 +1686,7 @@ L_48a852: X86_PCL(0x48a852u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48a852 pop esi
     esp += 4u; { X86_SO; return; }  // 48a853 ret 
 }
-void f_48bc40(x86::M& m) {  // IDA: RenderRef_bindBone
+void t_48bc40(x86::M& m) {  // IDA: RenderRef_bindBone
     X86_LOCALS;
     X86_PCL(0x48bc40u);
 L_48bc40: X86_PCL(0x48bc40u);
@@ -6100,7 +6097,7 @@ L_4fc623: X86_PCL(0x4fc623u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4fc623 pop edi
     esp += 4u; { X86_SO; return; }  // 4fc624 ret 
 }
-void f_4fd220(x86::M& m) {  // IDA: GfxEngine_findViewportByHandle
+void t_4fd220(x86::M& m) {  // IDA: GfxEngine_findViewportByHandle
     X86_LOCALS;
     X86_PCL(0x4fd220u);
 L_4fd220: X86_PCL(0x4fd220u);
