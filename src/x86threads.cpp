@@ -109,9 +109,14 @@ struct Obj {
 std::mutex gMu;
 std::condition_variable gCv;
 std::map<uint32_t, std::shared_ptr<Obj>> gObjs;
-uint32_t gNext = 0x5000;
+// Waitable objects get handles of their own range: file handles count up
+// from 0x1000 (x86files) and, after a few thousand opens, used to reach
+// 0x5004 and up, where these started. Closing such a file closed the
+// loader's semaphores; the loader then waited on handles that were gone,
+// which return at once, and spun on the CPU for the rest of the game.
+uint32_t gNext = 0x70000000;
 // X86_SEM_STATS: per handle, who released it and how waits went (debugging)
-struct SemStat { std::map<uint32_t, uint64_t> relBy; uint64_t refused = 0, waitNow = 0, waitBlock = 0; };
+struct SemStat { std::map<uint32_t, uint64_t> relBy; uint64_t refused = 0, waitNow = 0, waitBlock = 0, closed = 0; };
 std::map<uint32_t, SemStat> gSemStat;
 const bool gSemStatsOn = std::getenv("X86_SEM_STATS") != nullptr;
 } // namespace
@@ -119,7 +124,7 @@ void semStatsDump() {
     if (!gSemStatsOn) return;
     std::lock_guard<std::mutex> lk(gMu);
     for (auto& kv : gSemStat) {
-        std::fprintf(stderr, "[sem] %x waits now %llu blocked %llu refused %llu\n", kv.first, (unsigned long long)kv.second.waitNow, (unsigned long long)kv.second.waitBlock, (unsigned long long)kv.second.refused);
+        std::fprintf(stderr, "[sem] %x waits now %llu blocked %llu refused %llu closed %llu\n", kv.first, (unsigned long long)kv.second.waitNow, (unsigned long long)kv.second.waitBlock, (unsigned long long)kv.second.refused, (unsigned long long)kv.second.closed);
         for (auto& r : kv.second.relBy) std::fprintf(stderr, "[sem]    released from %08x x%llu\n", r.first, (unsigned long long)r.second);
     }
 }
@@ -187,7 +192,7 @@ uint32_t wait(const std::vector<uint32_t>& hs, bool all, uint32_t ms) {
             for (size_t i = 0; i < os.size(); ++i) {
                 // a handle we never made (one in a snapshot of the original):
                 // treat it as signalled, the thread that owned it is gone
-                if (!os[i]) return finish((uint32_t)i);
+                if (!os[i]) { if (gSemStatsOn) gSemStat[hs[i] | 0x80000000u].waitNow++; return finish((uint32_t)i); }
                 if (ready(*os[i])) {
                     if (gSemStatsOn) { auto& st = gSemStat[hs[i]]; (d < 0 ? st.waitNow : st.waitBlock)++; }
                     take(*os[i]); return finish((uint32_t)i);
@@ -234,7 +239,9 @@ bool threadImport(M& m, const char* name) {
     auto done = [&](uint32_t ret, int nargs) { m.eax = ret; m.esp += 4 + 4 * nargs; return true; };
     if (!std::strcmp(name, "CreateSemaphoreA")) {
         auto o = std::make_shared<Obj>(); o->kind = K_SEM; o->count = (long)arg(1); o->max = (long)arg(2);
-        return done(add(o), 4);
+        const uint32_t h = add(o);
+        if (gSemStatsOn) std::fprintf(stderr, "[sem] create %x count %ld max %ld at block %08x tid %u\n", h, o->count, o->max, m.pc, tTid);
+        return done(h, 4);
     }
     if (!std::strcmp(name, "CreateEventA")) {
         auto o = std::make_shared<Obj>(); o->kind = K_EVENT; o->manual = arg(1) != 0; o->set = arg(2) != 0;
@@ -334,7 +341,10 @@ bool threadImport(M& m, const char* name) {
     if (!std::strcmp(name, "TlsSetValue")) { tTls[arg(0)] = arg(1); return done(1, 2); }
     if (!std::strcmp(name, "CloseHandle")) {
         std::lock_guard<std::mutex> lk(gMu);
-        if (gObjs.erase(arg(0))) return done(1, 1);
+        if (gObjs.erase(arg(0))) {
+            if (gSemStatsOn) { gSemStat[arg(0)].closed++; std::fprintf(stderr, "[sem] close %x at block %08x tid %u t=%ld\n", arg(0), m.pc, tTid, (long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count() % 1000000); }
+            return done(1, 1);
+        }
         return false;   // a file handle: x86files answers
     }
     return false;
