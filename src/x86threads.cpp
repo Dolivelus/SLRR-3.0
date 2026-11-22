@@ -110,6 +110,20 @@ std::mutex gMu;
 std::condition_variable gCv;
 std::map<uint32_t, std::shared_ptr<Obj>> gObjs;
 uint32_t gNext = 0x5000;
+// X86_SEM_STATS: per handle, who released it and how waits went (debugging)
+struct SemStat { std::map<uint32_t, uint64_t> relBy; uint64_t refused = 0, waitNow = 0, waitBlock = 0; };
+std::map<uint32_t, SemStat> gSemStat;
+const bool gSemStatsOn = std::getenv("X86_SEM_STATS") != nullptr;
+} // namespace
+void semStatsDump() {
+    if (!gSemStatsOn) return;
+    std::lock_guard<std::mutex> lk(gMu);
+    for (auto& kv : gSemStat) {
+        std::fprintf(stderr, "[sem] %x waits now %llu blocked %llu refused %llu\n", kv.first, (unsigned long long)kv.second.waitNow, (unsigned long long)kv.second.waitBlock, (unsigned long long)kv.second.refused);
+        for (auto& r : kv.second.relBy) std::fprintf(stderr, "[sem]    released from %08x x%llu\n", r.first, (unsigned long long)r.second);
+    }
+}
+namespace {
 std::atomic<uint32_t> gNextTid{100};
 thread_local uint32_t tTid = 1;
 thread_local std::map<uint32_t, uint32_t> tTls;
@@ -156,6 +170,12 @@ uint32_t wait(const std::vector<uint32_t>& hs, bool all, uint32_t ms) {
     bool lastLook = false;
     int d = -1;   // the CPU, once given up to block
     auto finish = [&](uint32_t r) { lk.unlock(); if (d > 0) cpuResume(d); return r; };
+    static int traceLeft = std::getenv("X86_WAIT_TRACE") ? std::atoi(std::getenv("X86_WAIT_TRACE")) : 0;
+    if (traceLeft > 0) {
+        --traceLeft;
+        for (uint32_t h : hs) { auto it = gObjs.find(h); if (it == gObjs.end()) std::fprintf(stderr, "[wait] %x unknown ms %u\n", h, ms);
+            else std::fprintf(stderr, "[wait] %x kind %d count %ld max %ld set %d manual %d ms %u\n", h, (int)it->second->kind, it->second->count, it->second->max, (int)it->second->set, (int)it->second->manual, ms); }
+    }
     for (;;) {
         std::vector<std::shared_ptr<Obj>> os;
         for (uint32_t h : hs) { auto it = gObjs.find(h); os.push_back(it == gObjs.end() ? nullptr : it->second); }
@@ -168,7 +188,10 @@ uint32_t wait(const std::vector<uint32_t>& hs, bool all, uint32_t ms) {
                 // a handle we never made (one in a snapshot of the original):
                 // treat it as signalled, the thread that owned it is gone
                 if (!os[i]) return finish((uint32_t)i);
-                if (ready(*os[i])) { take(*os[i]); return finish((uint32_t)i); }
+                if (ready(*os[i])) {
+                    if (gSemStatsOn) { auto& st = gSemStat[hs[i]]; (d < 0 ? st.waitNow : st.waitBlock)++; }
+                    take(*os[i]); return finish((uint32_t)i);
+                }
             }
         }
         if (ms == 0 || lastLook) return finish(0x102);
@@ -233,7 +256,9 @@ bool threadImport(M& m, const char* name) {
         // on the one CPU instead of sleeping.
         Obj& o = *it->second;
         if (arg(2)) m.w32(arg(2), (uint32_t)o.count);
-        if ((long)arg(1) <= 0 || (o.max > 0 && o.count + (long)arg(1) > o.max)) return done(0, 3);
+        const bool refuse = (long)arg(1) <= 0 || (o.max > 0 && o.count + (long)arg(1) > o.max);
+        if (gSemStatsOn) { auto& st = gSemStat[arg(0)]; if (refuse) st.refused++; else st.relBy[m.r32(m.esp) - 0x559880u < 0x40u ? m.r32(m.esp + 16) : m.r32(m.esp)]++; }
+        if (refuse) return done(0, 3);
         o.count += (long)arg(1);
         gCv.notify_all();
         return done(1, 3);

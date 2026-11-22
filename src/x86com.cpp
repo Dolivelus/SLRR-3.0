@@ -431,6 +431,21 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
     return false;
 }
 
+// Most calls (the device's state setters and draws, every frame) are none
+// of special()'s business; deciding that once per method saves dozens of
+// string compares a call.
+bool maySpecial(const Iface& ifc, const Method& me) {
+    if (!std::strncmp(ifc.name, "IDirectSound", 12)) return true;   // dsMethod looks at every call
+    static const char* const kNames[] = {"AddDirtyRect","CreateCubeTexture","CreateDepthStencilSurface","CreateDevice","CreateIndexBuffer",
+        "CreateOffscreenPlainSurface","CreateRenderTarget","CreateSoundBuffer","CreateTexture","CreateVertexBuffer","DuplicateSoundBuffer",
+        "EnumAdapterModes","EnumDevices","GetAdapterCount","GetAdapterDisplayMode","GetAdapterIdentifier","GetAdapterModeCount",
+        "GetAvailableTextureMem","GetBackBuffer","GetCaps","GetCubeMapSurface","GetDC","GetDepthStencilSurface","GetDesc","GetDeviceCaps",
+        "GetDeviceData","GetDeviceState","GetDirect3D","GetDisplayMode","GetFormat","GetFrontBufferData","GetLevelCount","GetLevelDesc",
+        "GetRenderTarget","GetSurfaceLevel","Lock","LockRect","Reset","SetDataFormat","TestCooperativeLevel","Unlock","UnlockRect"};
+    for (const char* n : kNames) if (!std::strcmp(n, me.name)) return true;
+    return false;
+}
+
 void dispatch(M& m, int ti) {
     const Thunk t = gThunks[ti];
     const Iface& ifc = kIfaces[t.iface];
@@ -444,7 +459,11 @@ void dispatch(M& m, int ti) {
         auto it = gObjs.find(self);
         static ComInfo dummy;
         ComInfo& ci = it == gObjs.end() ? dummy : it->second;
-        if (std::getenv("X86_COM_TRACE")) std::fprintf(stderr, "[com] %s::%s\n", ifc.name, me.name);
+        static const bool trace = std::getenv("X86_COM_TRACE") != nullptr;
+        static std::vector<signed char> may;   // per thunk: -1 not known yet
+        if ((size_t)ti >= may.size()) may.resize(gThunks.size() > (size_t)ti ? gThunks.size() : (size_t)ti + 1, -1);
+        if (may[ti] < 0) may[ti] = maySpecial(ifc, me) ? 1 : 0;
+        if (trace) std::fprintf(stderr, "[com] %s::%s\n", ifc.name, me.name);
         m.eax = 0;
         if (!std::strcmp(me.name, "AddRef")) m.eax = ++ci.refs;
         else if (!std::strcmp(me.name, "Release")) {
@@ -472,7 +491,7 @@ void dispatch(M& m, int ti) {
                 if (a[1]) m.w32(a[1], self);
                 ci.refs++;
             }
-        } else if (!special(m, self, ci, me, a)) {
+        } else if (!may[ti] || !special(m, self, ci, me, a)) {
             // default: succeed; interface out-parameters get a new object
             const char* o = me.outs;
             while (o && *o) {

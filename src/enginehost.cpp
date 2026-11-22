@@ -33,6 +33,7 @@
 #include <thread>
 
 namespace slrr {
+namespace x86 { void semStatsDump(); }
 
 namespace {
 
@@ -313,6 +314,7 @@ void onPresent(uint64_t frame, void*) {
         std::printf("engine: %llu frames, %llu draws, %llu programs\n", (unsigned long long)st.frames, (unsigned long long)st.draws, (unsigned long long)st.programs);
         std::fflush(stdout);
         gProf.dump();
+        x86::semStatsDump();
 #if defined(__linux__) && !defined(__ANDROID__)
         if (_mcleanup) _mcleanup();   // a -pg build: write gmon.out
 #endif

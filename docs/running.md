@@ -38,6 +38,16 @@ of them are worth knowing:
 | `wav PATH` | record the sound to a WAV file instead of playing it |
 | `key FRAME DIK` | press a key (DirectInput scan code) at a frame, for scripted runs |
 | `click FRAME X Y` | left click at a point given as fractions of the screen |
+| `nodraw` | skip the drawing on the card (scripted runs that only need the frames that are recorded) |
+
+Script frames (`key`, `click`) count only frames that are not loading, so a
+script lands on the same screens however long loading takes.
+`tools/city_script.args` is a new career from the main menu to Valo City
+(name, character, buying the Duhen at Joe's, the track selector, Valo City):
+
+```
+slrr_vm <root> --engine headless nodraw frames 4500 record out every 250 $(cat tools/city_script.args)
+```
 
 Keys while playing: everything is the game's own controls.
 **Alt+Enter** toggles full screen; it is handled by the platform.
@@ -49,6 +59,9 @@ Keys while playing: everything is the game's own controls.
 | `SLRR_ANISO=n` | anisotropic filtering level (default 16, 1 = off) |
 | `SLRR_ENGINE_SMP=1` | let engine threads run in parallel (unsafe; see progress.md) |
 | `SLRR_PROFILE=FILE` | sample the engine threads; map with `tools/profmap.py` |
+| `SLRR_PROFILE_FRAMES=A-B` | only sample frames A to B |
+| `SLRR_VERIFY=1` or `=name,name` | run native rewrites against their translations and report differences |
+| `X86_SEM_STATS=1`, `X86_WAIT_TRACE=N` | semaphore use at exit; the first N waits |
 | `SLRR_ENGINE_READBACK=1` | draw offscreen and copy frames to the window |
 | `D3D9GL_NO_S3TC=1` | decode DXT textures on the CPU instead of uploading them compressed |
 | `D3D9GL_TEXDUMP=DIR` | write every uploaded texture as PNG |
