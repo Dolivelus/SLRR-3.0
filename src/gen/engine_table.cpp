@@ -7,30 +7,43 @@
 #pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 namespace slrr {
 using namespace x86;
+void h_objectPlace(x86::M& m);
 void h_ctor41a650(x86::M& m);
 void h_ctor41a680(x86::M& m);
 void h_listPush(x86::M& m);
+void h_linkIsLast(x86::M& m);
 void h_multiNodeUnlink(x86::M& m);
 void h_vecSetScaled(x86::M& m);
 void h_vecSetTransformed(x86::M& m);
+void h_safeAcos(x86::M& m);
 void h_vecDotXY(x86::M& m);
 void h_vecLength(x86::M& m);
 void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
 void h_rendererSetWorld(x86::M& m);
+void h_bindStageTexture(x86::M& m);
 void h_materialPassFor(x86::M& m);
 void h_setupDetailPass(x86::M& m);
 void h_ctor4e6bf0(x86::M& m);
+void h_restoreRenderStates(x86::M& m);
 void h_resetStages(x86::M& m);
 void h_renderListFlush(x86::M& m);
+void h_rendererBeginPass(x86::M& m);
 void h_rendererSetTarget(x86::M& m);
 void h_vertexFetch(x86::M& m);
 void h_sceneUpdateBounds(x86::M& m);
+void h_arrayPushSlot(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_containerRunAll(x86::M& m);
+void h_holderChildValue(x86::M& m);
+void h_objectVolume(x86::M& m);
+void h_offerDetailA(x86::M& m);
+void h_offerDetailB(x86::M& m);
+void h_objectVolume2(x86::M& m);
 void h_objectOfferDetail(x86::M& m);
 void h_nodeFind(x86::M& m);
 void h_volumeSideOf(x86::M& m);
+void h_pointsGet(x86::M& m);
 void f_401000(x86::M& m);
 void f_401050(x86::M& m);
 void f_401260(x86::M& m);
@@ -6796,7 +6809,7 @@ Fn lookup(uint32_t a) {
     case 0x4196d0u: return f_4196d0;
     case 0x419710u: return f_419710;
     case 0x4197b0u: return f_4197b0;
-    case 0x419860u: return f_419860;
+    case 0x419860u: return h_objectPlace;
     case 0x4198b0u: return f_4198b0;
     case 0x4199f0u: return f_4199f0;
     case 0x419a20u: return f_419a20;
@@ -7024,7 +7037,7 @@ Fn lookup(uint32_t a) {
     case 0x4291e0u: return f_4291e0;
     case 0x429330u: return f_429330;
     case 0x429350u: return f_429350;
-    case 0x429390u: return f_429390;
+    case 0x429390u: return h_linkIsLast;
     case 0x4293a0u: return f_4293a0;
     case 0x4293b0u: return h_multiNodeUnlink;
     case 0x429860u: return f_429860;
@@ -7144,7 +7157,7 @@ Fn lookup(uint32_t a) {
     case 0x4367d0u: return f_4367d0;
     case 0x436880u: return h_vecSetTransformed;
     case 0x4368f0u: return f_4368f0;
-    case 0x436910u: return f_436910;
+    case 0x436910u: return h_safeAcos;
     case 0x436950u: return h_vecDotXY;
     case 0x436970u: return f_436970;
     case 0x436990u: return f_436990;
@@ -8523,7 +8536,7 @@ Fn lookup(uint32_t a) {
     case 0x4bfeb0u: return f_4bfeb0;
     case 0x4c0174u: return f_4c0174;
     case 0x4c0180u: return f_4c0180;
-    case 0x4c0260u: return f_4c0260;
+    case 0x4c0260u: return h_bindStageTexture;
     case 0x4c02c0u: return f_4c02c0;
     case 0x4c0d20u: return f_4c0d20;
     case 0x4c1150u: return f_4c1150;
@@ -8755,7 +8768,7 @@ Fn lookup(uint32_t a) {
     case 0x4e78c0u: return f_4e78c0;
     case 0x4e7950u: return f_4e7950;
     case 0x4e7a10u: return f_4e7a10;
-    case 0x4e7ad0u: return f_4e7ad0;
+    case 0x4e7ad0u: return h_restoreRenderStates;
     case 0x4e7b80u: return f_4e7b80;
     case 0x4e7ca0u: return f_4e7ca0;
     case 0x4e7d70u: return f_4e7d70;
@@ -8774,7 +8787,7 @@ Fn lookup(uint32_t a) {
     case 0x4ea910u: return f_4ea910;
     case 0x4ea990u: return f_4ea990;
     case 0x4eaa90u: return h_renderListFlush;
-    case 0x4eabc0u: return f_4eabc0;
+    case 0x4eabc0u: return h_rendererBeginPass;
     case 0x4eac70u: return f_4eac70;
     case 0x4eac90u: return f_4eac90;
     case 0x4ead40u: return f_4ead40;
@@ -9252,7 +9265,7 @@ Fn lookup(uint32_t a) {
     case 0x50d330u: return f_50d330;
     case 0x50d350u: return f_50d350;
     case 0x50d5a0u: return f_50d5a0;
-    case 0x50d5d0u: return f_50d5d0;
+    case 0x50d5d0u: return h_arrayPushSlot;
     case 0x50d600u: return f_50d600;
     case 0x50d680u: return f_50d680;
     case 0x50d6a0u: return f_50d6a0;
@@ -9564,7 +9577,7 @@ Fn lookup(uint32_t a) {
     case 0x525e90u: return f_525e90;
     case 0x526060u: return f_526060;
     case 0x5264e0u: return f_5264e0;
-    case 0x526610u: return f_526610;
+    case 0x526610u: return h_holderChildValue;
     case 0x526670u: return f_526670;
     case 0x526760u: return f_526760;
     case 0x5269c0u: return f_5269c0;
@@ -9876,10 +9889,10 @@ Fn lookup(uint32_t a) {
     case 0x53e6e0u: return f_53e6e0;
     case 0x53e860u: return f_53e860;
     case 0x53ec20u: return f_53ec20;
-    case 0x53efa0u: return f_53efa0;
+    case 0x53efa0u: return h_objectVolume;
     case 0x53efb0u: return f_53efb0;
-    case 0x53eff0u: return f_53eff0;
-    case 0x53f040u: return f_53f040;
+    case 0x53eff0u: return h_offerDetailA;
+    case 0x53f040u: return h_offerDetailB;
     case 0x53f090u: return f_53f090;
     case 0x53f140u: return f_53f140;
     case 0x53f530u: return f_53f530;
@@ -9926,7 +9939,7 @@ Fn lookup(uint32_t a) {
     case 0x5430b0u: return f_5430b0;
     case 0x5431b0u: return f_5431b0;
     case 0x543230u: return f_543230;
-    case 0x5433d0u: return f_5433d0;
+    case 0x5433d0u: return h_objectVolume2;
     case 0x5433e0u: return f_5433e0;
     case 0x543610u: return h_objectOfferDetail;
     case 0x543690u: return f_543690;
@@ -10129,7 +10142,7 @@ Fn lookup(uint32_t a) {
     case 0x54f030u: return f_54f030;
     case 0x54f070u: return f_54f070;
     case 0x54f0b0u: return f_54f0b0;
-    case 0x54f0d0u: return f_54f0d0;
+    case 0x54f0d0u: return h_pointsGet;
     case 0x54f140u: return f_54f140;
     case 0x54f2e0u: return f_54f2e0;
     case 0x54f3a0u: return f_54f3a0;
@@ -12912,30 +12925,43 @@ Fn lookup(uint32_t a) {
 }
 Fn translated(uint32_t a) {
     switch (a) {
+    case 0x419860u: return f_419860;
     case 0x41a650u: return f_41a650;
     case 0x41a680u: return f_41a680;
     case 0x4290f0u: return f_4290f0;
+    case 0x429390u: return f_429390;
     case 0x4293b0u: return f_4293b0;
     case 0x4367a0u: return f_4367a0;
     case 0x436880u: return f_436880;
+    case 0x436910u: return f_436910;
     case 0x436950u: return f_436950;
     case 0x4369b0u: return f_4369b0;
     case 0x4a5d00u: return f_4a5d00;
     case 0x4a7190u: return f_4a7190;
     case 0x4ba8e0u: return f_4ba8e0;
+    case 0x4c0260u: return f_4c0260;
     case 0x4c4b10u: return f_4c4b10;
     case 0x4dfe40u: return f_4dfe40;
     case 0x4e6bf0u: return f_4e6bf0;
+    case 0x4e7ad0u: return f_4e7ad0;
     case 0x4e9460u: return f_4e9460;
     case 0x4eaa90u: return f_4eaa90;
+    case 0x4eabc0u: return f_4eabc0;
     case 0x4ed260u: return f_4ed260;
     case 0x4ff590u: return f_4ff590;
     case 0x50a370u: return f_50a370;
+    case 0x50d5d0u: return f_50d5d0;
     case 0x513cc0u: return f_513cc0;
     case 0x514730u: return f_514730;
+    case 0x526610u: return f_526610;
+    case 0x53efa0u: return f_53efa0;
+    case 0x53eff0u: return f_53eff0;
+    case 0x53f040u: return f_53f040;
+    case 0x5433d0u: return f_5433d0;
     case 0x543610u: return f_543610;
     case 0x544ac0u: return f_544ac0;
     case 0x54bc80u: return f_54bc80;
+    case 0x54f0d0u: return f_54f0d0;
     default: return lookup(a);
     }
 }

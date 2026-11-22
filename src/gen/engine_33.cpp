@@ -7,30 +7,43 @@
 #pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 namespace slrr {
 using namespace x86;
+void h_objectPlace(x86::M& m);
 void h_ctor41a650(x86::M& m);
 void h_ctor41a680(x86::M& m);
 void h_listPush(x86::M& m);
+void h_linkIsLast(x86::M& m);
 void h_multiNodeUnlink(x86::M& m);
 void h_vecSetScaled(x86::M& m);
 void h_vecSetTransformed(x86::M& m);
+void h_safeAcos(x86::M& m);
 void h_vecDotXY(x86::M& m);
 void h_vecLength(x86::M& m);
 void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
 void h_rendererSetWorld(x86::M& m);
+void h_bindStageTexture(x86::M& m);
 void h_materialPassFor(x86::M& m);
 void h_setupDetailPass(x86::M& m);
 void h_ctor4e6bf0(x86::M& m);
+void h_restoreRenderStates(x86::M& m);
 void h_resetStages(x86::M& m);
 void h_renderListFlush(x86::M& m);
+void h_rendererBeginPass(x86::M& m);
 void h_rendererSetTarget(x86::M& m);
 void h_vertexFetch(x86::M& m);
 void h_sceneUpdateBounds(x86::M& m);
+void h_arrayPushSlot(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_containerRunAll(x86::M& m);
+void h_holderChildValue(x86::M& m);
+void h_objectVolume(x86::M& m);
+void h_offerDetailA(x86::M& m);
+void h_offerDetailB(x86::M& m);
+void h_objectVolume2(x86::M& m);
 void h_objectOfferDetail(x86::M& m);
 void h_nodeFind(x86::M& m);
 void h_volumeSideOf(x86::M& m);
+void h_pointsGet(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_403a90(x86::M& m);
@@ -47,7 +60,6 @@ void f_4122d0(x86::M& m);
 void f_417570(x86::M& m);
 void f_419450(x86::M& m);
 void f_419470(x86::M& m);
-void f_419860(x86::M& m);
 void f_419c60(x86::M& m);
 void f_41a5c0(x86::M& m);
 void f_41a5f0(x86::M& m);
@@ -1434,7 +1446,7 @@ L_426516: X86_PCL(0x426516u);
     x86::pushL(m, MEM, esp, 0x0u);  // 42654f push 0
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 426551 push 0x3f800000
     x86::pushL(m, MEM, esp, 0x80000000u);  // 426556 push 0x80000000
-    esp -= 4; X86_SO; f_419860(m); X86_SI;  // 42655b call 0x419860
+    esp -= 4; X86_SO; h_objectPlace(m); X86_SI;  // 42655b call 0x419860
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 426560 test eax, eax
     if (F.c_e()) goto L_4265a4;  // 426562 je 0x4265a4
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0x10u));  // 426564 mov ecx, dword ptr [esp + 0x10]

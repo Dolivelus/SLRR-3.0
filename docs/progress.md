@@ -75,7 +75,7 @@ The way to a source port with real pointers (2026-11-22):
    603,000 instructions, part of it statically linked libraries (C runtime,
    D3DX, libjpeg, an MP3 decoder) that are replaced rather than rewritten.
    Rewritten and verified so far (0 differences over a career to Valo City
-   run, millions of calls each), 23 functions: vector math, list helpers,
+   run, millions of calls each), 37 functions (see the progress page data in `docs/progress-data/`, rebuilt by `tools/progress_csv.py`): vector math, list helpers,
    constructors, the body's local-to-world, and from the renderer the
    level-of-detail update (0x513CC0), the detail offer (0x543610), the
    render list flush (0x4EAA90), a container walk (0x514730), the target

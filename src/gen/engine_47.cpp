@@ -7,30 +7,43 @@
 #pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 namespace slrr {
 using namespace x86;
+void h_objectPlace(x86::M& m);
 void h_ctor41a650(x86::M& m);
 void h_ctor41a680(x86::M& m);
 void h_listPush(x86::M& m);
+void h_linkIsLast(x86::M& m);
 void h_multiNodeUnlink(x86::M& m);
 void h_vecSetScaled(x86::M& m);
 void h_vecSetTransformed(x86::M& m);
+void h_safeAcos(x86::M& m);
 void h_vecDotXY(x86::M& m);
 void h_vecLength(x86::M& m);
 void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
 void h_rendererSetWorld(x86::M& m);
+void h_bindStageTexture(x86::M& m);
 void h_materialPassFor(x86::M& m);
 void h_setupDetailPass(x86::M& m);
 void h_ctor4e6bf0(x86::M& m);
+void h_restoreRenderStates(x86::M& m);
 void h_resetStages(x86::M& m);
 void h_renderListFlush(x86::M& m);
+void h_rendererBeginPass(x86::M& m);
 void h_rendererSetTarget(x86::M& m);
 void h_vertexFetch(x86::M& m);
 void h_sceneUpdateBounds(x86::M& m);
+void h_arrayPushSlot(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_containerRunAll(x86::M& m);
+void h_holderChildValue(x86::M& m);
+void h_objectVolume(x86::M& m);
+void h_offerDetailA(x86::M& m);
+void h_offerDetailB(x86::M& m);
+void h_objectVolume2(x86::M& m);
 void h_objectOfferDetail(x86::M& m);
 void h_nodeFind(x86::M& m);
 void h_volumeSideOf(x86::M& m);
+void h_pointsGet(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_406140(x86::M& m);
@@ -94,7 +107,6 @@ void f_4e7160(x86::M& m);
 void f_4e7760(x86::M& m);
 void f_4e7800(x86::M& m);
 void f_4e7a10(x86::M& m);
-void f_4e7ad0(x86::M& m);
 void f_4f9f00(x86::M& m);
 void f_4fe6b0(x86::M& m);
 void f_504780(x86::M& m);
@@ -2240,7 +2252,7 @@ L_4df6eb: X86_PCL(0x4df6ebu);
     { uint32_t a_ = esp, b_ = 0x68u, r_ = (a_ + b_);  esp = r_; }  // 4df8ae add esp, 0x68
     esp += 8u; { X86_SO; return; }  // 4df8b1 ret 4
 L_4df8b4: X86_PCL(0x4df8b4u);
-    esp -= 4; X86_SO; f_4e7ad0(m); X86_SI;  // 4df8b4 call 0x4e7ad0
+    esp -= 4; X86_SO; h_restoreRenderStates(m); X86_SI;  // 4df8b4 call 0x4e7ad0
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4df8b9 mov ecx, dword ptr [0x6495dc]
     edx = x86::rd32(MEM, (uint32_t)(ecx));  // 4df8bf mov edx, dword ptr [ecx]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 4df8c1 add esp, 4

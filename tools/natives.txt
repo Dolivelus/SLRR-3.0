@@ -23,3 +23,16 @@
 4e9460=resetStages
 50a370=sceneUpdateBounds
 54bc80=volumeSideOf
+53efa0=objectVolume
+5433d0=objectVolume2
+429390=linkIsLast
+54f0d0=pointsGet
+436910=safeAcos
+50d5d0=arrayPushSlot
+53eff0=offerDetailA
+53f040=offerDetailB
+4e7ad0=restoreRenderStates
+4eabc0=rendererBeginPass
+4c0260=bindStageTexture
+419860=objectPlace
+526610=holderChildValue

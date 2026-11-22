@@ -1,0 +1,192 @@
+<meta name="dash-one-writer">
+<style>
+  .pp { display: grid; gap: var(--cds-gap-xl); }
+  .pp-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); text-wrap: balance; }
+  .pp-take { margin: 0; color: var(--color-fg); max-width: 68ch; line-height: 1.5; }
+  .pp-take b { font-variant-numeric: tabular-nums; }
+  .pp-bars { display: grid; gap: var(--cds-gap-lg); }
+  .pp-bar { display: grid; gap: var(--cds-gap-xs); }
+  .pp-bar-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); }
+  .pp-bar-label { font-weight: var(--cds-font-weight-medium); }
+  .pp-bar-figure { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+  .pp-bar-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .pp-track { position: relative; height: 14px; border-radius: var(--cds-radius); background: var(--cds-chart-grid); overflow: hidden; }
+  .pp-fill { position: absolute; inset: 0 auto 0 0; width: 0; min-width: 3px; border-radius: var(--cds-radius); }
+  .pp-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; max-width: 68ch; }
+  .pp h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .pp-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-lg); }
+  .pp-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .pp-chart { position: relative; min-height: 200px; }
+  .pp-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .pp-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .pp-tablewrap { overflow-x: auto; }
+  .pp-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .pp-table th, .pp-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .pp-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
+  .pp-table td.num, .pp-table th.num { text-align: right; }
+  .pp-table td.pp-notecell { white-space: normal; min-width: 16rem; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .pp-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+
+<div class="pp">
+  <header class="pp-head" id="summary">
+    <h1>SLRR 3.0 Port Progress</h1>
+    <p class="pp-take" data-read lang="en"><b data-draw="nfun" data-source="progress" data-field="native_functions" data-row="0">—</b> of the engine's <b data-draw="tfun" data-source="progress" data-field="total_functions" data-row="0">—</b> functions are now native C++, each checked against the original. They cover <b data-draw="cityp" data-source="progress" data-field="city_time_pct" data-row="0">—</b> of the engine time in a Valo City frame.</p>
+  </header>
+
+  <section class="pp-bars" id="progress">
+    <div class="pp-bar">
+      <div class="pp-bar-top">
+        <span class="pp-bar-label">Functions rewritten</span>
+        <span class="pp-bar-figure" data-draw="pfun" data-source="progress" data-field="functions_pct" data-row="0">—</span>
+      </div>
+      <div class="pp-track" role="img" aria-label="Share of engine functions that are native"><div class="pp-fill" data-draw="ffun" data-source="progress" data-field="functions_pct" data-row="0"></div></div>
+      <span class="pp-bar-sub"><span data-draw="nfun2" data-source="progress" data-field="native_functions" data-row="0">—</span> of <span data-draw="tfun2" data-source="progress" data-field="total_functions" data-row="0">—</span> functions</span>
+    </div>
+    <div class="pp-bar">
+      <div class="pp-bar-top">
+        <span class="pp-bar-label">Instructions rewritten</span>
+        <span class="pp-bar-figure" data-draw="pins" data-source="progress" data-field="instructions_pct" data-row="0">—</span>
+      </div>
+      <div class="pp-track" role="img" aria-label="Share of engine instructions that are native"><div class="pp-fill" data-draw="fins" data-source="progress" data-field="instructions_pct" data-row="0"></div></div>
+      <span class="pp-bar-sub"><span data-draw="nins" data-source="progress" data-field="native_instructions" data-row="0">—</span> of <span data-draw="tins" data-source="progress" data-field="total_instructions" data-row="0">—</span> x86 instructions</span>
+    </div>
+    <div class="pp-bar">
+      <div class="pp-bar-top">
+        <span class="pp-bar-label">City frame time covered</span>
+        <span class="pp-bar-figure" data-draw="pcity" data-source="progress" data-field="city_time_pct" data-row="0">—</span>
+      </div>
+      <div class="pp-track" role="img" aria-label="Share of a Valo City frame's engine time spent in native functions"><div class="pp-fill" data-draw="fcity" data-source="progress" data-field="city_time_pct" data-row="0"></div></div>
+      <span class="pp-bar-sub">Engine time those functions took in a Valo City frame before they were rewritten</span>
+    </div>
+    <p class="pp-note">The hot functions are rewritten first, so frame time covered grows much faster than the share of functions.</p>
+  </section>
+
+  <section id="speed">
+    <h2>Speed on the test machine</h2>
+    <p class="pp-note">Same scripted run (new career to Valo City, 800x600) on the cloud test machine after each step. Lower is better.</p>
+    <div class="pp-charts">
+      <div class="pp-card" id="load-chart-card">
+        <h2>Valo City loading, seconds</h2>
+        <div class="pp-chart" data-draw="loadchart" data-source="speed" data-field="valo_city_load_s"></div>
+      </div>
+      <div class="pp-card" id="frame-chart-card">
+        <h2>City frame, engine ms</h2>
+        <div class="pp-chart" data-draw="framechart" data-source="speed" data-field="city_engine_ms"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="functions">
+    <h2>Native functions</h2>
+    <p class="pp-note">Each runs side by side with its translation from the same state, and every memory write and register is compared. City time is the share of a Valo City frame's engine time the function took while still translated.</p>
+    <div class="pp-tablewrap">
+      <table class="pp-table" data-source="natives" data-row-key="address">
+        <thead><tr>
+          <th data-field="address">Address</th><th data-field="name">Function</th><th data-field="area">Area</th>
+          <th class="num" data-field="instructions">Instructions</th><th class="num" data-field="city_time_pct">City time</th>
+          <th class="num" data-field="calls_checked">Calls checked</th><th class="num" data-field="differences">Differences</th>
+          <th data-field="note">Note</th>
+        </tr></thead>
+        <tbody data-draw="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  dash.calc('progress', {
+    inputs: ['natives', 'engine'],
+    title: 'Port progress',
+    description: 'Native functions and their instructions against the whole engine, and the city frame time they took.',
+    fn: (natives, engine) => {
+      const t = engine[0] || {};
+      const nf = natives.length;
+      const ni = natives.reduce((s, r) => s + Number(r.instructions || 0), 0);
+      const city = natives.reduce((s, r) => s + Number(r.city_time_pct || 0), 0);
+      return [{
+        native_functions: nf, total_functions: Number(t.functions),
+        functions_pct: 100 * nf / Number(t.functions),
+        native_instructions: ni, total_instructions: Number(t.instructions),
+        instructions_pct: 100 * ni / Number(t.instructions),
+        city_time_pct: city,
+      }];
+    },
+  });
+
+  const ppInt = d3.format(',');
+  const ppPct = (v) => (v < 1 ? d3.format('.2f')(v) : d3.format('.1f')(v)) + '%';
+  const ppRow = () => { const p = dash.data('progress'); return p.status === 'ok' && p.data && p.data[0] ? p.data[0] : null; };
+  const ppText = (name, field, fmt) => dash.draw(name, (el) => { const r = ppRow(); el.textContent = r ? fmt(r[field]) : '—'; });
+  ppText('nfun', 'native_functions', ppInt); ppText('tfun', 'total_functions', ppInt);
+  ppText('nfun2', 'native_functions', ppInt); ppText('tfun2', 'total_functions', ppInt);
+  ppText('nins', 'native_instructions', ppInt); ppText('tins', 'total_instructions', ppInt);
+  ppText('cityp', 'city_time_pct', ppPct); ppText('pcity', 'city_time_pct', ppPct);
+  ppText('pfun', 'functions_pct', ppPct); ppText('pins', 'instructions_pct', ppPct);
+  const ppFill = (name, field, color) => dash.draw(name, (el) => {
+    const r = ppRow();
+    el.style.background = color;
+    el.style.width = r ? Math.min(100, Math.max(0, r[field])) + '%' : '0';
+  });
+  ppFill('ffun', 'functions_pct', dash.colors[0]);
+  ppFill('fins', 'instructions_pct', dash.colors[1] || dash.colors[0]);
+  ppFill('fcity', 'city_time_pct', dash.colors[2] || dash.colors[0]);
+
+  function ppStepChart(el, field, fmt, color) {
+    const s = dash.data('speed');
+    if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'These figures could not be loaded.' : '—'; return; }
+    const rows = s.data.filter((r) => r[field] !== null && r[field] !== '').map((r) => ({ step: r.step, order: +r.order, v: +r[field] })).sort((a, b) => a.order - b.order);
+    el.replaceChildren();
+    const W = Math.max(240, el.clientWidth), H = 200, m = { t: 22, r: 12, b: 46, l: 12 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.step)).range([m.l, W - m.r]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.v) || 1]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', rows.map((r) => `${r.step}: ${fmt(r.v)}`).join('; '));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+    const tip = d3.select(el).append('div').attr('class', 'pp-tip').style('display', 'none');
+    const g = svg.selectAll('g.b').data(rows).join('g').attr('class', 'b');
+    g.append('rect').attr('x', (r) => x(r.step)).attr('width', x.bandwidth()).attr('y', (r) => y(r.v)).attr('height', (r) => y(0) - y(r.v))
+      .style('fill', color).attr('rx', 2)
+      .on('pointerenter pointermove', (ev, r) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.style('display', null).text(`${r.step}: ${fmt(r.v)}`);
+        const tw = tip.node().offsetWidth;
+        tip.style('left', Math.min(Math.max(0, px - tw / 2), el.clientWidth - tw) + 'px').style('top', Math.max(0, py - 36) + 'px');
+      })
+      .on('pointerleave', () => tip.style('display', 'none'));
+    g.append('text').attr('x', (r) => x(r.step) + x.bandwidth() / 2).attr('y', (r) => y(r.v) - 6).attr('text-anchor', 'middle').text((r) => fmt(r.v));
+    // step names under the bars, wrapped to two lines and thinned out if they would meet
+    const lab = svg.append('g');
+    rows.forEach((r) => {
+      const words = r.step.split(' '), half = Math.ceil(words.length / 2);
+      const t = lab.append('text').attr('text-anchor', 'middle').attr('x', x(r.step) + x.bandwidth() / 2).attr('y', H - m.b + 16);
+      t.append('tspan').text(words.slice(0, half).join(' '));
+      t.append('tspan').attr('x', x(r.step) + x.bandwidth() / 2).attr('dy', 13).text(words.slice(half).join(' '));
+    });
+    const widest = d3.max(lab.selectAll('tspan').nodes(), (n) => n.getComputedTextLength()) || 0;
+    if (widest > x.step() * 0.98) lab.selectAll('text').filter((d, i) => i % 2 === 1).attr('display', 'none');
+  }
+  dash.draw('loadchart', (el) => ppStepChart(el, 'valo_city_load_s', (v) => `${v} s`, dash.colors[0]));
+  dash.draw('framechart', (el) => ppStepChart(el, 'city_engine_ms', (v) => `${v} ms`, dash.colors[1] || dash.colors[0]));
+
+  dash.draw('rows', (tb) => {
+    const n = dash.data('natives');
+    tb.replaceChildren();
+    if (n.status !== 'ok') {
+      if (n.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'The function list could not be loaded.'; }
+      return;
+    }
+    const rows = n.data.slice().sort((a, b) => Number(b.city_time_pct) - Number(a.city_time_pct) || Number(b.instructions) - Number(a.instructions));
+    for (const r of rows) {
+      const tr = tb.insertRow();
+      tr.dataset.key = r.address;
+      const cells = [
+        [r.address, 'pp-mono'], [r.name, 'pp-mono'], [r.area, ''],
+        [ppInt(Number(r.instructions)), 'num'], [Number(r.city_time_pct) ? ppPct(Number(r.city_time_pct)) : '–', 'num'],
+        [r.calls_checked ? ppInt(Number(r.calls_checked)) + '+' : '–', 'num'], [r.differences === null || r.differences === '' ? '–' : ppInt(Number(r.differences)), 'num'],
+        [r.note || '', 'pp-notecell'],
+      ];
+      for (const [v, c] of cells) { const td = tr.insertCell(); td.textContent = v ?? ''; if (c) td.className = c; }
+    }
+  });
+</script>
