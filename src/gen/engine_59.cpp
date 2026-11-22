@@ -17,12 +17,20 @@ void h_vecDotXY(x86::M& m);
 void h_vecLength(x86::M& m);
 void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
+void h_rendererSetWorld(x86::M& m);
+void h_materialPassFor(x86::M& m);
+void h_setupDetailPass(x86::M& m);
 void h_ctor4e6bf0(x86::M& m);
+void h_resetStages(x86::M& m);
 void h_renderListFlush(x86::M& m);
 void h_rendererSetTarget(x86::M& m);
+void h_vertexFetch(x86::M& m);
+void h_sceneUpdateBounds(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_containerRunAll(x86::M& m);
 void h_objectOfferDetail(x86::M& m);
+void h_nodeFind(x86::M& m);
+void h_volumeSideOf(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_401860(x86::M& m);
@@ -162,7 +170,6 @@ void f_505cd0(x86::M& m);
 void f_507df0(x86::M& m);
 void f_508890(x86::M& m);
 void f_509380(x86::M& m);
-void f_50a370(x86::M& m);
 void f_50a5d0(x86::M& m);
 void f_50b450(x86::M& m);
 void f_50cfd0(x86::M& m);
@@ -5966,7 +5973,7 @@ L_512010: X86_PCL(0x512010u);
     x86::pushL(m, MEM, esp, edi);  // 512011 push edi
     edi = ecx;  // 512012 mov edi, ecx
     ecx = x86::rd32(MEM, (uint32_t)(edi));  // 512014 mov ecx, dword ptr [edi]
-    esp -= 4; X86_SO; f_50a370(m); X86_SI;  // 512016 call 0x50a370
+    esp -= 4; X86_SO; h_sceneUpdateBounds(m); X86_SI;  // 512016 call 0x50a370
     ecx = x86::rd32(MEM, (uint32_t)(edi));  // 51201b mov ecx, dword ptr [edi]
     eax = x86::rd32(MEM, (uint32_t)(ecx + 0x3ccu));  // 51201d mov eax, dword ptr [ecx + 0x3cc]
     esi = x86::rd32(MEM, (uint32_t)(ecx + 0x1e8u));  // 512023 mov esi, dword ptr [ecx + 0x1e8]

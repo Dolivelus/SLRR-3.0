@@ -17,12 +17,20 @@ void h_vecDotXY(x86::M& m);
 void h_vecLength(x86::M& m);
 void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
+void h_rendererSetWorld(x86::M& m);
+void h_materialPassFor(x86::M& m);
+void h_setupDetailPass(x86::M& m);
 void h_ctor4e6bf0(x86::M& m);
+void h_resetStages(x86::M& m);
 void h_renderListFlush(x86::M& m);
 void h_rendererSetTarget(x86::M& m);
+void h_vertexFetch(x86::M& m);
+void h_sceneUpdateBounds(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_containerRunAll(x86::M& m);
 void h_objectOfferDetail(x86::M& m);
+void h_nodeFind(x86::M& m);
+void h_volumeSideOf(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_403820(x86::M& m);
@@ -3904,7 +3912,7 @@ L_544ac0: X86_PCL(0x544ac0u);
 L_544adf: X86_PCL(0x544adfu);
     x86::pushL(m, MEM, esp, edi);  // 544adf push edi
     ecx = esi;  // 544ae0 mov ecx, esi
-    esp -= 4; X86_SO; f_544ac0(m); X86_SI;  // 544ae2 call 0x544ac0
+    esp -= 4; X86_SO; h_nodeFind(m); X86_SI;  // 544ae2 call 0x544ac0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 544ae7 test eax, eax
     if (!F.c_e()) goto L_544afd;  // 544ae9 jne 0x544afd
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 544aeb mov esi, dword ptr [esi + 4]

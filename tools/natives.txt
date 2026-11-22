@@ -15,3 +15,11 @@
 514730=containerRunAll
 4ed260=rendererSetTarget
 543610=objectOfferDetail
+4ba8e0=rendererSetWorld
+4c4b10=materialPassFor
+544ac0=nodeFind
+4ff590=vertexFetch
+4dfe40=setupDetailPass
+4e9460=resetStages
+50a370=sceneUpdateBounds
+54bc80=volumeSideOf

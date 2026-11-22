@@ -17,12 +17,20 @@ void h_vecDotXY(x86::M& m);
 void h_vecLength(x86::M& m);
 void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
+void h_rendererSetWorld(x86::M& m);
+void h_materialPassFor(x86::M& m);
+void h_setupDetailPass(x86::M& m);
 void h_ctor4e6bf0(x86::M& m);
+void h_resetStages(x86::M& m);
 void h_renderListFlush(x86::M& m);
 void h_rendererSetTarget(x86::M& m);
+void h_vertexFetch(x86::M& m);
+void h_sceneUpdateBounds(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_containerRunAll(x86::M& m);
 void h_objectOfferDetail(x86::M& m);
+void h_nodeFind(x86::M& m);
+void h_volumeSideOf(x86::M& m);
 void f_401000(x86::M& m);
 void f_401050(x86::M& m);
 void f_401260(x86::M& m);
@@ -8423,7 +8431,7 @@ Fn lookup(uint32_t a) {
     case 0x4ba4e0u: return f_4ba4e0;
     case 0x4ba850u: return f_4ba850;
     case 0x4ba860u: return f_4ba860;
-    case 0x4ba8e0u: return f_4ba8e0;
+    case 0x4ba8e0u: return h_rendererSetWorld;
     case 0x4ba920u: return f_4ba920;
     case 0x4ba930u: return f_4ba930;
     case 0x4ba970u: return f_4ba970;
@@ -8540,7 +8548,7 @@ Fn lookup(uint32_t a) {
     case 0x4c49c0u: return f_4c49c0;
     case 0x4c49e0u: return f_4c49e0;
     case 0x4c4a40u: return f_4c4a40;
-    case 0x4c4b10u: return f_4c4b10;
+    case 0x4c4b10u: return h_materialPassFor;
     case 0x4c4b90u: return f_4c4b90;
     case 0x4c52b0u: return f_4c52b0;
     case 0x4c6270u: return f_4c6270;
@@ -8659,7 +8667,7 @@ Fn lookup(uint32_t a) {
     case 0x4dfd60u: return f_4dfd60;
     case 0x4dfdc0u: return f_4dfdc0;
     case 0x4dfe30u: return f_4dfe30;
-    case 0x4dfe40u: return f_4dfe40;
+    case 0x4dfe40u: return h_setupDetailPass;
     case 0x4e0060u: return f_4e0060;
     case 0x4e0070u: return f_4e0070;
     case 0x4e00d0u: return f_4e00d0;
@@ -8756,7 +8764,7 @@ Fn lookup(uint32_t a) {
     case 0x4e8290u: return f_4e8290;
     case 0x4e8734u: return f_4e8734;
     case 0x4e8d20u: return f_4e8d20;
-    case 0x4e9460u: return f_4e9460;
+    case 0x4e9460u: return h_resetStages;
     case 0x4e9bd0u: return f_4e9bd0;
     case 0x4e9c20u: return f_4e9c20;
     case 0x4e9e70u: return f_4e9e70;
@@ -9050,7 +9058,7 @@ Fn lookup(uint32_t a) {
     case 0x4ff290u: return f_4ff290;
     case 0x4ff380u: return f_4ff380;
     case 0x4ff4f0u: return f_4ff4f0;
-    case 0x4ff590u: return f_4ff590;
+    case 0x4ff590u: return h_vertexFetch;
     case 0x4ff710u: return f_4ff710;
     case 0x4ff910u: return f_4ff910;
     case 0x4ff960u: return f_4ff960;
@@ -9213,7 +9221,7 @@ Fn lookup(uint32_t a) {
     case 0x509a00u: return f_509a00;
     case 0x509c20u: return f_509c20;
     case 0x509e80u: return f_509e80;
-    case 0x50a370u: return f_50a370;
+    case 0x50a370u: return h_sceneUpdateBounds;
     case 0x50a5c0u: return f_50a5c0;
     case 0x50a5d0u: return f_50a5d0;
     case 0x50ade0u: return f_50ade0;
@@ -9957,7 +9965,7 @@ Fn lookup(uint32_t a) {
     case 0x544a10u: return f_544a10;
     case 0x544a20u: return f_544a20;
     case 0x544ab0u: return f_544ab0;
-    case 0x544ac0u: return f_544ac0;
+    case 0x544ac0u: return h_nodeFind;
     case 0x544b10u: return f_544b10;
     case 0x544b90u: return f_544b90;
     case 0x544be0u: return f_544be0;
@@ -10050,7 +10058,7 @@ Fn lookup(uint32_t a) {
     case 0x54b810u: return f_54b810;
     case 0x54b850u: return f_54b850;
     case 0x54ba20u: return f_54ba20;
-    case 0x54bc80u: return f_54bc80;
+    case 0x54bc80u: return h_volumeSideOf;
     case 0x54be70u: return f_54be70;
     case 0x54be80u: return f_54be80;
     case 0x54beb0u: return f_54beb0;
@@ -12914,12 +12922,20 @@ Fn translated(uint32_t a) {
     case 0x4369b0u: return f_4369b0;
     case 0x4a5d00u: return f_4a5d00;
     case 0x4a7190u: return f_4a7190;
+    case 0x4ba8e0u: return f_4ba8e0;
+    case 0x4c4b10u: return f_4c4b10;
+    case 0x4dfe40u: return f_4dfe40;
     case 0x4e6bf0u: return f_4e6bf0;
+    case 0x4e9460u: return f_4e9460;
     case 0x4eaa90u: return f_4eaa90;
     case 0x4ed260u: return f_4ed260;
+    case 0x4ff590u: return f_4ff590;
+    case 0x50a370u: return f_50a370;
     case 0x513cc0u: return f_513cc0;
     case 0x514730u: return f_514730;
     case 0x543610u: return f_543610;
+    case 0x544ac0u: return f_544ac0;
+    case 0x54bc80u: return f_54bc80;
     default: return lookup(a);
     }
 }
