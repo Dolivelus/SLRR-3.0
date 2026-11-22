@@ -473,6 +473,14 @@ constants (`def`) in shaders.
 - **Host profiler.** `SLRR_HOSTPROF=FILE` (Linux) samples the host program
   counter by CPU time; `tools/hostprof.py FILE slrr_vm` maps it.
   `SLRR_HOSTPROF_FROM=N` starts at frame N.
+- **Native rewrites: 23** (2026-11-22), all at 0 differences over the
+  career-to-Valo-City run (`SLRR_VERIFY` in a `-DSLRR_VERIFY_BUILD=ON`
+  build): besides the first batch, the renderer's LOD update and detail
+  offer, render list flush, world/target setters, material pass count,
+  node search, vertex unpacker, detail-pass and stage-reset state blocks,
+  scene bounds and the volume-against-plane test (`src/native/render.cpp`).
+  Natives call engine functions through `m.icall` and the device through
+  its COM thunks, pushing arguments as the original does.
 - **Scripted city run.** `tools/city_script.args`: new career, buy the
   Duhen at Joe's, track selector, Valo City. With `nodraw` it gets from boot
   to driving in about 80 s here.
