@@ -5,7 +5,17 @@
 #include <cstring>
 namespace slrr {
 using namespace x86;
+void h_ctor41a650(x86::M& m);
+void h_ctor41a680(x86::M& m);
+void h_listPush(x86::M& m);
+void h_multiNodeUnlink(x86::M& m);
+void h_vecSetScaled(x86::M& m);
+void h_vecSetTransformed(x86::M& m);
+void h_vecDotXY(x86::M& m);
+void h_vecLength(x86::M& m);
+void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
+void h_ctor4e6bf0(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_406140(x86::M& m);
@@ -19,7 +29,6 @@ void f_41b860(x86::M& m);
 void f_41dfd0(x86::M& m);
 void f_41e280(x86::M& m);
 void f_41ef10(x86::M& m);
-void f_4293b0(x86::M& m);
 void f_429930(x86::M& m);
 void f_42a040(x86::M& m);
 void f_42a560(x86::M& m);
@@ -3644,13 +3653,13 @@ L_524cb4: X86_PC(0x524cb4u);
     { uint32_t a_ = m.ecx, b_ = m.edi, r_ = (a_ - b_); m.setf(x86::F_SUB, a_, b_, r_, 32); }  // 524cbc cmp ecx, edi
     if (m.c_e()) goto L_524cc8;  // 524cbe je 0x524cc8
     m.push(m.edi);  // 524cc0 push edi
-    m.esp -= 4; f_4293b0(m);  // 524cc1 call 0x4293b0
+    m.esp -= 4; h_multiNodeUnlink(m);  // 524cc1 call 0x4293b0
     goto L_524cb4;  // 524cc6 jmp 0x524cb4
 L_524cc8: X86_PC(0x524cc8u);
     m.ecx = (uint32_t)(m.esi + 0x20u);  // 524cc8 lea ecx, [esi + 0x20]
     m.push(m.edi);  // 524ccb push edi
     m.w32((uint32_t)(m.ecx), 0x5f09acu);  // 524ccc mov dword ptr [ecx], 0x5f09ac
-    m.esp -= 4; f_4293b0(m);  // 524cd2 call 0x4293b0
+    m.esp -= 4; h_multiNodeUnlink(m);  // 524cd2 call 0x4293b0
     m.w32((uint32_t)(m.esi + 0x14u), 0x5f09acu);  // 524cd7 mov dword ptr [esi + 0x14], 0x5f09ac
     m.eax = m.r32((uint32_t)(m.esi + 0x1cu));  // 524cde mov eax, dword ptr [esi + 0x1c]
     { uint32_t a_ = m.eax, b_ = m.edi, r_ = (a_ - b_); m.setf(x86::F_SUB, a_, b_, r_, 32); }  // 524ce1 cmp eax, edi

@@ -5,7 +5,17 @@
 #include <cstring>
 namespace slrr {
 using namespace x86;
+void h_ctor41a650(x86::M& m);
+void h_ctor41a680(x86::M& m);
+void h_listPush(x86::M& m);
+void h_multiNodeUnlink(x86::M& m);
+void h_vecSetScaled(x86::M& m);
+void h_vecSetTransformed(x86::M& m);
+void h_vecDotXY(x86::M& m);
+void h_vecLength(x86::M& m);
+void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
+void h_ctor4e6bf0(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_401860(x86::M& m);
@@ -20,9 +30,7 @@ void f_426170(x86::M& m);
 void f_4261f0(x86::M& m);
 void f_428fc0(x86::M& m);
 void f_429010(x86::M& m);
-void f_4290f0(x86::M& m);
 void f_429390(x86::M& m);
-void f_4293b0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42c140(x86::M& m);
 void f_42cec0(x86::M& m);
@@ -550,7 +558,7 @@ L_44c388: X86_PC(0x44c388u);
     if (m.c_e()) goto L_44c39d;  // 44c38a je 0x44c39d
     m.push(m.esi);  // 44c38c push esi
     m.ecx = (uint32_t)(m.ebx + 0x44u);  // 44c38d lea ecx, [ebx + 0x44]
-    m.esp -= 4; f_4290f0(m);  // 44c390 call 0x4290f0
+    m.esp -= 4; h_listPush(m);  // 44c390 call 0x4290f0
     m.edx = m.r32((uint32_t)(m.ebx + 0x50u));  // 44c395 mov edx, dword ptr [ebx + 0x50]
     m.w32((uint32_t)(m.esi + 0x8u), m.edx);  // 44c398 mov dword ptr [esi + 8], edx
     goto L_44c3a8;  // 44c39b jmp 0x44c3a8
@@ -3910,17 +3918,17 @@ L_520d0e: X86_PC(0x520d0eu);
     { uint32_t r_ = m.ecx & m.ecx; m.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 520d18 test ecx, ecx
     if (m.c_e()) goto L_520d25;  // 520d1a je 0x520d25
     m.push(0x0u);  // 520d1c push 0
-    m.esp -= 4; f_4293b0(m);  // 520d1e call 0x4293b0
+    m.esp -= 4; h_multiNodeUnlink(m);  // 520d1e call 0x4293b0
     goto L_520d0e;  // 520d23 jmp 0x520d0e
 L_520d25: X86_PC(0x520d25u);
     m.ecx = (uint32_t)(m.esi + 0x2cu);  // 520d25 lea ecx, [esi + 0x2c]
     m.push(0x0u);  // 520d28 push 0
     m.w32((uint32_t)(m.ecx), 0x5f09acu);  // 520d2a mov dword ptr [ecx], 0x5f09ac
-    m.esp -= 4; f_4293b0(m);  // 520d30 call 0x4293b0
+    m.esp -= 4; h_multiNodeUnlink(m);  // 520d30 call 0x4293b0
     m.ecx = (uint32_t)(m.esi + 0x20u);  // 520d35 lea ecx, [esi + 0x20]
     m.push(0x0u);  // 520d38 push 0
     m.w32((uint32_t)(m.ecx), 0x5f09acu);  // 520d3a mov dword ptr [ecx], 0x5f09ac
-    m.esp -= 4; f_4293b0(m);  // 520d40 call 0x4293b0
+    m.esp -= 4; h_multiNodeUnlink(m);  // 520d40 call 0x4293b0
     { uint32_t r_ = m.r8((uint32_t)(m.esp + 0x8u)) & 0x1u; m.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 520d45 test byte ptr [esp + 8], 1
     if (m.c_e()) goto L_520d55;  // 520d4a je 0x520d55
     m.push(m.esi);  // 520d4c push esi

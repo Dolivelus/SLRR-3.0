@@ -93,7 +93,7 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name) {
         t.bad++;
         if (t.bad <= 20) std::fprintf(stderr, "[verify] %s (%08x) differs (%d):%s\n", name, addr, shown, diff.c_str());
     }
-    if ((t.calls & (t.calls - 1)) == 0 && t.calls >= 1024)
+    if ((t.calls & (t.calls - 1)) == 0 && (t.calls == 1 || t.calls >= 256))
         std::fprintf(stderr, "[verify] %s: %llu calls, %llu differ\n", name, (unsigned long long)t.calls, (unsigned long long)t.bad);
     return shown == 0;
 }

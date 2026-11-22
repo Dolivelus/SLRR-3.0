@@ -5,7 +5,17 @@
 #include <cstring>
 namespace slrr {
 using namespace x86;
+void h_ctor41a650(x86::M& m);
+void h_ctor41a680(x86::M& m);
+void h_listPush(x86::M& m);
+void h_multiNodeUnlink(x86::M& m);
+void h_vecSetScaled(x86::M& m);
+void h_vecSetTransformed(x86::M& m);
+void h_vecDotXY(x86::M& m);
+void h_vecLength(x86::M& m);
+void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
+void h_ctor4e6bf0(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_4037a0(x86::M& m);
@@ -40,7 +50,6 @@ void f_4274d0(x86::M& m);
 void f_428fc0(x86::M& m);
 void f_429010(x86::M& m);
 void f_429060(x86::M& m);
-void f_4290f0(x86::M& m);
 void f_429390(x86::M& m);
 void f_429df0(x86::M& m);
 void f_429f90(x86::M& m);
@@ -6680,7 +6689,7 @@ L_53eda8: X86_PC(0x53eda8u);
     m.eax = (uint32_t)(m.ebp + 0xffffffecu);  // 53edba lea eax, [ebp - 0x14]
     m.push(m.eax);  // 53edbd push eax
     m.ecx = (uint32_t)(m.esi + 0x44u);  // 53edbe lea ecx, [esi + 0x44]
-    m.esp -= 4; f_4290f0(m);  // 53edc1 call 0x4290f0
+    m.esp -= 4; h_listPush(m);  // 53edc1 call 0x4290f0
     m.ecx = m.r32((uint32_t)(m.esi + 0x50u));  // 53edc6 mov ecx, dword ptr [esi + 0x50]
     m.w32((uint32_t)(m.ebp + 0xfffffff4u), m.ecx);  // 53edc9 mov dword ptr [ebp - 0xc], ecx
 L_53edcc: X86_PC(0x53edccu);

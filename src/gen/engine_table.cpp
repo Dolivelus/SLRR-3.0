@@ -5,7 +5,17 @@
 #include <cstring>
 namespace slrr {
 using namespace x86;
+void h_ctor41a650(x86::M& m);
+void h_ctor41a680(x86::M& m);
+void h_listPush(x86::M& m);
+void h_multiNodeUnlink(x86::M& m);
+void h_vecSetScaled(x86::M& m);
+void h_vecSetTransformed(x86::M& m);
+void h_vecDotXY(x86::M& m);
+void h_vecLength(x86::M& m);
+void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
+void h_ctor4e6bf0(x86::M& m);
 void f_401000(x86::M& m);
 void f_401050(x86::M& m);
 void f_401260(x86::M& m);
@@ -6805,8 +6815,8 @@ Fn lookup(uint32_t a) {
     case 0x41a570u: return f_41a570;
     case 0x41a5c0u: return f_41a5c0;
     case 0x41a5f0u: return f_41a5f0;
-    case 0x41a650u: return f_41a650;
-    case 0x41a680u: return f_41a680;
+    case 0x41a650u: return h_ctor41a650;
+    case 0x41a680u: return h_ctor41a680;
     case 0x41a6c0u: return f_41a6c0;
     case 0x41a700u: return f_41a700;
     case 0x41a830u: return f_41a830;
@@ -6992,7 +7002,7 @@ Fn lookup(uint32_t a) {
     case 0x428fd0u: return f_428fd0;
     case 0x429010u: return f_429010;
     case 0x429060u: return f_429060;
-    case 0x4290f0u: return f_4290f0;
+    case 0x4290f0u: return h_listPush;
     case 0x429130u: return f_429130;
     case 0x429150u: return f_429150;
     case 0x429190u: return f_429190;
@@ -7001,7 +7011,7 @@ Fn lookup(uint32_t a) {
     case 0x429350u: return f_429350;
     case 0x429390u: return f_429390;
     case 0x4293a0u: return f_4293a0;
-    case 0x4293b0u: return f_4293b0;
+    case 0x4293b0u: return h_multiNodeUnlink;
     case 0x429860u: return f_429860;
     case 0x429910u: return f_429910;
     case 0x429930u: return f_429930;
@@ -7115,15 +7125,15 @@ Fn lookup(uint32_t a) {
     case 0x436210u: return f_436210;
     case 0x436370u: return f_436370;
     case 0x436590u: return f_436590;
-    case 0x4367a0u: return f_4367a0;
+    case 0x4367a0u: return h_vecSetScaled;
     case 0x4367d0u: return f_4367d0;
-    case 0x436880u: return f_436880;
+    case 0x436880u: return h_vecSetTransformed;
     case 0x4368f0u: return f_4368f0;
     case 0x436910u: return f_436910;
-    case 0x436950u: return f_436950;
+    case 0x436950u: return h_vecDotXY;
     case 0x436970u: return f_436970;
     case 0x436990u: return f_436990;
-    case 0x4369b0u: return f_4369b0;
+    case 0x4369b0u: return h_vecLength;
     case 0x4369e0u: return f_4369e0;
     case 0x436a00u: return f_436a00;
     case 0x436a90u: return f_436a90;
@@ -8223,7 +8233,7 @@ Fn lookup(uint32_t a) {
     case 0x4a5b00u: return f_4a5b00;
     case 0x4a5b80u: return f_4a5b80;
     case 0x4a5c60u: return f_4a5c60;
-    case 0x4a5d00u: return f_4a5d00;
+    case 0x4a5d00u: return h_nodeUnlink;
     case 0x4a5d20u: return f_4a5d20;
     case 0x4a5d40u: return f_4a5d40;
     case 0x4a5e80u: return f_4a5e80;
@@ -8709,7 +8719,7 @@ Fn lookup(uint32_t a) {
     case 0x4e6b50u: return f_4e6b50;
     case 0x4e6b60u: return f_4e6b60;
     case 0x4e6ba0u: return f_4e6ba0;
-    case 0x4e6bf0u: return f_4e6bf0;
+    case 0x4e6bf0u: return h_ctor4e6bf0;
     case 0x4e6c50u: return f_4e6c50;
     case 0x4e6dc4u: return f_4e6dc4;
     case 0x4e6df0u: return f_4e6df0;
@@ -12887,7 +12897,17 @@ Fn lookup(uint32_t a) {
 }
 Fn translated(uint32_t a) {
     switch (a) {
+    case 0x41a650u: return f_41a650;
+    case 0x41a680u: return f_41a680;
+    case 0x4290f0u: return f_4290f0;
+    case 0x4293b0u: return f_4293b0;
+    case 0x4367a0u: return f_4367a0;
+    case 0x436880u: return f_436880;
+    case 0x436950u: return f_436950;
+    case 0x4369b0u: return f_4369b0;
+    case 0x4a5d00u: return f_4a5d00;
     case 0x4a7190u: return f_4a7190;
+    case 0x4e6bf0u: return f_4e6bf0;
     default: return lookup(a);
     }
 }

@@ -1,1 +1,12 @@
+# address=name: engine functions rewritten as native C++ (src/native)
 4a7190=bodyLocalToWorld
+4367a0=vecSetScaled
+436880=vecSetTransformed
+436950=vecDotXY
+4369b0=vecLength
+4a5d00=nodeUnlink
+4293b0=multiNodeUnlink
+4290f0=listPush
+4e6bf0=ctor4e6bf0
+41a650=ctor41a650
+41a680=ctor41a680

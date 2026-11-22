@@ -5,7 +5,17 @@
 #include <cstring>
 namespace slrr {
 using namespace x86;
+void h_ctor41a650(x86::M& m);
+void h_ctor41a680(x86::M& m);
+void h_listPush(x86::M& m);
+void h_multiNodeUnlink(x86::M& m);
+void h_vecSetScaled(x86::M& m);
+void h_vecSetTransformed(x86::M& m);
+void h_vecDotXY(x86::M& m);
+void h_vecLength(x86::M& m);
+void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
+void h_ctor4e6bf0(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_407470(x86::M& m);
@@ -26,7 +36,6 @@ void f_428fc0(x86::M& m);
 void f_428fd0(x86::M& m);
 void f_429010(x86::M& m);
 void f_4293a0(x86::M& m);
-void f_4293b0(x86::M& m);
 void f_429910(x86::M& m);
 void f_429930(x86::M& m);
 void f_42ab50(x86::M& m);
@@ -80,7 +89,6 @@ void f_4e5830(x86::M& m);
 void f_4e5890(x86::M& m);
 void f_4e5eb0(x86::M& m);
 void f_4e6a80(x86::M& m);
-void f_4e6bf0(x86::M& m);
 void f_4eb470(x86::M& m);
 void f_4fe980(x86::M& m);
 void f_4ffdc0(x86::M& m);
@@ -2685,11 +2693,11 @@ L_4e53c2: X86_PC(0x4e53c2u);
     m.ecx = m.eax;  // 4e53df mov ecx, eax
     m.w32((uint32_t)(m.esi + 0x1cu), m.eax);  // 4e53e1 mov dword ptr [esi + 0x1c], eax
     m.w32((uint32_t)(m.esi + 0x20u), 0x2u);  // 4e53e4 mov dword ptr [esi + 0x20], 2
-    m.esp -= 4; f_4e6bf0(m);  // 4e53eb call 0x4e6bf0
+    m.esp -= 4; h_ctor4e6bf0(m);  // 4e53eb call 0x4e6bf0
     m.ecx = m.r32((uint32_t)(m.esi + 0x1cu));  // 4e53f0 mov ecx, dword ptr [esi + 0x1c]
     m.push(0x6000001u);  // 4e53f3 push 0x6000001
     { uint32_t a_ = m.ecx, b_ = 0x24u, r_ = (a_ + b_); m.setf(x86::F_ADD, a_, b_, r_, 32); m.ecx = r_; }  // 4e53f8 add ecx, 0x24
-    m.esp -= 4; f_4e6bf0(m);  // 4e53fb call 0x4e6bf0
+    m.esp -= 4; h_ctor4e6bf0(m);  // 4e53fb call 0x4e6bf0
     m.push(0x0u);  // 4e5400 push 0
     m.push(0x0u);  // 4e5402 push 0
     m.ecx = m.esi;  // 4e5404 mov ecx, esi
@@ -3548,7 +3556,7 @@ L_50e445: X86_PC(0x50e445u);
     m.push(0x0u);  // 50e495 push 0
     m.ecx = m.esi;  // 50e497 mov ecx, esi
     m.w32((uint32_t)(m.esi), 0x5f09acu);  // 50e499 mov dword ptr [esi], 0x5f09ac
-    m.esp -= 4; f_4293b0(m);  // 50e49f call 0x4293b0
+    m.esp -= 4; h_multiNodeUnlink(m);  // 50e49f call 0x4293b0
     { uint32_t v_ = m.pop(); m.edi = v_; }  // 50e4a4 pop edi
     { uint32_t v_ = m.pop(); m.esi = v_; }  // 50e4a5 pop esi
     { uint32_t v_ = m.pop(); m.ebp = v_; }  // 50e4a6 pop ebp

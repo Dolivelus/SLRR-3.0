@@ -5,7 +5,17 @@
 #include <cstring>
 namespace slrr {
 using namespace x86;
+void h_ctor41a650(x86::M& m);
+void h_ctor41a680(x86::M& m);
+void h_listPush(x86::M& m);
+void h_multiNodeUnlink(x86::M& m);
+void h_vecSetScaled(x86::M& m);
+void h_vecSetTransformed(x86::M& m);
+void h_vecDotXY(x86::M& m);
+void h_vecLength(x86::M& m);
+void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
+void h_ctor4e6bf0(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_403820(x86::M& m);
@@ -44,8 +54,6 @@ void f_42a800(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42b3a0(x86::M& m);
 void f_42bcf0(x86::M& m);
-void f_4367a0(x86::M& m);
-void f_4369b0(x86::M& m);
 void f_43b540(x86::M& m);
 void f_445470(x86::M& m);
 void f_446100(x86::M& m);
@@ -1635,7 +1643,7 @@ L_46d711: X86_PC(0x46d711u);
     m.w32((uint32_t)(m.eax + 0x4u), m.edx);  // 46d72f mov dword ptr [eax + 4], edx
     m.w32((uint32_t)(m.eax + 0x8u), m.ecx);  // 46d732 mov dword ptr [eax + 8], ecx
     m.ecx = (uint32_t)(m.esp + 0x20u);  // 46d735 lea ecx, [esp + 0x20]
-    m.esp -= 4; f_4369b0(m);  // 46d739 call 0x4369b0
+    m.esp -= 4; h_vecLength(m);  // 46d739 call 0x4369b0
     m.fcom(m.ST(0), (double)x86f(0x00000000u));  // 46d73e fcom dword ptr [0x5e73cc]
     { uint32_t v_ = m.pop(); m.edi = v_; }  // 46d744 pop edi
     x86::M::setlo16(m.eax, m.fstsw());  // 46d745 fnstsw ax
@@ -1649,7 +1657,7 @@ L_46d711: X86_PC(0x46d711u);
     m.wf((uint32_t)(m.esp), m.ST(0)); m.fpop();  // 46d75f fstp dword ptr [esp]
     m.push(m.edx);  // 46d762 push edx
     m.ST(0) = m.ST(0); m.fpop();  // 46d763 fstp st(0)
-    m.esp -= 4; f_4367a0(m);  // 46d765 call 0x4367a0
+    m.esp -= 4; h_vecSetScaled(m);  // 46d765 call 0x4367a0
     goto L_46d76e;  // 46d76a jmp 0x46d76e
 L_46d76c: X86_PC(0x46d76cu);
     m.ST(0) = m.ST(0); m.fpop();  // 46d76c fstp st(0)
