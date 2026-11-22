@@ -76,12 +76,37 @@ The way to a source port with real pointers (2026-11-22):
 3. **Widen the structures** to real pointers once nothing translated touches
    them; when the last translated function goes, so does the 4 GB space.
 
+## Speed of the translated code (2026-11-22)
+
+What the translator now does to make its output faster (`tools/lift.py`):
+
+- **Dead flags.** An arithmetic instruction's flags are not stored when a
+  later instruction in the same straight run sets them again before
+  anything reads them, or a call or return comes first (compiled code never
+  reads flags across either). About a third of the 88,000 flag-setting
+  instructions.
+- **Registers in locals.** Each function keeps the eight registers and the
+  flags in C++ locals, so the compiler holds them in host registers, and
+  hands them to the machine only around calls, returns and the helpers that
+  work on the machine (string instructions, pushf/popf). After a call it
+  takes back eax, ecx, edx, esp and ebp (ebx, esi and edi are the callee's
+  to keep, as the calling convention says).
+- **Memory through a local base**, and no store logging outside builds for
+  checking native rewrites (`-DSLRR_VERIFY_BUILD=ON`): a store used to
+  cost a test and a reload of the base pointer.
+
+Together with the COM path (a hash map for objects, no special-case table
+for state setters, no clock reads around them): a sample hot function
+compiles to 2,058 host instructions instead of 3,044; the city frame here
+went from about 19 to 15 ms of engine time.
+
 ## Open
 
-- **Loading times and frame rate**: the fixes above are new. The `[perf]`
-  line in the log (every 5 s) splits each frame into engine code, the
-  D3D-on-GL layer, waiting for the loader and presenting - that is the data
-  for the next round.
+- **Frame rate**: the `[perf]` line in the log (every 5 s) splits each
+  frame into engine code, the D3D-on-GL layer, waiting for the loader and
+  presenting. `SLRR_PROFILE` (engine functions) and `SLRR_HOSTPROF` (host
+  functions, Linux) show where the engine time goes; the profile is now
+  flat, the top function at about 5%.
 - **The 4 GB limit**: the engine is 32-bit code; its pointers are 32 bits
   wide, so its own data lives in one 4 GB space (the original had 2 GB). The
   x64 host cannot widen that without changing every structure the engine
