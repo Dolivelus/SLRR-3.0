@@ -18,6 +18,11 @@ void h_vecLength(x86::M& m);
 void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
 void h_ctor4e6bf0(x86::M& m);
+void h_renderListFlush(x86::M& m);
+void h_rendererSetTarget(x86::M& m);
+void h_rendererUpdateDetail(x86::M& m);
+void h_containerRunAll(x86::M& m);
+void h_objectOfferDetail(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_404e20(x86::M& m);
@@ -139,7 +144,6 @@ void f_4e8d20(x86::M& m);
 void f_4e9460(x86::M& m);
 void f_4e9bd0(x86::M& m);
 void f_4e9c20(x86::M& m);
-void f_4eaa90(x86::M& m);
 void f_4eb730(x86::M& m);
 void f_4ed0e0(x86::M& m);
 void f_4f8790(x86::M& m);
@@ -8061,7 +8065,7 @@ L_4ed0e0: X86_PCL(0x4ed0e0u);
     ecx = x86::rd32(MEM, (uint32_t)(ecx + 0x32cu));  // 4ed0e0 mov ecx, dword ptr [ecx + 0x32c]
     x86::pushL(m, MEM, esp, esi);  // 4ed0e6 push esi
     x86::pushL(m, MEM, esp, edi);  // 4ed0e7 push edi
-    esp -= 4; X86_SO; f_4eaa90(m); X86_SI;  // 4ed0e8 call 0x4eaa90
+    esp -= 4; X86_SO; h_renderListFlush(m); X86_SI;  // 4ed0e8 call 0x4eaa90
     esi = x86::rd32(MEM, (uint32_t)(esp + 0xcu));  // 4ed0ed mov esi, dword ptr [esp + 0xc]
     edx = x86::rd32(MEM, (uint32_t)(esi));  // 4ed0f1 mov edx, dword ptr [esi]
     edx = x86::rd32(MEM, (uint32_t)(edx + 0x8u));  // 4ed0f3 mov edx, dword ptr [edx + 8]

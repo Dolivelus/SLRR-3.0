@@ -74,6 +74,13 @@ The way to a source port with real pointers (2026-11-22):
    (`src/x86verify.h`, `src/native/`). The engine is 6,430 functions and
    603,000 instructions, part of it statically linked libraries (C runtime,
    D3DX, libjpeg, an MP3 decoder) that are replaced rather than rewritten.
+   Rewritten and verified so far (0 differences over a career to Valo City
+   run, millions of calls each): vector math, list helpers, constructors,
+   the body's local-to-world, and from the renderer the level-of-detail
+   update (0x513CC0), the per-object detail offer (0x543610), the render
+   list flush (0x4EAA90), a container walk (0x514730) and a target setter
+   (0x4ED260) - 16 functions. Verification needs a build configured with
+   `-DSLRR_VERIFY_BUILD=ON` (`build-verify`).
 3. **Widen the structures** to real pointers once nothing translated touches
    them; when the last translated function goes, so does the 4 GB space.
 

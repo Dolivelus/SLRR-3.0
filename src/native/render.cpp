@@ -77,8 +77,117 @@ void rendererUpdateDetail(M& m) {
     m.edi = callerEdi; m.esi = callerEsi;
     m.esp = esp0 + 4 + 8;
 }
+
+// 0x4EAA90  void RenderList::flush()  (thiscall)
+//
+// Draws the queued entries (pairs at +0x21D8: object, kind; count at
+// +0x27D8) whose kind the global render flags ([[0x6495DC]+0x310]) allow,
+// through 0x4EA350(object, kind, 0), then finishes with 0x4EA130. With
+// nothing queued it only runs 0x4ED2C0 on the global renderer when its mode
+// +0x314 is 1, its count +0x30C positive and flag 2 set.
+bool kindAllowed(uint32_t kind, uint32_t fl) {
+    switch (kind) {
+    case 1: case 8: case 12: case 13: return fl & 3;
+    case 2: case 7: case 11: case 14: case 15: return fl & 1;
+    case 3: case 4: case 5: case 6: return fl & 2;   // (6 asks [g+0x300] too, and draws either way)
+    case 9: return fl & 0x18;
+    case 10: return fl & 4;
+    default: return true;
+    }
+}
+void call(M& m, uint32_t fn) { m.esp -= 4; m.icall(fn); }
+void renderListFlush(M& m) {
+    const uint32_t r = m.ecx, esp0 = m.esp;
+    const uint32_t callerEbp = m.ebp, callerEbx = m.ebx, callerEdi = m.edi, callerEsi = m.esi;
+    // push ebp; mov ebp, esp; push ecx (the loop counter's slot); push ebx; push edi
+    m.w32(esp0 - 4, callerEbp); m.ebp = esp0 - 4;
+    m.w32(esp0 - 8, r);
+    m.w32(esp0 - 0xc, callerEbx); m.w32(esp0 - 0x10, callerEdi);
+    m.esp = esp0 - 0x10;
+    const uint32_t n = m.r32(r + 0x27d8), g = m.r32(0x6495dc), fl = m.r32(g + 0x310);
+    m.edi = r; m.ebx = fl;
+    if (!n) {
+        m.eax = 0; m.ecx = g;
+        if (m.r32(g + 0x314) == 1) {
+            m.eax = m.r32(g + 0x30c);
+            if ((int32_t)m.eax > 0 && (fl & 2)) call(m, 0x4ed2c0);
+        }
+    } else {
+        m.w32(esp0 - 8, 0);
+        m.eax = n;
+        if ((int32_t)n > 0) {
+            m.w32(esp0 - 0x14, callerEsi); m.esp = esp0 - 0x14;
+            for (uint32_t i = 0;;) {
+                const uint32_t e = r + 0x21dc + 8 * i;
+                m.esi = e;
+                const uint32_t kind = m.r32(e);
+                if (kindAllowed(kind, fl)) {
+                    m.push(0); m.push(kind); m.push(m.r32(e - 4));
+                    m.ecx = r; call(m, 0x4ea350);
+                    m.ecx = m.r32(0x6495dc);
+                }
+                ++i;
+                m.w32(esp0 - 8, i);
+                m.eax = i; m.edx = m.r32(r + 0x27d8);
+                if ((int32_t)i >= (int32_t)m.edx) break;
+            }
+            m.esi = callerEsi; m.esp = esp0 - 0x10;
+        }
+        m.ecx = r; call(m, 0x4ea130);
+    }
+    m.edi = callerEdi; m.ebx = callerEbx; m.ebp = callerEbp;
+    m.esp = esp0 + 4;
+}
+
+// 0x4ED260  void Renderer::setTarget(int a, int b)  (thiscall, ret 8):
+// stores the pair at +0x300/+0x304 and sets flag 2 in +0x310.
+void rendererSetTarget(M& m) {
+    const uint32_t r = m.ecx, a = m.r32(m.esp + 4), b = m.r32(m.esp + 8);
+    m.w32(r + 0x300, a);
+    m.eax = m.r32(r + 0x310) | 2;
+    m.edx = b;
+    m.w32(r + 0x304, b);
+    m.w32(r + 0x310, m.eax);
+    m.esp += 4 + 8;
+}
+
+// 0x543610  void Object::offerDetail(float d)  (thiscall, ret 4)
+//
+// Detail d scaled and offset by the object's +0xBC/+0xB8, clamped to
+// [[0x5E73CC], [0x5F08F0]]; the object keeps the highest it is offered in a
+// frame (+0x6C, the frame stamp at +0x78). Written with the machine's x87
+// so that the status word left in ax is the original's too.
+void objectOfferDetail(M& m) {
+    const uint32_t o = m.ecx;
+    auto fnstsw = [&] { x86::M::setlo16(m.eax, m.fstsw()); };
+    m.fpush((double)m.rf(m.esp + 4));
+    m.ST(0) = m.ST(0) * (double)m.rf(o + 0xbc);
+    m.ST(0) = m.ST(0) + (double)m.rf(o + 0xb8);
+    m.fcom(m.ST(0), (double)m.rf(0x5e73cc)); fnstsw();
+    if (m.fsw & 0x100) { m.fpop(); m.fpush((double)m.rf(0x5e73cc)); }
+    else {
+        m.fcom(m.ST(0), (double)m.rf(0x5f08f0)); fnstsw();
+        if (!(m.fsw & 0x4100)) { m.fpop(); m.fpush((double)m.rf(0x5f08f0)); }
+    }
+    m.edx = m.r32(0x6200a4);
+    if (m.r32(o + 0x78) < m.edx) {
+        m.wf(o + 0x6c, m.ST(0)); m.fpop();
+        m.eax = m.r32(0x6200a4); m.w32(o + 0x78, m.eax);
+    } else {
+        m.fcom(m.ST(0), (double)m.rf(o + 0x6c)); fnstsw();
+        if (!(m.fsw & 0x4100)) { m.wf(o + 0x6c, m.ST(0)); m.fpop(); m.edx = m.r32(0x6200a4); m.w32(o + 0x78, m.edx); }
+        else { m.fpop(); m.w32(o + 0x78, m.edx); }
+    }
+    m.esp += 4 + 4;
+}
 } // namespace
 
 void h_rendererUpdateDetail(x86::M& m) { x86::nativeEntry(m, 0x513cc0, rendererUpdateDetail, "rendererUpdateDetail"); }
+
+void h_renderListFlush(x86::M& m) { x86::nativeEntry(m, 0x4eaa90, renderListFlush, "renderListFlush"); }
+
+void h_rendererSetTarget(x86::M& m) { x86::nativeEntry(m, 0x4ed260, rendererSetTarget, "rendererSetTarget"); }
+
+void h_objectOfferDetail(x86::M& m) { x86::nativeEntry(m, 0x543610, objectOfferDetail, "objectOfferDetail"); }
 
 } // namespace slrr

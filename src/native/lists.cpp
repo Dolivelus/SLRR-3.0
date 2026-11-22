@@ -90,6 +90,51 @@ void ctor41a680(M& m) {
     m.eax = o; m.edx = (m.edx & 0xffff0000u) | kind;
     m.esp += 4 + 8;
 }
+
+// A virtual call as the original makes it: ecx = this, `reg` = the vtable.
+void vcall(M& m, uint32_t self, uint32_t off, uint32_t M::*reg) {
+    const uint32_t vt = m.r32(self);
+    m.*reg = vt; m.ecx = self;
+    m.esp -= 4; m.icall(m.r32(vt + off));
+}
+
+// 0x514730  int Container::runAll()  (thiscall)
+//
+// Walks the chain from +0x18 (next at +4; it stops at a node whose next
+// is 0, so the last node is not visited). For each node: if virtual +4
+// says so, virtual +0x10 runs until virtual +0xC returns 0, then virtual
+// +8. Returns the number of nodes visited.
+void containerRunAll(M& m) {
+    const uint32_t esp0 = m.esp, callerEsi = m.esi, callerEdi = m.edi;
+    m.w32(esp0 - 4, callerEsi); m.w32(esp0 - 8, callerEdi);
+    m.esp = esp0 - 8;
+    uint32_t node = m.r32(m.ecx + 0x18);
+    m.esi = node;
+    m.eax = m.r32(node + 4);
+    uint32_t n = 0;
+    m.edi = 0;
+    if (m.eax && node) {
+        for (;;) {
+            vcall(m, node, 4, &M::eax);
+            if (m.eax) {
+                do {
+                    vcall(m, node, 0x10, &M::edx);
+                    vcall(m, node, 0xc, &M::eax);
+                } while (m.eax);
+                vcall(m, node, 8, &M::edx);
+            }
+            node = m.r32(node + 4);
+            m.esi = node;
+            m.edi = ++n;
+            if (!node) break;
+            m.eax = m.r32(node + 4);
+            if (!m.eax) break;
+        }
+    }
+    m.eax = n;
+    m.edi = callerEdi; m.esi = callerEsi;
+    m.esp = esp0 + 4;
+}
 } // namespace
 
 void h_nodeUnlink(x86::M& m) { x86::nativeEntry(m, 0x4a5d00, nodeUnlink, "nodeUnlink"); }
@@ -98,5 +143,7 @@ void h_listPush(x86::M& m) { x86::nativeEntry(m, 0x4290f0, listPush, "listPush")
 void h_ctor4e6bf0(x86::M& m) { x86::nativeEntry(m, 0x4e6bf0, ctor4e6bf0, "ctor4e6bf0"); }
 void h_ctor41a650(x86::M& m) { x86::nativeEntry(m, 0x41a650, ctor41a650, "ctor41a650"); }
 void h_ctor41a680(x86::M& m) { x86::nativeEntry(m, 0x41a680, ctor41a680, "ctor41a680"); }
+
+void h_containerRunAll(x86::M& m) { x86::nativeEntry(m, 0x514730, containerRunAll, "containerRunAll"); }
 
 } // namespace slrr

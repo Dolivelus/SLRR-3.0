@@ -530,6 +530,13 @@ LONG WINAPI crashReport(EXCEPTION_POINTERS* ep) {
         std::fprintf(stderr, " %s %p", ep->ExceptionRecord->ExceptionInformation[0] ? "writing" : "reading",
                      (void*)ep->ExceptionRecord->ExceptionInformation[1]);
     printMachine(-1);
+    // Give the display back first: a full-screen GL window dying with HDR on
+    // can leave the desktop's brightness wrong until the driver is reset.
+    if (HWND w = FindWindowA("SlrrVmWindow", nullptr)) {
+        wglMakeCurrent(nullptr, nullptr);
+        ShowWindow(w, SW_HIDE);
+        ChangeDisplaySettingsA(nullptr, 0);
+    }
     std::fprintf(stderr, "[engine] stack:");
 #if defined(_M_X64) || defined(__x86_64__)
     const uintptr_t* sp = (const uintptr_t*)ep->ContextRecord->Rsp;

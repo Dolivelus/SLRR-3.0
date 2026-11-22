@@ -1269,6 +1269,7 @@ void traceDraw(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
         const uint32_t b = data + (firstVertex + v) * stride;
         std::fprintf(stderr, "    v%u pos %g %g %g %g", v, f32(m.r32(b)), f32(m.r32(b + 4)), f32(m.r32(b + 8)), L.rhw ? f32(m.r32(b + 12)) : 1.f);
         if (L.diffuse) std::fprintf(stderr, " col %08x", m.r32(b + (uint32_t)L.offDiffuse));
+        if (L.specular) std::fprintf(stderr, " spec %08x", m.r32(b + (uint32_t)L.offSpecular));
         if (L.ntex) std::fprintf(stderr, " uv %g %g", f32(m.r32(b + (uint32_t)L.offTex[0])), f32(m.r32(b + (uint32_t)L.offTex[0] + 4)));
         std::fprintf(stderr, "\n");
     }

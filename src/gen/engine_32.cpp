@@ -18,6 +18,11 @@ void h_vecLength(x86::M& m);
 void h_nodeUnlink(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
 void h_ctor4e6bf0(x86::M& m);
+void h_renderListFlush(x86::M& m);
+void h_rendererSetTarget(x86::M& m);
+void h_rendererUpdateDetail(x86::M& m);
+void h_containerRunAll(x86::M& m);
+void h_objectOfferDetail(x86::M& m);
 void f_401840(x86::M& m);
 void f_401890(x86::M& m);
 void f_4037a0(x86::M& m);
@@ -127,7 +132,6 @@ void f_5051d0(x86::M& m);
 void f_509510(x86::M& m);
 void f_50d060(x86::M& m);
 void f_511e60(x86::M& m);
-void f_513cc0(x86::M& m);
 void f_513fb0(x86::M& m);
 void f_514a20(x86::M& m);
 void f_515370(x86::M& m);
@@ -4556,7 +4560,7 @@ L_511e8a: X86_PCL(0x511e8au);
     x86::pushL(m, MEM, esp, 0x1u);  // 511e8a push 1
     x86::pushL(m, MEM, esp, esi);  // 511e8c push esi
     ecx = ebx;  // 511e8d mov ecx, ebx
-    esp -= 4; X86_SO; f_513cc0(m); X86_SI;  // 511e8f call 0x513cc0
+    esp -= 4; X86_SO; h_rendererUpdateDetail(m); X86_SI;  // 511e8f call 0x513cc0
 L_511e94: X86_PCL(0x511e94u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esi + 0x4cu)), b_ = 0x1u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 511e94 cmp dword ptr [esi + 0x4c], 1
     if (F.c_e()) goto L_511ea6;  // 511e98 je 0x511ea6
@@ -4608,7 +4612,7 @@ L_511eff: X86_PCL(0x511effu);
     x86::pushL(m, MEM, esp, 0x1u);  // 511f03 push 1
     x86::pushL(m, MEM, esp, esi);  // 511f05 push esi
     ecx = ebx;  // 511f06 mov ecx, ebx
-    esp -= 4; X86_SO; f_513cc0(m); X86_SI;  // 511f08 call 0x513cc0
+    esp -= 4; X86_SO; h_rendererUpdateDetail(m); X86_SI;  // 511f08 call 0x513cc0
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 511f0d mov eax, dword ptr [edi + 0x1c]
     { uint32_t r_ = eax & 0xfffffffau;  eax = r_; }  // 511f10 and eax, 0xfffffffa
     { uint32_t r_ = eax | 0x2u;  eax = r_; }  // 511f13 or eax, 2
