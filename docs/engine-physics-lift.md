@@ -466,21 +466,38 @@ constants (`def`) in shaders.
 - **Translator output** (`lift.py`): dead flag stores dropped (flags set
   again in the same straight run, or a call/return first); registers and
   flags in locals (`X86_LOCALS`, synced around calls, returns and machine
-  helpers; after a call eax/ecx/edx/esp/ebp are taken back, since
-  `_EH_prolog`/`_SEH_prolog`/`_chkstk` return with esp/ebp moved); memory
+  helpers; after a call all eight registers are taken back, since
+  `_EH_prolog`/`_SEH_prolog`/`_chkstk` return with esp/ebp moved and
+  `__SEH_epilog` restores ebx/esi/edi for its caller); memory
   through a local base; store logging only with `-DSLRR_VERIFY_BUILD=ON`.
   `LIFT_NO_LOCALREGS=1` / `LIFT_NO_DEADFLAGS=1` turn the first two off.
 - **Host profiler.** `SLRR_HOSTPROF=FILE` (Linux) samples the host program
   counter by CPU time; `tools/hostprof.py FILE slrr_vm` maps it.
   `SLRR_HOSTPROF_FROM=N` starts at frame N.
-- **Native rewrites: 23** (2026-11-22), all at 0 differences over the
+- **Native rewrites: 44** (2026-11-22), about 38% of a city frame's
+  engine time while they were translated, verified over the
   career-to-Valo-City run (`SLRR_VERIFY` in a `-DSLRR_VERIFY_BUILD=ON`
   build): besides the first batch, the renderer's LOD update and detail
   offer, render list flush, world/target setters, material pass count,
   node search, vertex unpacker, detail-pass and stage-reset state blocks,
-  scene bounds and the volume-against-plane test (`src/native/render.cpp`).
-  Natives call engine functions through `m.icall` and the device through
-  its COM thunks, pushing arguments as the original does.
+  scene bounds, volume-against-plane test, pass begin/end, stage binding,
+  quaternion math, physics body bounds and the resource nodes' LOD relink
+  (`src/native/render.cpp`, `objects.cpp`, `lists.cpp`; calling helpers in
+  `calls.h`). Natives call engine functions through `m.icall` and the
+  device through its COM thunks, pushing arguments as the original does.
+  The check cannot run twice what queues resource loads (0x419860,
+  0x526610: checked by playing), and callees that allocate memory show a
+  few differences. Natives that only access memory as `m.` calls are no
+  faster than the translation; the gain comes later, with real structures.
+- **IDA names.** `tools/idb_names.py` reads names and comments out of an
+  IDA 9 .i64 without IDA (B-tree v2 in the id0 section). `tools/ida/` holds
+  those of Delo's database of StreetLegal_Redline.exe for code addresses
+  (1,593 names, 3,544 comments). `lift.py` puts them into the generated code
+  as comments (`void f_428450(x86::M& m) {  // IDA: Engine_SimulateFrame`);
+  `LIFT_NO_IDA=1` leaves them out. Examples: 0x554EA0
+  FileAsync_WorkerThread (the loader thread), 0x559830
+  Engine_WaitSemaphore, 0x537790 ResNode_relinkLodSlot, 0x498B10
+  ResNode_drainSpatial.
 - **Scripted city run.** `tools/city_script.args`: new career, buy the
   Duhen at Joe's, track selector, Valo City. With `nodraw` it gets from boot
   to driving in about 80 s here.
