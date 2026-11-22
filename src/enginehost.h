@@ -20,10 +20,13 @@ struct EngineOptions {
     std::string recordDir;              // PNGs of presented frames go here...
     int recordEvery = 0;                // ...every this many frames (0: none)
     bool headless = false;              // do not open a window even if there is a display
+    bool nodraw = false;                // draw only the frames that are recorded (scripted runs)
     std::string wavPath;                // record the sound here instead of playing it
     // Scripted input, for runs nobody watches: a key (DirectInput scan
     // code) held for a few frames, or a left click at a point given as
-    // fractions of the screen.
+    // fractions of the screen. Their frame numbers count only frames in
+    // which the engine was not loading, so a script does not depend on how
+    // long a load takes.
     struct Key { int frame, dik; };
     struct Click { int frame; float x, y; };
     std::vector<Key> keys;

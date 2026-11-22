@@ -438,6 +438,7 @@ std::unordered_map<uint32_t, int> gSurfKind;          // 1 back buffer, 2 device
 std::unordered_map<uint32_t, uint32_t> gSurfAlias;
 std::unordered_map<uint32_t, GLuint> gSurfTex, gSurfRb;   // standalone surfaces
 std::map<std::vector<GLuint>, GLuint> gFbos;
+bool gDrawOn = true;            // frames nobody will see are not drawn (setDrawing)
 bool gWantFullscreen = false;   // the engine asked for a full screen mode
 bool gTargetDirty = true;
 
@@ -1577,11 +1578,11 @@ void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method,
     case ME_SetIndices: S.ib = a[0]; break;
     case ME_SetTextureStageState: if (a[0] < 8 && a[1] < 33) S.tss[a[0]][a[1]] = a[2]; break;
     case ME_SetSamplerState: if (a[0] < 16 && a[1] < 14) S.ss[a[0]][a[1]] = a[2]; break;
-    case ME_Clear: clear(m, a); break;
-    case ME_DrawIndexedPrimitive: drawIndexed(a); break;
-    case ME_DrawPrimitive: drawPlain(a); break;
-    case ME_DrawPrimitiveUP: drawUP(m, a, false); break;
-    case ME_DrawIndexedPrimitiveUP: drawUP(m, a, true); break;
+    case ME_Clear: if (gDrawOn) clear(m, a); break;
+    case ME_DrawIndexedPrimitive: if (gDrawOn) drawIndexed(a); break;
+    case ME_DrawPrimitive: if (gDrawOn) drawPlain(a); break;
+    case ME_DrawPrimitiveUP: if (gDrawOn) drawUP(m, a, false); break;
+    case ME_DrawIndexedPrimitiveUP: if (gDrawOn) drawUP(m, a, true); break;
     case ME_Present:
         gStats.frames++;
         if (gPresent) gPresent(gStats.frames, gPresentUser);
@@ -1627,6 +1628,7 @@ void fitRect(int w, int h, int& x, int& y, int& fw, int& fh) {
     x = (w - fw) / 2; y = (h - fh) / 2;
 }
 bool wantsFullscreen() { return gWantFullscreen; }
+void setDrawing(bool on) { gDrawOn = on; }
 void presentToDefault(int w, int h) {
     if (!gReady) return;
     glBindFramebuffer(GL_READ_FRAMEBUFFER, gFbo);

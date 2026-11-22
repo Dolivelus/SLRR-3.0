@@ -19,6 +19,7 @@ namespace slrr {
 namespace x86 {
 
 volatile int gCpuWanted = 0;
+extern M* volatile gCpuOwner;
 
 // ---- one CPU ----
 // The engine was written for, and is only stable on, one processor: its
@@ -53,9 +54,13 @@ void cpuAcquire() {
     }
     tCpuSince = std::chrono::steady_clock::now();
     tCpuWaitMs += std::chrono::duration<double, std::milli>(tCpuSince - t0).count();
+    gCpuOwner = currentMachine();
 }
+M* volatile gCpuOwner = nullptr;
+M* cpuOwner() { return gCpuOwner; }
 void cpuRelease() {
     if (!cpuOn() || !tCpuHeld || --tCpuHeld) return;
+    gCpuOwner = nullptr;
     std::lock_guard<std::mutex> lk(gCpuMu);
     ++gCpuServing;
     gCpuCv.notify_all();
@@ -85,7 +90,13 @@ void cpuMaybeYield() {
     if (std::chrono::steady_clock::now() - tCpuSince < slice) return;
     cpuResume(cpuSuspend());
 }
-void cpuPreempt() { cpuMaybeYield(); }
+// From every translated block while another thread waits: look at the
+// clock only every 64th time (a block is a few nanoseconds; the clock is not).
+void cpuPreempt() {
+    static thread_local unsigned n = 0;
+    if (++n & 63) return;
+    cpuMaybeYield();
+}
 
 namespace {
 enum Kind { K_SEM, K_EVENT, K_MUTEX, K_THREAD };
@@ -215,8 +226,15 @@ bool threadImport(M& m, const char* name) {
         std::lock_guard<std::mutex> lk(gMu);
         auto it = gObjs.find(arg(0));
         if (it == gObjs.end()) return done(0, 3);
-        if (arg(2)) m.w32(arg(2), (uint32_t)it->second->count);
-        it->second->count += (long)arg(1);
+        // Windows refuses a release past the semaphore's maximum and leaves
+        // the count alone. The engine wakes its loader by releasing a
+        // semaphore of maximum 1 every frame; counting those up made the
+        // loader find work in its job table millions of times over and spin
+        // on the one CPU instead of sleeping.
+        Obj& o = *it->second;
+        if (arg(2)) m.w32(arg(2), (uint32_t)o.count);
+        if ((long)arg(1) <= 0 || (o.max > 0 && o.count + (long)arg(1) > o.max)) return done(0, 3);
+        o.count += (long)arg(1);
         gCv.notify_all();
         return done(1, 3);
     }

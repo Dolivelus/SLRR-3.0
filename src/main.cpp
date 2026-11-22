@@ -16360,6 +16360,7 @@ int main(int argc, char** argv) {
             if (!std::strcmp(argv[k], "size") && k + 2 < argc) { eo.width = atoi(argv[k + 1]); eo.height = atoi(argv[k + 2]); k += 2; }
             else if (!std::strcmp(argv[k], "fullscreen")) eo.fullscreen = true;
             else if (!std::strcmp(argv[k], "windowed")) eo.windowed = true;
+            else if (!std::strcmp(argv[k], "nodraw")) eo.nodraw = true;
             else if (!std::strcmp(argv[k], "headless")) eo.headless = true;
             else if (!std::strcmp(argv[k], "wav") && k + 1 < argc) eo.wavPath = argv[++k];
             else if (!std::strcmp(argv[k], "fps") && k + 1 < argc) eo.fps = atoi(argv[++k]);

@@ -68,8 +68,10 @@ struct Host : x86::InputProvider {
     int msgX = -1, msgY = -1;            // what the window procedure was last told
     bool msgBtn[3] = {false, false, false};
 
+    uint64_t scriptFrame = 0;            // frames in which the engine was not loading (the script's clock)
     bool scriptedKey(int dik) const {
-        for (const auto& k : opt.keys) if (k.dik == dik && (int64_t)frame >= k.frame && (int64_t)frame < k.frame + 6) return true;
+        const int64_t frame = (int64_t)scriptFrame;
+        for (const auto& k : opt.keys) if (k.dik == dik && frame >= k.frame && frame < k.frame + 6) return true;
         return false;
     }
 
@@ -92,9 +94,10 @@ struct Host : x86::InputProvider {
             wheel += win.takeWheel();
         }
         for (const auto& c : opt.clicks) {
-            if ((int64_t)frame == c.frame) { px = c.x * bw; py = c.y * bh; }
-            if ((int64_t)frame >= c.frame + 2 && (int64_t)frame < c.frame + 6) btn[0] = true;
-            if ((int64_t)frame == c.frame + 6) btn[0] = false;
+            const int64_t sf = (int64_t)scriptFrame;
+            if (sf == c.frame) { px = c.x * bw; py = c.y * bh; }
+            if (sf >= c.frame + 2 && sf < c.frame + 6) btn[0] = true;
+            if (sf == c.frame + 6) btn[0] = false;
         }
         x86::setEngineCursor((int)px, (int)py);
         x86::setEngineAsyncKey(1, btn[0]); x86::setEngineAsyncKey(2, btn[1]); x86::setEngineAsyncKey(4, btn[2]);
@@ -160,8 +163,9 @@ struct Profiler {
                 static long from = range ? std::atol(range) : 0, to = range && std::strchr(range, '-') ? std::atol(std::strchr(range, '-') + 1) : -1;
                 if (gHost && ((long)gHost->frame < from || (to >= 0 && (long)gHost->frame > to))) continue;
                 const auto ms = x86::allMachines();
+                x86::M* const owner = x86::cpuOwner();   // only the thread that is running counts
                 std::lock_guard<std::mutex> lk(mu);
-                for (size_t i = 0; i < ms.size(); ++i) hits[{(int)i, ms[i]->pc}]++;
+                if (owner) for (size_t i = 0; i < ms.size(); ++i) if (ms[i] == owner) hits[{(int)i, ms[i]->pc}]++;
             }
         }).detach();
     }
@@ -175,6 +179,10 @@ struct Profiler {
     }
 };
 Profiler gProf;
+
+#if defined(__linux__) && !defined(__ANDROID__)
+extern "C" void _mcleanup(void) __attribute__((weak));
+#endif
 
 // The window for a back buffer: the same size, unless that does not fit on
 // the desktop (or fullscreen), then scaled to fit with the aspect kept. The
@@ -225,6 +233,7 @@ void onPresent(uint64_t frame, void*) {
     // screen ran as fast as it could.
     const bool loading = engineLoading();
     x86::cpuSetLoading(loading);
+    if (!loading) h.scriptFrame++;
     static int swapInterval = -1;
     if (h.direct && swapInterval != (loading ? 0 : 1)) { swapInterval = loading ? 0 : 1; gHostGl->setSwapInterval(swapInterval); }
     int bw, bh;
@@ -304,6 +313,9 @@ void onPresent(uint64_t frame, void*) {
         std::printf("engine: %llu frames, %llu draws, %llu programs\n", (unsigned long long)st.frames, (unsigned long long)st.draws, (unsigned long long)st.programs);
         std::fflush(stdout);
         gProf.dump();
+#if defined(__linux__) && !defined(__ANDROID__)
+        if (_mcleanup) _mcleanup();   // a -pg build: write gmon.out
+#endif
         std::_Exit(0);
     }
     const auto tPace = Perf::clk::now();
@@ -321,6 +333,7 @@ void onPresent(uint64_t frame, void*) {
     const auto tOut = Perf::clk::now();
     gPerf.paceMs += std::chrono::duration<double, std::milli>(tOut - tPace).count();
     gPerf.frames++; if (loading) gPerf.loadingFrames++;
+    if (h.opt.nodraw) d3d9gl::setDrawing(h.opt.recordEvery > 0 && (frame + 1) % (uint64_t)h.opt.recordEvery == 0);
     gPerf.leftPresent = tOut;
     const double span = std::chrono::duration<double>(tOut - gPerf.last).count();
     if (span >= 5.0 && gPerf.frames) {
