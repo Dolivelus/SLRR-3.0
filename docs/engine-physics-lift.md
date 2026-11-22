@@ -453,6 +453,30 @@ Added since:
 Still to do: StretchRect/UpdateSurface, the D3D hardware cursor, and local
 constants (`def`) in shaders.
 
+### Speed and the loader (2026-11-22, later)
+
+- **Handle collision.** File handles (`x86files.cpp`) counted up from
+  0x1000; the waitable objects (`x86threads.cpp`) started at 0x5000. After a
+  few thousand file opens, around the trip to Valo City, closing a file
+  closed one of the loader's semaphores: the loader then waited on a handle
+  that was gone (answered at once) and spun for the rest of the session on
+  the engine's one CPU. Waitable objects now start at 0x70000000. Valo City
+  loading here: 148 s to 44 s. `X86_SEM_STATS=1` prints every semaphore's
+  creates, closes, releases and waits at exit.
+- **Translator output** (`lift.py`): dead flag stores dropped (flags set
+  again in the same straight run, or a call/return first); registers and
+  flags in locals (`X86_LOCALS`, synced around calls, returns and machine
+  helpers; after a call eax/ecx/edx/esp/ebp are taken back, since
+  `_EH_prolog`/`_SEH_prolog`/`_chkstk` return with esp/ebp moved); memory
+  through a local base; store logging only with `-DSLRR_VERIFY_BUILD=ON`.
+  `LIFT_NO_LOCALREGS=1` / `LIFT_NO_DEADFLAGS=1` turn the first two off.
+- **Host profiler.** `SLRR_HOSTPROF=FILE` (Linux) samples the host program
+  counter by CPU time; `tools/hostprof.py FILE slrr_vm` maps it.
+  `SLRR_HOSTPROF_FROM=N` starts at frame N.
+- **Scripted city run.** `tools/city_script.args`: new career, buy the
+  Duhen at Joe's, track selector, Valo City. With `nodraw` it gets from boot
+  to driving in about 80 s here.
+
 ### Superseded plan (A)
 
 The first plan was to keep the host's VM and renderer and borrow the engine's
