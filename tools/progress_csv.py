@@ -39,7 +39,7 @@ for log in sys.argv[2:]:
 
 areas = {'vec': 'Math', 'body': 'Physics', 'node': 'Lists', 'multiNode': 'Lists', 'list': 'Lists', 'link': 'Lists',
          'array': 'Lists', 'container': 'Lists', 'ctor': 'Objects', 'object': 'Objects', 'offer': 'Objects',
-         'holder': 'Objects', 'points': 'Math', 'safe': 'Math', 'volume': 'Renderer'}
+         'holder': 'Objects', 'resource': 'Objects', 'mat34': 'Math', 'quat': 'Math', 'points': 'Math', 'safe': 'Math', 'volume': 'Renderer'}
 def area(name):
     for k, v in areas.items():
         if name.startswith(k): return v
@@ -52,17 +52,24 @@ notes = {
     'objectPlace': 'queues resource loads, which the side-by-side check cannot run twice; checked by playing',
     'holderChildValue': 'queues resource loads, which the side-by-side check cannot run twice; checked by playing',
     'bodyLocalToWorld': 'not called in the test run',
+    'objectShow': 'the few differences are memory the called methods allocate again when the check runs them twice',
+    'resourceRequest': 'the few differences are memory the called methods allocate again when the check runs them twice',
 }
+ida = {}
+if os.path.exists(os.path.join(root, 'tools/ida/names.txt')):
+    for line in open(os.path.join(root, 'tools/ida/names.txt')):
+        a, _, n = line.strip().partition(' ')
+        ida[int(a, 16)] = n
 out = os.path.join(root, 'docs/progress-data')
 with open(os.path.join(out, 'natives.csv'), 'w', newline='') as f:
     w = csv.writer(f)
-    w.writerow(['address', 'name', 'area', 'instructions', 'city_time_pct', 'calls_checked', 'differences', 'note'])
+    w.writerow(['address', 'name', 'ida_name', 'area', 'instructions', 'city_time_pct', 'calls_checked', 'differences', 'note'])
     for line in open(os.path.join(root, 'tools/natives.txt')):
         line = line.strip()
         if not line or line.startswith('#') or '=' not in line: continue
         a, name = line.split('=')
         a = a.lower().replace('0x', '')
-        w.writerow(['0x' + a.upper(), name, area(name), counts.get(a, 0),
+        w.writerow(['0x' + a.upper(), name, ida.get(int(a, 16), ''), area(name), counts.get(a, 0),
                     round(100.0 * share.get(int(a, 16), 0) / total, 2) if total else 0,
                     calls.get(name, ''), '' if name in ('objectPlace', 'holderChildValue') else diffs.get(name, 0), notes.get(name, '')])
 with open(os.path.join(out, 'engine.csv'), 'w', newline='') as f:

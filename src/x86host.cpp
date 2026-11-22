@@ -26,6 +26,21 @@ uint32_t le32(const std::vector<uint8_t>& d, size_t o) { uint32_t v; std::memcpy
 uint16_t le16(const std::vector<uint8_t>& d, size_t o) { uint16_t v; std::memcpy(&v, &d[o], 2); return v; }
 
 uint8_t* reserve4g() {
+#ifdef X86_FIXED_BASE
+    // where the translated code expects it (x86rt.h)
+    void* want = (void*)(uintptr_t)X86_FIXED_BASE;
+#ifdef _WIN32
+    void* p = VirtualAlloc(want, 1ull << 32, MEM_RESERVE, PAGE_NOACCESS);
+#else
+    void* p = mmap(want, 1ull << 32, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);   // (a hint: checked below)
+    if (p == MAP_FAILED) p = nullptr;
+#endif
+    if (p != want) {
+        std::fprintf(stderr, "[x86] could not reserve the engine's 4 GB at %p (got %p)\n", want, p);
+        return nullptr;
+    }
+    return (uint8_t*)p;
+#endif
 #ifdef _WIN32
     void* p = VirtualAlloc(nullptr, 1ull << 32, MEM_RESERVE, PAGE_NOACCESS);
     return (uint8_t*)p;

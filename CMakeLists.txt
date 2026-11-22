@@ -2,6 +2,12 @@ cmake_minimum_required(VERSION 3.10)
 project(slrr_vm C CXX)   # C is for the NDK's native_app_glue.c
 # SLRR_VERIFY (checking native rewrites against the translation) needs every
 # store recorded; that costs a test on each store, so it has a build of its own
+# the engine's 4 GB space at a fixed host address (64 GB): the translated code
+# then addresses it with constants instead of a base pointer (x86rt.h)
+option(SLRR_FIXED_ARENA "the translated engine's memory at a fixed address" OFF)
+if(SLRR_FIXED_ARENA AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+  add_compile_definitions(X86_FIXED_BASE=0x1000000000ull)
+endif()
 option(SLRR_VERIFY_BUILD "record stores so SLRR_VERIFY can compare native rewrites" OFF)
 if(SLRR_VERIFY_BUILD)
   add_compile_definitions(X86_WLOG)

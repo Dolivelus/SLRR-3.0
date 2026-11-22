@@ -74,19 +74,39 @@ The way to a source port with real pointers (2026-11-22):
    (`src/x86verify.h`, `src/native/`). The engine is 6,430 functions and
    603,000 instructions, part of it statically linked libraries (C runtime,
    D3DX, libjpeg, an MP3 decoder) that are replaced rather than rewritten.
-   Rewritten and verified so far (0 differences over a career to Valo City
-   run, millions of calls each), 37 functions (see the progress page data in `docs/progress-data/`, rebuilt by `tools/progress_csv.py`): vector math, list helpers,
-   constructors, the body's local-to-world, and from the renderer the
+   Rewritten and verified so far, 44 functions, about 38% of a Valo City
+   frame's engine time while they were translated (0 differences over a
+   career to Valo City run, millions of calls each, except where a callee
+   allocates memory again when the check runs it twice; the progress page
+   data is in `docs/progress-data/`, rebuilt by `tools/progress_csv.py`):
+   vector and quaternion math, list helpers, constructors, physics body
+   transforms and bounds (0x4A7190, 0x4986F0), and from the renderer the
    level-of-detail update (0x513CC0), the detail offer (0x543610), the
    render list flush (0x4EAA90), a container walk (0x514730), the target
    and world-matrix setters (0x4ED260, 0x4BA8E0), a material's pass count
    (0x4C4B10), the node search (0x544AC0), the vertex unpacker (0x4FF590),
    the detail-pass and stage-reset state blocks (0x4DFE40, 0x4E9460), the
-   scene bounds (0x50A370) and the volume-against-plane test (0x54BC80).
+   scene bounds (0x50A370), the volume-against-plane test (0x54BC80), pass
+   begin/end and stage binding (0x4EABC0, 0x4EAC90, 0x4C0180, 0x4C0260),
+   and the resource nodes' level-of-detail relinking (0x537790, 0x53F090).
+   Some objects (0x419860, 0x526610) queue resource loads, which a
+   side-by-side run cannot do twice; those are checked by playing.
    Verification needs a build configured with `-DSLRR_VERIFY_BUILD=ON`
    (`build-verify`).
 3. **Widen the structures** to real pointers once nothing translated touches
    them; when the last translated function goes, so does the 4 GB space.
+
+## The IDA database (2026-11-22)
+
+`tools/ida/` holds the function names (`names.txt`, 1,593) and comments
+(`comments.txt`, 3,544) from an IDA database of the original
+StreetLegal_Redline.exe, read out of the .i64 by `tools/idb_names.py`
+(IDA 9's B-tree format; no IDA needed). Its addresses are the engine's, so
+the translator puts them in the generated code: each function's IDA name on
+its first line (`void f_428450(x86::M& m) {  // IDA: Engine_SimulateFrame`)
+and each comment after its instruction. They only annotate;
+`LIFT_NO_IDA=1` leaves them out. The progress page lists each rewrite's
+IDA name next to the one it has here.
 
 ## Speed of the translated code (2026-11-22)
 
@@ -100,9 +120,10 @@ What the translator now does to make its output faster (`tools/lift.py`):
 - **Registers in locals.** Each function keeps the eight registers and the
   flags in C++ locals, so the compiler holds them in host registers, and
   hands them to the machine only around calls, returns and the helpers that
-  work on the machine (string instructions, pushf/popf). After a call it
-  takes back eax, ecx, edx, esp and ebp (ebx, esi and edi are the callee's
-  to keep, as the calling convention says).
+  work on the machine (string instructions, pushf/popf), and takes all
+  eight back after each call: taking back only eax, ecx, edx, esp and ebp
+  crashed, because the engine's exception epilog (__SEH_epilog) restores
+  ebx, esi and edi for its caller.
 - **Memory through a local base**, and no store logging outside builds for
   checking native rewrites (`-DSLRR_VERIFY_BUILD=ON`): a store used to
   cost a test and a reload of the base pointer.

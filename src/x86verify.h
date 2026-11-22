@@ -26,9 +26,14 @@ bool verifyOn(const char* name);
 bool verifyCall(M& m, uint32_t addr, Fn native, const char* name);
 
 // A native rewrite's entry: verified when asked, else called directly.
+// (only a build that records stores can check; any other calls the rewrite directly)
 inline void nativeEntry(M& m, uint32_t addr, Fn native, const char* name) {
-    if (verifyOn(name)) verifyCall(m, addr, native, name);
-    else native(m);
+#ifdef X86_WLOG
+    if (verifyOn(name)) { verifyCall(m, addr, native, name); return; }
+#else
+    (void)addr; (void)name;
+#endif
+    native(m);
 }
 
 } // namespace x86

@@ -79,11 +79,11 @@
 
   <section id="functions">
     <h2>Native functions</h2>
-    <p class="pp-note">Each runs side by side with its translation from the same state, and every memory write and register is compared. City time is the share of a Valo City frame's engine time the function took while still translated.</p>
+    <p class="pp-note">Each runs side by side with its translation from the same state, and every memory write and register is compared. City time is the share of a Valo City frame's engine time the function took while still translated. IDA names come from the IDA database of the original executable.</p>
     <div class="pp-tablewrap">
       <table class="pp-table" data-source="natives" data-row-key="address">
         <thead><tr>
-          <th data-field="address">Address</th><th data-field="name">Function</th><th data-field="area">Area</th>
+          <th data-field="address">Address</th><th data-field="name">Function</th><th data-field="ida_name">IDA name</th><th data-field="area">Area</th>
           <th class="num" data-field="instructions">Instructions</th><th class="num" data-field="city_time_pct">City time</th>
           <th class="num" data-field="calls_checked">Calls checked</th><th class="num" data-field="differences">Differences</th>
           <th data-field="note">Note</th>
@@ -173,7 +173,7 @@
     const n = dash.data('natives');
     tb.replaceChildren();
     if (n.status !== 'ok') {
-      if (n.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'The function list could not be loaded.'; }
+      if (n.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 9; td.textContent = 'The function list could not be loaded.'; }
       return;
     }
     const rows = n.data.slice().sort((a, b) => Number(b.city_time_pct) - Number(a.city_time_pct) || Number(b.instructions) - Number(a.instructions));
@@ -181,7 +181,7 @@
       const tr = tb.insertRow();
       tr.dataset.key = r.address;
       const cells = [
-        [r.address, 'pp-mono'], [r.name, 'pp-mono'], [r.area, ''],
+        [r.address, 'pp-mono'], [r.name, 'pp-mono'], [r.ida_name || '–', 'pp-mono'], [r.area, ''],
         [ppInt(Number(r.instructions)), 'num'], [Number(r.city_time_pct) ? ppPct(Number(r.city_time_pct)) : '–', 'num'],
         [r.calls_checked ? ppInt(Number(r.calls_checked)) + '+' : '–', 'num'], [r.differences === null || r.differences === '' ? '–' : ppInt(Number(r.differences)), 'num'],
         [r.note || '', 'pp-notecell'],

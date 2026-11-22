@@ -132,9 +132,18 @@ struct M : Flags {
     std::vector<WriteRec>* wlog = nullptr;   // set: every store is recorded (verification)
 
     // ---- memory ----
-    uint8_t* p(uint32_t a) const { return mem + a; }
+    // The 4 GB space sits at a fixed host address where the build says so
+    // (X86_FIXED_BASE): every access is then a constant plus the address,
+    // with no base pointer to load, which also lets stores not make the
+    // compiler fetch the base again.
+#ifdef X86_FIXED_BASE
+    X86_INL uint8_t* base() const { return (uint8_t*)(uintptr_t)X86_FIXED_BASE; }
+#else
+    X86_INL uint8_t* base() const { return mem; }
+#endif
+    X86_INL uint8_t* p(uint32_t a) const { return base() + a; }
     // (the recording is out of line so that every store stays a plain move)
-    __attribute__((noinline, cold)) void logStoreSlow(uint32_t a, uint32_t n) { WriteRec r{a, n, 0}; std::memcpy(&r.old, mem + a, n); wlog->push_back(r); }
+    __attribute__((noinline, cold)) void logStoreSlow(uint32_t a, uint32_t n) { WriteRec r{a, n, 0}; std::memcpy(&r.old, base() + a, n); wlog->push_back(r); }
 #ifdef X86_WLOG
     X86_INL void logStore(uint32_t a, uint32_t n) { if (__builtin_expect(wlog != nullptr, 0)) logStoreSlow(a, n); }
 #else
@@ -148,11 +157,11 @@ struct M : Flags {
     // release store (ordinary moves on an x86 host, but not reordered) for
     // running the threads truly in parallel.
 #if (defined(__x86_64__) || defined(__i386__)) && defined(X86_TSO)
-    template <class T> X86_INL T memLd(uint32_t a) const { return __atomic_load_n((const T*)(mem + a), __ATOMIC_ACQUIRE); }
-    template <class T> X86_INL void memSt(uint32_t a, T v) { logStore(a, sizeof v); __atomic_store_n((T*)(mem + a), v, __ATOMIC_RELEASE); }
+    template <class T> X86_INL T memLd(uint32_t a) const { return __atomic_load_n((const T*)(base() + a), __ATOMIC_ACQUIRE); }
+    template <class T> X86_INL void memSt(uint32_t a, T v) { logStore(a, sizeof v); __atomic_store_n((T*)(base() + a), v, __ATOMIC_RELEASE); }
 #else
-    template <class T> X86_INL T memLd(uint32_t a) const { T v; std::memcpy(&v, mem + a, sizeof v); return v; }
-    template <class T> X86_INL void memSt(uint32_t a, T v) { logStore(a, sizeof v); std::memcpy(mem + a, &v, sizeof v); }
+    template <class T> X86_INL T memLd(uint32_t a) const { T v; std::memcpy(&v, base() + a, sizeof v); return v; }
+    template <class T> X86_INL void memSt(uint32_t a, T v) { logStore(a, sizeof v); std::memcpy(base() + a, &v, sizeof v); }
 #endif
     X86_INL uint32_t r32(uint32_t a) const { return memLd<uint32_t>(a); }
     X86_INL uint16_t r16(uint32_t a) const { return memLd<uint16_t>(a); }
@@ -285,7 +294,7 @@ X86_INL void wrf(M& m, uint8_t* mem, uint32_t a, double v) { m.logStore(a, 4); c
 X86_INL void wrd(M& m, uint8_t* mem, uint32_t a, double v) { m.logStore(a, 8); std::memcpy(mem + a, &v, 8); }
 X86_INL void pushL(M& m, uint8_t* mem, uint32_t& esp, uint32_t v) { esp -= 4; wr32(m, mem, esp, v); }
 X86_INL uint32_t popL(const uint8_t* mem, uint32_t& esp) { const uint32_t v = rd32(mem, esp); esp += 4; return v; }
-#define X86_LOCALS uint8_t* const MEM = m.mem; uint32_t eax = m.eax, ecx = m.ecx, edx = m.edx, ebx = m.ebx, esp = m.esp, ebp = m.ebp, esi = m.esi, edi = m.edi; ::slrr::x86::Flags F = m
+#define X86_LOCALS uint8_t* const MEM = m.base(); uint32_t eax = m.eax, ecx = m.ecx, edx = m.edx, ebx = m.ebx, esp = m.esp, ebp = m.ebp, esi = m.esi, edi = m.edi; ::slrr::x86::Flags F = m
 #define X86_SO (m.eax = eax, m.ecx = ecx, m.edx = edx, m.ebx = ebx, m.esp = esp, m.ebp = ebp, m.esi = esi, m.edi = edi)
 #define X86_SI (eax = m.eax, ecx = m.ecx, edx = m.edx, ebx = m.ebx, esp = m.esp, ebp = m.ebp, esi = m.esi, edi = m.edi)
 #define X86_SOF (X86_SO, static_cast<::slrr::x86::Flags&>(m) = F)

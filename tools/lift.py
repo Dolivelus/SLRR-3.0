@@ -176,6 +176,20 @@ COND = {'je': 'm.c_e()', 'jne': '!m.c_e()', 'jb': 'm.c_b()', 'jae': '!m.c_b()', 
         'jp': 'm.c_p()', 'jnp': '!m.c_p()', 'jo': 'm.c_o()', 'jno': '!m.c_o()'}
 
 def fname(a): return 'f_%x' % a
+
+# names and comments from the IDA database of the original executable (tools/ida/);
+# they only annotate the output
+def _ida(fn):
+    d = {}
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ida', fn)
+    if os.path.exists(path) and not os.environ.get('LIFT_NO_IDA'):
+        for line in open(path, encoding='utf-8', errors='replace'):
+            a, _, t = line.rstrip('\n').partition(' ')
+            t = ''.join(c if 32 <= ord(c) < 127 else '?' for c in t).lstrip('; ').rstrip(' \\')
+            if t: d[int(a, 16)] = t
+    return d
+IDA_NAMES = _ida('names.txt')
+IDA_NOTES = _ida('comments.txt')
 IMPORTS = {}
 _ip = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'imports_gi.txt')
 if os.path.exists(_ip):
@@ -273,7 +287,7 @@ def translate(f, known, hooks, stops):
     loc = not NO_LOCALREGS and not any(f.ins[a].mnemonic == 'call' and f.ins[a].operands[0].type == X.X86_OP_IMM
                                        and hooks.get(f.ins[a].operands[0].imm & 0xffffffff) == 'setjmp3' for a in order)
     PC = 'X86_PCL' if loc else 'X86_PC'
-    out = ['void %s(x86::M& m) {' % fname(f.entry)] + (['    X86_LOCALS;'] if loc else []) + ['    %s(0x%xu);' % (PC, f.entry)]
+    out = ['void %s(x86::M& m) {%s' % (fname(f.entry), '  // IDA: ' + IDA_NAMES[f.entry] if f.entry in IDA_NAMES else '')] + (['    X86_LOCALS;'] if loc else []) + ['    %s(0x%xu);' % (PC, f.entry)]
     if order and order[0] != f.entry:
         # code below the entry (a chunk the compiler placed earlier): start at the entry
         f.labels.add(f.entry)
@@ -293,7 +307,7 @@ def translate(f, known, hooks, stops):
             try: code = localize(code, i.mnemonic)
             except Exception as ex:
                 UNHANDLED.add('localize(%s)' % ex); code = 'm.bad("untranslatable", 0x%xu);' % a
-        out.append('    ' + code + '  // %x %s %s' % (a, i.mnemonic, i.op_str))
+        out.append('    ' + code + '  // %x %s %s' % (a, i.mnemonic, i.op_str) + ('  ; ' + IDA_NOTES[a] if a in IDA_NOTES else ''))
         if a in falls:
             nxt = falls[a]
             out.append('    goto L_%x;' % nxt if nxt in f.ins else '    m.bad("falls off", 0x%xu);' % a)

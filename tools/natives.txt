@@ -36,3 +36,10 @@
 4c0260=bindStageTexture
 419860=objectPlace
 526610=holderChildValue
+4c0180=rendererBindStage
+54eda0=mat34FromQuat
+4eac90=rendererEndPass
+54fb50=quatSetProduct
+53f090=objectShow
+4986f0=bodyUpdateBounds
+537790=resourceRequest
