@@ -74,23 +74,36 @@ The way to a source port with real pointers (2026-11-22):
    (`src/x86verify.h`, `src/native/`). The engine is 6,430 functions and
    603,000 instructions, part of it statically linked libraries (C runtime,
    D3DX, libjpeg, an MP3 decoder) that are replaced rather than rewritten.
-   Rewritten and verified so far, 44 functions, about 38% of a Valo City
-   frame's engine time while they were translated (0 differences over a
-   career to Valo City run, millions of calls each, except where a callee
-   allocates memory again when the check runs it twice; the progress page
-   data is in `docs/progress-data/`, rebuilt by `tools/progress_csv.py`):
-   vector and quaternion math, list helpers, constructors, physics body
-   transforms and bounds (0x4A7190, 0x4986F0), and from the renderer the
-   level-of-detail update (0x513CC0), the detail offer (0x543610), the
-   render list flush (0x4EAA90), a container walk (0x514730), the target
-   and world-matrix setters (0x4ED260, 0x4BA8E0), a material's pass count
-   (0x4C4B10), the node search (0x544AC0), the vertex unpacker (0x4FF590),
-   the detail-pass and stage-reset state blocks (0x4DFE40, 0x4E9460), the
-   scene bounds (0x50A370), the volume-against-plane test (0x54BC80), pass
-   begin/end and stage binding (0x4EABC0, 0x4EAC90, 0x4C0180, 0x4C0260),
-   and the resource nodes' level-of-detail relinking (0x537790, 0x53F090).
-   Some objects (0x419860, 0x526610) queue resource loads, which a
-   side-by-side run cannot do twice; those are checked by playing.
+   Rewritten and verified so far, 50 functions, about 50% of a Valo City
+   frame's engine time while they were translated, all at 0 differences
+   over a career to Valo City run (`SLRR_VERIFY=all`: 59.6 million calls;
+   the progress page data is in `docs/progress-data/`, rebuilt by
+   `tools/progress_csv.py`): vector and quaternion math, list helpers,
+   constructors, physics body transforms and bounds (0x4A7190, 0x4986F0),
+   the engine's timers (0x427160), and from the renderer a mesh's draw setup
+   (0x529940), the scene walk
+   into its draw queues (0x511940), the level-of-detail update (0x513CC0),
+   the detail offer (0x543610), the render list flush (0x4EAA90), a
+   container walk (0x514730), the target and world-matrix setters
+   (0x4ED260, 0x4BA8E0), a material's pass count (0x4C4B10), the node
+   search (0x544AC0), the vertex unpacker (0x4FF590), the detail-pass and
+   stage-reset state blocks (0x4DFE40, 0x4E9460), the scene bounds
+   (0x50A370), the volume-against-plane test (0x54BC80), pass begin/end
+   and stage binding (0x4EABC0, 0x4EAC90, 0x4C0180, 0x4C0260), object
+   placement (0x419860, 0x526610) and the resource tree's level-of-detail
+   bookkeeping (0x537790, 0x53F090, 0x498B10, 0x4988A0, 0x5447D0).
+   **The check replays nested calls**: a native called inside a check is
+   recorded during the translation's run (its stores, result registers
+   and x87 results) and replayed when the rewrite makes the same call, so
+   callees that queue loads or allocate run once. While a check runs, the
+   allocator hooks fill blocks through logged stores and the thread keeps
+   the CPU. Engine functions that hand work to another thread (the load
+   queue 0x537240 and 0x537D10, the script event queue 0x4265C0) have
+   pass-through entries (`src/native/passthrough.cpp`, names `pass*`) that
+   just run the translation, so they too are replayed.
+   **Adding a rewrite rebuilds three files**: call sites always call
+   `f_<addr>`; a rewritten function's translation is `t_<addr>` and
+   `engine_natives.cpp` defines `f_<addr>` as a jump to the rewrite.
    Verification needs a build configured with `-DSLRR_VERIFY_BUILD=ON`
    (`build-verify`).
 3. **Widen the structures** to real pointers once nothing translated touches

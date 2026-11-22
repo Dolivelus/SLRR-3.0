@@ -171,8 +171,85 @@ void rendererCollect(M& m) {
     markQueued(m, rec);
     ret(0);
 }
+// the renderer interface the mesh code draws through ([0x6187B0] + 0x204)
+uint32_t drawIf(M& m) { return m.r32(m.r32(0x6187b0) + 0x204); }
+
+// 0x529940  void MeshDraw::prepare()  (thiscall)
+//
+// Before a mesh piece is drawn: refreshes the mesh's state (virtual +8 of
+// its owner +0xC, unless [0x65C65C] is set); gives up when the owner is
+// neither skinned (+0x9C with its group's flag +0xE4/+0x10C) nor free of
+// pending loads (+0xB0, +0xB4); looks up and binds the piece's material
+// (0x52CA30 on [0x65C874] + 0x67C by the owner's +0x98; 0x50B250 bind,
+// 0x50B280 unbind at the end); sets the world matrix (identity for a
+// skinned mesh, else the owner's +0x30) through the draw interface
+// (+0x84); for a mesh with several bones (+0xD0) sets the bone palette
+// (+0xC0(+0xD4, +0xD0)) and the piece's (+4 part, +8 piece) vertex range
+// (+0xC4); then sets the textures: per stage of a skinned piece (virtual
+// +4 count, +0x64 used, +8 texture) or the piece's one (+0x18), +0xB8.
+void meshPrepare(M& m) {
+    const uint32_t t = m.ecx, esp0 = m.esp;
+    m.esp = esp0 - 0x110;                // sub esp, 0x108; push ebx, ebp
+    if (!m.r32(0x65c65c)) vcall(m, m.r32(t + 0xc), 8, &M::eax, {esp0 - 0x84});
+    uint32_t a = m.r32(t + 0xc);
+    m.eax = a;
+    const uint32_t grp = m.r32(m.r32(a + 0x94) + 0xe4);
+    if (!(m.r32(grp + 0x10c) && m.r32(a + 0x9c)) && (m.r32(a + 0xb0) || m.r32(a + 0xb4))) { m.esp = esp0 + 4; return; }
+    const uint32_t L = esp0 - 0x108;
+    m.w32(L, m.r32(a + 0x98));
+    call(m, 0x52ca30, m.r32(0x65c874) + 0x67c, {L});
+    uint32_t mat = 0;
+    if (m.eax) { mat = m.r32(m.eax); m.w32(L, mat); if (mat) call(m, 0x50b250, mat); }
+    else m.w32(L, 0);
+    const uint32_t B = esp0 - 0x118;     // push esi, edi
+    m.esp = B;
+    a = m.r32(t + 0xc);
+    const uint32_t world = B + 0x54;
+    if (m.r32(a + 0x9c)) for (uint32_t k = 0; k < 16; k++) m.w32(world + 4 * k, (k % 5) ? 0 : 0x3f800000u);
+    else for (uint32_t k = 0; k < 16; k++) m.w32(world + 4 * k, m.r32(a + 0x30 + 4 * k));
+    vcall(m, drawIf(m), 0x84, &M::edx, {world});
+    const uint32_t s = m.r32(t + 0xc);
+    if (m.r32(s + 0xd0) > 1) {
+        const uint32_t sk = m.r32(s + 0x9c);
+        const uint32_t g = sk ? sk : m.r32(m.r32(s + 0x94) + 0xe4);
+        const uint32_t piece = m.r32(m.r32(m.r32(m.r32(g + 0x48) + 4 * m.r32(t + 4)) + 4) + 4 * m.r32(t + 8));
+        vcall(m, drawIf(m), 0xc0, &M::edx, {m.r32(s + 0xd4), m.r32(s + 0xd0)});
+        const uint32_t ifVt = m.r32(drawIf(m));
+        vcall(m, piece, 0x30, &M::eax);
+        vcall(m, piece, 0x38, &M::edx, {m.eax});
+        pushArgs(m, {m.eax});
+        m.ecx = drawIf(m);
+        m.esp -= 4; m.icall(m.r32(ifVt + 0xc4));
+    }
+    m.eax = m.r32(m.r32(m.r32(s + 0x94) + 0xe4) + 0x10c);
+    const uint32_t sk = m.eax ? m.r32(s + 0x9c) : 0;
+    if (sk) {
+        const uint32_t piece = m.r32(m.r32(m.r32(m.r32(sk + 0x48) + 4 * m.r32(t + 4)) + 4) + 4 * m.r32(t + 8));
+        vcall(m, piece, 4, &M::edx);
+        const uint32_t n = m.eax;
+        for (uint32_t i = 0; i < n; i++) {
+            vcall(m, piece, 0x64, &M::eax, {i});
+            if (!m.eax) continue;
+            vcall(m, piece, 8, &M::edx, {i});
+            if (!m.r32(m.eax)) continue;
+            vcall(m, piece, 8, &M::eax, {i});
+            if (!m.r32(m.eax)) continue;
+            const uint32_t ifVt = m.r32(drawIf(m));
+            vcall(m, piece, 8, &M::eax, {i});
+            pushArgs(m, {m.eax});
+            m.ecx = drawIf(m);
+            m.esp -= 4; m.icall(m.r32(ifVt + 0xb8));
+        }
+    } else {
+        const uint32_t tex = m.r32(t + 0x18);
+        if (m.r32(tex)) vcall(m, drawIf(m), 0xb8, &M::eax, {tex});
+    }
+    if (mat) call(m, 0x50b280, mat);
+    m.esp = esp0 + 4;
+}
 } // namespace
 
 void h_rendererCollect(x86::M& m) { x86::nativeEntry(m, 0x511940, rendererCollect, "rendererCollect"); }
+void h_meshPrepare(x86::M& m) { x86::nativeEntry(m, 0x529940, meshPrepare, "meshPrepare"); }
 
 } // namespace slrr

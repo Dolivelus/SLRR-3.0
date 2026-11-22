@@ -44,6 +44,7 @@ void h_rendererCollect(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_containerRunAll(x86::M& m);
 void h_holderChildValue(x86::M& m);
+void h_meshPrepare(x86::M& m);
 void h_passEnqueueLodLoad(x86::M& m);
 void h_resourceRequest(x86::M& m);
 void h_passTouchResNode(x86::M& m);
@@ -96,6 +97,7 @@ void f_511940(x86::M& m) { h_rendererCollect(m); }
 void f_513cc0(x86::M& m) { h_rendererUpdateDetail(m); }
 void f_514730(x86::M& m) { h_containerRunAll(m); }
 void f_526610(x86::M& m) { h_holderChildValue(m); }
+void f_529940(x86::M& m) { h_meshPrepare(m); }
 void f_537240(x86::M& m) { h_passEnqueueLodLoad(m); }
 void f_537790(x86::M& m) { h_resourceRequest(m); }
 void f_537d10(x86::M& m) { h_passTouchResNode(m); }

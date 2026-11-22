@@ -52,3 +52,4 @@
 537240=passEnqueueLodLoad
 537d10=passTouchResNode
 4265c0=passQueueEvent
+529940=meshPrepare
