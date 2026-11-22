@@ -3,6 +3,8 @@
 #include "../x86host.h"
 #include <cmath>
 #include <cstring>
+#pragma GCC diagnostic ignored "-Wunused-variable"
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 namespace slrr {
 using namespace x86;
 void h_ctor41a650(x86::M& m);

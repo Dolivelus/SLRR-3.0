@@ -186,6 +186,75 @@ UNHANDLED = set()
 
 TRACES = set()
 
+# Dead flags: x86 code sets the flags on nearly every arithmetic instruction
+# and reads them rarely. An instruction's flags are dead when, before
+# anything could read them, a later instruction in the same straight run
+# sets all of them again. Only plain runs count: no label (a jump target)
+# in between, no branch, call or return, and every instruction between is
+# one known to leave the flags alone. inc/dec keep CF, so they read it.
+# Calls and returns end the flags' life too: no compiled code reads flags
+# across either.
+FLAG_WRITERS = {'add', 'sub', 'cmp', 'and', 'or', 'xor', 'test', 'neg'}
+FLAG_NEUTRAL = {'mov', 'movzx', 'movsx', 'lea', 'push', 'pop', 'nop', 'cdq', 'cwde', 'cbw', 'xchg', 'not',
+                'fld', 'fild', 'fst', 'fstp', 'fist', 'fistp', 'fadd', 'faddp', 'fsub', 'fsubp', 'fsubr', 'fsubrp',
+                'fmul', 'fmulp', 'fdiv', 'fdivp', 'fdivr', 'fdivrp', 'fiadd', 'fisub', 'fimul', 'fidiv', 'fxch',
+                'fchs', 'fabs', 'fld1', 'fldz', 'fsqrt', 'fnstsw'}
+SETF_RE = re.compile(r'm\.setf\([^;]*\);')
+DEADSTAT = [0, 0]
+def deadflags(f, order, falls):
+    dead = set()
+    if NO_DEADFLAGS: return dead
+    for k, a in enumerate(order):
+        i = f.ins[a]
+        if i.mnemonic not in FLAG_WRITERS: continue
+        DEADSTAT[1] += 1
+        prev = a
+        for b in order[k + 1:]:
+            if b != prev + f.ins[prev].size or prev in falls or b in f.labels: break
+            j = f.ins[b]
+            if j.mnemonic in FLAG_WRITERS:
+                # 'test'/'cmp' etc. read nothing; a writer that also reads (none here) would stop us
+                if any(op.type == capstone.x86.X86_OP_MEM and op.mem.segment != 0 for op in j.operands): break
+                dead.add(a); break
+            if j.mnemonic in ('ret', 'retn', 'call'):
+                # compiled code never reads flags across a call or a return
+                dead.add(a); break
+            if j.mnemonic not in FLAG_NEUTRAL: break
+            prev = b
+    return dead
+NO_DEADFLAGS = bool(os.environ.get('LIFT_NO_DEADFLAGS'))
+
+# Registers and flags in locals (see X86_LOCALS in x86rt.h): every m.eax in
+# a function becomes the local eax, the flags a local x86::Flags F, and both
+# are handed to the machine around what looks at it: calls (registers; the
+# flags too for a tail jump, whose target may still read them), returns, and
+# helpers that work on the machine (string instructions, pushf/popf, ...),
+# which run on the machine as before between a full hand-over and back.
+NO_LOCALREGS = bool(os.environ.get('LIFT_NO_LOCALREGS'))
+REG_RE = re.compile(r'\bm\.(eax|ecx|edx|ebx|esp|ebp|esi|edi)\b')
+CALL_RE = re.compile(r'((?:f_[0-9a-f]+|h_\w+)\(m\);|x86stub\(m, 0x[0-9a-f]+u\);|x86::import\(m, 0x[0-9a-f]+u, "[^"]*"\);'
+                     r'|m\.icall\(t_\);|m\.ijump\(t_\);|x86::traceHit\(m, 0x[0-9a-f]+u\);)')
+HELPER_RE = re.compile(r'\bm\.(rep\w*|movs\w*|stos\w*|lods\w*|scas\w*|cmps\w*|sahf|lahf|eflags|seteflags|fcomi)\(')
+LEFT_RE = re.compile(r'\bm\.(eax|ecx|edx|ebx|esp|ebp|esi|edi|setf|setfc|c_\w+|cf|zf|sf|of|pf|fop|rawf|fa|fb|fr|fsz|cfk|push|pop)\b')
+def localize(code, mnem):
+    if HELPER_RE.search(code):
+        if 'goto' in code or 'return' in code: raise Exception('helper line with control flow: ' + code)
+        return 'X86_SOF; %s X86_SIF;' % code
+    c = REG_RE.sub(r'\1', code)
+    c = c.replace('m.push(', 'x86::pushL(m, MEM, esp, ').replace('m.pop()', 'x86::popL(MEM, esp)')
+    for a_, b_ in (('m.r32(', 'x86::rd32(MEM, '), ('m.r16(', 'x86::rd16(MEM, '), ('m.r8(', 'x86::rd8(MEM, '), ('m.rf(', 'x86::rdf(MEM, '),
+                   ('m.rd(', 'x86::rdd(MEM, '), ('m.w32(', 'x86::wr32(m, MEM, '), ('m.w16(', 'x86::wr16(m, MEM, '), ('m.w8(', 'x86::wr8(m, MEM, '),
+                   ('m.wf(', 'x86::wrf(m, MEM, '), ('m.wd(', 'x86::wrd(m, MEM, '), ('m.p(', '(MEM + ')):
+        c = c.replace(a_, b_)
+    c = c.replace('m.setf(', 'F.setf(').replace('m.setfc(', 'F.setfc(').replace('m.cf()', 'F.cf()')
+    c = re.sub(r'\bm\.(c_\w+)\(', r'F.\1(', c)
+    c = c.replace('m.fop', 'F.fop').replace('m.rawf', 'F.rawf')
+    tail = mnem.startswith('j')
+    c = CALL_RE.sub(lambda mo: ('X86_SOF; %s X86_SIF;' if tail else 'X86_SO; %s X86_SIC;') % mo.group(1), c)
+    c = c.replace('return;', '{ X86_SO; return; }')
+    if LEFT_RE.search(c): raise Exception('machine state left in: ' + c)
+    return c
+
 def translate(f, known, hooks, stops):
     order = sorted(f.ins)
     # fall-through into a non-adjacent address becomes an explicit goto
@@ -197,20 +266,30 @@ def translate(f, known, hooks, stops):
         if not ends and (k + 1 >= len(order) or order[k + 1] != nxt):
             falls[a] = nxt
             if nxt in f.ins: f.labels.add(nxt)
-    out = ['void %s(x86::M& m) {' % fname(f.entry), '    X86_PC(0x%xu);' % f.entry]
+    dead = deadflags(f, order, falls)
+    loc = not NO_LOCALREGS and not any(f.ins[a].mnemonic == 'call' and f.ins[a].operands[0].type == X.X86_OP_IMM
+                                       and hooks.get(f.ins[a].operands[0].imm & 0xffffffff) == 'setjmp3' for a in order)
+    PC = 'X86_PCL' if loc else 'X86_PC'
+    out = ['void %s(x86::M& m) {' % fname(f.entry)] + (['    X86_LOCALS;'] if loc else []) + ['    %s(0x%xu);' % (PC, f.entry)]
     if order and order[0] != f.entry:
         # code below the entry (a chunk the compiler placed earlier): start at the entry
         f.labels.add(f.entry)
         out.append('    goto L_%x;' % f.entry)
     for a in order:
         i = f.ins[a]
-        if a in f.labels: out.append('L_%x: X86_PC(0x%xu);' % (a, a))
-        if a in TRACES: out.append('    x86::traceHit(m, 0x%xu);' % a)
+        if a in f.labels: out.append('L_%x: %s(0x%xu);' % (a, PC, a))
+        if a in TRACES: out.append('    ' + (localize('x86::traceHit(m, 0x%xu);' % a, 'nop') if loc else 'x86::traceHit(m, 0x%xu);' % a))
         try:
             code = gen(i, f, known, hooks, stops)
         except Exception as ex:
             UNHANDLED.add('%s(%s)' % (i.mnemonic, ex))
             code = 'm.bad("untranslatable", 0x%xu);' % a
+        if a in dead:
+            code = SETF_RE.sub('', code); DEADSTAT[0] += 1
+        if loc:
+            try: code = localize(code, i.mnemonic)
+            except Exception as ex:
+                UNHANDLED.add('localize(%s)' % ex); code = 'm.bad("untranslatable", 0x%xu);' % a
         out.append('    ' + code + '  // %x %s %s' % (a, i.mnemonic, i.op_str))
         if a in falls:
             nxt = falls[a]
@@ -536,6 +615,7 @@ def main():
         funcs[e] = discover(e, known)
     head = ['// Generated by tools/lift.py from %s - do not edit.' % os.path.basename(EXE),
             '#include "%s"' % a.rt, '#include "%s"' % a.host, '#include <cmath>', '#include <cstring>',
+            '#pragma GCC diagnostic ignored "-Wunused-variable"', '#pragma GCC diagnostic ignored "-Wunused-but-set-variable"',
             'namespace slrr {', 'using namespace x86;'] + ['void h_%s(x86::M& m);' % v for _, v in sorted(NATIVES.items())]
     decls = ['void %s(x86::M& m);' % fname(e) for e in sorted(funcs)]
     order = sorted(funcs)
@@ -585,6 +665,7 @@ def main():
         for c in f.calls:
             if c in stops or (c not in known and c not in hooks): called_stops.add(c)
     if UNHANDLED: print('unhandled mnemonics (trap at run time):', ' '.join(sorted(UNHANDLED)))
+    print("dead flags: %d of %d flag-setting instructions skip setting them" % (DEADSTAT[0], DEADSTAT[1]))
     print('lifted %d functions, %d instructions; stubs called: %s' % (len(funcs), nins, ' '.join('%x' % x for x in sorted(called_stops))))
 
 if __name__ == '__main__':

@@ -1405,6 +1405,12 @@ void observe(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, con
     // Present runs the host's whole end of frame (presenting, pacing),
     // which it times itself
     if (method[0] == 'P' && !std::strcmp(method, "Present")) { observeImpl(m, self, ci, method, a); return; }
+    // state setters are a few stores each: reading the clock around them
+    // cost more than they do (thousands a frame)
+    const Me me = methodOf(method);
+    if (me == ME_OTHER || me == ME_SetRenderState || me == ME_SetTextureStageState || me == ME_SetSamplerState || me == ME_SetTransform
+        || me == ME_SetTexture || me == ME_SetStreamSource || me == ME_SetIndices || me == ME_SetFVF || me == ME_SetMaterial
+        || me == ME_LightEnable || me == ME_SetLight || me == ME_Release) { observeImpl(m, self, ci, method, a); return; }
     const auto t0 = std::chrono::steady_clock::now();
     observeImpl(m, self, ci, method, a);
     gStats.glMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();

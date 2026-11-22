@@ -29,7 +29,14 @@ bool deadStack(uint32_t a, uint32_t esp) { return a < esp && esp - a <= 0x10000u
 
 bool verifyOn(const char* name) {
     static const char* v = std::getenv("SLRR_VERIFY");
+#ifndef X86_WLOG
+    // stores are only recorded in a build configured with SLRR_VERIFY_BUILD=ON
+    static bool said = false;
+    if (v && !said) { said = true; std::fprintf(stderr, "[verify] SLRR_VERIFY needs a build configured with -DSLRR_VERIFY_BUILD=ON\n"); }
+    return false;
+#else
     return v && listed(v, name);
+#endif
 }
 
 bool verifyCall(M& m, uint32_t addr, Fn native, const char* name) {

@@ -5,7 +5,9 @@ C++. `tools/natives.txt` lists them as `address=name`; `tools/lift_engine.sh`
 passes the list to `lift.py --native`, so every call goes to `h_<name>` while
 the translation `f_<address>` is still built for checking.
 
-Run with `SLRR_VERIFY=1` (or `SLRR_VERIFY=name,name`) and every call of a
+In a build configured with `-DSLRR_VERIFY_BUILD=ON` (it records every
+store, which costs a test on each, so normal builds leave it out), run with
+`SLRR_VERIFY=1` (or `SLRR_VERIFY=name,name`) and every call of a
 rewrite also runs the translation from the same state and compares memory
 and registers (`src/x86verify.h`). A rewrite is done when a full career and
 city session reports no differences.

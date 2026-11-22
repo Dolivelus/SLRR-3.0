@@ -18,11 +18,16 @@
 #include <windows.h>
 #include <mmsystem.h>
 #endif
+#include <atomic>
 #include <chrono>
 #include <csignal>
 #include <unistd.h>
 #if !defined(_WIN32) && !defined(__ANDROID__)
 #include <execinfo.h>
+#include <link.h>
+#include <dlfcn.h>
+#include <sys/time.h>
+#include <ucontext.h>
 #endif
 #include <cstdio>
 #include <cstdlib>
@@ -181,6 +186,60 @@ struct Profiler {
 };
 Profiler gProf;
 
+// SLRR_HOSTPROF=FILE (Linux): sample where the host CPU is, in our own
+// code, 1000 times a second of CPU time; written at exit as offsets into the
+// executable (map with tools/hostprof.py). For host-side costs that the
+// engine profile cannot see: COM dispatch, the GL layer, the runtime.
+#if defined(__linux__) && !defined(__ANDROID__) && defined(__x86_64__)
+struct HostProf {
+    static constexpr int N = 1 << 22;
+    std::atomic<uint64_t>* pcs = nullptr;
+    std::atomic<uint32_t> n{0};
+    std::string path;
+    uintptr_t base = 0;
+    static void onSig(int, siginfo_t*, void* uc) {
+        HostProf& h = instance();
+        const uint32_t i = h.n.fetch_add(1, std::memory_order_relaxed);
+        if (i < (uint32_t)N) h.pcs[i].store((uint64_t)((ucontext_t*)uc)->uc_mcontext.gregs[REG_RIP], std::memory_order_relaxed);
+    }
+    static HostProf& instance() { static HostProf h; return h; }
+    void start(const char* p) {
+        path = p;
+        pcs = new std::atomic<uint64_t>[N];
+        dl_iterate_phdr([](dl_phdr_info* info, size_t, void* d) { *(uintptr_t*)d = info->dlpi_addr; return 1; }, &base);
+        struct sigaction sa{}; sa.sa_sigaction = onSig; sa.sa_flags = SA_SIGINFO | SA_RESTART;
+        sigaction(SIGPROF, &sa, nullptr);
+        itimerval it{}; it.it_interval.tv_usec = 1000; it.it_value.tv_usec = 1000;
+        setitimer(ITIMER_PROF, &it, nullptr);
+    }
+    void dump() {
+        if (path.empty()) return;
+        itimerval it{}; setitimer(ITIMER_PROF, &it, nullptr);
+        std::map<uint64_t, uint64_t> c;
+        std::map<std::string, uint64_t> libs;   // outside the executable: library!symbol
+        const uint32_t k = std::min<uint32_t>(n.load(), (uint32_t)N);
+        for (uint32_t i = 0; i < k; ++i) {
+            const uint64_t pc = pcs[i].load();
+            Dl_info di{};
+            if (dladdr((void*)pc, &di) && di.dli_fbase && (uintptr_t)di.dli_fbase != base) {
+                const char* lib = di.dli_fname ? std::strrchr(di.dli_fname, '/') : nullptr;
+                libs[std::string(lib ? lib + 1 : "?") + "!" + (di.dli_sname ? di.dli_sname : "?")]++;
+            } else c[pc - base]++;
+        }
+        if (FILE* f = std::fopen(path.c_str(), "w")) {
+            for (auto& kv : c) std::fprintf(f, "%llx %llu\n", (unsigned long long)kv.first, (unsigned long long)kv.second);
+            for (auto& kv : libs) std::fprintf(f, "%s %llu\n", kv.first.c_str(), (unsigned long long)kv.second);
+            std::fclose(f);
+        }
+    }
+};
+void hostProfStart(const char* p) { HostProf::instance().start(p); }
+void hostProfDump() { HostProf::instance().dump(); }
+#else
+void hostProfStart(const char*) {}
+void hostProfDump() {}
+#endif
+
 #if defined(__linux__) && !defined(__ANDROID__)
 extern "C" void _mcleanup(void) __attribute__((weak));
 #endif
@@ -308,12 +367,18 @@ void onPresent(uint64_t frame, void*) {
         }
     }
     h.poll(bw, bh);
+    {
+        static const char* hp = std::getenv("SLRR_HOSTPROF");
+        static const long hpFrom = std::getenv("SLRR_HOSTPROF_FROM") ? std::atol(std::getenv("SLRR_HOSTPROF_FROM")) : -1;
+        if (hp && hpFrom >= 0 && (long)frame == hpFrom) hostProfStart(hp);
+    }
     if (!h.opt.wavPath.empty()) audioAdvance(1.f / (h.opt.fps > 0 ? (float)h.opt.fps : 60.f));
     if (h.opt.frames > 0 && frame >= (uint64_t)h.opt.frames) {
         const auto st = d3d9gl::stats();
         std::printf("engine: %llu frames, %llu draws, %llu programs\n", (unsigned long long)st.frames, (unsigned long long)st.draws, (unsigned long long)st.programs);
         std::fflush(stdout);
         gProf.dump();
+        hostProfDump();
         x86::semStatsDump();
 #if defined(__linux__) && !defined(__ANDROID__)
         if (_mcleanup) _mcleanup();   // a -pg build: write gmon.out
@@ -441,6 +506,7 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     gHost = &host;
     installCrashReport();
     if (const char* pp = std::getenv("SLRR_PROFILE")) gProf.start(pp);
+    if (const char* hp = std::getenv("SLRR_HOSTPROF")) if (!std::getenv("SLRR_HOSTPROF_FROM")) hostProfStart(hp);
 #if defined(_WIN32)
     // Draw at the monitor's real resolution. A program that does not say it
     // is DPI aware gets its window bitmap-stretched by Windows at any display

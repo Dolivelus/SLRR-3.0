@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.10)
 project(slrr_vm C CXX)   # C is for the NDK's native_app_glue.c
+# SLRR_VERIFY (checking native rewrites against the translation) needs every
+# store recorded; that costs a test on each store, so it has a build of its own
+option(SLRR_VERIFY_BUILD "record stores so SLRR_VERIFY can compare native rewrites" OFF)
+if(SLRR_VERIFY_BUILD)
+  add_compile_definitions(X86_WLOG)
+endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 

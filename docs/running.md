@@ -60,7 +60,7 @@ Keys while playing: everything is the game's own controls.
 | `SLRR_ENGINE_SMP=1` | let engine threads run in parallel (unsafe; see progress.md) |
 | `SLRR_PROFILE=FILE` | sample the engine threads; map with `tools/profmap.py` |
 | `SLRR_PROFILE_FRAMES=A-B` | only sample frames A to B |
-| `SLRR_VERIFY=1` or `=name,name` | run native rewrites against their translations and report differences |
+| `SLRR_VERIFY=1` or `=name,name` | run native rewrites against their translations and report differences (needs a build configured with `-DSLRR_VERIFY_BUILD=ON`) |
 | `X86_SEM_STATS=1`, `X86_WAIT_TRACE=N` | semaphore use at exit; the first N waits |
 | `SLRR_ENGINE_READBACK=1` | draw offscreen and copy frames to the window |
 | `D3D9GL_NO_S3TC=1` | decode DXT textures on the CPU instead of uploading them compressed |

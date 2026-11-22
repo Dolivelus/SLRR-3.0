@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <unordered_map>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -38,7 +39,7 @@ const uint32_t kThunkBase = 0x7e000000u;
 struct Thunk { int iface, method; };
 std::vector<Thunk> gThunks;
 std::map<std::string, uint32_t> gVtbl;          // interface -> vtable address
-std::map<uint32_t, ComInfo> gObjs;              // object -> info
+std::unordered_map<uint32_t, ComInfo> gObjs;    // object -> info (node based: references stay valid)
 ComObserver gObserver = nullptr;
 InputProvider* gInput = nullptr;
 
