@@ -300,10 +300,17 @@ void traceHit(M& m, uint32_t at) {
 }
 void traceDump() { for (auto& kv : gTraceHits) std::fprintf(stderr, "  trace %08x: %llu\n", kv.first, (unsigned long long)kv.second); }
 void setIcallObserver(IcallObserver f) { gIcallObs = f; }
+// lookup() is a switch over 6,000 addresses: a binary search. Indirect calls
+// go to few places (virtual methods), so a small direct-mapped cache in front
+// of it answers nearly all of them. (Engine code runs on one CPU at a time.)
+namespace { struct IcallSlot { uint32_t addr; Fn fn; }; IcallSlot gIcallCache[4096]; }
 void M::icall(uint32_t target) {
     if (gIcallObs) gIcallObs(*this, target);
+    IcallSlot& slot_ = gIcallCache[(target >> 4) & 4095];
+    if (slot_.addr == target && slot_.fn) { slot_.fn(*this); return; }
     if (comThunk(*this, target)) return;
     Fn f = lookup(target);
+    if (f) { slot_.addr = target; slot_.fn = f; }
     if (!f) {
         uint32_t slot = 0;
         if (const char* nm = importByValue(target, slot)) { import(*this, slot, nm); return; }

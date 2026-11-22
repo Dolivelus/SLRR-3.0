@@ -84,7 +84,7 @@ struct Host : x86::InputProvider {
     // after each frame: read the window, update what the engine will see
     void poll(int bw, int bh) {
         if (windowed) {
-            if (!win.pump()) { std::fprintf(stderr, "[engine] window closed\n"); std::fflush(stdout); std::_Exit(0); }
+            if (!win.pump()) { std::fprintf(stderr, "[engine] window closed\n"); std::fflush(stdout); engineExitDump(); std::_Exit(0); }
             float x01, y01;
             if (win.pointer(x01, y01)) {
                 // fractions of the window; the frame may sit between bars in it
@@ -235,10 +235,75 @@ struct HostProf {
 };
 void hostProfStart(const char* p) { HostProf::instance().start(p); }
 void hostProfDump() { HostProf::instance().dump(); }
+#elif defined(_WIN32)
+// Windows: a thread that stops the main thread 1000 times a second and
+// reads where it is (SuspendThread + GetThreadContext).
+struct HostProf {
+    std::vector<uint64_t> pcs;
+    std::mutex mu;
+    std::string path;
+    HANDLE target = nullptr;
+    std::atomic<bool> stop{false};
+    std::thread th;
+    static HostProf& instance() { static HostProf h; return h; }
+    void start(const char* p) {
+        if (target) return;
+        path = p;
+        DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &target,
+                        THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, 0);
+        pcs.reserve(1 << 20);
+        th = std::thread([this] {
+            while (!stop) {
+                Sleep(1);
+                if (SuspendThread(target) == (DWORD)-1) continue;
+                CONTEXT c{}; c.ContextFlags = CONTEXT_CONTROL;
+                if (GetThreadContext(target, &c)) { std::lock_guard<std::mutex> lk(mu); pcs.push_back(c.Rip); }
+                ResumeThread(target);
+            }
+        });
+    }
+    void dump() {
+        if (!target) return;
+        stop = true; th.join();
+        const uint64_t base = (uint64_t)GetModuleHandleA(nullptr);
+        std::map<uint64_t, uint64_t> c;
+        std::map<std::string, uint64_t> mods;
+        for (uint64_t pc : pcs) {
+            HMODULE hm = nullptr;
+            if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)pc, &hm) && (uint64_t)hm == base)
+                c[pc - base]++;
+            else {
+                char name[MAX_PATH] = "?";
+                if (hm) GetModuleFileNameA(hm, name, MAX_PATH);
+                const char* b = std::strrchr(name, '\\');
+                mods[std::string(b ? b + 1 : name) + "!?"]++;
+            }
+        }
+        if (FILE* f = std::fopen(path.c_str(), "w")) {
+            for (auto& kv : c) std::fprintf(f, "%llx %llu\n", (unsigned long long)kv.first, (unsigned long long)kv.second);
+            for (auto& kv : mods) std::fprintf(f, "%s %llu\n", kv.first.c_str(), (unsigned long long)kv.second);
+            std::fclose(f);
+        }
+        std::fprintf(stderr, "[hostprof] %zu samples written to %s\n", pcs.size(), path.c_str());
+    }
+};
+void hostProfStart(const char* p) { HostProf::instance().start(p); }
+void hostProfDump() { HostProf::instance().dump(); }
 #else
 void hostProfStart(const char*) {}
 void hostProfDump() {}
 #endif
+} // namespace
+// Profiles and statistics, written when the process ends however it ends
+// (frame limit, window closed, the engine's ExitProcess).
+void engineExitDump() {
+    static std::atomic<bool> done{false};
+    if (done.exchange(true)) return;
+    gProf.dump();
+    hostProfDump();
+    x86::semStatsDump();
+}
+namespace {
 
 #if defined(__linux__) && !defined(__ANDROID__)
 extern "C" void _mcleanup(void) __attribute__((weak));
@@ -392,9 +457,7 @@ void onPresent(uint64_t frame, void*) {
         const auto st = d3d9gl::stats();
         std::printf("engine: %llu frames, %llu draws, %llu programs\n", (unsigned long long)st.frames, (unsigned long long)st.draws, (unsigned long long)st.programs);
         std::fflush(stdout);
-        gProf.dump();
-        hostProfDump();
-        x86::semStatsDump();
+        engineExitDump();
 #if defined(__linux__) && !defined(__ANDROID__)
         if (_mcleanup) _mcleanup();   // a -pg build: write gmon.out
 #endif
@@ -594,6 +657,7 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     x86::call(m, 0x58c700, 0, {});
     std::printf("engine: main returned\n");
     std::fflush(stdout);
+    engineExitDump();
     std::_Exit(0);
 }
 

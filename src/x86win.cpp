@@ -13,6 +13,7 @@
 #include <string>
 
 namespace slrr {
+void engineExitDump();   // enginehost.cpp
 namespace x86 {
 
 namespace {
@@ -206,6 +207,7 @@ bool winImport(M& m, const char* name) {
     if (!std::strcmp(name, "ExitProcess") || !std::strcmp(name, "TerminateProcess")) {
         std::fprintf(stderr, "[engine] exit\n");
         std::fflush(stdout);
+        engineExitDump();
         std::_Exit(0);
     }
     if (!std::strcmp(name, "GetEnvironmentVariableA")) return done(0, 3);

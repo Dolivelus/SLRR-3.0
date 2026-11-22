@@ -281,11 +281,11 @@ void f_404800(x86::M& m) {
 L_404800: X86_PCL(0x404800u);
     x86::pushL(m, MEM, esp, esi);  // 404800 push esi
     esi = ecx;  // 404801 mov esi, ecx
-    esp -= 4; X86_SO; f_403e80(m); X86_SIC;  // 404803 call 0x403e80
+    esp -= 4; X86_SO; f_403e80(m); X86_SI;  // 404803 call 0x403e80
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x8u));  // 404808 mov eax, dword ptr [esp + 8]
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x1d0u));  // 40480c mov ecx, dword ptr [esi + 0x1d0]
     x86::pushL(m, MEM, esp, eax);  // 404812 push eax
-    esp -= 4; X86_SO; f_403820(m); X86_SIC;  // 404813 call 0x403820
+    esp -= 4; X86_SO; f_403820(m); X86_SI;  // 404813 call 0x403820
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 404818 pop esi
     esp += 8u; { X86_SO; return; }  // 404819 ret 4
 }
@@ -325,7 +325,7 @@ L_4065c7: X86_PCL(0x4065c7u);
     { uint32_t a_ = eax, b_ = 0xffffffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4065c7 cmp eax, -1
     if (!F.c_e()) goto L_40664b;  // 4065ca jne 0x40664b
     x86::pushL(m, MEM, esp, 0x10u);  // 4065cc push 0x10
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 4065ce call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 4065ce call 0x54f560
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 4065d3 add esp, 4
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4065d6 test eax, eax
     if (F.c_e()) goto L_4065f1;  // 4065d8 je 0x4065f1
@@ -348,7 +348,7 @@ L_4065f3: X86_PCL(0x4065f3u);
     if (!F.c_e()) goto L_406616;  // 406603 jne 0x406616
     edx = x86::rd32(MEM, (uint32_t)(esi + 0xcu));  // 406605 mov edx, dword ptr [esi + 0xc]
     x86::pushL(m, MEM, esp, edx);  // 406608 push edx
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 406609 call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 406609 call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 40660e add esp, 4
     x86::wr32(m, MEM, (uint32_t)(esi + 0xcu), edi);  // 406611 mov dword ptr [esi + 0xc], edi
     goto L_40662d;  // 406614 jmp 0x40662d
@@ -357,7 +357,7 @@ L_406616: X86_PCL(0x406616u);
     eax = (uint32_t)(edi*4u);  // 406619 lea eax, [edi*4]
     x86::pushL(m, MEM, esp, eax);  // 406620 push eax
     x86::pushL(m, MEM, esp, ecx);  // 406621 push ecx
-    esp -= 4; X86_SO; f_54f580(m); X86_SIC;  // 406622 call 0x54f580
+    esp -= 4; X86_SO; f_54f580(m); X86_SI;  // 406622 call 0x54f580
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 406627 add esp, 8
     x86::wr32(m, MEM, (uint32_t)(esi + 0xcu), eax);  // 40662a mov dword ptr [esi + 0xc], eax
 L_40662d: X86_PCL(0x40662du);
@@ -424,7 +424,7 @@ void f_407d10(x86::M& m) {
 L_407d10: X86_PCL(0x407d10u);
     x86::pushL(m, MEM, esp, esi);  // 407d10 push esi
     esi = ecx;  // 407d11 mov esi, ecx
-    esp -= 4; X86_SO; f_407ba0(m); X86_SIC;  // 407d13 call 0x407ba0
+    esp -= 4; X86_SO; f_407ba0(m); X86_SI;  // 407d13 call 0x407ba0
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esp + 0x8u)) & 0x1u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 407d18 test byte ptr [esp + 8], 1
     if (F.c_e()) goto L_407d2c;  // 407d1d je 0x407d2c
     eax = x86::rd32(MEM, (uint32_t)(0x62ddf0u));  // 407d1f mov eax, dword ptr [0x62ddf0]
@@ -446,12 +446,12 @@ L_408800: X86_PCL(0x408800u);
     esi = ecx;  // 408806 mov esi, ecx
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0xcu));  // 408808 mov ecx, dword ptr [esi + 0xc]
     x86::pushL(m, MEM, esp, edi);  // 40880b push edi
-    esp -= 4; X86_SO; f_404820(m); X86_SIC;  // 40880c call 0x404820
+    esp -= 4; X86_SO; f_404820(m); X86_SI;  // 40880c call 0x404820
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 408811 test eax, eax
     if (!F.c_e()) goto L_40881e;  // 408813 jne 0x40881e
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x10u));  // 408815 mov ecx, dword ptr [esi + 0x10]
     x86::pushL(m, MEM, esp, edi);  // 408818 push edi
-    esp -= 4; X86_SO; f_403840(m); X86_SIC;  // 408819 call 0x403840
+    esp -= 4; X86_SO; f_403840(m); X86_SI;  // 408819 call 0x403840
 L_40881e: X86_PCL(0x40881eu);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 40881e pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 40881f pop esi
@@ -497,7 +497,7 @@ L_425150: X86_PCL(0x425150u);
     x86::pushL(m, MEM, esp, 0x0u);  // 42516e push 0
     x86::pushL(m, MEM, esp, 0x3dcccccdu);  // 425170 push 0x3dcccccd
     x86::pushL(m, MEM, esp, eax);  // 425175 push eax
-    esp -= 4; X86_SO; f_537790(m); X86_SIC;  // 425176 call 0x537790
+    esp -= 4; X86_SO; f_537790(m); X86_SI;  // 425176 call 0x537790
 L_42517b: X86_PCL(0x42517bu);
     esp += 4u; { X86_SO; return; }  // 42517b ret 
 }
@@ -523,7 +523,7 @@ L_42916f: X86_PCL(0x42916fu);
     x86::wr32(m, MEM, (uint32_t)(esi + 0x8u), edx);  // 429177 mov dword ptr [esi + 8], edx
     if (F.c_e()) goto L_429185;  // 42917a je 0x429185
     x86::pushL(m, MEM, esp, esi);  // 42917c push esi
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 42917d call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 42917d call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 429182 add esp, 4
 L_429185: X86_PCL(0x429185u);
     eax = esi;  // 429185 mov eax, esi
@@ -537,7 +537,7 @@ L_42b080: X86_PCL(0x42b080u);
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x8u));  // 42b080 mov eax, dword ptr [esp + 8]
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0x4u));  // 42b084 mov ecx, dword ptr [esp + 4]
     x86::pushL(m, MEM, esp, eax);  // 42b088 push eax
-    esp -= 4; X86_SO; f_408830(m); X86_SIC;  // 42b089 call 0x408830
+    esp -= 4; X86_SO; f_408830(m); X86_SI;  // 42b089 call 0x408830
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0xcu));  // 42b08e mov ecx, dword ptr [esp + 0xc]
     x86::wr32(m, MEM, (uint32_t)(eax + 0x8u), ecx);  // 42b092 mov dword ptr [eax + 8], ecx
     esp += 4u; { X86_SO; return; }  // 42b095 ret 
@@ -604,7 +604,7 @@ L_42d1e2: X86_PCL(0x42d1e2u);
     if (F.c_e()) goto L_42d211;  // 42d203 je 0x42d211
     x86::pushL(m, MEM, esp, esi);  // 42d205 push esi
     m.ST(0) = m.ST(0); m.fpop();  // 42d206 fstp st(0)
-    esp -= 4; X86_SO; f_588d10(m); X86_SIC;  // 42d208 call 0x588d10
+    esp -= 4; X86_SO; f_588d10(m); X86_SI;  // 42d208 call 0x588d10
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42d20d pop esi
     esp += 12u; { X86_SO; return; }  // 42d20e ret 8
 L_42d211: X86_PCL(0x42d211u);
@@ -618,7 +618,7 @@ L_42d211: X86_PCL(0x42d211u);
     if (!F.c_e()) goto L_42d234;  // 42d22c jne 0x42d234
 L_42d22e: X86_PCL(0x42d22eu);
     x86::pushL(m, MEM, esp, esi);  // 42d22e push esi
-    esp -= 4; X86_SO; f_588d10(m); X86_SIC;  // 42d22f call 0x588d10
+    esp -= 4; X86_SO; f_588d10(m); X86_SI;  // 42d22f call 0x588d10
 L_42d234: X86_PCL(0x42d234u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42d234 pop esi
     esp += 12u; { X86_SO; return; }  // 42d235 ret 8
@@ -655,21 +655,21 @@ L_4365c1: X86_PCL(0x4365c1u);
     if (F.c_e()) goto L_4365cb;  // 4365c3 je 0x4365cb
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 4365c5 mov eax, dword ptr [ecx]
     x86::pushL(m, MEM, esp, 0x1u);  // 4365c7 push 1
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x4365c9u; X86_SO; m.icall(t_); X86_SIC; }  // 4365c9 call dword ptr [eax]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x4365c9u; X86_SO; m.icall(t_); X86_SI; }  // 4365c9 call dword ptr [eax]
 L_4365cb: X86_PCL(0x4365cbu);
     { uint32_t a_ = edi, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4365cb cmp edi, ebp
     ecx = edi;  // 4365cd mov ecx, edi
     if (!F.c_e()) goto L_4365af;  // 4365cf jne 0x4365af
 L_4365d1: X86_PCL(0x4365d1u);
     ecx = esi;  // 4365d1 mov ecx, esi
-    esp -= 4; X86_SO; f_433460(m); X86_SIC;  // 4365d3 call 0x433460
+    esp -= 4; X86_SO; f_433460(m); X86_SI;  // 4365d3 call 0x433460
     edi = x86::rd32(MEM, (uint32_t)(esi + 0x2604u));  // 4365d8 mov edi, dword ptr [esi + 0x2604]
     { uint32_t a_ = edi, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4365de cmp edi, ebp
     if (F.c_e()) goto L_4365f2;  // 4365e0 je 0x4365f2
     ecx = edi;  // 4365e2 mov ecx, edi
-    esp -= 4; X86_SO; f_57da40(m); X86_SIC;  // 4365e4 call 0x57da40
+    esp -= 4; X86_SO; f_57da40(m); X86_SI;  // 4365e4 call 0x57da40
     x86::pushL(m, MEM, esp, edi);  // 4365e9 push edi
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 4365ea call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 4365ea call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 4365ef add esp, 4
 L_4365f2: X86_PCL(0x4365f2u);
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x26d4u));  // 4365f2 mov ecx, dword ptr [esi + 0x26d4]
@@ -678,7 +678,7 @@ L_4365f2: X86_PCL(0x4365f2u);
     if (F.c_e()) goto L_43660d;  // 436600 je 0x43660d
     x86::pushL(m, MEM, esp, eax);  // 436602 push eax
     { uint32_t a_ = ecx, b_ = 0x44u, r_ = (a_ + b_);  ecx = r_; }  // 436603 add ecx, 0x44
-    esp -= 4; X86_SO; f_429010(m); X86_SIC;  // 436606 call 0x429010
+    esp -= 4; X86_SO; f_429010(m); X86_SI;  // 436606 call 0x429010
     goto L_436610;  // 43660b jmp 0x436610
 L_43660d: X86_PCL(0x43660du);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x8u), ebp);  // 43660d mov dword ptr [eax + 8], ebp
@@ -686,22 +686,22 @@ L_436610: X86_PCL(0x436610u);
     x86::wr32(m, MEM, (uint32_t)(ebx), 0x5f09b0u);  // 436610 mov dword ptr [ebx], 0x5f09b0
 L_436616: X86_PCL(0x436616u);
     ecx = ebx;  // 436616 mov ecx, ebx
-    esp -= 4; X86_SO; f_429390(m); X86_SIC;  // 436618 call 0x429390
+    esp -= 4; X86_SO; f_429390(m); X86_SI;  // 436618 call 0x429390
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 43661d test eax, eax
     if (!F.c_e()) goto L_436630;  // 43661f jne 0x436630
     ecx = x86::rd32(MEM, (uint32_t)(ebx + 0x8u));  // 436621 mov ecx, dword ptr [ebx + 8]
     { uint32_t a_ = ecx, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 436624 cmp ecx, ebp
     if (F.c_e()) goto L_436630;  // 436626 je 0x436630
     x86::pushL(m, MEM, esp, ebp);  // 436628 push ebp
-    esp -= 4; X86_SO; h_multiNodeUnlink(m); X86_SIC;  // 436629 call 0x4293b0
+    esp -= 4; X86_SO; h_multiNodeUnlink(m); X86_SI;  // 436629 call 0x4293b0
     goto L_436616;  // 43662e jmp 0x436616
 L_436630: X86_PCL(0x436630u);
     ecx = (uint32_t)(ebx + 0x10u);  // 436630 lea ecx, [ebx + 0x10]
     x86::wr32(m, MEM, (uint32_t)(ecx), 0x5f09acu);  // 436633 mov dword ptr [ecx], 0x5f09ac
-    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SIC;  // 436639 call 0x4a5d00
+    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SI;  // 436639 call 0x4a5d00
     ecx = (uint32_t)(ebx + 0x4u);  // 43663e lea ecx, [ebx + 4]
     x86::wr32(m, MEM, (uint32_t)(ecx), 0x5f09acu);  // 436641 mov dword ptr [ecx], 0x5f09ac
-    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SIC;  // 436647 call 0x4a5d00
+    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SI;  // 436647 call 0x4a5d00
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x25ecu));  // 43664c mov eax, dword ptr [esi + 0x25ec]
     { uint32_t a_ = eax, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 436652 cmp eax, ebp
     if (F.c_e()) goto L_4366a0;  // 436654 je 0x4366a0
@@ -757,37 +757,37 @@ L_4366fa: X86_PCL(0x4366fau);
     x86::wr32(m, MEM, (uint32_t)(esi + 0x25a8u), ebp);  // 4366fa mov dword ptr [esi + 0x25a8], ebp
 L_436700: X86_PCL(0x436700u);
     ecx = (uint32_t)(esi + 0x24f4u);  // 436700 lea ecx, [esi + 0x24f4]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 436706 call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 436706 call 0x45e520
     ecx = (uint32_t)(esi + 0x24e4u);  // 43670b lea ecx, [esi + 0x24e4]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 436711 call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 436711 call 0x45e520
     x86::pushL(m, MEM, esp, 0x45e520u);  // 436716 push 0x45e520
     x86::pushL(m, MEM, esp, 0x8u);  // 43671b push 8
     x86::pushL(m, MEM, esp, 0x10u);  // 43671d push 0x10
     edx = (uint32_t)(esi + 0x2460u);  // 43671f lea edx, [esi + 0x2460]
     x86::pushL(m, MEM, esp, edx);  // 436725 push edx
-    esp -= 4; X86_SO; f_401890(m); X86_SIC;  // 436726 call 0x401890
+    esp -= 4; X86_SO; f_401890(m); X86_SI;  // 436726 call 0x401890
     ecx = (uint32_t)(esi + 0x2450u);  // 43672b lea ecx, [esi + 0x2450]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 436731 call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 436731 call 0x45e520
     x86::pushL(m, MEM, esp, 0x45e520u);  // 436736 push 0x45e520
     x86::pushL(m, MEM, esp, 0x10u);  // 43673b push 0x10
     x86::pushL(m, MEM, esp, 0x10u);  // 43673d push 0x10
     eax = (uint32_t)(esi + 0x2310u);  // 43673f lea eax, [esi + 0x2310]
     x86::pushL(m, MEM, esp, eax);  // 436745 push eax
-    esp -= 4; X86_SO; f_401890(m); X86_SIC;  // 436746 call 0x401890
+    esp -= 4; X86_SO; f_401890(m); X86_SI;  // 436746 call 0x401890
     ecx = (uint32_t)(esi + 0x21c8u);  // 43674b lea ecx, [esi + 0x21c8]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 436751 call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 436751 call 0x45e520
     ecx = (uint32_t)(esi + 0x21a4u);  // 436756 lea ecx, [esi + 0x21a4]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 43675c call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 43675c call 0x45e520
     ecx = (uint32_t)(esi + 0x2194u);  // 436761 lea ecx, [esi + 0x2194]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 436767 call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 436767 call 0x45e520
     ecx = (uint32_t)(esi + 0x2184u);  // 43676c lea ecx, [esi + 0x2184]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 436772 call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 436772 call 0x45e520
     ecx = (uint32_t)(esi + 0x2174u);  // 436777 lea ecx, [esi + 0x2174]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 43677d call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 43677d call 0x45e520
     ecx = (uint32_t)(esi + 0x2164u);  // 436782 lea ecx, [esi + 0x2164]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 436788 call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 436788 call 0x45e520
     ecx = esi;  // 43678d mov ecx, esi
-    esp -= 4; X86_SO; f_436a00(m); X86_SIC;  // 43678f call 0x436a00
+    esp -= 4; X86_SO; f_436a00(m); X86_SI;  // 43678f call 0x436a00
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 436794 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 436795 pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 436796 pop ebp
@@ -831,13 +831,13 @@ L_4379ff: X86_PCL(0x4379ffu);
     if (F.c_e()) goto L_437a24;  // 437a19 je 0x437a24
     x86::pushL(m, MEM, esp, esi);  // 437a1b push esi
     ecx = (uint32_t)(eax + 0x44u);  // 437a1c lea ecx, [eax + 0x44]
-    esp -= 4; X86_SO; f_429010(m); X86_SIC;  // 437a1f call 0x429010
+    esp -= 4; X86_SO; f_429010(m); X86_SI;  // 437a1f call 0x429010
 L_437a24: X86_PCL(0x437a24u);
     { uint32_t a_ = edi, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 437a24 cmp edi, ebp
     if (F.c_e()) goto L_437a41;  // 437a26 je 0x437a41
     x86::pushL(m, MEM, esp, esi);  // 437a28 push esi
     ecx = (uint32_t)(edi + 0x44u);  // 437a29 lea ecx, [edi + 0x44]
-    esp -= 4; X86_SO; h_listPush(m); X86_SIC;  // 437a2c call 0x4290f0
+    esp -= 4; X86_SO; h_listPush(m); X86_SI;  // 437a2c call 0x4290f0
     edx = x86::rd32(MEM, (uint32_t)(edi + 0x50u));  // 437a31 mov edx, dword ptr [edi + 0x50]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 437a34 pop edi
     x86::wr32(m, MEM, (uint32_t)(esi + 0x8u), edx);  // 437a35 mov dword ptr [esi + 8], edx
@@ -871,7 +871,7 @@ L_437a56: X86_PCL(0x437a56u);
     if (F.c_e()) goto L_437a77;  // 437a6c je 0x437a77
     x86::pushL(m, MEM, esp, esi);  // 437a6e push esi
     ecx = (uint32_t)(eax + 0x44u);  // 437a6f lea ecx, [eax + 0x44]
-    esp -= 4; X86_SO; f_429010(m); X86_SIC;  // 437a72 call 0x429010
+    esp -= 4; X86_SO; f_429010(m); X86_SI;  // 437a72 call 0x429010
 L_437a77: X86_PCL(0x437a77u);
     { uint32_t a_ = edi, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 437a77 cmp edi, ebp
     if (F.c_e()) goto L_437ac1;  // 437a79 je 0x437ac1
@@ -1019,12 +1019,12 @@ L_441150: X86_PCL(0x441150u);
     ecx = (uint32_t)(esp + 0xcu);  // 44115a lea ecx, [esp + 0xc]
     x86::pushL(m, MEM, esp, ecx);  // 44115e push ecx
     x86::pushL(m, MEM, esp, edx);  // 44115f push edx
-    esp -= 4; X86_SO; f_45d910(m); X86_SIC;  // 441160 call 0x45d910
+    esp -= 4; X86_SO; f_45d910(m); X86_SI;  // 441160 call 0x45d910
     eax = x86::rd32(MEM, (uint32_t)(0x62e008u));  // 441165 mov eax, dword ptr [0x62e008]
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0x14u));  // 44116a mov ecx, dword ptr [esp + 0x14]
     x86::pushL(m, MEM, esp, eax);  // 44116e push eax
     x86::pushL(m, MEM, esp, ecx);  // 44116f push ecx
-    esp -= 4; X86_SO; f_42ab50(m); X86_SIC;  // 441170 call 0x42ab50
+    esp -= 4; X86_SO; f_42ab50(m); X86_SI;  // 441170 call 0x42ab50
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 441175 add esp, 0x14
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 441178 test eax, eax
     if (F.c_e()) goto L_441186;  // 44117a je 0x441186
@@ -1158,7 +1158,7 @@ L_45f9d0: X86_PCL(0x45f9d0u);
 L_45f9dd: X86_PCL(0x45f9ddu);
     { uint32_t a_ = esi, b_ = 0x8u, r_ = (a_ - b_);  esi = r_; }  // 45f9dd sub esi, 8
     ecx = esi;  // 45f9e0 mov ecx, esi
-    esp -= 4; X86_SO; f_45fb80(m); X86_SIC;  // 45f9e2 call 0x45fb80
+    esp -= 4; X86_SO; f_45fb80(m); X86_SI;  // 45f9e2 call 0x45fb80
     { uint32_t a_ = ebx, r_ = (a_ - 1u); F.setf(x86::F_DEC, a_, 1u, r_, 32); ebx = r_; }  // 45f9e7 dec ebx
     if (!F.c_e()) goto L_45f9dd;  // 45f9e8 jne 0x45f9dd
     esi = 0u;   // 45f9ea xor esi, esi
@@ -1211,7 +1211,7 @@ L_45fa47: X86_PCL(0x45fa47u);
     x86::wr32(m, MEM, (uint32_t)(edi + 0x8u), esi);  // 45fa4f mov dword ptr [edi + 8], esi
     if (F.c_e()) goto L_45fa5d;  // 45fa52 je 0x45fa5d
     x86::pushL(m, MEM, esp, edi);  // 45fa54 push edi
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 45fa55 call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 45fa55 call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 45fa5a add esp, 4
 L_45fa5d: X86_PCL(0x45fa5du);
     eax = edi;  // 45fa5d mov eax, edi
@@ -1230,7 +1230,7 @@ L_461c40: X86_PCL(0x461c40u);
     esi = x86::rd32(MEM, (uint32_t)(esp + 0x14u));  // 461c48 mov esi, dword ptr [esp + 0x14]
     x86::pushL(m, MEM, esp, eax);  // 461c4c push eax
     x86::pushL(m, MEM, esp, esi);  // 461c4d push esi
-    esp -= 4; X86_SO; f_460140(m); X86_SIC;  // 461c4e call 0x460140
+    esp -= 4; X86_SO; f_460140(m); X86_SI;  // 461c4e call 0x460140
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x7cu));  // 461c53 mov eax, dword ptr [esi + 0x7c]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 461c56 test eax, eax
     if (F.c_e()) goto L_461cf8;  // 461c58 je 0x461cf8
@@ -1253,7 +1253,7 @@ L_461c40: X86_PCL(0x461c40u);
     edx = (uint32_t)(esi + 0x74u);  // 461c8e lea edx, [esi + 0x74]
     x86::pushL(m, MEM, esp, edx);  // 461c91 push edx
     ecx = (uint32_t)(esi + 0x84u);  // 461c92 lea ecx, [esi + 0x84]
-    esp -= 4; X86_SO; f_48c4b0(m); X86_SIC;  // 461c98 call 0x48c4b0
+    esp -= 4; X86_SO; f_48c4b0(m); X86_SI;  // 461c98 call 0x48c4b0
 L_461c9d: X86_PCL(0x461c9du);
     eax = x86::rd32(MEM, (uint32_t)(0x63c83cu));  // 461c9d mov eax, dword ptr [0x63c83c]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 461ca2 test eax, eax
@@ -1275,7 +1275,7 @@ L_461c9d: X86_PCL(0x461c9du);
     x86::wr32(m, MEM, (uint32_t)(esp + 0x20u), 0xbf733333u);  // 461cd4 mov dword ptr [esp + 0x20], 0xbf733333
     x86::wr32(m, MEM, (uint32_t)(esp + 0x24u), 0x3f733333u);  // 461cdc mov dword ptr [esp + 0x24], 0x3f733333
     x86::wr32(m, MEM, (uint32_t)(esp + 0x28u), 0x0u);  // 461ce4 mov dword ptr [esp + 0x28], 0
-    esp -= 4; X86_SO; f_48c670(m); X86_SIC;  // 461cec call 0x48c670
+    esp -= 4; X86_SO; f_48c670(m); X86_SI;  // 461cec call 0x48c670
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 461cf1 pop esi
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 461cf2 add esp, 0xc
     esp += 12u; { X86_SO; return; }  // 461cf5 ret 8
@@ -1287,7 +1287,7 @@ L_461cf8: X86_PCL(0x461cf8u);
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 461d07 test eax, eax
     if (!F.c_e()) goto L_461d16;  // 461d09 jne 0x461d16
     ecx = (uint32_t)(esi + 0x94u);  // 461d0b lea ecx, [esi + 0x94]
-    esp -= 4; X86_SO; f_48a8d0(m); X86_SIC;  // 461d11 call 0x48a8d0
+    esp -= 4; X86_SO; f_48a8d0(m); X86_SI;  // 461d11 call 0x48a8d0
 L_461d16: X86_PCL(0x461d16u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 461d16 pop esi
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 461d17 add esp, 0xc
@@ -1307,11 +1307,11 @@ L_463220: X86_PCL(0x463220u);
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xfffffff0u), 0x0u);  // 46322f mov dword ptr [ebp - 0x10], 0
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xfffffff4u), 0x0u);  // 463236 mov dword ptr [ebp - 0xc], 0
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xfffffff8u), 0x0u);  // 46323d mov dword ptr [ebp - 8], 0
-    esp -= 4; X86_SO; f_54e1d0(m); X86_SIC;  // 463244 call 0x54e1d0
+    esp -= 4; X86_SO; f_54e1d0(m); X86_SI;  // 463244 call 0x54e1d0
     ecx = (uint32_t)(ebp + 0xffffffe4u);  // 463249 lea ecx, [ebp - 0x1c]
     x86::wr8(m, MEM, (uint32_t)(ebp + 0xfffffda8u), 0x0u);  // 46324c mov byte ptr [ebp - 0x258], 0
     x86::wr8(m, MEM, (uint32_t)(ebp + 0xfffffea8u), 0x0u);  // 463253 mov byte ptr [ebp - 0x158], 0
-    esp -= 4; X86_SO; f_551c60(m); X86_SIC;  // 46325a call 0x551c60
+    esp -= 4; X86_SO; f_551c60(m); X86_SI;  // 46325a call 0x551c60
     eax = (uint32_t)(ebp + 0xfffffda8u);  // 46325f lea eax, [ebp - 0x258]
     x86::pushL(m, MEM, esp, eax);  // 463265 push eax
     ecx = (uint32_t)(ebp + 0xfffffea8u);  // 463266 lea ecx, [ebp - 0x158]
@@ -1333,35 +1333,35 @@ L_463220: X86_PCL(0x463220u);
     x86::pushL(m, MEM, esp, edx);  // 46328b push edx
     x86::pushL(m, MEM, esp, 0x610f10u);  // 46328c push 0x610f10
     x86::pushL(m, MEM, esp, eax);  // 463291 push eax
-    esp -= 4; X86_SO; f_551240(m); X86_SIC;  // 463292 call 0x551240
+    esp -= 4; X86_SO; f_551240(m); X86_SI;  // 463292 call 0x551240
     x86::pushL(m, MEM, esp, 0x188u);  // 463297 push 0x188
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 46329c call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 46329c call 0x54f560
     esi = eax;  // 4632a1 mov esi, eax
     edi = 0u;   // 4632a3 xor edi, edi
     { uint32_t a_ = esp, b_ = 0x30u, r_ = (a_ + b_);  esp = r_; }  // 4632a5 add esp, 0x30
     { uint32_t a_ = esi, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4632a8 cmp esi, edi
     if (F.c_e()) goto L_463302;  // 4632aa je 0x463302
     ecx = esi;  // 4632ac mov ecx, esi
-    esp -= 4; X86_SO; f_428fc0(m); X86_SIC;  // 4632ae call 0x428fc0
+    esp -= 4; X86_SO; f_428fc0(m); X86_SI;  // 4632ae call 0x428fc0
     x86::wr32(m, MEM, (uint32_t)(esi + 0x14u), edi);  // 4632b3 mov dword ptr [esi + 0x14], edi
     x86::wr32(m, MEM, (uint32_t)(esi + 0x18u), edi);  // 4632b6 mov dword ptr [esi + 0x18], edi
     ecx = (uint32_t)(esi + 0x1cu);  // 4632b9 lea ecx, [esi + 0x1c]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x10u), edi);  // 4632bc mov dword ptr [esi + 0x10], edi
-    esp -= 4; X86_SO; f_42cec0(m); X86_SIC;  // 4632bf call 0x42cec0
+    esp -= 4; X86_SO; f_42cec0(m); X86_SI;  // 4632bf call 0x42cec0
     ecx = (uint32_t)(esi + 0x2cu);  // 4632c4 lea ecx, [esi + 0x2c]
-    esp -= 4; X86_SO; f_42cec0(m); X86_SIC;  // 4632c7 call 0x42cec0
+    esp -= 4; X86_SO; f_42cec0(m); X86_SI;  // 4632c7 call 0x42cec0
     ecx = (uint32_t)(esi + 0x48u);  // 4632cc lea ecx, [esi + 0x48]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x40u), edi);  // 4632cf mov dword ptr [esi + 0x40], edi
     x86::wr32(m, MEM, (uint32_t)(esi + 0x44u), edi);  // 4632d2 mov dword ptr [esi + 0x44], edi
-    esp -= 4; X86_SO; f_42cec0(m); X86_SIC;  // 4632d5 call 0x42cec0
+    esp -= 4; X86_SO; f_42cec0(m); X86_SI;  // 4632d5 call 0x42cec0
     ecx = (uint32_t)(esi + 0x58u);  // 4632da lea ecx, [esi + 0x58]
-    esp -= 4; X86_SO; f_42cec0(m); X86_SIC;  // 4632dd call 0x42cec0
+    esp -= 4; X86_SO; f_42cec0(m); X86_SI;  // 4632dd call 0x42cec0
     ecx = (uint32_t)(esi + 0x68u);  // 4632e2 lea ecx, [esi + 0x68]
-    esp -= 4; X86_SO; f_42cec0(m); X86_SIC;  // 4632e5 call 0x42cec0
+    esp -= 4; X86_SO; f_42cec0(m); X86_SI;  // 4632e5 call 0x42cec0
     ecx = (uint32_t)(esi + 0x98u);  // 4632ea lea ecx, [esi + 0x98]
-    esp -= 4; X86_SO; f_428fd0(m); X86_SIC;  // 4632f0 call 0x428fd0
+    esp -= 4; X86_SO; f_428fd0(m); X86_SI;  // 4632f0 call 0x428fd0
     ecx = (uint32_t)(esi + 0xb4u);  // 4632f5 lea ecx, [esi + 0xb4]
-    esp -= 4; X86_SO; f_4b2d20(m); X86_SIC;  // 4632fb call 0x4b2d20
+    esp -= 4; X86_SO; f_4b2d20(m); X86_SI;  // 4632fb call 0x4b2d20
     goto L_463304;  // 463300 jmp 0x463304
 L_463302: X86_PCL(0x463302u);
     esi = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 463302 xor esi, esi
@@ -1370,11 +1370,11 @@ L_463304: X86_PCL(0x463304u);
     edx = x86::rd32(MEM, (uint32_t)(ecx + 0xcu));  // 463307 mov edx, dword ptr [ecx + 0xc]
     x86::pushL(m, MEM, esp, edx);  // 46330a push edx
     ecx = esi;  // 46330b mov ecx, esi
-    esp -= 4; X86_SO; f_429060(m); X86_SIC;  // 46330d call 0x429060
+    esp -= 4; X86_SO; f_429060(m); X86_SI;  // 46330d call 0x429060
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x8u));  // 463312 mov eax, dword ptr [esi + 8]
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 463315 mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, eax);  // 46331b push eax
-    esp -= 4; X86_SO; f_5383f0(m); X86_SIC;  // 46331c call 0x5383f0
+    esp -= 4; X86_SO; f_5383f0(m); X86_SI;  // 46331c call 0x5383f0
     x86::pushL(m, MEM, esp, 0x610f2cu);  // 463321 push 0x610f2c
     x86::wr32(m, MEM, (uint32_t)(esi + 0x3cu), eax);  // 463326 mov dword ptr [esi + 0x3c], eax
     x86::wr32(m, MEM, (uint32_t)(esi + 0x7cu), edi);  // 463329 mov dword ptr [esi + 0x7c], edi
@@ -1385,7 +1385,7 @@ L_463304: X86_PCL(0x463304u);
     x86::wr32(m, MEM, (uint32_t)(esi + 0x84u), edi);  // 463341 mov dword ptr [esi + 0x84], edi
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffd8u), 0x0u);  // 463347 mov dword ptr [ebp - 0x28], 0
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffe0u), 0x0u);  // 46334e mov dword ptr [ebp - 0x20], 0
-    esp -= 4; X86_SO; f_4261f0(m); X86_SIC;  // 463355 call 0x4261f0
+    esp -= 4; X86_SO; f_4261f0(m); X86_SI;  // 463355 call 0x4261f0
     m.ST(0) = -m.ST(0);  // 46335a fchs 
     x86::wrf(m, MEM, (uint32_t)(ebp + 0xffffffdcu), m.ST(0));  // 46335c fst dword ptr [ebp - 0x24]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 46335f add esp, 4
@@ -1403,7 +1403,7 @@ L_463304: X86_PCL(0x463304u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x8u), ecx);  // 463387 mov dword ptr [eax + 8], ecx
 L_46338a: X86_PCL(0x46338au);
     x86::pushL(m, MEM, esp, 0x610f34u);  // 46338a push 0x610f34
-    esp -= 4; X86_SO; f_4261f0(m); X86_SIC;  // 46338f call 0x4261f0
+    esp -= 4; X86_SO; f_4261f0(m); X86_SI;  // 46338f call 0x4261f0
     x86::wrf(m, MEM, (uint32_t)(esi + 0x94u), m.ST(0));  // 463394 fst dword ptr [esi + 0x94]
     m.fcom(m.ST(0), (double)x86f(0x00000000u)); m.fpop();  // 46339a fcomp dword ptr [0x5e73cc]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 4633a0 add esp, 4
@@ -1419,13 +1419,13 @@ L_4633b4: X86_PCL(0x4633b4u);
     x86::pushL(m, MEM, esp, edi);  // 4633bd push edi
     x86::pushL(m, MEM, esp, edi);  // 4633be push edi
     x86::pushL(m, MEM, esp, edi);  // 4633bf push edi
-    esp -= 4; X86_SO; f_49ab60(m); X86_SIC;  // 4633c0 call 0x49ab60
+    esp -= 4; X86_SO; f_49ab60(m); X86_SI;  // 4633c0 call 0x49ab60
     ebx = (uint32_t)(esi + 0x40u);  // 4633c5 lea ebx, [esi + 0x40]
     edi = eax;  // 4633c8 mov edi, eax
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ebx)), b_ = 0x0u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4633ca cmp dword ptr [ebx], 0
     if (F.c_e()) goto L_4633d6;  // 4633cd je 0x4633d6
     ecx = ebx;  // 4633cf mov ecx, ebx
-    esp -= 4; X86_SO; f_4776f0(m); X86_SIC;  // 4633d1 call 0x4776f0
+    esp -= 4; X86_SO; f_4776f0(m); X86_SI;  // 4633d1 call 0x4776f0
 L_4633d6: X86_PCL(0x4633d6u);
     { uint32_t r_ = edi & edi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4633d6 test edi, edi
     x86::wr32(m, MEM, (uint32_t)(ebx), edi);  // 4633d8 mov dword ptr [ebx], edi
@@ -1454,7 +1454,7 @@ L_463405: X86_PCL(0x463405u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x14u), 0x0u);  // 463410 mov dword ptr [eax + 0x14], 0
     ecx = x86::rd32(MEM, (uint32_t)(ebx));  // 463417 mov ecx, dword ptr [ebx]
     { uint32_t a_ = ecx, b_ = 0x18u, r_ = (a_ + b_);  ecx = r_; }  // 463419 add ecx, 0x18
-    esp -= 4; X86_SO; f_54e1b0(m); X86_SIC;  // 46341c call 0x54e1b0
+    esp -= 4; X86_SO; f_54e1b0(m); X86_SI;  // 46341c call 0x54e1b0
     ecx = x86::rd32(MEM, (uint32_t)(ebx));  // 463421 mov ecx, dword ptr [ebx]
     edi = x86::rd32(MEM, (uint32_t)(ecx + 0x78u));  // 463423 mov edi, dword ptr [ecx + 0x78]
     x86::pushL(m, MEM, esp, 0x0u);  // 463426 push 0
@@ -1466,29 +1466,29 @@ L_463405: X86_PCL(0x463405u);
     x86::wr32(m, MEM, (uint32_t)(edi + 0x54u), 0x3c23d70au);  // 46343c mov dword ptr [edi + 0x54], 0x3c23d70a
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 463443 mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, 0x610f44u);  // 463449 push 0x610f44
-    esp -= 4; X86_SO; f_538440(m); X86_SIC;  // 46344e call 0x538440
+    esp -= 4; X86_SO; f_538440(m); X86_SI;  // 46344e call 0x538440
     x86::pushL(m, MEM, esp, eax);  // 463453 push eax
     ecx = (uint32_t)(edi + 0x5cu);  // 463454 lea ecx, [edi + 0x5c]
-    esp -= 4; X86_SO; f_546070(m); X86_SIC;  // 463457 call 0x546070
+    esp -= 4; X86_SO; f_546070(m); X86_SI;  // 463457 call 0x546070
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 46345c mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, 0x0u);  // 463462 push 0
     x86::pushL(m, MEM, esp, 0xeu);  // 463464 push 0xe
     x86::pushL(m, MEM, esp, 0xau);  // 463466 push 0xa
     x86::pushL(m, MEM, esp, 0x610f54u);  // 463468 push 0x610f54
-    esp -= 4; X86_SO; f_538440(m); X86_SIC;  // 46346d call 0x538440
+    esp -= 4; X86_SO; f_538440(m); X86_SI;  // 46346d call 0x538440
     x86::pushL(m, MEM, esp, eax);  // 463472 push eax
     ecx = (uint32_t)(edi + 0x7cu);  // 463473 lea ecx, [edi + 0x7c]
-    esp -= 4; X86_SO; f_546070(m); X86_SIC;  // 463476 call 0x546070
+    esp -= 4; X86_SO; f_546070(m); X86_SI;  // 463476 call 0x546070
     x86::pushL(m, MEM, esp, 0x0u);  // 46347b push 0
     x86::pushL(m, MEM, esp, 0x6u);  // 46347d push 6
     x86::pushL(m, MEM, esp, 0x6u);  // 46347f push 6
     x86::wr32(m, MEM, (uint32_t)(edi + 0x8cu), 0x80000000u);  // 463481 mov dword ptr [edi + 0x8c], 0x80000000
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 46348b mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, 0x610f64u);  // 463491 push 0x610f64
-    esp -= 4; X86_SO; f_538440(m); X86_SIC;  // 463496 call 0x538440
+    esp -= 4; X86_SO; f_538440(m); X86_SI;  // 463496 call 0x538440
     x86::pushL(m, MEM, esp, eax);  // 46349b push eax
     ecx = (uint32_t)(edi + 0x6cu);  // 46349c lea ecx, [edi + 0x6c]
-    esp -= 4; X86_SO; f_546070(m); X86_SIC;  // 46349f call 0x546070
+    esp -= 4; X86_SO; f_546070(m); X86_SI;  // 46349f call 0x546070
     x86::wr32(m, MEM, (uint32_t)(edi + 0x90u), 0x3f19999au);  // 4634a4 mov dword ptr [edi + 0x90], 0x3f19999a
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(ebp + 0xfffffea8u)));  // 4634ae mov al, byte ptr [ebp - 0x158]
     { uint32_t r_ = (eax & 0xffu) & (eax & 0xffu); F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4634b4 test al, al
@@ -1498,7 +1498,7 @@ L_463405: X86_PCL(0x463405u);
     ecx = (uint32_t)(ebp + 0xfffffea8u);  // 4634bc lea ecx, [ebp - 0x158]
     x86::pushL(m, MEM, esp, ecx);  // 4634c2 push ecx
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xcu), 0x0u);  // 4634c3 mov dword ptr [ebp + 0xc], 0
-    esp -= 4; X86_SO; f_54c300(m); X86_SIC;  // 4634ca call 0x54c300
+    esp -= 4; X86_SO; f_54c300(m); X86_SI;  // 4634ca call 0x54c300
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4634cf add esp, 8
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4634d2 test eax, eax
     if (F.c_l()) goto L_4634fa;  // 4634d4 jl 0x4634fa
@@ -1507,7 +1507,7 @@ L_463405: X86_PCL(0x463405u);
     x86::pushL(m, MEM, esp, 0x610db8u);  // 4634da push 0x610db8
     x86::pushL(m, MEM, esp, eax);  // 4634df push eax
     x86::pushL(m, MEM, esp, edx);  // 4634e0 push edx
-    esp -= 4; X86_SO; f_4b6480(m); X86_SIC;  // 4634e1 call 0x4b6480
+    esp -= 4; X86_SO; f_4b6480(m); X86_SI;  // 4634e1 call 0x4b6480
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 4634e6 add esp, 0x10
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4634e9 test eax, eax
     if (!F.c_e()) goto L_4634ee;  // 4634eb jne 0x4634ee
@@ -1515,7 +1515,7 @@ L_463405: X86_PCL(0x463405u);
 L_4634ee: X86_PCL(0x4634eeu);
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0xcu));  // 4634ee mov eax, dword ptr [ebp + 0xc]
     x86::pushL(m, MEM, esp, eax);  // 4634f1 push eax
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 4634f2 call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 4634f2 call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 4634f7 add esp, 4
 L_4634fa: X86_PCL(0x4634fau);
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x78u));  // 4634fa mov eax, dword ptr [esi + 0x78]
@@ -1523,20 +1523,20 @@ L_4634fa: X86_PCL(0x4634fau);
     if (!F.c_e()) goto L_46358d;  // 4634ff jne 0x46358d
     x86::pushL(m, MEM, esp, 0x4cu);  // 463505 push 0x4c
     x86::wr32(m, MEM, (uint32_t)(esi + 0x78u), 0x1u);  // 463507 mov dword ptr [esi + 0x78], 1
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 46350e call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 46350e call 0x54f560
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 463513 add esp, 4
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 463516 test eax, eax
     if (F.c_e()) goto L_46354b;  // 463518 je 0x46354b
     edi = (uint32_t)(eax + 0x4u);  // 46351a lea edi, [eax + 4]
     ecx = edi;  // 46351d mov ecx, edi
     x86::wr32(m, MEM, (uint32_t)(eax), 0x1u);  // 46351f mov dword ptr [eax], 1
-    esp -= 4; X86_SO; f_42cec0(m); X86_SIC;  // 463525 call 0x42cec0
+    esp -= 4; X86_SO; f_42cec0(m); X86_SI;  // 463525 call 0x42cec0
     ecx = (uint32_t)(edi + 0x10u);  // 46352a lea ecx, [edi + 0x10]
-    esp -= 4; X86_SO; f_42cec0(m); X86_SIC;  // 46352d call 0x42cec0
+    esp -= 4; X86_SO; f_42cec0(m); X86_SI;  // 46352d call 0x42cec0
     ecx = (uint32_t)(edi + 0x20u);  // 463532 lea ecx, [edi + 0x20]
-    esp -= 4; X86_SO; f_42cec0(m); X86_SIC;  // 463535 call 0x42cec0
+    esp -= 4; X86_SO; f_42cec0(m); X86_SI;  // 463535 call 0x42cec0
     ecx = (uint32_t)(edi + 0x30u);  // 46353a lea ecx, [edi + 0x30]
-    esp -= 4; X86_SO; f_42cec0(m); X86_SIC;  // 46353d call 0x42cec0
+    esp -= 4; X86_SO; f_42cec0(m); X86_SI;  // 46353d call 0x42cec0
     x86::wr32(m, MEM, (uint32_t)(edi + 0x44u), 0x3f800000u);  // 463542 mov dword ptr [edi + 0x44], 0x3f800000
     goto L_46354d;  // 463549 jmp 0x46354d
 L_46354b: X86_PCL(0x46354bu);
@@ -1548,19 +1548,19 @@ L_46354d: X86_PCL(0x46354du);
     x86::wr32(m, MEM, (uint32_t)(esi + 0x7cu), edi);  // 463553 mov dword ptr [esi + 0x7c], edi
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 463556 mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, 0x610f70u);  // 46355c push 0x610f70
-    esp -= 4; X86_SO; f_538440(m); X86_SIC;  // 463561 call 0x538440
+    esp -= 4; X86_SO; f_538440(m); X86_SI;  // 463561 call 0x538440
     x86::pushL(m, MEM, esp, eax);  // 463566 push eax
     ecx = (uint32_t)(edi + 0x20u);  // 463567 lea ecx, [edi + 0x20]
-    esp -= 4; X86_SO; f_546070(m); X86_SIC;  // 46356a call 0x546070
+    esp -= 4; X86_SO; f_546070(m); X86_SI;  // 46356a call 0x546070
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 46356f mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, 0x0u);  // 463575 push 0
     x86::pushL(m, MEM, esp, 0x6u);  // 463577 push 6
     x86::pushL(m, MEM, esp, 0x9u);  // 463579 push 9
     x86::pushL(m, MEM, esp, 0x610f7cu);  // 46357b push 0x610f7c
-    esp -= 4; X86_SO; f_538440(m); X86_SIC;  // 463580 call 0x538440
+    esp -= 4; X86_SO; f_538440(m); X86_SI;  // 463580 call 0x538440
     x86::pushL(m, MEM, esp, eax);  // 463585 push eax
     ecx = edi;  // 463586 mov ecx, edi
-    esp -= 4; X86_SO; f_546070(m); X86_SIC;  // 463588 call 0x546070
+    esp -= 4; X86_SO; f_546070(m); X86_SI;  // 463588 call 0x546070
 L_46358d: X86_PCL(0x46358du);
     eax = x86::rd32(MEM, (uint32_t)(ebx));  // 46358d mov eax, dword ptr [ebx]
     x86::pushL(m, MEM, esp, 0x610f88u);  // 46358f push 0x610f88
@@ -1572,12 +1572,12 @@ L_46358d: X86_PCL(0x46358du);
     edi = (uint32_t)(esi + 0x1cu);  // 46359d lea edi, [esi + 0x1c]
     x86::pushL(m, MEM, esp, esi);  // 4635a0 push esi
     ecx = edi;  // 4635a1 mov ecx, edi
-    esp -= 4; X86_SO; f_48a1e0(m); X86_SIC;  // 4635a3 call 0x48a1e0
+    esp -= 4; X86_SO; f_48a1e0(m); X86_SI;  // 4635a3 call 0x48a1e0
     x86::pushL(m, MEM, esp, 0x200000u);  // 4635a8 push 0x200000
     ecx = edi;  // 4635ad mov ecx, edi
-    esp -= 4; X86_SO; f_48d1f0(m); X86_SIC;  // 4635af call 0x48d1f0
+    esp -= 4; X86_SO; f_48d1f0(m); X86_SI;  // 4635af call 0x48d1f0
     ecx = edi;  // 4635b4 mov ecx, edi
-    esp -= 4; X86_SO; f_48aea0(m); X86_SIC;  // 4635b6 call 0x48aea0
+    esp -= 4; X86_SO; f_48aea0(m); X86_SI;  // 4635b6 call 0x48aea0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4635bb test eax, eax
     if (F.c_e()) goto L_4635c9;  // 4635bd je 0x4635c9
     eax = x86::rd32(MEM, (uint32_t)(eax + 0x84u));  // 4635bf mov eax, dword ptr [eax + 0x84]
@@ -1589,15 +1589,15 @@ L_4635c9: X86_PCL(0x4635c9u);
     x86::pushL(m, MEM, esp, ecx);  // 4635d0 push ecx
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x3cu));  // 4635d1 mov ecx, dword ptr [esi + 0x3c]
     edi = (uint32_t)(esi + 0x48u);  // 4635d4 lea edi, [esi + 0x48]
-    esp -= 4; X86_SO; f_544590(m); X86_SIC;  // 4635d7 call 0x544590
+    esp -= 4; X86_SO; f_544590(m); X86_SI;  // 4635d7 call 0x544590
     x86::pushL(m, MEM, esp, eax);  // 4635dc push eax
     ecx = edi;  // 4635dd mov ecx, edi
-    esp -= 4; X86_SO; f_546070(m); X86_SIC;  // 4635df call 0x546070
+    esp -= 4; X86_SO; f_546070(m); X86_SI;  // 4635df call 0x546070
     x86::pushL(m, MEM, esp, 0x0u);  // 4635e4 push 0
     x86::pushL(m, MEM, esp, 0x610f94u);  // 4635e6 push 0x610f94
     x86::pushL(m, MEM, esp, edi);  // 4635eb push edi
     x86::pushL(m, MEM, esp, esi);  // 4635ec push esi
-    esp -= 4; X86_SO; f_539880(m); X86_SIC;  // 4635ed call 0x539880
+    esp -= 4; X86_SO; f_539880(m); X86_SI;  // 4635ed call 0x539880
     ebx = eax;  // 4635f2 mov ebx, eax
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x74u));  // 4635f4 mov eax, dword ptr [esi + 0x74]
     edi = (uint32_t)(esi + 0x68u);  // 4635f7 lea edi, [esi + 0x68]
@@ -1632,7 +1632,7 @@ L_463631: X86_PCL(0x463631u);
     if (F.c_e()) goto L_4636c7;  // 463633 je 0x4636c7
     x86::pushL(m, MEM, esp, edi);  // 463639 push edi
     ecx = (uint32_t)(ebx + 0x44u);  // 46363a lea ecx, [ebx + 0x44]
-    esp -= 4; X86_SO; h_listPush(m); X86_SIC;  // 46363d call 0x4290f0
+    esp -= 4; X86_SO; h_listPush(m); X86_SI;  // 46363d call 0x4290f0
     edx = x86::rd32(MEM, (uint32_t)(ebx + 0x50u));  // 463642 mov edx, dword ptr [ebx + 0x50]
     x86::wr32(m, MEM, (uint32_t)(edi + 0x8u), edx);  // 463645 mov dword ptr [edi + 8], edx
 L_463648: X86_PCL(0x463648u);
@@ -1642,10 +1642,10 @@ L_46364a: X86_PCL(0x46364au);
     x86::pushL(m, MEM, esp, edx);  // 46364b push edx
     x86::pushL(m, MEM, esp, 0x610fa0u);  // 46364c push 0x610fa0
     ecx = edi;  // 463651 mov ecx, edi
-    esp -= 4; X86_SO; f_48bc40(m); X86_SIC;  // 463653 call 0x48bc40
+    esp -= 4; X86_SO; f_48bc40(m); X86_SI;  // 463653 call 0x48bc40
     x86::pushL(m, MEM, esp, eax);  // 463658 push eax
     ecx = edi;  // 463659 mov ecx, edi
-    esp -= 4; X86_SO; f_48c270(m); X86_SIC;  // 46365b call 0x48c270
+    esp -= 4; X86_SO; f_48c270(m); X86_SI;  // 46365b call 0x48c270
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0xcu));  // 463660 mov ecx, dword ptr [esi + 0xc]
     ebx = 0u;   // 463663 xor ebx, ebx
     { uint32_t a_ = ecx, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 463665 cmp ecx, ebx
@@ -1653,7 +1653,7 @@ L_46364a: X86_PCL(0x46364au);
     if (F.c_e()) goto L_463700;  // 46366a je 0x463700
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 463670 mov eax, dword ptr [ecx]
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 463672 push 0x3f800000
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0xcu)); esp -= 4; m.site = 0x463677u; X86_SO; m.icall(t_); X86_SIC; }  // 463677 call dword ptr [eax + 0xc]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0xcu)); esp -= 4; m.site = 0x463677u; X86_SO; m.icall(t_); X86_SI; }  // 463677 call dword ptr [eax + 0xc]
     ebx = x86::rd32(MEM, (uint32_t)(esi + 0xcu));  // 46367a mov ebx, dword ptr [esi + 0xc]
     edi = eax;  // 46367d mov edi, eax
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x2cu));  // 46367f mov eax, dword ptr [edi + 0x2c]
@@ -1665,7 +1665,7 @@ L_46364a: X86_PCL(0x46364au);
     if (F.c_e()) goto L_46369a;  // 46368d je 0x46369a
     x86::pushL(m, MEM, esp, edi);  // 46368f push edi
     ecx = (uint32_t)(eax + 0x44u);  // 463690 lea ecx, [eax + 0x44]
-    esp -= 4; X86_SO; f_429010(m); X86_SIC;  // 463693 call 0x429010
+    esp -= 4; X86_SO; f_429010(m); X86_SI;  // 463693 call 0x429010
     edx = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 463698 xor edx, edx
 L_46369a: X86_PCL(0x46369au);
     { uint32_t a_ = ebx, b_ = edx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 46369a cmp ebx, edx
@@ -1709,7 +1709,7 @@ L_4636ef: X86_PCL(0x4636efu);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(ecx + 0x54u)) & 0x10u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4636f2 test byte ptr [ecx + 0x54], 0x10
     if (F.c_e()) goto L_4636fe;  // 4636f6 je 0x4636fe
     x86::pushL(m, MEM, esp, esi);  // 4636f8 push esi
-    esp -= 4; X86_SO; f_544f40(m); X86_SIC;  // 4636f9 call 0x544f40
+    esp -= 4; X86_SO; f_544f40(m); X86_SI;  // 4636f9 call 0x544f40
 L_4636fe: X86_PCL(0x4636feu);
     ebx = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 4636fe xor ebx, ebx
 L_463700: X86_PCL(0x463700u);
@@ -1721,17 +1721,17 @@ L_463700: X86_PCL(0x463700u);
     ecx = (uint32_t)(ebp + 0xfffffda8u);  // 463712 lea ecx, [ebp - 0x258]
     x86::pushL(m, MEM, esp, ecx);  // 463718 push ecx
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xcu), ebx);  // 463719 mov dword ptr [ebp + 0xc], ebx
-    esp -= 4; X86_SO; f_54c300(m); X86_SIC;  // 46371c call 0x54c300
+    esp -= 4; X86_SO; f_54c300(m); X86_SI;  // 46371c call 0x54c300
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 463721 add esp, 8
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 463724 test eax, eax
     if (F.c_l()) goto L_463814;  // 463726 jl 0x463814
     x86::pushL(m, MEM, esp, 0x3140u);  // 46372c push 0x3140
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 463731 call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 463731 call 0x54f560
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 463736 add esp, 4
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 463739 cmp eax, ebx
     if (F.c_e()) goto L_463746;  // 46373b je 0x463746
     ecx = eax;  // 46373d mov ecx, eax
-    esp -= 4; X86_SO; f_580040(m); X86_SIC;  // 46373f call 0x580040
+    esp -= 4; X86_SO; f_580040(m); X86_SI;  // 46373f call 0x580040
     goto L_463748;  // 463744 jmp 0x463748
 L_463746: X86_PCL(0x463746u);
     eax = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 463746 xor eax, eax
@@ -1799,27 +1799,27 @@ L_4637d3: X86_PCL(0x4637d3u);
     edx = x86::rd32(MEM, (uint32_t)(ebp + 0xcu));  // 4637d3 mov edx, dword ptr [ebp + 0xc]
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x88u));  // 4637d6 mov ecx, dword ptr [esi + 0x88]
     x86::pushL(m, MEM, esp, edx);  // 4637dc push edx
-    esp -= 4; X86_SO; f_580910(m); X86_SIC;  // 4637dd call 0x580910
+    esp -= 4; X86_SO; f_580910(m); X86_SI;  // 4637dd call 0x580910
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0xcu));  // 4637e2 mov eax, dword ptr [ebp + 0xc]
     x86::pushL(m, MEM, esp, eax);  // 4637e5 push eax
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 4637e6 call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 4637e6 call 0x54f5b0
     ecx = x86::rd32(MEM, (uint32_t)(0x617650u));  // 4637eb mov ecx, dword ptr [0x617650]
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xcu), ebx);  // 4637f1 mov dword ptr [ebp + 0xc], ebx
     edx = x86::rd32(MEM, (uint32_t)(ecx));  // 4637f4 mov edx, dword ptr [ecx]
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x88u));  // 4637f6 mov ecx, dword ptr [esi + 0x88]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 4637fc add esp, 4
     x86::pushL(m, MEM, esp, edx);  // 4637ff push edx
-    esp -= 4; X86_SO; f_580cc0(m); X86_SIC;  // 463800 call 0x580cc0
+    esp -= 4; X86_SO; f_580cc0(m); X86_SI;  // 463800 call 0x580cc0
     x86::pushL(m, MEM, esp, 0x1cu);  // 463805 push 0x1c
     x86::pushL(m, MEM, esp, esi);  // 463807 push esi
     ecx = 0x636338u;  // 463808 mov ecx, 0x636338
-    esp -= 4; X86_SO; f_427370(m); X86_SIC;  // 46380d call 0x427370
+    esp -= 4; X86_SO; f_427370(m); X86_SI;  // 46380d call 0x427370
     goto L_46381a;  // 463812 jmp 0x46381a
 L_463814: X86_PCL(0x463814u);
     x86::wr32(m, MEM, (uint32_t)(esi + 0x88u), ebx);  // 463814 mov dword ptr [esi + 0x88], ebx
 L_46381a: X86_PCL(0x46381au);
     x86::pushL(m, MEM, esp, 0x35c0u);  // 46381a push 0x35c0
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 46381f call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 46381f call 0x54f560
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 463824 add esp, 4
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 463827 cmp eax, ebx
     if (F.c_e()) goto L_463843;  // 463829 je 0x463843
@@ -1827,7 +1827,7 @@ L_46381a: X86_PCL(0x46381au);
     edx = x86::rd32(MEM, (uint32_t)(ecx));  // 463831 mov edx, dword ptr [ecx]
     x86::pushL(m, MEM, esp, edx);  // 463833 push edx
     ecx = eax;  // 463834 mov ecx, eax
-    esp -= 4; X86_SO; f_588080(m); X86_SIC;  // 463836 call 0x588080
+    esp -= 4; X86_SO; f_588080(m); X86_SI;  // 463836 call 0x588080
     x86::wr32(m, MEM, (uint32_t)(esi + 0x8cu), eax);  // 46383b mov dword ptr [esi + 0x8c], eax
     goto L_463859;  // 463841 jmp 0x463859
 L_463843: X86_PCL(0x463843u);
@@ -1841,7 +1841,7 @@ L_463859: X86_PCL(0x463859u);
     x86::pushL(m, MEM, esp, ebx);  // 463859 push ebx
     x86::pushL(m, MEM, esp, 0x14u);  // 46385a push 0x14
     x86::pushL(m, MEM, esp, esi);  // 46385c push esi
-    esp -= 4; X86_SO; f_48d3d0(m); X86_SIC;  // 46385d call 0x48d3d0
+    esp -= 4; X86_SO; f_48d3d0(m); X86_SI;  // 46385d call 0x48d3d0
     edi = x86::rd32(MEM, (uint32_t)(esi + 0xcu));  // 463862 mov edi, dword ptr [esi + 0xc]
     ecx = (uint32_t)(esi + 0xb4u);  // 463865 lea ecx, [esi + 0xb4]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x90u), ebx);  // 46386b mov dword ptr [esi + 0x90], ebx
@@ -1892,7 +1892,7 @@ L_4638bd: X86_PCL(0x4638bdu);
     x86::pushL(m, MEM, esp, ebx);  // 4638d5 push ebx
     x86::pushL(m, MEM, esp, esi);  // 4638d6 push esi
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x8u), eax);  // 4638d7 mov dword ptr [ecx + 8], eax
-    esp -= 4; X86_SO; f_4b3ee0(m); X86_SIC;  // 4638da call 0x4b3ee0
+    esp -= 4; X86_SO; f_4b3ee0(m); X86_SI;  // 4638da call 0x4b3ee0
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4638df pop edi
     eax = esi;  // 4638e0 mov eax, esi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4638e2 pop esi
@@ -1907,7 +1907,7 @@ L_4638ea: X86_PCL(0x4638eau);
     x86::pushL(m, MEM, esp, ebx);  // 4638f2 push ebx
     x86::pushL(m, MEM, esp, esi);  // 4638f3 push esi
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x8u), eax);  // 4638f4 mov dword ptr [ecx + 8], eax
-    esp -= 4; X86_SO; f_4b3ee0(m); X86_SIC;  // 4638f7 call 0x4b3ee0
+    esp -= 4; X86_SO; f_4b3ee0(m); X86_SI;  // 4638f7 call 0x4b3ee0
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4638fc pop edi
     eax = esi;  // 4638fd mov eax, esi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4638ff pop esi
@@ -1923,7 +1923,7 @@ L_463907: X86_PCL(0x463907u);
 L_463912: X86_PCL(0x463912u);
     x86::pushL(m, MEM, esp, ebx);  // 463912 push ebx
     x86::pushL(m, MEM, esp, esi);  // 463913 push esi
-    esp -= 4; X86_SO; f_4b3ee0(m); X86_SIC;  // 463914 call 0x4b3ee0
+    esp -= 4; X86_SO; f_4b3ee0(m); X86_SI;  // 463914 call 0x4b3ee0
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 463919 pop edi
     eax = esi;  // 46391a mov eax, esi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 46391c pop esi
@@ -1942,7 +1942,7 @@ L_465150: X86_PCL(0x465150u);
     x86::pushL(m, MEM, esp, edi);  // 46515a push edi
     x86::pushL(m, MEM, esp, 0x3u);  // 46515b push 3
     x86::pushL(m, MEM, esp, 0x61118cu);  // 46515d push 0x61118c
-    esp -= 4; X86_SO; f_538440(m); X86_SIC;  // 465162 call 0x538440
+    esp -= 4; X86_SO; f_538440(m); X86_SI;  // 465162 call 0x538440
     x86::wr32(m, MEM, (uint32_t)(esp + 0x8u), eax);  // 465167 mov dword ptr [esp + 8], eax
     eax = (uint32_t)(esp + 0xcu);  // 46516b lea eax, [esp + 0xc]
     x86::pushL(m, MEM, esp, eax);  // 46516f push eax
@@ -1965,7 +1965,7 @@ L_465150: X86_PCL(0x465150u);
     x86::wr32(m, MEM, (uint32_t)(esp + 0x28u), 0x0u);  // 465199 mov dword ptr [esp + 0x28], 0
     x86::wr32(m, MEM, (uint32_t)(esp + 0x2cu), 0x0u);  // 4651a1 mov dword ptr [esp + 0x2c], 0
     x86::wr32(m, MEM, (uint32_t)(esp + 0x24u), 0x0u);  // 4651a9 mov dword ptr [esp + 0x24], 0
-    esp -= 4; X86_SO; f_551240(m); X86_SIC;  // 4651b1 call 0x551240
+    esp -= 4; X86_SO; f_551240(m); X86_SI;  // 4651b1 call 0x551240
     esi = x86::rd32(MEM, (uint32_t)(esp + 0x38u));  // 4651b6 mov esi, dword ptr [esp + 0x38]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x8c4u));  // 4651ba mov eax, dword ptr [esi + 0x8c4]
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x124u));  // 4651c0 mov ecx, dword ptr [esi + 0x124]
@@ -1974,28 +1974,28 @@ L_465150: X86_PCL(0x465150u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 4651cd add esp, 0x18
     x86::pushL(m, MEM, esp, eax);  // 4651d0 push eax
     edi = (uint32_t)(esi + edx*8u + 0x8c8u);  // 4651d1 lea edi, [esi + edx*8 + 0x8c8]
-    esp -= 4; X86_SO; f_544590(m); X86_SIC;  // 4651d8 call 0x544590
+    esp -= 4; X86_SO; f_544590(m); X86_SI;  // 4651d8 call 0x544590
     x86::pushL(m, MEM, esp, eax);  // 4651dd push eax
     ecx = (uint32_t)(edi + 0x20u);  // 4651de lea ecx, [edi + 0x20]
-    esp -= 4; X86_SO; f_545fc0(m); X86_SIC;  // 4651e1 call 0x545fc0
+    esp -= 4; X86_SO; f_545fc0(m); X86_SI;  // 4651e1 call 0x545fc0
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0x10u));  // 4651e6 mov ecx, dword ptr [esp + 0x10]
     x86::pushL(m, MEM, esp, 0x0u);  // 4651ea push 0
     x86::pushL(m, MEM, esp, 0x6u);  // 4651ec push 6
     x86::pushL(m, MEM, esp, ecx);  // 4651ee push ecx
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x124u));  // 4651ef mov ecx, dword ptr [esi + 0x124]
-    esp -= 4; X86_SO; f_544590(m); X86_SIC;  // 4651f5 call 0x544590
+    esp -= 4; X86_SO; f_544590(m); X86_SI;  // 4651f5 call 0x544590
     x86::pushL(m, MEM, esp, eax);  // 4651fa push eax
     ecx = edi;  // 4651fb mov ecx, edi
-    esp -= 4; X86_SO; f_546070(m); X86_SIC;  // 4651fd call 0x546070
+    esp -= 4; X86_SO; f_546070(m); X86_SI;  // 4651fd call 0x546070
     edx = x86::rd32(MEM, (uint32_t)(esp + 0x14u));  // 465202 mov edx, dword ptr [esp + 0x14]
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x124u));  // 465206 mov ecx, dword ptr [esi + 0x124]
     x86::pushL(m, MEM, esp, 0x0u);  // 46520c push 0
     x86::pushL(m, MEM, esp, 0x6u);  // 46520e push 6
     x86::pushL(m, MEM, esp, edx);  // 465210 push edx
-    esp -= 4; X86_SO; f_544590(m); X86_SIC;  // 465211 call 0x544590
+    esp -= 4; X86_SO; f_544590(m); X86_SI;  // 465211 call 0x544590
     x86::pushL(m, MEM, esp, eax);  // 465216 push eax
     ecx = (uint32_t)(edi + 0x30u);  // 465217 lea ecx, [edi + 0x30]
-    esp -= 4; X86_SO; f_546070(m); X86_SIC;  // 46521a call 0x546070
+    esp -= 4; X86_SO; f_546070(m); X86_SI;  // 46521a call 0x546070
     eax = x86::rd32(MEM, (uint32_t)(esp + 0xcu));  // 46521f mov eax, dword ptr [esp + 0xc]
     x86::wr32(m, MEM, (uint32_t)(edi + 0x40u), eax);  // 465223 mov dword ptr [edi + 0x40], eax
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 465226 pop edi
@@ -2015,7 +2015,7 @@ L_465aa0: X86_PCL(0x465aa0u);
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 465aac cmp eax, ebx
     if (F.c_e()) goto L_465abf;  // 465aae je 0x465abf
     x86::pushL(m, MEM, esp, eax);  // 465ab0 push eax
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 465ab1 call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 465ab1 call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 465ab6 add esp, 4
     x86::wr32(m, MEM, (uint32_t)(edi + 0x118u), ebx);  // 465ab9 mov dword ptr [edi + 0x118], ebx
 L_465abf: X86_PCL(0x465abfu);
@@ -2067,7 +2067,7 @@ L_465b27: X86_PCL(0x465b27u);
     edx = x86::rd32(MEM, (uint32_t)(esi + 0xfffffff4u));  // 465b27 mov edx, dword ptr [esi - 0xc]
     ecx = x86::rd32(MEM, (uint32_t)(0x617650u));  // 465b2a mov ecx, dword ptr [0x617650]
     x86::pushL(m, MEM, esp, edx);  // 465b30 push edx
-    esp -= 4; X86_SO; f_49b5c0(m); X86_SIC;  // 465b31 call 0x49b5c0
+    esp -= 4; X86_SO; f_49b5c0(m); X86_SI;  // 465b31 call 0x49b5c0
 L_465b36: X86_PCL(0x465b36u);
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x868u));  // 465b36 mov eax, dword ptr [edi + 0x868]
     { uint32_t a_ = ebp, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); ebp = r_; }  // 465b3c inc ebp
@@ -2104,7 +2104,7 @@ L_46cfb0: X86_PCL(0x46cfb0u);
     eax = (uint32_t)(ecx + edx + 0x1u);  // 46cfd5 lea eax, [ecx + edx + 1]
     x86::pushL(m, MEM, esp, 0x611fc4u);  // 46cfd9 push 0x611fc4
     x86::pushL(m, MEM, esp, eax);  // 46cfde push eax
-    esp -= 4; X86_SO; f_551240(m); X86_SIC;  // 46cfdf call 0x551240
+    esp -= 4; X86_SO; f_551240(m); X86_SI;  // 46cfdf call 0x551240
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 46cfe4 add esp, 0xc
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 46cfe7 pop edi
 L_46cfe8: X86_PCL(0x46cfe8u);
@@ -2123,7 +2123,7 @@ L_4723f0: X86_PCL(0x4723f0u);
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xfffffffcu), ecx);  // 472401 mov dword ptr [ebp - 4], ecx
     x86::pushL(m, MEM, esp, edi);  // 472404 push edi
     ecx = esi;  // 472405 mov ecx, esi
-    esp -= 4; X86_SO; f_429390(m); X86_SIC;  // 472407 call 0x429390
+    esp -= 4; X86_SO; f_429390(m); X86_SI;  // 472407 call 0x429390
     edi = 0u;   // 47240c xor edi, edi
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 47240e test eax, eax
     if (!F.c_e()) goto L_472417;  // 472410 jne 0x472417
@@ -2156,7 +2156,7 @@ L_472443: X86_PCL(0x472443u);
     x86::pushL(m, MEM, esp, edi);  // 472462 push edi
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 472463 push 0x3f800000
     x86::pushL(m, MEM, esp, 0xa0000000u);  // 472468 push 0xa0000000
-    esp -= 4; X86_SO; f_419860(m); X86_SIC;  // 47246d call 0x419860
+    esp -= 4; X86_SO; f_419860(m); X86_SI;  // 47246d call 0x419860
     { uint32_t a_ = eax, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 472472 cmp eax, edi
     if (F.c_e()) goto L_4725a6;  // 472474 je 0x4725a6
     ecx = x86::rd32(MEM, (uint32_t)(eax + 0x4cu));  // 47247a mov ecx, dword ptr [eax + 0x4c]
@@ -2169,7 +2169,7 @@ L_472443: X86_PCL(0x472443u);
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 47248d push 0x3f800000
     x86::pushL(m, MEM, esp, 0xa0000000u);  // 472492 push 0xa0000000
     ecx = eax;  // 472497 mov ecx, eax
-    esp -= 4; X86_SO; f_419860(m); X86_SIC;  // 472499 call 0x419860
+    esp -= 4; X86_SO; f_419860(m); X86_SI;  // 472499 call 0x419860
     { uint32_t a_ = eax, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 47249e cmp eax, edi
     if (F.c_e()) goto L_4725a6;  // 4724a0 je 0x4725a6
     eax = x86::rd32(MEM, (uint32_t)(eax + 0xcu));  // 4724a6 mov eax, dword ptr [eax + 0xc]
@@ -2177,20 +2177,20 @@ L_472443: X86_PCL(0x472443u);
     esi = (uint32_t)(eax + 0x1154u);  // 4724ac lea esi, [eax + 0x1154]
     ecx = esi;  // 4724b2 mov ecx, esi
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffe8u), eax);  // 4724b4 mov dword ptr [ebp - 0x18], eax
-    esp -= 4; X86_SO; f_4293a0(m); X86_SIC;  // 4724b7 call 0x4293a0
+    esp -= 4; X86_SO; f_4293a0(m); X86_SI;  // 4724b7 call 0x4293a0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4724bc test eax, eax
     if (F.c_e()) goto L_4724d0;  // 4724be je 0x4724d0
 L_4724c0: X86_PCL(0x4724c0u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(eax + 0x48u)), b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4724c0 cmp dword ptr [eax + 0x48], edi
     if (F.c_e()) goto L_4724d0;  // 4724c3 je 0x4724d0
     ecx = eax;  // 4724c5 mov ecx, eax
-    esp -= 4; X86_SO; f_40cfc0(m); X86_SIC;  // 4724c7 call 0x40cfc0
+    esp -= 4; X86_SO; f_40cfc0(m); X86_SI;  // 4724c7 call 0x40cfc0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4724cc test eax, eax
     if (!F.c_e()) goto L_4724c0;  // 4724ce jne 0x4724c0
 L_4724d0: X86_PCL(0x4724d0u);
     edi = x86::rd32(MEM, (uint32_t)(ebx + 0x10u));  // 4724d0 mov edi, dword ptr [ebx + 0x10]
     ecx = esi;  // 4724d3 mov ecx, esi
-    esp -= 4; X86_SO; f_4293a0(m); X86_SIC;  // 4724d5 call 0x4293a0
+    esp -= 4; X86_SO; f_4293a0(m); X86_SI;  // 4724d5 call 0x4293a0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4724da test eax, eax
     edx = x86::rd32(MEM, (uint32_t)(ebp + 0xffffffe0u));  // 4724dc mov edx, dword ptr [ebp - 0x20]
     esi = x86::rd32(MEM, (uint32_t)(edx + 0x78u));  // 4724df mov esi, dword ptr [edx + 0x78]
@@ -2199,7 +2199,7 @@ L_4724e4: X86_PCL(0x4724e4u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(eax + 0x48u)), b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4724e4 cmp dword ptr [eax + 0x48], edi
     if (F.c_e()) goto L_4724f9;  // 4724e7 je 0x4724f9
     ecx = eax;  // 4724e9 mov ecx, eax
-    esp -= 4; X86_SO; f_40cfc0(m); X86_SIC;  // 4724eb call 0x40cfc0
+    esp -= 4; X86_SO; f_40cfc0(m); X86_SI;  // 4724eb call 0x40cfc0
     { uint32_t a_ = esi, b_ = 0x68u, r_ = (a_ + b_);  esi = r_; }  // 4724f0 add esi, 0x68
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4724f3 test eax, eax
     if (!F.c_e()) goto L_4724e4;  // 4724f5 jne 0x4724e4
@@ -2219,7 +2219,7 @@ L_4724ff: X86_PCL(0x4724ffu);
     ecx = eax;  // 47250f mov ecx, eax
     x86::pushL(m, MEM, esp, esi);  // 472511 push esi
     { uint32_t a_ = ecx, b_ = 0x44u, r_ = (a_ + b_);  ecx = r_; }  // 472512 add ecx, 0x44
-    esp -= 4; X86_SO; f_429010(m); X86_SIC;  // 472515 call 0x429010
+    esp -= 4; X86_SO; f_429010(m); X86_SI;  // 472515 call 0x429010
     goto L_472523;  // 47251a jmp 0x472523
 L_47251c: X86_PCL(0x47251cu);
     x86::wr32(m, MEM, (uint32_t)(esi + 0x8u), 0x0u);  // 47251c mov dword ptr [esi + 8], 0
@@ -2271,7 +2271,7 @@ L_472594: X86_PCL(0x472594u);
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0xffffffe8u));  // 472594 mov ecx, dword ptr [ebp - 0x18]
     x86::pushL(m, MEM, esp, 0x1u);  // 472597 push 1
     x86::pushL(m, MEM, esp, eax);  // 472599 push eax
-    esp -= 4; X86_SO; f_46a250(m); X86_SIC;  // 47259a call 0x46a250
+    esp -= 4; X86_SO; f_46a250(m); X86_SI;  // 47259a call 0x46a250
     m.ST(0) = m.ST(0); m.fpop();  // 47259f fstp st(0)
     esi = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 4725a1 mov esi, dword ptr [ebp + 8]
     edi = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 4725a4 xor edi, edi
@@ -2281,7 +2281,7 @@ L_4725a6: X86_PCL(0x4725a6u);
     ecx = x86::rd32(MEM, (uint32_t)(ebx + 0xcu));  // 4725ab mov ecx, dword ptr [ebx + 0xc]
     x86::pushL(m, MEM, esp, ecx);  // 4725ae push ecx
     ecx = (uint32_t)(ebp + 0xffffffd0u);  // 4725af lea ecx, [ebp - 0x30]
-    esp -= 4; X86_SO; f_429060(m); X86_SIC;  // 4725b2 call 0x429060
+    esp -= 4; X86_SO; f_429060(m); X86_SI;  // 4725b2 call 0x429060
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffe4u), ebx);  // 4725b7 mov dword ptr [ebp - 0x1c], ebx
 L_4725ba: X86_PCL(0x4725bau);
     ecx = x86::rd32(MEM, (uint32_t)(ebx + 0x14u));  // 4725ba mov ecx, dword ptr [ebx + 0x14]
@@ -2293,7 +2293,7 @@ L_4725ba: X86_PCL(0x4725bau);
     ecx = eax;  // 4725ca mov ecx, eax
     x86::pushL(m, MEM, esp, ebx);  // 4725cc push ebx
     { uint32_t a_ = ecx, b_ = 0x44u, r_ = (a_ + b_);  ecx = r_; }  // 4725cd add ecx, 0x44
-    esp -= 4; X86_SO; f_429010(m); X86_SIC;  // 4725d0 call 0x429010
+    esp -= 4; X86_SO; f_429010(m); X86_SI;  // 4725d0 call 0x429010
     goto L_4725da;  // 4725d5 jmp 0x4725da
 L_4725d7: X86_PCL(0x4725d7u);
     x86::wr32(m, MEM, (uint32_t)(ebx + 0x8u), edi);  // 4725d7 mov dword ptr [ebx + 8], edi
@@ -2332,7 +2332,7 @@ L_47260f: X86_PCL(0x47260fu);
     x86::pushL(m, MEM, esp, edi);  // 47262f push edi
     x86::pushL(m, MEM, esp, edi);  // 472630 push edi
     x86::pushL(m, MEM, esp, 0xa0000000u);  // 472631 push 0xa0000000
-    esp -= 4; X86_SO; f_419860(m); X86_SIC;  // 472636 call 0x419860
+    esp -= 4; X86_SO; f_419860(m); X86_SI;  // 472636 call 0x419860
     { uint32_t a_ = eax, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 47263b cmp eax, edi
     if (F.c_e()) goto L_472656;  // 47263d je 0x472656
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(eax + 0x50u)), b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 47263f cmp dword ptr [eax + 0x50], edi
@@ -2341,12 +2341,12 @@ L_47260f: X86_PCL(0x47260fu);
     x86::pushL(m, MEM, esp, 0x4fu);  // 472646 push 0x4f
     x86::pushL(m, MEM, esp, 0x61245cu);  // 472648 push 0x61245c
     x86::pushL(m, MEM, esp, eax);  // 47264d push eax
-    esp -= 4; X86_SO; f_425a90(m); X86_SIC;  // 47264e call 0x425a90
+    esp -= 4; X86_SO; f_425a90(m); X86_SI;  // 47264e call 0x425a90
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 472653 add esp, 0x10
 L_472656: X86_PCL(0x472656u);
     ecx = (uint32_t)(esi + 0x1cu);  // 472656 lea ecx, [esi + 0x1c]
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffe4u), ecx);  // 472659 mov dword ptr [ebp - 0x1c], ecx
-    esp -= 4; X86_SO; f_48aea0(m); X86_SIC;  // 47265c call 0x48aea0
+    esp -= 4; X86_SO; f_48aea0(m); X86_SI;  // 47265c call 0x48aea0
     { uint32_t a_ = eax, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 472661 cmp eax, edi
     if (F.c_e()) goto L_472733;  // 472663 je 0x472733
     esi = x86::rd32(MEM, (uint32_t)(eax + 0x84u));  // 472669 mov esi, dword ptr [eax + 0x84]
@@ -2381,11 +2381,11 @@ L_4726b0: X86_PCL(0x4726b0u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(ecx + 0x58u)) & (ebx & 0xffu); F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4726b3 test byte ptr [ecx + 0x58], bl
     if (!F.c_e()) goto L_4726b0;  // 4726b6 jne 0x4726b0
 L_4726b8: X86_PCL(0x4726b8u);
-    esp -= 4; X86_SO; f_4a7990(m); X86_SIC;  // 4726b8 call 0x4a7990
+    esp -= 4; X86_SO; f_4a7990(m); X86_SI;  // 4726b8 call 0x4a7990
 L_4726bd: X86_PCL(0x4726bdu);
     ecx = x86::rd32(MEM, (uint32_t)(0x617650u));  // 4726bd mov ecx, dword ptr [0x617650]
     x86::pushL(m, MEM, esp, esi);  // 4726c3 push esi
-    esp -= 4; X86_SO; f_49a760(m); X86_SIC;  // 4726c4 call 0x49a760
+    esp -= 4; X86_SO; f_49a760(m); X86_SI;  // 4726c4 call 0x49a760
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x5cu));  // 4726c9 mov ecx, dword ptr [esi + 0x5c]
     m.fpush((double)x86::rdf(MEM, (uint32_t)(ecx + 0x14u)));  // 4726cc fld dword ptr [ecx + 0x14]
     m.fcom(m.ST(0), (double)x86f(0x00000000u)); m.fpop();  // 4726cf fcomp dword ptr [0x5e73cc]
@@ -2398,7 +2398,7 @@ L_4726bd: X86_PCL(0x4726bdu);
     edx = x86::rd32(MEM, (uint32_t)(ecx + 0x84u));  // 4726ec mov edx, dword ptr [ecx + 0x84]
     x86::pushL(m, MEM, esp, edx);  // 4726f2 push edx
     x86::pushL(m, MEM, esp, esi);  // 4726f3 push esi
-    esp -= 4; X86_SO; f_49a810(m); X86_SIC;  // 4726f4 call 0x49a810
+    esp -= 4; X86_SO; f_49a810(m); X86_SI;  // 4726f4 call 0x49a810
 L_4726f9: X86_PCL(0x4726f9u);
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0x58u)));  // 4726f9 mov al, byte ptr [esi + 0x58]
     { uint32_t r_ = (eax & 0xffu) & 0x80u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4726fc test al, 0x80
@@ -2411,7 +2411,7 @@ L_472706: X86_PCL(0x472706u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(ecx + 0x58u)) & (ebx & 0xffu); F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 472709 test byte ptr [ecx + 0x58], bl
     if (!F.c_e()) goto L_472706;  // 47270c jne 0x472706
 L_47270e: X86_PCL(0x47270eu);
-    esp -= 4; X86_SO; f_4a7a80(m); X86_SIC;  // 47270e call 0x4a7a80
+    esp -= 4; X86_SO; f_4a7a80(m); X86_SI;  // 47270e call 0x4a7a80
 L_472713: X86_PCL(0x472713u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(ebp + 0xffffffe8u)) & 0x80u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 472713 test byte ptr [ebp - 0x18], 0x80
     if (F.c_e()) goto L_472733;  // 472717 je 0x472733
@@ -2426,17 +2426,17 @@ L_472726: X86_PCL(0x472726u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(ecx + 0x58u)) & (ebx & 0xffu); F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 472729 test byte ptr [ecx + 0x58], bl
     if (!F.c_e()) goto L_472726;  // 47272c jne 0x472726
 L_47272e: X86_PCL(0x47272eu);
-    esp -= 4; X86_SO; f_4a7a80(m); X86_SIC;  // 47272e call 0x4a7a80
+    esp -= 4; X86_SO; f_4a7a80(m); X86_SI;  // 47272e call 0x4a7a80
 L_472733: X86_PCL(0x472733u);
     x86::pushL(m, MEM, esp, 0x0u);  // 472733 push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 472735 push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 472737 push 0
     ecx = (uint32_t)(ebp + 0xfffffff0u);  // 472739 lea ecx, [ebp - 0x10]
-    esp -= 4; X86_SO; f_551c70(m); X86_SIC;  // 47273c call 0x551c70
+    esp -= 4; X86_SO; f_551c70(m); X86_SI;  // 47273c call 0x551c70
     eax = (uint32_t)(ebp + 0xfffffff0u);  // 472741 lea eax, [ebp - 0x10]
     x86::pushL(m, MEM, esp, eax);  // 472744 push eax
     ecx = (uint32_t)(ebp + 0xffffff8cu);  // 472745 lea ecx, [ebp - 0x74]
-    esp -= 4; X86_SO; f_54ecd0(m); X86_SIC;  // 472748 call 0x54ecd0
+    esp -= 4; X86_SO; f_54ecd0(m); X86_SI;  // 472748 call 0x54ecd0
     ecx = (uint32_t)(ebp + 0xffffff8cu);  // 47274d lea ecx, [ebp - 0x74]
     x86::pushL(m, MEM, esp, ecx);  // 472750 push ecx
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0xffffffe4u));  // 472751 mov ecx, dword ptr [ebp - 0x1c]
@@ -2445,12 +2445,12 @@ L_472733: X86_PCL(0x472733u);
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffbcu), 0x0u);  // 472758 mov dword ptr [ebp - 0x44], 0
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffc0u), 0x0u);  // 47275f mov dword ptr [ebp - 0x40], 0
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffc4u), 0x0u);  // 472766 mov dword ptr [ebp - 0x3c], 0
-    esp -= 4; X86_SO; f_48af20(m); X86_SIC;  // 47276d call 0x48af20
+    esp -= 4; X86_SO; f_48af20(m); X86_SI;  // 47276d call 0x48af20
     esi = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 472772 mov esi, dword ptr [ebp + 8]
     eax = (uint32_t)(esi + 0x60u);  // 472775 lea eax, [esi + 0x60]
     x86::pushL(m, MEM, esp, eax);  // 472778 push eax
     ecx = esi;  // 472779 mov ecx, esi
-    esp -= 4; X86_SO; f_48aba0(m); X86_SIC;  // 47277b call 0x48aba0
+    esp -= 4; X86_SO; f_48aba0(m); X86_SI;  // 47277b call 0x48aba0
     x86::wr32(m, MEM, (uint32_t)(esi + 0x5cu), 0x2u);  // 472780 mov dword ptr [esi + 0x5c], 2
     ebx = esi;  // 472787 mov ebx, esi
     eax = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 472789 xor eax, eax
@@ -2462,7 +2462,7 @@ L_472790: X86_PCL(0x472790u);
     x86::pushL(m, MEM, esp, edi);  // 472795 push edi
     x86::pushL(m, MEM, esp, edi);  // 472796 push edi
     x86::pushL(m, MEM, esp, 0xa0000000u);  // 472797 push 0xa0000000
-    esp -= 4; X86_SO; f_419860(m); X86_SIC;  // 47279c call 0x419860
+    esp -= 4; X86_SO; f_419860(m); X86_SI;  // 47279c call 0x419860
     esi = eax;  // 4727a1 mov esi, eax
     { uint32_t a_ = esi, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4727a3 cmp esi, edi
     if (F.c_e()) goto L_4727c6;  // 4727a5 je 0x4727c6
@@ -2472,15 +2472,15 @@ L_472790: X86_PCL(0x472790u);
     x86::pushL(m, MEM, esp, 0x4fu);  // 4727ae push 0x4f
     x86::pushL(m, MEM, esp, 0x612464u);  // 4727b0 push 0x612464
     x86::pushL(m, MEM, esp, esi);  // 4727b5 push esi
-    esp -= 4; X86_SO; f_425a90(m); X86_SIC;  // 4727b6 call 0x425a90
+    esp -= 4; X86_SO; f_425a90(m); X86_SI;  // 4727b6 call 0x425a90
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x50u));  // 4727bb mov ecx, dword ptr [esi + 0x50]
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 4727be add esp, 0x10
-    esp -= 4; X86_SO; f_408720(m); X86_SIC;  // 4727c1 call 0x408720
+    esp -= 4; X86_SO; f_408720(m); X86_SI;  // 4727c1 call 0x408720
 L_4727c6: X86_PCL(0x4727c6u);
     esi = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 4727c6 mov esi, dword ptr [ebp + 8]
 L_4727c9: X86_PCL(0x4727c9u);
     ecx = (uint32_t)(esi + 0x1cu);  // 4727c9 lea ecx, [esi + 0x1c]
-    esp -= 4; X86_SO; f_48aea0(m); X86_SIC;  // 4727cc call 0x48aea0
+    esp -= 4; X86_SO; f_48aea0(m); X86_SI;  // 4727cc call 0x48aea0
     { uint32_t a_ = eax, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4727d1 cmp eax, edi
     if (F.c_e()) goto L_4728ac;  // 4727d3 je 0x4728ac
     esi = x86::rd32(MEM, (uint32_t)(eax + 0x84u));  // 4727d9 mov esi, dword ptr [eax + 0x84]
@@ -2509,11 +2509,11 @@ L_472812: X86_PCL(0x472812u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(ecx + 0x58u)) & (ebx & 0xffu); F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 472815 test byte ptr [ecx + 0x58], bl
     if (!F.c_e()) goto L_472812;  // 472818 jne 0x472812
 L_47281a: X86_PCL(0x47281au);
-    esp -= 4; X86_SO; f_4a7990(m); X86_SIC;  // 47281a call 0x4a7990
+    esp -= 4; X86_SO; f_4a7990(m); X86_SI;  // 47281a call 0x4a7990
 L_47281f: X86_PCL(0x47281fu);
     ecx = x86::rd32(MEM, (uint32_t)(0x617650u));  // 47281f mov ecx, dword ptr [0x617650]
     x86::pushL(m, MEM, esp, esi);  // 472825 push esi
-    esp -= 4; X86_SO; f_49a760(m); X86_SIC;  // 472826 call 0x49a760
+    esp -= 4; X86_SO; f_49a760(m); X86_SI;  // 472826 call 0x49a760
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x5cu));  // 47282b mov ecx, dword ptr [esi + 0x5c]
     m.fpush((double)x86::rdf(MEM, (uint32_t)(ecx + 0x14u)));  // 47282e fld dword ptr [ecx + 0x14]
     edx = x86::rd32(MEM, (uint32_t)(ecx + 0x9cu));  // 472831 mov edx, dword ptr [ecx + 0x9c]
@@ -2528,7 +2528,7 @@ L_47281f: X86_PCL(0x47281fu);
     edx = x86::rd32(MEM, (uint32_t)(ecx + 0x84u));  // 472857 mov edx, dword ptr [ecx + 0x84]
     x86::pushL(m, MEM, esp, edx);  // 47285d push edx
     x86::pushL(m, MEM, esp, esi);  // 47285e push esi
-    esp -= 4; X86_SO; f_49a810(m); X86_SIC;  // 47285f call 0x49a810
+    esp -= 4; X86_SO; f_49a810(m); X86_SI;  // 47285f call 0x49a810
     goto L_472872;  // 472864 jmp 0x472872
 L_472866: X86_PCL(0x472866u);
     { uint32_t r_ = edx | ebx;  edx = r_; }  // 472866 or edx, ebx
@@ -2548,7 +2548,7 @@ L_472885: X86_PCL(0x472885u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(ecx + 0x58u)) & (ebx & 0xffu); F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 472888 test byte ptr [ecx + 0x58], bl
     if (!F.c_e()) goto L_472885;  // 47288b jne 0x472885
 L_47288d: X86_PCL(0x47288du);
-    esp -= 4; X86_SO; f_4a7a80(m); X86_SIC;  // 47288d call 0x4a7a80
+    esp -= 4; X86_SO; f_4a7a80(m); X86_SI;  // 47288d call 0x4a7a80
 L_472892: X86_PCL(0x472892u);
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x58u));  // 472892 mov eax, dword ptr [edi + 0x58]
     { uint32_t r_ = (eax & 0xffu) & 0x80u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 472895 test al, 0x80
@@ -2561,7 +2561,7 @@ L_47289f: X86_PCL(0x47289fu);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(ecx + 0x58u)) & (ebx & 0xffu); F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4728a2 test byte ptr [ecx + 0x58], bl
     if (!F.c_e()) goto L_47289f;  // 4728a5 jne 0x47289f
 L_4728a7: X86_PCL(0x4728a7u);
-    esp -= 4; X86_SO; f_4a7a80(m); X86_SIC;  // 4728a7 call 0x4a7a80
+    esp -= 4; X86_SO; f_4a7a80(m); X86_SI;  // 4728a7 call 0x4a7a80
 L_4728ac: X86_PCL(0x4728acu);
     ebx = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 4728ac mov ebx, dword ptr [ebp + 8]
     eax = 0u;   // 4728af xor eax, eax
@@ -2572,15 +2572,15 @@ L_4728ac: X86_PCL(0x4728acu);
     eax = (uint32_t)(ebp + 0xffffffecu);  // 4728bd lea eax, [ebp - 0x14]
     x86::pushL(m, MEM, esp, eax);  // 4728c0 push eax
     ecx = ebx;  // 4728c1 mov ecx, ebx
-    esp -= 4; X86_SO; f_48aaf0(m); X86_SIC;  // 4728c3 call 0x48aaf0
+    esp -= 4; X86_SO; f_48aaf0(m); X86_SI;  // 4728c3 call 0x48aaf0
     ecx = (uint32_t)(ebp + 0xffffffecu);  // 4728c8 lea ecx, [ebp - 0x14]
     x86::pushL(m, MEM, esp, ecx);  // 4728cb push ecx
     ecx = (uint32_t)(ebp + 0xffffffecu);  // 4728cc lea ecx, [ebp - 0x14]
-    esp -= 4; X86_SO; f_48aaf0(m); X86_SIC;  // 4728cf call 0x48aaf0
+    esp -= 4; X86_SO; f_48aaf0(m); X86_SI;  // 4728cf call 0x48aaf0
     edx = (uint32_t)(ebp + 0xffffffecu);  // 4728d4 lea edx, [ebp - 0x14]
     x86::pushL(m, MEM, esp, edx);  // 4728d7 push edx
     ecx = ebx;  // 4728d8 mov ecx, ebx
-    esp -= 4; X86_SO; f_48aba0(m); X86_SIC;  // 4728da call 0x48aba0
+    esp -= 4; X86_SO; f_48aba0(m); X86_SI;  // 4728da call 0x48aba0
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0xfffffffcu));  // 4728df mov eax, dword ptr [ebp - 4]
     ecx = x86::rd32(MEM, (uint32_t)(eax + 0xff8u));  // 4728e2 mov ecx, dword ptr [eax + 0xff8]
     esi = 0u;   // 4728e8 xor esi, esi
@@ -2592,7 +2592,7 @@ L_4728f0: X86_PCL(0x4728f0u);
     ecx = edi;  // 4728f3 mov ecx, edi
     x86::pushL(m, MEM, esp, ebx);  // 4728f5 push ebx
     { uint32_t a_ = ecx, b_ = eax, r_ = (a_ + b_);  ecx = r_; }  // 4728f6 add ecx, eax
-    esp -= 4; X86_SO; f_48aba0(m); X86_SIC;  // 4728f8 call 0x48aba0
+    esp -= 4; X86_SO; f_48aba0(m); X86_SI;  // 4728f8 call 0x48aba0
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0xfffffffcu));  // 4728fd mov ecx, dword ptr [ebp - 4]
     eax = x86::rd32(MEM, (uint32_t)(ecx + 0xff8u));  // 472900 mov eax, dword ptr [ecx + 0xff8]
     { uint32_t a_ = esi, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); esi = r_; }  // 472906 inc esi
@@ -2610,7 +2610,7 @@ L_47290e: X86_PCL(0x47290eu);
     x86::pushL(m, MEM, esp, ecx);  // 47292c push ecx
     ecx = ebx;  // 47292d mov ecx, ebx
     x86::wrf(m, MEM, (uint32_t)(esp), m.ST(0)); m.fpop();  // 47292f fstp dword ptr [esp]
-    esp -= 4; X86_SO; f_48b750(m); X86_SIC;  // 472932 call 0x48b750
+    esp -= 4; X86_SO; f_48b750(m); X86_SI;  // 472932 call 0x48b750
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0xfffffff8u));  // 472937 mov ecx, dword ptr [ebp - 8]
     eax = 0u;   // 47293a xor eax, eax
     { uint32_t a_ = ecx, b_ = eax, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 47293c cmp ecx, eax
@@ -2645,10 +2645,10 @@ L_472961: X86_PCL(0x472961u);
     x86::pushL(m, MEM, esp, ecx);  // 472989 push ecx
     x86::pushL(m, MEM, esp, 0x61246cu);  // 47298a push 0x61246c
     ecx = esi;  // 47298f mov ecx, esi
-    esp -= 4; X86_SO; f_48bc40(m); X86_SIC;  // 472991 call 0x48bc40
+    esp -= 4; X86_SO; f_48bc40(m); X86_SI;  // 472991 call 0x48bc40
     x86::pushL(m, MEM, esp, eax);  // 472996 push eax
     ecx = esi;  // 472997 mov ecx, esi
-    esp -= 4; X86_SO; f_48c3d0(m); X86_SIC;  // 472999 call 0x48c3d0
+    esp -= 4; X86_SO; f_48c3d0(m); X86_SI;  // 472999 call 0x48c3d0
     m.fpush((double)x86::rdf(MEM, (uint32_t)(ebp + 0xffffffacu)));  // 47299e fld dword ptr [ebp - 0x54]
     { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(edi + 0x11bcu)); m.ST(0) = A + B; }  // 4729a1 fadd dword ptr [edi + 0x11bc]
     x86::pushL(m, MEM, esp, 0x612474u);  // 4729a7 push 0x612474
@@ -2660,14 +2660,14 @@ L_472961: X86_PCL(0x472961u);
     m.fpush((double)x86::rdf(MEM, (uint32_t)(ebp + 0xffffffb4u)));  // 4729bd fld dword ptr [ebp - 0x4c]
     { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(edi + 0x11c4u)); m.ST(0) = A + B; }  // 4729c0 fadd dword ptr [edi + 0x11c4]
     x86::wrf(m, MEM, (uint32_t)(ebp + 0xffffffb4u), m.ST(0)); m.fpop();  // 4729c6 fstp dword ptr [ebp - 0x4c]
-    esp -= 4; X86_SO; f_48bc40(m); X86_SIC;  // 4729c9 call 0x48bc40
+    esp -= 4; X86_SO; f_48bc40(m); X86_SI;  // 4729c9 call 0x48bc40
     edx = (uint32_t)(ebp + 0xffffff7cu);  // 4729ce lea edx, [ebp - 0x84]
     x86::pushL(m, MEM, esp, edx);  // 4729d4 push edx
     ecx = (uint32_t)(ebp + 0xffffffecu);  // 4729d5 lea ecx, [ebp - 0x14]
     x86::pushL(m, MEM, esp, ecx);  // 4729d8 push ecx
     x86::pushL(m, MEM, esp, eax);  // 4729d9 push eax
     ecx = esi;  // 4729da mov ecx, esi
-    esp -= 4; X86_SO; f_48c270(m); X86_SIC;  // 4729dc call 0x48c270
+    esp -= 4; X86_SO; f_48c270(m); X86_SI;  // 4729dc call 0x48c270
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0xfffffff8u));  // 4729e1 mov eax, dword ptr [ebp - 8]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4729e4 test eax, eax
     if (F.c_e()) goto L_472a09;  // 4729e6 je 0x472a09
@@ -2689,7 +2689,7 @@ L_4729fd: X86_PCL(0x4729fdu);
 L_472a09: X86_PCL(0x472a09u);
     x86::pushL(m, MEM, esp, ebx);  // 472a09 push ebx
     ecx = edi;  // 472a0a mov ecx, edi
-    esp -= 4; X86_SO; f_470e20(m); X86_SIC;  // 472a0c call 0x470e20
+    esp -= 4; X86_SO; f_470e20(m); X86_SI;  // 472a0c call 0x470e20
     eax = x86::rd32(MEM, (uint32_t)(ebx + 0x8u));  // 472a11 mov eax, dword ptr [ebx + 8]
     x86::wr32(m, MEM, (uint32_t)(ebx + 0xacu), eax);  // 472a14 mov dword ptr [ebx + 0xac], eax
     eax = x86::rd32(MEM, (uint32_t)(ebx + 0xc8u));  // 472a1a mov eax, dword ptr [ebx + 0xc8]
@@ -2698,7 +2698,7 @@ L_472a09: X86_PCL(0x472a09u);
     x86::pushL(m, MEM, esp, 0x0u);  // 472a24 push 0
     x86::pushL(m, MEM, esp, ebx);  // 472a26 push ebx
     ecx = edi;  // 472a27 mov ecx, edi
-    esp -= 4; X86_SO; f_471620(m); X86_SIC;  // 472a29 call 0x471620
+    esp -= 4; X86_SO; f_471620(m); X86_SI;  // 472a29 call 0x471620
 L_472a2e: X86_PCL(0x472a2eu);
     edi = x86::rd32(MEM, (uint32_t)(ebx + 0xcu));  // 472a2e mov edi, dword ptr [ebx + 0xc]
     eax = x86::rd32(MEM, (uint32_t)(ebx + 0xccu));  // 472a31 mov eax, dword ptr [ebx + 0xcc]
@@ -2733,7 +2733,7 @@ L_472a71: X86_PCL(0x472a71u);
     if (F.c_e()) goto L_472aae;  // 472a73 je 0x472aae
     x86::pushL(m, MEM, esp, esi);  // 472a75 push esi
     ecx = (uint32_t)(edi + 0x44u);  // 472a76 lea ecx, [edi + 0x44]
-    esp -= 4; X86_SO; h_listPush(m); X86_SIC;  // 472a79 call 0x4290f0
+    esp -= 4; X86_SO; h_listPush(m); X86_SI;  // 472a79 call 0x4290f0
     edx = x86::rd32(MEM, (uint32_t)(edi + 0x50u));  // 472a7e mov edx, dword ptr [edi + 0x50]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x8u), edx);  // 472a81 mov dword ptr [esi + 8], edx
 L_472a84: X86_PCL(0x472a84u);
@@ -2743,7 +2743,7 @@ L_472a86: X86_PCL(0x472a86u);
     x86::pushL(m, MEM, esp, edx);  // 472a89 push edx
     x86::pushL(m, MEM, esp, ebx);  // 472a8a push ebx
     x86::wr32(m, MEM, (uint32_t)(ebx + 0xd0u), edx);  // 472a8b mov dword ptr [ebx + 0xd0], edx
-    esp -= 4; X86_SO; f_470ff0(m); X86_SIC;  // 472a91 call 0x470ff0
+    esp -= 4; X86_SO; f_470ff0(m); X86_SI;  // 472a91 call 0x470ff0
     eax = x86::rd32(MEM, (uint32_t)(ebx + 0x6cu));  // 472a96 mov eax, dword ptr [ebx + 0x6c]
     edx = 0u;   // 472a99 xor edx, edx
     { uint32_t a_ = eax, b_ = edx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 472a9b cmp eax, edx
@@ -2804,7 +2804,7 @@ L_472afa: X86_PCL(0x472afau);
     esp += 8u; { X86_SO; return; }  // 472b0c ret 4
 L_472b0f: X86_PCL(0x472b0fu);
     ecx = (uint32_t)(ebp + 0xffffffd0u);  // 472b0f lea ecx, [ebp - 0x30]
-    esp -= 4; X86_SO; f_45e520(m); X86_SIC;  // 472b12 call 0x45e520
+    esp -= 4; X86_SO; f_45e520(m); X86_SI;  // 472b12 call 0x45e520
 L_472b17: X86_PCL(0x472b17u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 472b17 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 472b18 pop esi
@@ -2825,20 +2825,20 @@ L_477220: X86_PCL(0x477220u);
     x86::wr32(m, MEM, (uint32_t)(edi), 0x5f1284u);  // 47722c mov dword ptr [edi], 0x5f1284
     if (F.c_e()) goto L_477244;  // 477232 je 0x477244
     ecx = esi;  // 477234 mov ecx, esi
-    esp -= 4; X86_SO; f_477320(m); X86_SIC;  // 477236 call 0x477320
+    esp -= 4; X86_SO; f_477320(m); X86_SI;  // 477236 call 0x477320
     x86::pushL(m, MEM, esp, esi);  // 47723b push esi
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 47723c call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 47723c call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 477241 add esp, 4
 L_477244: X86_PCL(0x477244u);
     x86::pushL(m, MEM, esp, ebx);  // 477244 push ebx
     ebx = (uint32_t)(edi + 0x74u);  // 477245 lea ebx, [edi + 0x74]
     ecx = ebx;  // 477248 mov ecx, ebx
-    esp -= 4; X86_SO; f_4293a0(m); X86_SIC;  // 47724a call 0x4293a0
+    esp -= 4; X86_SO; f_4293a0(m); X86_SI;  // 47724a call 0x4293a0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 47724f test eax, eax
     if (F.c_e()) goto L_477276;  // 477251 je 0x477276
 L_477253: X86_PCL(0x477253u);
     ecx = ebx;  // 477253 mov ecx, ebx
-    esp -= 4; X86_SO; f_429390(m); X86_SIC;  // 477255 call 0x429390
+    esp -= 4; X86_SO; f_429390(m); X86_SI;  // 477255 call 0x429390
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 47725a test eax, eax
     if (!F.c_e()) goto L_47726b;  // 47725c jne 0x47726b
     ecx = x86::rd32(MEM, (uint32_t)(ebx + 0x8u));  // 47725e mov ecx, dword ptr [ebx + 8]
@@ -2846,24 +2846,24 @@ L_477253: X86_PCL(0x477253u);
     if (F.c_e()) goto L_47726b;  // 477263 je 0x47726b
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 477265 mov eax, dword ptr [ecx]
     x86::pushL(m, MEM, esp, 0x1u);  // 477267 push 1
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x477269u; X86_SO; m.icall(t_); X86_SIC; }  // 477269 call dword ptr [eax]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x477269u; X86_SO; m.icall(t_); X86_SI; }  // 477269 call dword ptr [eax]
 L_47726b: X86_PCL(0x47726bu);
     ecx = ebx;  // 47726b mov ecx, ebx
-    esp -= 4; X86_SO; f_4293a0(m); X86_SIC;  // 47726d call 0x4293a0
+    esp -= 4; X86_SO; f_4293a0(m); X86_SI;  // 47726d call 0x4293a0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 477272 test eax, eax
     if (!F.c_e()) goto L_477253;  // 477274 jne 0x477253
 L_477276: X86_PCL(0x477276u);
     esi = (uint32_t)(edi + 0x90u);  // 477276 lea esi, [edi + 0x90]
 L_47727c: X86_PCL(0x47727cu);
     ecx = esi;  // 47727c mov ecx, esi
-    esp -= 4; X86_SO; f_429390(m); X86_SIC;  // 47727e call 0x429390
+    esp -= 4; X86_SO; f_429390(m); X86_SI;  // 47727e call 0x429390
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 477283 test eax, eax
     if (!F.c_e()) goto L_4772a8;  // 477285 jne 0x4772a8
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x8u));  // 477287 mov eax, dword ptr [esi + 8]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 47728a test eax, eax
     if (F.c_e()) goto L_4772a8;  // 47728c je 0x4772a8
     ecx = esi;  // 47728e mov ecx, esi
-    esp -= 4; X86_SO; f_429390(m); X86_SIC;  // 477290 call 0x429390
+    esp -= 4; X86_SO; f_429390(m); X86_SI;  // 477290 call 0x429390
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 477295 test eax, eax
     if (!F.c_e()) goto L_47727c;  // 477297 jne 0x47727c
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x8u));  // 477299 mov ecx, dword ptr [esi + 8]
@@ -2871,42 +2871,42 @@ L_47727c: X86_PCL(0x47727cu);
     if (F.c_e()) goto L_47727c;  // 47729e je 0x47727c
     edx = x86::rd32(MEM, (uint32_t)(ecx));  // 4772a0 mov edx, dword ptr [ecx]
     x86::pushL(m, MEM, esp, 0x1u);  // 4772a2 push 1
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx)); esp -= 4; m.site = 0x4772a4u; X86_SO; m.icall(t_); X86_SIC; }  // 4772a4 call dword ptr [edx]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx)); esp -= 4; m.site = 0x4772a4u; X86_SO; m.icall(t_); X86_SI; }  // 4772a4 call dword ptr [edx]
     goto L_47727c;  // 4772a6 jmp 0x47727c
 L_4772a8: X86_PCL(0x4772a8u);
     ecx = esi;  // 4772a8 mov ecx, esi
-    esp -= 4; X86_SO; f_45fa70(m); X86_SIC;  // 4772aa call 0x45fa70
+    esp -= 4; X86_SO; f_45fa70(m); X86_SI;  // 4772aa call 0x45fa70
     ecx = ebx;  // 4772af mov ecx, ebx
-    esp -= 4; X86_SO; f_45fa70(m); X86_SIC;  // 4772b1 call 0x45fa70
+    esp -= 4; X86_SO; f_45fa70(m); X86_SI;  // 4772b1 call 0x45fa70
     esi = (uint32_t)(edi + 0x58u);  // 4772b6 lea esi, [edi + 0x58]
     ecx = esi;  // 4772b9 mov ecx, esi
     x86::wr32(m, MEM, (uint32_t)(esi), 0x5f09b0u);  // 4772bb mov dword ptr [esi], 0x5f09b0
-    esp -= 4; X86_SO; f_4293a0(m); X86_SIC;  // 4772c1 call 0x4293a0
+    esp -= 4; X86_SO; f_4293a0(m); X86_SI;  // 4772c1 call 0x4293a0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4772c6 test eax, eax
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4772c8 pop ebx
     if (F.c_e()) goto L_4772dd;  // 4772c9 je 0x4772dd
 L_4772cb: X86_PCL(0x4772cbu);
     ecx = eax;  // 4772cb mov ecx, eax
-    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SIC;  // 4772cd call 0x4a5d00
+    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SI;  // 4772cd call 0x4a5d00
     ecx = esi;  // 4772d2 mov ecx, esi
-    esp -= 4; X86_SO; f_4293a0(m); X86_SIC;  // 4772d4 call 0x4293a0
+    esp -= 4; X86_SO; f_4293a0(m); X86_SI;  // 4772d4 call 0x4293a0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4772d9 test eax, eax
     if (!F.c_e()) goto L_4772cb;  // 4772db jne 0x4772cb
 L_4772dd: X86_PCL(0x4772ddu);
     ecx = (uint32_t)(esi + 0x10u);  // 4772dd lea ecx, [esi + 0x10]
     x86::wr32(m, MEM, (uint32_t)(ecx), 0x5f09acu);  // 4772e0 mov dword ptr [ecx], 0x5f09ac
-    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SIC;  // 4772e6 call 0x4a5d00
+    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SI;  // 4772e6 call 0x4a5d00
     ecx = (uint32_t)(esi + 0x4u);  // 4772eb lea ecx, [esi + 4]
     x86::wr32(m, MEM, (uint32_t)(ecx), 0x5f09acu);  // 4772ee mov dword ptr [ecx], 0x5f09ac
-    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SIC;  // 4772f4 call 0x4a5d00
+    esp -= 4; X86_SO; h_nodeUnlink(m); X86_SI;  // 4772f4 call 0x4a5d00
     x86::pushL(m, MEM, esp, 0x0u);  // 4772f9 push 0
     ecx = edi;  // 4772fb mov ecx, edi
     x86::wr32(m, MEM, (uint32_t)(edi), 0x5f09acu);  // 4772fd mov dword ptr [edi], 0x5f09ac
-    esp -= 4; X86_SO; h_multiNodeUnlink(m); X86_SIC;  // 477303 call 0x4293b0
+    esp -= 4; X86_SO; h_multiNodeUnlink(m); X86_SI;  // 477303 call 0x4293b0
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esp + 0xcu)) & 0x1u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 477308 test byte ptr [esp + 0xc], 1
     if (F.c_e()) goto L_477318;  // 47730d je 0x477318
     x86::pushL(m, MEM, esp, edi);  // 47730f push edi
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 477310 call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 477310 call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 477315 add esp, 4
 L_477318: X86_PCL(0x477318u);
     eax = edi;  // 477318 mov eax, edi
@@ -2938,16 +2938,16 @@ L_47b241: X86_PCL(0x47b241u);
     if (!F.c_e()) goto L_47b279;  // 47b25e jne 0x47b279
     x86::pushL(m, MEM, esp, eax);  // 47b260 push eax
     { uint32_t a_ = ecx, b_ = 0x1cu, r_ = (a_ + b_);  ecx = r_; }  // 47b261 add ecx, 0x1c
-    esp -= 4; X86_SO; f_54d830(m); X86_SIC;  // 47b264 call 0x54d830
+    esp -= 4; X86_SO; f_54d830(m); X86_SI;  // 47b264 call 0x54d830
     { double A = m.ST(0), B = (double)x86f(0x42fe0000u); m.ST(0) = A * B; }  // 47b269 fmul dword ptr [0x5f0c2c]
-    esp -= 4; X86_SO; h_ftol(m); X86_SIC;  // 47b26f call 0x5d6750
+    esp -= 4; X86_SO; h_ftol(m); X86_SI;  // 47b26f call 0x5d6750
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 47b274 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47b275 pop esi
     esp += 16u; { X86_SO; return; }  // 47b276 ret 0xc
 L_47b279: X86_PCL(0x47b279u);
     m.fpush((double)x86::rdf(MEM, (uint32_t)(ecx + eax*4u + 0x21dcu)));  // 47b279 fld dword ptr [ecx + eax*4 + 0x21dc]
     { double A = m.ST(0), B = (double)x86f(0x42fe0000u); m.ST(0) = A * B; }  // 47b280 fmul dword ptr [0x5f0c2c]
-    esp -= 4; X86_SO; h_ftol(m); X86_SIC;  // 47b286 call 0x5d6750
+    esp -= 4; X86_SO; h_ftol(m); X86_SI;  // 47b286 call 0x5d6750
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 47b28b pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47b28c pop esi
     esp += 16u; { X86_SO; return; }  // 47b28d ret 0xc
@@ -2962,7 +2962,7 @@ L_47b290: X86_PCL(0x47b290u);
     if (!F.c_e()) goto L_47b2c0;  // 47b2a5 jne 0x47b2c0
     x86::pushL(m, MEM, esp, eax);  // 47b2a7 push eax
     { uint32_t a_ = ecx, b_ = 0x1cu, r_ = (a_ + b_);  ecx = r_; }  // 47b2a8 add ecx, 0x1c
-    esp -= 4; X86_SO; f_54d830(m); X86_SIC;  // 47b2ab call 0x54d830
+    esp -= 4; X86_SO; f_54d830(m); X86_SI;  // 47b2ab call 0x54d830
     x86::wrf(m, MEM, (uint32_t)(0x63c870u), m.ST(0)); m.fpop();  // 47b2b0 fstp dword ptr [0x63c870]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 47b2b6 pop edi
     eax = 0x63c870u;  // 47b2b7 mov eax, 0x63c870
@@ -2999,13 +2999,13 @@ L_47b2eb: X86_PCL(0x47b2ebu);
     x86::pushL(m, MEM, esp, ecx);  // 47b30e push ecx
     x86::pushL(m, MEM, esp, eax);  // 47b30f push eax
     ecx = edi;  // 47b310 mov ecx, edi
-    esp -= 4; X86_SO; f_54d7f0(m); X86_SIC;  // 47b312 call 0x54d7f0
+    esp -= 4; X86_SO; f_54d7f0(m); X86_SI;  // 47b312 call 0x54d7f0
     edx = x86::rd32(MEM, (uint32_t)(esi + 0xcu));  // 47b317 mov edx, dword ptr [esi + 0xc]
     eax = x86::rd32(MEM, (uint32_t)(esi));  // 47b31a mov eax, dword ptr [esi]
     x86::pushL(m, MEM, esp, edx);  // 47b31c push edx
     x86::pushL(m, MEM, esp, eax);  // 47b31d push eax
     ecx = edi;  // 47b31e mov ecx, edi
-    esp -= 4; X86_SO; f_54d810(m); X86_SIC;  // 47b320 call 0x54d810
+    esp -= 4; X86_SO; f_54d810(m); X86_SI;  // 47b320 call 0x54d810
 L_47b325: X86_PCL(0x47b325u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 47b325 pop edi
     eax = 0x1u;  // 47b326 mov eax, 1
@@ -3126,22 +3126,22 @@ L_47eee0: X86_PCL(0x47eee0u);
     eax = (uint32_t)(esp + 0x8u);  // 47eee5 lea eax, [esp + 8]
     x86::pushL(m, MEM, esp, eax);  // 47eee9 push eax
     x86::pushL(m, MEM, esp, ecx);  // 47eeea push ecx
-    esp -= 4; X86_SO; f_45d910(m); X86_SIC;  // 47eeeb call 0x45d910
+    esp -= 4; X86_SO; f_45d910(m); X86_SI;  // 47eeeb call 0x45d910
     edx = x86::rd32(MEM, (uint32_t)(0x62e008u));  // 47eef0 mov edx, dword ptr [0x62e008]
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x10u));  // 47eef6 mov eax, dword ptr [esp + 0x10]
     x86::pushL(m, MEM, esp, edx);  // 47eefa push edx
     x86::pushL(m, MEM, esp, eax);  // 47eefb push eax
-    esp -= 4; X86_SO; f_42ab50(m); X86_SIC;  // 47eefc call 0x42ab50
+    esp -= 4; X86_SO; f_42ab50(m); X86_SI;  // 47eefc call 0x42ab50
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0x18u));  // 47ef01 mov ecx, dword ptr [esp + 0x18]
     x86::pushL(m, MEM, esp, 0x613080u);  // 47ef05 push 0x613080
     x86::pushL(m, MEM, esp, 0x6130a0u);  // 47ef0a push 0x6130a0
     x86::pushL(m, MEM, esp, ecx);  // 47ef0f push ecx
     esi = eax;  // 47ef10 mov esi, eax
-    esp -= 4; X86_SO; f_42a690(m); X86_SIC;  // 47ef12 call 0x42a690
+    esp -= 4; X86_SO; f_42a690(m); X86_SI;  // 47ef12 call 0x42a690
     edx = x86::rd32(MEM, (uint32_t)(0x62e008u));  // 47ef17 mov edx, dword ptr [0x62e008]
     x86::pushL(m, MEM, esp, edx);  // 47ef1d push edx
     x86::pushL(m, MEM, esp, eax);  // 47ef1e push eax
-    esp -= 4; X86_SO; f_42ab50(m); X86_SIC;  // 47ef1f call 0x42ab50
+    esp -= 4; X86_SO; f_42ab50(m); X86_SI;  // 47ef1f call 0x42ab50
     ecx = x86::rd32(MEM, (uint32_t)(eax + 0x8u));  // 47ef24 mov ecx, dword ptr [eax + 8]
     { uint32_t a_ = esp, b_ = 0x24u, r_ = (a_ + b_);  esp = r_; }  // 47ef27 add esp, 0x24
     { uint32_t r_ = ecx & ecx; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 47ef2a test ecx, ecx
@@ -3160,7 +3160,7 @@ L_47eee0: X86_PCL(0x47eee0u);
     { uint32_t a_ = eax, n_ = (0x3u) & 31u; if (n_) { uint32_t r_ = (a_ << n_) & 0xffffffffu; F.setf(x86::F_SHL, a_, n_, r_, 32); eax = r_; } }  // 47ef56 shl eax, 3
     x86::pushL(m, MEM, esp, eax);  // 47ef59 push eax
     x86::pushL(m, MEM, esp, ecx);  // 47ef5a push ecx
-    esp -= 4; X86_SO; f_54f580(m); X86_SIC;  // 47ef5b call 0x54f580
+    esp -= 4; X86_SO; f_54f580(m); X86_SI;  // 47ef5b call 0x54f580
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 47ef60 add esp, 8
     x86::wr32(m, MEM, (uint32_t)(esi + 0x9cu), eax);  // 47ef63 mov dword ptr [esi + 0x9c], eax
 L_47ef69: X86_PCL(0x47ef69u);
@@ -3187,18 +3187,18 @@ L_481c40: X86_PCL(0x481c40u);
     ecx = (uint32_t)(esp + 0xcu);  // 481c4a lea ecx, [esp + 0xc]
     x86::pushL(m, MEM, esp, ecx);  // 481c4e push ecx
     x86::pushL(m, MEM, esp, edx);  // 481c4f push edx
-    esp -= 4; X86_SO; f_45d910(m); X86_SIC;  // 481c50 call 0x45d910
+    esp -= 4; X86_SO; f_45d910(m); X86_SI;  // 481c50 call 0x45d910
     eax = x86::rd32(MEM, (uint32_t)(0x62e008u));  // 481c55 mov eax, dword ptr [0x62e008]
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0x14u));  // 481c5a mov ecx, dword ptr [esp + 0x14]
     x86::pushL(m, MEM, esp, eax);  // 481c5e push eax
     x86::pushL(m, MEM, esp, ecx);  // 481c5f push ecx
-    esp -= 4; X86_SO; f_42ab50(m); X86_SIC;  // 481c60 call 0x42ab50
+    esp -= 4; X86_SO; f_42ab50(m); X86_SI;  // 481c60 call 0x42ab50
     edx = x86::rd32(MEM, (uint32_t)(esp + 0x14u));  // 481c65 mov edx, dword ptr [esp + 0x14]
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 481c69 add esp, 0x14
     x86::pushL(m, MEM, esp, edx);  // 481c6c push edx
     x86::pushL(m, MEM, esp, eax);  // 481c6d push eax
     ecx = 0x636338u;  // 481c6e mov ecx, 0x636338
-    esp -= 4; X86_SO; f_427370(m); X86_SIC;  // 481c73 call 0x427370
+    esp -= 4; X86_SO; f_427370(m); X86_SI;  // 481c73 call 0x427370
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 481c78 pop ecx
     esp += 4u; { X86_SO; return; }  // 481c79 ret 
 }
@@ -3217,7 +3217,7 @@ L_48cfb0: X86_PCL(0x48cfb0u);
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x24u));  // 48cfc0 mov eax, dword ptr [esp + 0x24]
     x86::pushL(m, MEM, esp, eax);  // 48cfc4 push eax
     x86::pushL(m, MEM, esp, ebx);  // 48cfc5 push ebx
-    esp -= 4; X86_SO; f_550560(m); X86_SIC;  // 48cfc6 call 0x550560
+    esp -= 4; X86_SO; f_550560(m); X86_SI;  // 48cfc6 call 0x550560
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 48cfcb add esp, 8
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 48cfce test eax, eax
     if (!F.c_l()) goto L_48cfdb;  // 48cfd0 jge 0x48cfdb
@@ -3235,7 +3235,7 @@ L_48cfdb: X86_PCL(0x48cfdbu);
     x86::pushL(m, MEM, esp, 0x0u);  // 48cfec push 0
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 48cfee push 0x3f800000
     x86::pushL(m, MEM, esp, 0xa0000000u);  // 48cff3 push 0xa0000000
-    esp -= 4; X86_SO; f_419860(m); X86_SIC;  // 48cff8 call 0x419860
+    esp -= 4; X86_SO; f_419860(m); X86_SI;  // 48cff8 call 0x419860
     edi = eax;  // 48cffd mov edi, eax
     { uint32_t r_ = edi & edi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 48cfff test edi, edi
     if (F.c_e()) goto L_48d167;  // 48d001 je 0x48d167
@@ -3253,7 +3253,7 @@ L_48cfdb: X86_PCL(0x48cfdbu);
     { uint32_t r_ = (edx & 0xffu) | (eax & 0xffu);  x86::M::setlo8(edx, r_); }  // 48d02b or dl, al
     x86::pushL(m, MEM, esp, 0x48d170u);  // 48d02d push 0x48d170
     x86::wr8(m, MEM, (uint32_t)(0x640984u), (edx & 0xffu));  // 48d032 mov byte ptr [0x640984], dl
-    esp -= 4; X86_SO; h_atexit(m); X86_SIC;  // 48d038 call 0x5d707d
+    esp -= 4; X86_SO; h_atexit(m); X86_SI;  // 48d038 call 0x5d707d
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 48d03d add esp, 4
 L_48d040: X86_PCL(0x48d040u);
     eax = x86::rd32(MEM, (uint32_t)(edi + 0xcu));  // 48d040 mov eax, dword ptr [edi + 0xc]
@@ -3336,7 +3336,7 @@ L_48d153: X86_PCL(0x48d153u);
     x86::pushL(m, MEM, esp, ecx);  // 48d15c push ecx
     x86::pushL(m, MEM, esp, esi);  // 48d15d push esi
     x86::pushL(m, MEM, esp, eax);  // 48d15e push eax
-    esp -= 4; X86_SO; f_5505e0(m); X86_SIC;  // 48d15f call 0x5505e0
+    esp -= 4; X86_SO; f_5505e0(m); X86_SI;  // 48d15f call 0x5505e0
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 48d164 add esp, 0x10
 L_48d167: X86_PCL(0x48d167u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 48d167 pop edi
@@ -3359,19 +3359,19 @@ L_48daa0: X86_PCL(0x48daa0u);
     eax = x86::rd32(MEM, (uint32_t)(esi));  // 48daae mov eax, dword ptr [esi]
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 48dab0 push 0x3f800000
     ecx = esi;  // 48dab5 mov ecx, esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x14u)); esp -= 4; m.site = 0x48dab7u; X86_SO; m.icall(t_); X86_SIC; }  // 48dab7 call dword ptr [eax + 0x14]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x14u)); esp -= 4; m.site = 0x48dab7u; X86_SO; m.icall(t_); X86_SI; }  // 48dab7 call dword ptr [eax + 0x14]
 L_48daba: X86_PCL(0x48dabau);
     x86::pushL(m, MEM, esp, 0x0u);  // 48daba push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 48dabc push 0
     x86::pushL(m, MEM, esp, 0x80000000u);  // 48dabe push 0x80000000
     ecx = esi;  // 48dac3 mov ecx, esi
-    esp -= 4; X86_SO; f_5447d0(m); X86_SIC;  // 48dac5 call 0x5447d0
+    esp -= 4; X86_SO; f_5447d0(m); X86_SI;  // 48dac5 call 0x5447d0
     { uint32_t r_ = eax & 0x80000000u; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 48daca test eax, 0x80000000
     if (!F.c_e()) goto L_48dae1;  // 48dacf jne 0x48dae1
     edx = x86::rd32(MEM, (uint32_t)(esi));  // 48dad1 mov edx, dword ptr [esi]
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 48dad3 push 0x3f800000
     ecx = esi;  // 48dad8 mov ecx, esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0xcu)); esp -= 4; m.site = 0x48dadau; X86_SO; m.icall(t_); X86_SIC; }  // 48dada call dword ptr [edx + 0xc]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0xcu)); esp -= 4; m.site = 0x48dadau; X86_SO; m.icall(t_); X86_SI; }  // 48dada call dword ptr [edx + 0xc]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 48dadd test eax, eax
     if (!F.c_e()) goto L_48dae7;  // 48dadf jne 0x48dae7
 L_48dae1: X86_PCL(0x48dae1u);
@@ -3384,7 +3384,7 @@ L_48dae7: X86_PCL(0x48dae7u);
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 48daee mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ecx);  // 48daf0 push ecx
     ecx = eax;  // 48daf1 mov ecx, eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0xcu)); esp -= 4; m.site = 0x48daf3u; X86_SO; m.icall(t_); X86_SIC; }  // 48daf3 call dword ptr [edx + 0xc]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0xcu)); esp -= 4; m.site = 0x48daf3u; X86_SO; m.icall(t_); X86_SI; }  // 48daf3 call dword ptr [edx + 0xc]
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48daf6 pop esi
     esp += 8u; { X86_SO; return; }  // 48daf7 ret 4
 }
@@ -3507,7 +3507,7 @@ L_4908ca: X86_PCL(0x4908cau);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x60u), edx);  // 4908f3 mov dword ptr [ecx + 0x60], edx
     x86::pushL(m, MEM, esp, ecx);  // 4908f6 push ecx
     ecx = x86::rd32(MEM, (uint32_t)(0x617650u));  // 4908f7 mov ecx, dword ptr [0x617650]
-    esp -= 4; X86_SO; f_49b3e0(m); X86_SIC;  // 4908fd call 0x49b3e0
+    esp -= 4; X86_SO; f_49b3e0(m); X86_SI;  // 4908fd call 0x49b3e0
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 490902 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 490903 pop esi
     eax = 0x1u;  // 490904 mov eax, 1
@@ -3519,11 +3519,11 @@ void f_4a7b70(x86::M& m) {
     X86_PCL(0x4a7b70u);
 L_4a7b70: X86_PCL(0x4a7b70u);
     ecx = 0x643ab8u;  // 4a7b70 mov ecx, 0x643ab8
-    esp -= 4; X86_SO; f_4a63e0(m); X86_SIC;  // 4a7b75 call 0x4a63e0
+    esp -= 4; X86_SO; f_4a63e0(m); X86_SI;  // 4a7b75 call 0x4a63e0
     ecx = 0x643b90u;  // 4a7b7a mov ecx, 0x643b90
-    esp -= 4; X86_SO; f_4a63e0(m); X86_SIC;  // 4a7b7f call 0x4a63e0
+    esp -= 4; X86_SO; f_4a63e0(m); X86_SI;  // 4a7b7f call 0x4a63e0
     x86::pushL(m, MEM, esp, 0x4a7b90u);  // 4a7b84 push 0x4a7b90
-    esp -= 4; X86_SO; h_atexit(m); X86_SIC;  // 4a7b89 call 0x5d707d
+    esp -= 4; X86_SO; h_atexit(m); X86_SI;  // 4a7b89 call 0x5d707d
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4a7b8e pop ecx
     esp += 4u; { X86_SO; return; }  // 4a7b8f ret 
 }
@@ -3661,7 +3661,7 @@ L_4a8849: X86_PCL(0x4a8849u);
     { double A = m.ST(0), B = m.ST(1); m.ST(0) = A * B; }  // 4a8995 fmul st(1)
     x86::wrf(m, MEM, (uint32_t)(esp + 0x1cu), m.ST(0)); m.fpop();  // 4a8997 fstp dword ptr [esp + 0x1c]
     m.ST(0) = m.ST(0); m.fpop();  // 4a899b fstp st(0)
-    esp -= 4; X86_SO; f_54e220(m); X86_SIC;  // 4a899d call 0x54e220
+    esp -= 4; X86_SO; f_54e220(m); X86_SI;  // 4a899d call 0x54e220
     m.fpush((double)x86::rdf(MEM, (uint32_t)(esp + 0x2cu)));  // 4a89a2 fld dword ptr [esp + 0x2c]
     x86::wr32(m, MEM, (uint32_t)(esp + 0x30u), 0x0u);  // 4a89a6 mov dword ptr [esp + 0x30], 0
     x86::wr32(m, MEM, (uint32_t)(esp + 0x34u), 0x3f800000u);  // 4a89ae mov dword ptr [esp + 0x34], 0x3f800000
@@ -3701,36 +3701,36 @@ L_4a8849: X86_PCL(0x4a8849u);
     x86::wrf(m, MEM, (uint32_t)(esp + 0x54u), m.ST(0)); m.fpop();  // 4a8a32 fstp dword ptr [esp + 0x54]
     edx = x86::rd32(MEM, (uint32_t)(esp + 0x54u));  // 4a8a36 mov edx, dword ptr [esp + 0x54]
     x86::wr32(m, MEM, (uint32_t)(esp + 0x18u), edx);  // 4a8a3a mov dword ptr [esp + 0x18], edx
-    esp -= 4; X86_SO; f_48fcd0(m); X86_SIC;  // 4a8a3e call 0x48fcd0
+    esp -= 4; X86_SO; f_48fcd0(m); X86_SI;  // 4a8a3e call 0x48fcd0
     eax = (uint32_t)(esp + 0xcu);  // 4a8a43 lea eax, [esp + 0xc]
     x86::pushL(m, MEM, esp, eax);  // 4a8a47 push eax
     x86::pushL(m, MEM, esp, 0x1u);  // 4a8a48 push 1
     ecx = edi;  // 4a8a4a mov ecx, edi
-    esp -= 4; X86_SO; f_54e220(m); X86_SIC;  // 4a8a4c call 0x54e220
+    esp -= 4; X86_SO; f_54e220(m); X86_SI;  // 4a8a4c call 0x54e220
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 4a8a51 push 0x3f800000
     x86::pushL(m, MEM, esp, 0x0u);  // 4a8a56 push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 4a8a58 push 0
     ecx = (uint32_t)(esp + 0x3cu);  // 4a8a5a lea ecx, [esp + 0x3c]
-    esp -= 4; X86_SO; f_4368f0(m); X86_SIC;  // 4a8a5e call 0x4368f0
+    esp -= 4; X86_SO; f_4368f0(m); X86_SI;  // 4a8a5e call 0x4368f0
     ecx = (uint32_t)(esp + 0x30u);  // 4a8a63 lea ecx, [esp + 0x30]
     x86::pushL(m, MEM, esp, ecx);  // 4a8a67 push ecx
     x86::pushL(m, MEM, esp, esi);  // 4a8a68 push esi
     ecx = (uint32_t)(esp + 0x44u);  // 4a8a69 lea ecx, [esp + 0x44]
-    esp -= 4; X86_SO; h_vecSetTransformed(m); X86_SIC;  // 4a8a6d call 0x436880
+    esp -= 4; X86_SO; h_vecSetTransformed(m); X86_SI;  // 4a8a6d call 0x436880
     edx = (uint32_t)(esp + 0x24u);  // 4a8a72 lea edx, [esp + 0x24]
     x86::pushL(m, MEM, esp, edx);  // 4a8a76 push edx
     eax = (uint32_t)(esp + 0x40u);  // 4a8a77 lea eax, [esp + 0x40]
     x86::pushL(m, MEM, esp, eax);  // 4a8a7b push eax
     ecx = (uint32_t)(esp + 0x14u);  // 4a8a7c lea ecx, [esp + 0x14]
-    esp -= 4; X86_SO; f_45dc80(m); X86_SIC;  // 4a8a80 call 0x45dc80
+    esp -= 4; X86_SO; f_45dc80(m); X86_SI;  // 4a8a80 call 0x45dc80
     x86::pushL(m, MEM, esp, ebx);  // 4a8a85 push ebx
     ecx = (uint32_t)(esp + 0x10u);  // 4a8a86 lea ecx, [esp + 0x10]
-    esp -= 4; X86_SO; f_48fcd0(m); X86_SIC;  // 4a8a8a call 0x48fcd0
+    esp -= 4; X86_SO; f_48fcd0(m); X86_SI;  // 4a8a8a call 0x48fcd0
     ecx = (uint32_t)(esp + 0xcu);  // 4a8a8f lea ecx, [esp + 0xc]
     x86::pushL(m, MEM, esp, ecx);  // 4a8a93 push ecx
     x86::pushL(m, MEM, esp, 0x2u);  // 4a8a94 push 2
     ecx = edi;  // 4a8a96 mov ecx, edi
-    esp -= 4; X86_SO; f_54e220(m); X86_SIC;  // 4a8a98 call 0x54e220
+    esp -= 4; X86_SO; f_54e220(m); X86_SI;  // 4a8a98 call 0x54e220
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4a8a9d pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4a8a9e pop esi
     x86::M::setlo8(eax, 0x1u);  // 4a8a9f mov al, 1
@@ -3760,7 +3760,7 @@ L_4bc800: X86_PCL(0x4bc800u);
     eax = (uint32_t)(esp + 0x24u);  // 4bc814 lea eax, [esp + 0x24]
     x86::pushL(m, MEM, esp, eax);  // 4bc818 push eax
     x86::wr32(m, MEM, (uint32_t)(esp + 0x20u), ecx);  // 4bc819 mov dword ptr [esp + 0x20], ecx
-    esp -= 4; X86_SO; f_58e237(m); X86_SIC;  // 4bc81d call 0x58e237
+    esp -= 4; X86_SO; f_58e237(m); X86_SI;  // 4bc81d call 0x58e237
     eax = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 4bc822 xor eax, eax
     ecx = 0x10u;  // 4bc824 mov ecx, 0x10
     edi = (uint32_t)(esp + 0x58u);  // 4bc829 lea edi, [esp + 0x58]
@@ -3805,25 +3805,25 @@ L_4bc859: X86_PCL(0x4bc859u);
     x86::pushL(m, MEM, esp, ecx);  // 4bc89f push ecx
     x86::pushL(m, MEM, esp, 0x8bu);  // 4bc8a0 push 0x8b
     x86::pushL(m, MEM, esp, eax);  // 4bc8a5 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0xe4u)); esp -= 4; m.site = 0x4bc8a6u; X86_SO; m.icall(t_); X86_SIC; }  // 4bc8a6 call dword ptr [edx + 0xe4]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0xe4u)); esp -= 4; m.site = 0x4bc8a6u; X86_SO; m.icall(t_); X86_SI; }  // 4bc8a6 call dword ptr [edx + 0xe4]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4bc8ac mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4bc8b1 mov edx, dword ptr [eax]
     ecx = (uint32_t)(esp + 0x18u);  // 4bc8b3 lea ecx, [esp + 0x18]
     x86::pushL(m, MEM, esp, ecx);  // 4bc8b7 push ecx
     x86::pushL(m, MEM, esp, 0x100u);  // 4bc8b8 push 0x100
     x86::pushL(m, MEM, esp, eax);  // 4bc8bd push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0xb0u)); esp -= 4; m.site = 0x4bc8beu; X86_SO; m.icall(t_); X86_SIC; }  // 4bc8be call dword ptr [edx + 0xb0]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0xb0u)); esp -= 4; m.site = 0x4bc8beu; X86_SO; m.icall(t_); X86_SI; }  // 4bc8be call dword ptr [edx + 0xb0]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4bc8c4 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4bc8c9 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x42u);  // 4bc8cb push 0x42
     x86::pushL(m, MEM, esp, eax);  // 4bc8cd push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x164u)); esp -= 4; m.site = 0x4bc8ceu; X86_SO; m.icall(t_); X86_SIC; }  // 4bc8ce call dword ptr [edx + 0x164]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x164u)); esp -= 4; m.site = 0x4bc8ceu; X86_SO; m.icall(t_); X86_SI; }  // 4bc8ce call dword ptr [edx + 0x164]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4bc8d4 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4bc8d9 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4bc8db push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 4bc8dd push 0
     x86::pushL(m, MEM, esp, eax);  // 4bc8df push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4bc8e0u; X86_SO; m.icall(t_); X86_SIC; }  // 4bc8e0 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4bc8e0u; X86_SO; m.icall(t_); X86_SI; }  // 4bc8e0 call dword ptr [ecx + 0x104]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4bc8e6 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4bc8eb mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x10u);  // 4bc8ed push 0x10
@@ -3831,7 +3831,7 @@ L_4bc859: X86_PCL(0x4bc859u);
     x86::pushL(m, MEM, esp, 0x177u);  // 4bc8f4 push 0x177
     x86::pushL(m, MEM, esp, 0x2u);  // 4bc8f9 push 2
     x86::pushL(m, MEM, esp, eax);  // 4bc8fb push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x14cu)); esp -= 4; m.site = 0x4bc8fcu; X86_SO; m.icall(t_); X86_SIC; }  // 4bc8fc call dword ptr [edx + 0x14c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x14cu)); esp -= 4; m.site = 0x4bc8fcu; X86_SO; m.icall(t_); X86_SI; }  // 4bc8fc call dword ptr [edx + 0x14c]
     edx = x86::rd32(MEM, (uint32_t)(esp + 0x10u));  // 4bc902 mov edx, dword ptr [esp + 0x10]
     edx = x86::rd32(MEM, (uint32_t)(edx + 0x30u));  // 4bc906 mov edx, dword ptr [edx + 0x30]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4bc909 mov eax, dword ptr [0x6495e4]
@@ -3839,7 +3839,7 @@ L_4bc859: X86_PCL(0x4bc859u);
     x86::pushL(m, MEM, esp, edx);  // 4bc910 push edx
     x86::pushL(m, MEM, esp, 0x8bu);  // 4bc911 push 0x8b
     x86::pushL(m, MEM, esp, eax);  // 4bc916 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0xe4u)); esp -= 4; m.site = 0x4bc917u; X86_SO; m.icall(t_); X86_SIC; }  // 4bc917 call dword ptr [ecx + 0xe4]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0xe4u)); esp -= 4; m.site = 0x4bc917u; X86_SO; m.icall(t_); X86_SI; }  // 4bc917 call dword ptr [ecx + 0xe4]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4bc91d pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4bc91e pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4bc91f pop ebp
@@ -3854,7 +3854,7 @@ L_4c1150: X86_PCL(0x4c1150u);
     x86::pushL(m, MEM, esp, esi);  // 4c1150 push esi
     x86::pushL(m, MEM, esp, 0x2cu);  // 4c1151 push 0x2c
     esi = ecx;  // 4c1153 mov esi, ecx
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 4c1155 call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 4c1155 call 0x401840
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 4c115a add esp, 4
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4c115d test eax, eax
     if (F.c_e()) goto L_4c11ab;  // 4c115f je 0x4c11ab
@@ -3923,7 +3923,7 @@ L_4c7d10: X86_PCL(0x4c7d10u);
     x86::pushL(m, MEM, esp, ebx);  // 4c7d6c push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c7d6d push 0
     x86::pushL(m, MEM, esp, eax);  // 4c7d6f push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c7d70u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7d70 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c7d70u; X86_SO; m.icall(t_); X86_SI; }  // 4c7d70 call dword ptr [ecx + 0x114]
 L_4c7d76: X86_PCL(0x4c7d76u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x74u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c7d76 test byte ptr [esi + 0x74], 2
     if (!F.c_e()) goto L_4c7d90;  // 4c7d7a jne 0x4c7d90
@@ -3933,7 +3933,7 @@ L_4c7d76: X86_PCL(0x4c7d76u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c7d85 push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c7d87 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c7d89 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c7d8au; X86_SO; m.icall(t_); X86_SIC; }  // 4c7d8a call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c7d8au; X86_SO; m.icall(t_); X86_SI; }  // 4c7d8a call dword ptr [edx + 0x114]
 L_4c7d90: X86_PCL(0x4c7d90u);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x70u));  // 4c7d90 mov esi, dword ptr [esi + 0x70]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c7d93 mov al, byte ptr [esi + 0xd]
@@ -3955,7 +3955,7 @@ L_4c7da6: X86_PCL(0x4c7da6u);
     x86::pushL(m, MEM, esp, eax);  // 4c7dc4 push eax
     x86::pushL(m, MEM, esp, 0x0u);  // 4c7dc5 push 0
     x86::pushL(m, MEM, esp, ecx);  // 4c7dc7 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c7dc8u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7dc8 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c7dc8u; X86_SO; m.icall(t_); X86_SI; }  // 4c7dc8 call dword ptr [edx + 0x104]
     goto L_4c7dea;  // 4c7dce jmp 0x4c7dea
 L_4c7dd0: X86_PCL(0x4c7dd0u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c7dd0 mov eax, dword ptr [0x6495e4]
@@ -3967,7 +3967,7 @@ L_4c7de0: X86_PCL(0x4c7de0u);
     x86::pushL(m, MEM, esp, edx);  // 4c7de0 push edx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c7de1 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c7de3 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c7de4u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7de4 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c7de4u; X86_SO; m.icall(t_); X86_SI; }  // 4c7de4 call dword ptr [ecx + 0x104]
 L_4c7dea: X86_PCL(0x4c7deau);
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c7dea mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x94u));  // 4c7ded mov eax, dword ptr [esi + 0x94]
@@ -3983,7 +3983,7 @@ L_4c7dea: X86_PCL(0x4c7deau);
     x86::pushL(m, MEM, esp, ebx);  // 4c7e11 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c7e12 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c7e13 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c7e14u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7e14 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c7e14u; X86_SO; m.icall(t_); X86_SI; }  // 4c7e14 call dword ptr [ecx + 0x114]
 L_4c7e1a: X86_PCL(0x4c7e1au);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c7e1a test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c7e33;  // 4c7e1e jne 0x4c7e33
@@ -3993,7 +3993,7 @@ L_4c7e1a: X86_PCL(0x4c7e1au);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c7e29 push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c7e2b push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c7e2c push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c7e2du; X86_SO; m.icall(t_); X86_SIC; }  // 4c7e2d call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c7e2du; X86_SO; m.icall(t_); X86_SI; }  // 4c7e2d call dword ptr [edx + 0x114]
 L_4c7e33: X86_PCL(0x4c7e33u);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 4c7e33 mov esi, dword ptr [esi + 4]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c7e36 mov al, byte ptr [esi + 0xd]
@@ -4015,7 +4015,7 @@ L_4c7e49: X86_PCL(0x4c7e49u);
     x86::pushL(m, MEM, esp, eax);  // 4c7e66 push eax
     x86::pushL(m, MEM, esp, ebx);  // 4c7e67 push ebx
     x86::pushL(m, MEM, esp, ecx);  // 4c7e68 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c7e69u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7e69 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c7e69u; X86_SO; m.icall(t_); X86_SI; }  // 4c7e69 call dword ptr [edx + 0x104]
     goto L_4c7e8a;  // 4c7e6f jmp 0x4c7e8a
 L_4c7e71: X86_PCL(0x4c7e71u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c7e71 mov eax, dword ptr [0x6495e4]
@@ -4027,7 +4027,7 @@ L_4c7e81: X86_PCL(0x4c7e81u);
     x86::pushL(m, MEM, esp, edx);  // 4c7e81 push edx
     x86::pushL(m, MEM, esp, ebx);  // 4c7e82 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c7e83 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c7e84u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7e84 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c7e84u; X86_SO; m.icall(t_); X86_SI; }  // 4c7e84 call dword ptr [ecx + 0x104]
 L_4c7e8a: X86_PCL(0x4c7e8au);
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c7e8a mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x28u));  // 4c7e8d mov eax, dword ptr [esi + 0x28]
@@ -4043,7 +4043,7 @@ L_4c7e8a: X86_PCL(0x4c7e8au);
     x86::pushL(m, MEM, esp, ebx);  // 4c7eab push ebx
     x86::pushL(m, MEM, esp, 0x2u);  // 4c7eac push 2
     x86::pushL(m, MEM, esp, eax);  // 4c7eae push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c7eafu; X86_SO; m.icall(t_); X86_SIC; }  // 4c7eaf call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c7eafu; X86_SO; m.icall(t_); X86_SI; }  // 4c7eaf call dword ptr [ecx + 0x114]
 L_4c7eb5: X86_PCL(0x4c7eb5u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c7eb5 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c7ecf;  // 4c7eb9 jne 0x4c7ecf
@@ -4053,7 +4053,7 @@ L_4c7eb5: X86_PCL(0x4c7eb5u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c7ec4 push 2
     x86::pushL(m, MEM, esp, 0x2u);  // 4c7ec6 push 2
     x86::pushL(m, MEM, esp, eax);  // 4c7ec8 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c7ec9u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7ec9 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c7ec9u; X86_SO; m.icall(t_); X86_SI; }  // 4c7ec9 call dword ptr [edx + 0x114]
 L_4c7ecf: X86_PCL(0x4c7ecfu);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 4c7ecf mov esi, dword ptr [esi + 4]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c7ed2 mov al, byte ptr [esi + 0xd]
@@ -4075,7 +4075,7 @@ L_4c7ee5: X86_PCL(0x4c7ee5u);
     x86::pushL(m, MEM, esp, eax);  // 4c7f02 push eax
     x86::pushL(m, MEM, esp, 0x2u);  // 4c7f03 push 2
     x86::pushL(m, MEM, esp, ecx);  // 4c7f05 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c7f06u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7f06 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c7f06u; X86_SO; m.icall(t_); X86_SI; }  // 4c7f06 call dword ptr [edx + 0x104]
     goto L_4c7f28;  // 4c7f0c jmp 0x4c7f28
 L_4c7f0e: X86_PCL(0x4c7f0eu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c7f0e mov eax, dword ptr [0x6495e4]
@@ -4087,7 +4087,7 @@ L_4c7f1e: X86_PCL(0x4c7f1eu);
     x86::pushL(m, MEM, esp, edx);  // 4c7f1e push edx
     x86::pushL(m, MEM, esp, 0x2u);  // 4c7f1f push 2
     x86::pushL(m, MEM, esp, eax);  // 4c7f21 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c7f22u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7f22 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c7f22u; X86_SO; m.icall(t_); X86_SI; }  // 4c7f22 call dword ptr [ecx + 0x104]
 L_4c7f28: X86_PCL(0x4c7f28u);
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c7f28 mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x4cu));  // 4c7f2b mov eax, dword ptr [esi + 0x4c]
@@ -4103,7 +4103,7 @@ L_4c7f28: X86_PCL(0x4c7f28u);
     x86::pushL(m, MEM, esp, ebx);  // 4c7f49 push ebx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c7f4a push 3
     x86::pushL(m, MEM, esp, eax);  // 4c7f4c push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c7f4du; X86_SO; m.icall(t_); X86_SIC; }  // 4c7f4d call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c7f4du; X86_SO; m.icall(t_); X86_SI; }  // 4c7f4d call dword ptr [ecx + 0x114]
 L_4c7f53: X86_PCL(0x4c7f53u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c7f53 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c7f6d;  // 4c7f57 jne 0x4c7f6d
@@ -4113,7 +4113,7 @@ L_4c7f53: X86_PCL(0x4c7f53u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c7f62 push 2
     x86::pushL(m, MEM, esp, 0x3u);  // 4c7f64 push 3
     x86::pushL(m, MEM, esp, eax);  // 4c7f66 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c7f67u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7f67 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c7f67u; X86_SO; m.icall(t_); X86_SI; }  // 4c7f67 call dword ptr [edx + 0x114]
 L_4c7f6d: X86_PCL(0x4c7f6du);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 4c7f6d mov esi, dword ptr [esi + 4]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c7f70 mov al, byte ptr [esi + 0xd]
@@ -4135,7 +4135,7 @@ L_4c7f83: X86_PCL(0x4c7f83u);
     x86::pushL(m, MEM, esp, eax);  // 4c7fa0 push eax
     x86::pushL(m, MEM, esp, 0x3u);  // 4c7fa1 push 3
     x86::pushL(m, MEM, esp, ecx);  // 4c7fa3 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c7fa4u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7fa4 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c7fa4u; X86_SO; m.icall(t_); X86_SI; }  // 4c7fa4 call dword ptr [edx + 0x104]
     goto L_4c7fc6;  // 4c7faa jmp 0x4c7fc6
 L_4c7fac: X86_PCL(0x4c7facu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c7fac mov eax, dword ptr [0x6495e4]
@@ -4147,7 +4147,7 @@ L_4c7fbc: X86_PCL(0x4c7fbcu);
     x86::pushL(m, MEM, esp, edx);  // 4c7fbc push edx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c7fbd push 3
     x86::pushL(m, MEM, esp, eax);  // 4c7fbf push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c7fc0u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7fc0 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c7fc0u; X86_SO; m.icall(t_); X86_SI; }  // 4c7fc0 call dword ptr [ecx + 0x104]
 L_4c7fc6: X86_PCL(0x4c7fc6u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c7fc6 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c7fcb mov ecx, dword ptr [eax]
@@ -4155,56 +4155,56 @@ L_4c7fc6: X86_PCL(0x4c7fc6u);
     x86::pushL(m, MEM, esp, ebx);  // 4c7fcf push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c7fd0 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c7fd2 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c7fd3u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7fd3 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c7fd3u; X86_SO; m.icall(t_); X86_SI; }  // 4c7fd3 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c7fd9 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c7fde mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0xdu);  // 4c7fe0 push 0xd
     x86::pushL(m, MEM, esp, ebx);  // 4c7fe2 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c7fe3 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c7fe4 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c7fe5u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7fe5 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c7fe5u; X86_SO; m.icall(t_); X86_SI; }  // 4c7fe5 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c7feb mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c7ff0 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x4u);  // 4c7ff2 push 4
     x86::pushL(m, MEM, esp, ebx);  // 4c7ff4 push ebx
     x86::pushL(m, MEM, esp, 0x2u);  // 4c7ff5 push 2
     x86::pushL(m, MEM, esp, eax);  // 4c7ff7 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c7ff8u; X86_SO; m.icall(t_); X86_SIC; }  // 4c7ff8 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c7ff8u; X86_SO; m.icall(t_); X86_SI; }  // 4c7ff8 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c7ffe mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8003 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8005 push 0
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8007 push 3
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8009 push 2
     x86::pushL(m, MEM, esp, eax);  // 4c800b push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c800cu; X86_SO; m.icall(t_); X86_SIC; }  // 4c800c call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c800cu; X86_SO; m.icall(t_); X86_SI; }  // 4c800c call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8012 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8017 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x5u);  // 4c8019 push 5
     x86::pushL(m, MEM, esp, 0x1cu);  // 4c801b push 0x1c
     x86::pushL(m, MEM, esp, 0x2u);  // 4c801d push 2
     x86::pushL(m, MEM, esp, eax);  // 4c801f push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8020u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8020 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8020u; X86_SO; m.icall(t_); X86_SI; }  // 4c8020 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8026 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c802b mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x7u);  // 4c802d push 7
     x86::pushL(m, MEM, esp, ebx);  // 4c802f push ebx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8030 push 3
     x86::pushL(m, MEM, esp, eax);  // 4c8032 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8033u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8033 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8033u; X86_SO; m.icall(t_); X86_SI; }  // 4c8033 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8039 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c803e mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x5u);  // 4c8040 push 5
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8042 push 3
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8044 push 3
     x86::pushL(m, MEM, esp, eax);  // 4c8046 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8047u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8047 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8047u; X86_SO; m.icall(t_); X86_SI; }  // 4c8047 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c804d mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8052 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x4u);  // 4c8054 push 4
     x86::pushL(m, MEM, esp, ebx);  // 4c8056 push ebx
     x86::pushL(m, MEM, esp, 0x4u);  // 4c8057 push 4
     x86::pushL(m, MEM, esp, eax);  // 4c8059 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c805au; X86_SO; m.icall(t_); X86_SIC; }  // 4c805a call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c805au; X86_SO; m.icall(t_); X86_SI; }  // 4c805a call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8060 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8065 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x5u);  // 4c8067 push 5
@@ -4212,7 +4212,7 @@ L_4c7fc6: X86_PCL(0x4c7fc6u);
     x86::pushL(m, MEM, esp, 0x4u);  // 4c806b push 4
 L_4c806d: X86_PCL(0x4c806du);
     x86::pushL(m, MEM, esp, eax);  // 4c806d push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c806eu; X86_SO; m.icall(t_); X86_SIC; }  // 4c806e call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c806eu; X86_SO; m.icall(t_); X86_SI; }  // 4c806e call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8074 mov eax, dword ptr [0x6495dc]
     esi = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8079 mov esi, dword ptr [0x6495e4]
     m.fpush((double)x86::rdf(MEM, (uint32_t)(eax + 0x38u)));  // 4c807f fld dword ptr [eax + 0x38]
@@ -4233,7 +4233,7 @@ L_4c8092: X86_PCL(0x4c8092u);
     x86::pushL(m, MEM, esp, ebx);  // 4c80ab push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c80ac push 0
     x86::pushL(m, MEM, esp, eax);  // 4c80ae push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c80afu; X86_SO; m.icall(t_); X86_SIC; }  // 4c80af call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c80afu; X86_SO; m.icall(t_); X86_SI; }  // 4c80af call dword ptr [ecx + 0x114]
 L_4c80b5: X86_PCL(0x4c80b5u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x74u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c80b5 test byte ptr [esi + 0x74], 2
     if (!F.c_e()) goto L_4c80ce;  // 4c80b9 jne 0x4c80ce
@@ -4243,14 +4243,14 @@ L_4c80b5: X86_PCL(0x4c80b5u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c80c3 push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c80c5 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c80c7 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c80c8u; X86_SO; m.icall(t_); X86_SIC; }  // 4c80c8 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c80c8u; X86_SO; m.icall(t_); X86_SI; }  // 4c80c8 call dword ptr [edx + 0x114]
 L_4c80ce: X86_PCL(0x4c80ceu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c80ce mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c80d3 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c80d5 push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 4c80d7 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c80d9 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c80dau; X86_SO; m.icall(t_); X86_SIC; }  // 4c80da call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c80dau; X86_SO; m.icall(t_); X86_SI; }  // 4c80da call dword ptr [ecx + 0x104]
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c80e0 mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x94u));  // 4c80e3 mov eax, dword ptr [esi + 0x94]
     { uint32_t a_ = esi, b_ = 0x90u, r_ = (a_ + b_);  esi = r_; }  // 4c80e9 add esi, 0x90
@@ -4264,7 +4264,7 @@ L_4c80ce: X86_PCL(0x4c80ceu);
     x86::pushL(m, MEM, esp, ebx);  // 4c8100 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8101 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8102 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8103u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8103 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8103u; X86_SO; m.icall(t_); X86_SI; }  // 4c8103 call dword ptr [edx + 0x114]
 L_4c8109: X86_PCL(0x4c8109u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8109 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c8121;  // 4c810d jne 0x4c8121
@@ -4274,14 +4274,14 @@ L_4c8109: X86_PCL(0x4c8109u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8117 push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c8119 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c811a push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c811bu; X86_SO; m.icall(t_); X86_SIC; }  // 4c811b call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c811bu; X86_SO; m.icall(t_); X86_SI; }  // 4c811b call dword ptr [ecx + 0x114]
 L_4c8121: X86_PCL(0x4c8121u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8121 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8126 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8128 push 0
     x86::pushL(m, MEM, esp, ebx);  // 4c812a push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c812b push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c812cu; X86_SO; m.icall(t_); X86_SIC; }  // 4c812c call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c812cu; X86_SO; m.icall(t_); X86_SI; }  // 4c812c call dword ptr [edx + 0x104]
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8132 mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x28u));  // 4c8135 mov eax, dword ptr [esi + 0x28]
     { uint32_t a_ = esi, b_ = 0x24u, r_ = (a_ + b_);  esi = r_; }  // 4c8138 add esi, 0x24
@@ -4295,7 +4295,7 @@ L_4c8121: X86_PCL(0x4c8121u);
     x86::pushL(m, MEM, esp, ebx);  // 4c814c push ebx
     x86::pushL(m, MEM, esp, 0x2u);  // 4c814d push 2
     x86::pushL(m, MEM, esp, eax);  // 4c814f push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8150u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8150 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8150u; X86_SO; m.icall(t_); X86_SI; }  // 4c8150 call dword ptr [ecx + 0x114]
 L_4c8156: X86_PCL(0x4c8156u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8156 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c816f;  // 4c815a jne 0x4c816f
@@ -4305,14 +4305,14 @@ L_4c8156: X86_PCL(0x4c8156u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8164 push 2
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8166 push 2
     x86::pushL(m, MEM, esp, eax);  // 4c8168 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8169u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8169 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8169u; X86_SO; m.icall(t_); X86_SI; }  // 4c8169 call dword ptr [edx + 0x114]
 L_4c816f: X86_PCL(0x4c816fu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c816f mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8174 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8176 push 0
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8178 push 2
     x86::pushL(m, MEM, esp, eax);  // 4c817a push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c817bu; X86_SO; m.icall(t_); X86_SIC; }  // 4c817b call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c817bu; X86_SO; m.icall(t_); X86_SI; }  // 4c817b call dword ptr [ecx + 0x104]
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8181 mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x4cu));  // 4c8184 mov eax, dword ptr [esi + 0x4c]
     { uint32_t a_ = esi, b_ = 0x48u, r_ = (a_ + b_);  esi = r_; }  // 4c8187 add esi, 0x48
@@ -4326,7 +4326,7 @@ L_4c816f: X86_PCL(0x4c816fu);
     x86::pushL(m, MEM, esp, ebx);  // 4c819b push ebx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c819c push 3
     x86::pushL(m, MEM, esp, eax);  // 4c819e push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c819fu; X86_SO; m.icall(t_); X86_SIC; }  // 4c819f call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c819fu; X86_SO; m.icall(t_); X86_SI; }  // 4c819f call dword ptr [edx + 0x114]
 L_4c81a5: X86_PCL(0x4c81a5u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c81a5 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c81be;  // 4c81a9 jne 0x4c81be
@@ -4336,77 +4336,77 @@ L_4c81a5: X86_PCL(0x4c81a5u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c81b3 push 2
     x86::pushL(m, MEM, esp, 0x3u);  // 4c81b5 push 3
     x86::pushL(m, MEM, esp, eax);  // 4c81b7 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c81b8u; X86_SO; m.icall(t_); X86_SIC; }  // 4c81b8 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c81b8u; X86_SO; m.icall(t_); X86_SI; }  // 4c81b8 call dword ptr [ecx + 0x114]
 L_4c81be: X86_PCL(0x4c81beu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c81be mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c81c3 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c81c5 push 0
     x86::pushL(m, MEM, esp, 0x3u);  // 4c81c7 push 3
     x86::pushL(m, MEM, esp, eax);  // 4c81c9 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c81cau; X86_SO; m.icall(t_); X86_SIC; }  // 4c81ca call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c81cau; X86_SO; m.icall(t_); X86_SI; }  // 4c81ca call dword ptr [edx + 0x104]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c81d0 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c81d5 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x4u);  // 4c81d7 push 4
     x86::pushL(m, MEM, esp, ebx);  // 4c81d9 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c81da push 0
     x86::pushL(m, MEM, esp, eax);  // 4c81dc push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c81ddu; X86_SO; m.icall(t_); X86_SIC; }  // 4c81dd call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c81ddu; X86_SO; m.icall(t_); X86_SI; }  // 4c81dd call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c81e3 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c81e8 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c81ea push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c81eb push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c81ec push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c81ed push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c81eeu; X86_SO; m.icall(t_); X86_SIC; }  // 4c81ee call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c81eeu; X86_SO; m.icall(t_); X86_SI; }  // 4c81ee call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c81f4 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c81f9 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c81fb push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c81fc push ebx
     x86::pushL(m, MEM, esp, 0x2u);  // 4c81fd push 2
     x86::pushL(m, MEM, esp, eax);  // 4c81ff push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8200u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8200 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8200u; X86_SO; m.icall(t_); X86_SI; }  // 4c8200 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8206 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c820b mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c820d push ebx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c820e push 3
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8210 push 2
     x86::pushL(m, MEM, esp, eax);  // 4c8212 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8213u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8213 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8213u; X86_SO; m.icall(t_); X86_SI; }  // 4c8213 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8219 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c821e mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8220 push ebx
     x86::pushL(m, MEM, esp, 0x1cu);  // 4c8221 push 0x1c
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8223 push 2
     x86::pushL(m, MEM, esp, eax);  // 4c8225 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8226u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8226 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8226u; X86_SO; m.icall(t_); X86_SI; }  // 4c8226 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c822c mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8231 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8233 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8234 push ebx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8235 push 3
     x86::pushL(m, MEM, esp, eax);  // 4c8237 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8238u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8238 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8238u; X86_SO; m.icall(t_); X86_SI; }  // 4c8238 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c823e mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8243 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8245 push ebx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8246 push 3
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8248 push 3
     x86::pushL(m, MEM, esp, eax);  // 4c824a push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c824bu; X86_SO; m.icall(t_); X86_SIC; }  // 4c824b call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c824bu; X86_SO; m.icall(t_); X86_SI; }  // 4c824b call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8251 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8256 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8258 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8259 push ebx
     x86::pushL(m, MEM, esp, 0x4u);  // 4c825a push 4
     x86::pushL(m, MEM, esp, eax);  // 4c825c push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c825du; X86_SO; m.icall(t_); X86_SIC; }  // 4c825d call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c825du; X86_SO; m.icall(t_); X86_SI; }  // 4c825d call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8263 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8268 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x2u);  // 4c826a push 2
     x86::pushL(m, MEM, esp, 0x2u);  // 4c826c push 2
     x86::pushL(m, MEM, esp, 0x4u);  // 4c826e push 4
     x86::pushL(m, MEM, esp, eax);  // 4c8270 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8271u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8271 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8271u; X86_SO; m.icall(t_); X86_SI; }  // 4c8271 call dword ptr [ecx + 0x10c]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c8277 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c8278 pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4c8279 pop ebp
@@ -4429,7 +4429,7 @@ L_4c827e: X86_PCL(0x4c827eu);
     x86::pushL(m, MEM, esp, ebx);  // 4c82aa push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c82ab push 0
     x86::pushL(m, MEM, esp, eax);  // 4c82ad push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c82aeu; X86_SO; m.icall(t_); X86_SIC; }  // 4c82ae call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c82aeu; X86_SO; m.icall(t_); X86_SI; }  // 4c82ae call dword ptr [edx + 0x114]
 L_4c82b4: X86_PCL(0x4c82b4u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x74u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c82b4 test byte ptr [esi + 0x74], 2
     if (!F.c_e()) goto L_4c82ce;  // 4c82b8 jne 0x4c82ce
@@ -4439,7 +4439,7 @@ L_4c82b4: X86_PCL(0x4c82b4u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c82c3 push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c82c5 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c82c7 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c82c8u; X86_SO; m.icall(t_); X86_SIC; }  // 4c82c8 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c82c8u; X86_SO; m.icall(t_); X86_SI; }  // 4c82c8 call dword ptr [ecx + 0x114]
 L_4c82ce: X86_PCL(0x4c82ceu);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x70u));  // 4c82ce mov esi, dword ptr [esi + 0x70]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c82d1 mov al, byte ptr [esi + 0xd]
@@ -4451,7 +4451,7 @@ L_4c82ce: X86_PCL(0x4c82ceu);
     x86::pushL(m, MEM, esp, ecx);  // 4c82e2 push ecx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c82e3 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c82e5 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c82e6u; X86_SO; m.icall(t_); X86_SIC; }  // 4c82e6 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c82e6u; X86_SO; m.icall(t_); X86_SI; }  // 4c82e6 call dword ptr [edx + 0x104]
     goto L_4c8347;  // 4c82ec jmp 0x4c8347
 L_4c82ee: X86_PCL(0x4c82eeu);
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0x340u));  // 4c82ee mov ecx, dword ptr [ebp + 0x340]
@@ -4459,7 +4459,7 @@ L_4c82ee: X86_PCL(0x4c82eeu);
     x86::pushL(m, MEM, esp, ecx);  // 4c82f7 push ecx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c82f8 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c82fa push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c82fbu; X86_SO; m.icall(t_); X86_SIC; }  // 4c82fb call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c82fbu; X86_SO; m.icall(t_); X86_SI; }  // 4c82fb call dword ptr [edx + 0x104]
     goto L_4c8347;  // 4c8301 jmp 0x4c8347
 L_4c8303: X86_PCL(0x4c8303u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esi + 0x6cu)), b_ = 0x6000003u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c8303 cmp dword ptr [esi + 0x6c], 0x6000003
@@ -4473,7 +4473,7 @@ L_4c8303: X86_PCL(0x4c8303u);
     x86::pushL(m, MEM, esp, eax);  // 4c8321 push eax
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8322 push 0
     x86::pushL(m, MEM, esp, ecx);  // 4c8324 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8325u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8325 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8325u; X86_SO; m.icall(t_); X86_SI; }  // 4c8325 call dword ptr [edx + 0x104]
     goto L_4c8347;  // 4c832b jmp 0x4c8347
 L_4c832d: X86_PCL(0x4c832du);
     edx = x86::rd32(MEM, (uint32_t)(ebp + 0x340u));  // 4c832d mov edx, dword ptr [ebp + 0x340]
@@ -4483,7 +4483,7 @@ L_4c832d: X86_PCL(0x4c832du);
     x86::pushL(m, MEM, esp, edx);  // 4c833d push edx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c833e push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8340 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8341u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8341 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8341u; X86_SO; m.icall(t_); X86_SI; }  // 4c8341 call dword ptr [ecx + 0x104]
 L_4c8347: X86_PCL(0x4c8347u);
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8347 mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x94u));  // 4c834a mov eax, dword ptr [esi + 0x94]
@@ -4499,7 +4499,7 @@ L_4c8347: X86_PCL(0x4c8347u);
     x86::pushL(m, MEM, esp, ebx);  // 4c836e push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c836f push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8370 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8371u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8371 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8371u; X86_SO; m.icall(t_); X86_SI; }  // 4c8371 call dword ptr [ecx + 0x114]
 L_4c8377: X86_PCL(0x4c8377u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8377 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c8390;  // 4c837b jne 0x4c8390
@@ -4509,7 +4509,7 @@ L_4c8377: X86_PCL(0x4c8377u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8386 push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c8388 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8389 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c838au; X86_SO; m.icall(t_); X86_SIC; }  // 4c838a call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c838au; X86_SO; m.icall(t_); X86_SI; }  // 4c838a call dword ptr [edx + 0x114]
 L_4c8390: X86_PCL(0x4c8390u);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 4c8390 mov esi, dword ptr [esi + 4]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c8393 mov al, byte ptr [esi + 0xd]
@@ -4521,7 +4521,7 @@ L_4c8390: X86_PCL(0x4c8390u);
     x86::pushL(m, MEM, esp, edx);  // 4c83a4 push edx
     x86::pushL(m, MEM, esp, ebx);  // 4c83a5 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c83a6 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c83a7u; X86_SO; m.icall(t_); X86_SIC; }  // 4c83a7 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c83a7u; X86_SO; m.icall(t_); X86_SI; }  // 4c83a7 call dword ptr [ecx + 0x104]
     goto L_4c8d1a;  // 4c83ad jmp 0x4c8d1a
 L_4c83b2: X86_PCL(0x4c83b2u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esi)), b_ = 0x6000003u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c83b2 cmp dword ptr [esi], 0x6000003
@@ -4535,7 +4535,7 @@ L_4c83b2: X86_PCL(0x4c83b2u);
     x86::pushL(m, MEM, esp, eax);  // 4c83cf push eax
     x86::pushL(m, MEM, esp, ebx);  // 4c83d0 push ebx
     x86::pushL(m, MEM, esp, ecx);  // 4c83d1 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c83d2u; X86_SO; m.icall(t_); X86_SIC; }  // 4c83d2 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c83d2u; X86_SO; m.icall(t_); X86_SI; }  // 4c83d2 call dword ptr [edx + 0x104]
     goto L_4c8d1a;  // 4c83d8 jmp 0x4c8d1a
 L_4c83dd: X86_PCL(0x4c83ddu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c83dd mov eax, dword ptr [0x6495e4]
@@ -4546,13 +4546,13 @@ L_4c83e4: X86_PCL(0x4c83e4u);
     x86::pushL(m, MEM, esp, edx);  // 4c83ed push edx
     x86::pushL(m, MEM, esp, ebx);  // 4c83ee push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c83ef push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c83f0u; X86_SO; m.icall(t_); X86_SIC; }  // 4c83f0 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c83f0u; X86_SO; m.icall(t_); X86_SI; }  // 4c83f0 call dword ptr [ecx + 0x104]
     goto L_4c8d1a;  // 4c83f6 jmp 0x4c8d1a
 L_4c83fb: X86_PCL(0x4c83fbu);
     ebx = 0x1u;  // 4c83fb mov ebx, 1
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c8400 cmp eax, ebx
     if (!F.c_e()) goto L_4c85a8;  // 4c8402 jne 0x4c85a8
-    esp -= 4; X86_SO; f_4e7760(m); X86_SIC;  // 4c8408 call 0x4e7760
+    esp -= 4; X86_SO; f_4e7760(m); X86_SI;  // 4c8408 call 0x4e7760
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c840d mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x70u));  // 4c8410 mov eax, dword ptr [esi + 0x70]
     { uint32_t a_ = esi, b_ = 0x6cu, r_ = (a_ + b_);  esi = r_; }  // 4c8413 add esi, 0x6c
@@ -4566,7 +4566,7 @@ L_4c83fb: X86_PCL(0x4c83fbu);
     x86::pushL(m, MEM, esp, ebx);  // 4c8427 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8428 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c842a push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c842bu; X86_SO; m.icall(t_); X86_SIC; }  // 4c842b call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c842bu; X86_SO; m.icall(t_); X86_SI; }  // 4c842b call dword ptr [edx + 0x114]
 L_4c8431: X86_PCL(0x4c8431u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8431 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c844a;  // 4c8435 jne 0x4c844a
@@ -4576,14 +4576,14 @@ L_4c8431: X86_PCL(0x4c8431u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c843f push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8441 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8443 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8444u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8444 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8444u; X86_SO; m.icall(t_); X86_SI; }  // 4c8444 call dword ptr [ecx + 0x114]
 L_4c844a: X86_PCL(0x4c844au);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c844a mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c844f mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8451 push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8453 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8455 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8456u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8456 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8456u; X86_SO; m.icall(t_); X86_SI; }  // 4c8456 call dword ptr [edx + 0x104]
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c845c mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x94u));  // 4c845f mov eax, dword ptr [esi + 0x94]
     { uint32_t a_ = esi, b_ = 0x90u, r_ = (a_ + b_);  esi = r_; }  // 4c8465 add esi, 0x90
@@ -4597,7 +4597,7 @@ L_4c844a: X86_PCL(0x4c844au);
     x86::pushL(m, MEM, esp, ebx);  // 4c847c push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c847d push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c847e push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c847fu; X86_SO; m.icall(t_); X86_SIC; }  // 4c847f call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c847fu; X86_SO; m.icall(t_); X86_SI; }  // 4c847f call dword ptr [ecx + 0x114]
 L_4c8485: X86_PCL(0x4c8485u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8485 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c849d;  // 4c8489 jne 0x4c849d
@@ -4607,14 +4607,14 @@ L_4c8485: X86_PCL(0x4c8485u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8493 push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c8495 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8496 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8497u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8497 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8497u; X86_SO; m.icall(t_); X86_SI; }  // 4c8497 call dword ptr [edx + 0x114]
 L_4c849d: X86_PCL(0x4c849du);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c849d mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c84a2 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c84a4 push 0
     x86::pushL(m, MEM, esp, ebx);  // 4c84a6 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c84a7 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c84a8u; X86_SO; m.icall(t_); X86_SIC; }  // 4c84a8 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c84a8u; X86_SO; m.icall(t_); X86_SI; }  // 4c84a8 call dword ptr [ecx + 0x104]
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c84ae mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x28u));  // 4c84b1 mov eax, dword ptr [esi + 0x28]
     ebp = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c84b4 mov ebp, dword ptr [0x6495dc]
@@ -4629,7 +4629,7 @@ L_4c849d: X86_PCL(0x4c849du);
     x86::pushL(m, MEM, esp, ebx);  // 4c84cf push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c84d0 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c84d2 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c84d3u; X86_SO; m.icall(t_); X86_SIC; }  // 4c84d3 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c84d3u; X86_SO; m.icall(t_); X86_SI; }  // 4c84d3 call dword ptr [edx + 0x114]
 L_4c84d9: X86_PCL(0x4c84d9u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c84d9 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c84f3;  // 4c84dd jne 0x4c84f3
@@ -4639,7 +4639,7 @@ L_4c84d9: X86_PCL(0x4c84d9u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c84e8 push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c84ea push 0
     x86::pushL(m, MEM, esp, eax);  // 4c84ec push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c84edu; X86_SO; m.icall(t_); X86_SIC; }  // 4c84ed call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c84edu; X86_SO; m.icall(t_); X86_SI; }  // 4c84ed call dword ptr [ecx + 0x114]
 L_4c84f3: X86_PCL(0x4c84f3u);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 4c84f3 mov esi, dword ptr [esi + 4]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c84f6 mov al, byte ptr [esi + 0xd]
@@ -4651,7 +4651,7 @@ L_4c84f3: X86_PCL(0x4c84f3u);
     x86::pushL(m, MEM, esp, ecx);  // 4c8507 push ecx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8508 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c850a push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c850bu; X86_SO; m.icall(t_); X86_SIC; }  // 4c850b call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c850bu; X86_SO; m.icall(t_); X86_SI; }  // 4c850b call dword ptr [edx + 0x104]
     goto L_4c856b;  // 4c8511 jmp 0x4c856b
 L_4c8513: X86_PCL(0x4c8513u);
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0x340u));  // 4c8513 mov ecx, dword ptr [ebp + 0x340]
@@ -4659,7 +4659,7 @@ L_4c8513: X86_PCL(0x4c8513u);
     x86::pushL(m, MEM, esp, ecx);  // 4c851c push ecx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c851d push 0
     x86::pushL(m, MEM, esp, eax);  // 4c851f push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8520u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8520 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8520u; X86_SO; m.icall(t_); X86_SI; }  // 4c8520 call dword ptr [edx + 0x104]
     goto L_4c856b;  // 4c8526 jmp 0x4c856b
 L_4c8528: X86_PCL(0x4c8528u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esi)), b_ = 0x6000003u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c8528 cmp dword ptr [esi], 0x6000003
@@ -4673,7 +4673,7 @@ L_4c8528: X86_PCL(0x4c8528u);
     x86::pushL(m, MEM, esp, eax);  // 4c8545 push eax
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8546 push 0
     x86::pushL(m, MEM, esp, ecx);  // 4c8548 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8549u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8549 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8549u; X86_SO; m.icall(t_); X86_SI; }  // 4c8549 call dword ptr [edx + 0x104]
     goto L_4c856b;  // 4c854f jmp 0x4c856b
 L_4c8551: X86_PCL(0x4c8551u);
     edx = x86::rd32(MEM, (uint32_t)(ebp + 0x340u));  // 4c8551 mov edx, dword ptr [ebp + 0x340]
@@ -4683,7 +4683,7 @@ L_4c8551: X86_PCL(0x4c8551u);
     x86::pushL(m, MEM, esp, edx);  // 4c8561 push edx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8562 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8564 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8565u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8565 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8565u; X86_SO; m.icall(t_); X86_SI; }  // 4c8565 call dword ptr [ecx + 0x104]
 L_4c856b: X86_PCL(0x4c856bu);
     edi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c856b mov edi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x4cu));  // 4c856e mov eax, dword ptr [edi + 0x4c]
@@ -4699,13 +4699,13 @@ L_4c856b: X86_PCL(0x4c856bu);
     x86::pushL(m, MEM, esp, ebx);  // 4c8590 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8591 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8592 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8593u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8593 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8593u; X86_SO; m.icall(t_); X86_SI; }  // 4c8593 call dword ptr [ecx + 0x114]
 L_4c8599: X86_PCL(0x4c8599u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(edi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8599 test byte ptr [edi + 8], 2
     if (!F.c_e()) goto L_4c89b6;  // 4c859d jne 0x4c89b6
     goto L_4c89a3;  // 4c85a3 jmp 0x4c89a3
 L_4c85a8: X86_PCL(0x4c85a8u);
-    esp -= 4; X86_SO; f_4e7800(m); X86_SIC;  // 4c85a8 call 0x4e7800
+    esp -= 4; X86_SO; f_4e7800(m); X86_SI;  // 4c85a8 call 0x4e7800
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c85ad mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x28u));  // 4c85b0 mov eax, dword ptr [esi + 0x28]
     { uint32_t a_ = esi, b_ = 0x24u, r_ = (a_ + b_);  esi = r_; }  // 4c85b3 add esi, 0x24
@@ -4719,7 +4719,7 @@ L_4c85a8: X86_PCL(0x4c85a8u);
     x86::pushL(m, MEM, esp, ebx);  // 4c85c7 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c85c8 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c85ca push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c85cbu; X86_SO; m.icall(t_); X86_SIC; }  // 4c85cb call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c85cbu; X86_SO; m.icall(t_); X86_SI; }  // 4c85cb call dword ptr [ecx + 0x114]
 L_4c85d1: X86_PCL(0x4c85d1u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c85d1 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c85ea;  // 4c85d5 jne 0x4c85ea
@@ -4729,14 +4729,14 @@ L_4c85d1: X86_PCL(0x4c85d1u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c85df push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c85e1 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c85e3 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c85e4u; X86_SO; m.icall(t_); X86_SIC; }  // 4c85e4 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c85e4u; X86_SO; m.icall(t_); X86_SI; }  // 4c85e4 call dword ptr [edx + 0x114]
 L_4c85ea: X86_PCL(0x4c85eau);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c85ea mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c85ef mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c85f1 push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 4c85f3 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c85f5 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c85f6u; X86_SO; m.icall(t_); X86_SIC; }  // 4c85f6 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c85f6u; X86_SO; m.icall(t_); X86_SI; }  // 4c85f6 call dword ptr [ecx + 0x104]
     edi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c85fc mov edi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x4cu));  // 4c85ff mov eax, dword ptr [edi + 0x4c]
     { uint32_t a_ = edi, b_ = 0x48u, r_ = (a_ + b_);  edi = r_; }  // 4c8602 add edi, 0x48
@@ -4750,7 +4750,7 @@ L_4c85ea: X86_PCL(0x4c85eau);
     x86::pushL(m, MEM, esp, ebx);  // 4c8616 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8617 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8618 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8619u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8619 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8619u; X86_SO; m.icall(t_); X86_SI; }  // 4c8619 call dword ptr [edx + 0x114]
 L_4c861f: X86_PCL(0x4c861fu);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(edi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c861f test byte ptr [edi + 8], 2
     if (!F.c_e()) goto L_4c8637;  // 4c8623 jne 0x4c8637
@@ -4760,35 +4760,35 @@ L_4c861f: X86_PCL(0x4c861fu);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c862d push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c862f push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8630 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8631u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8631 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8631u; X86_SO; m.icall(t_); X86_SI; }  // 4c8631 call dword ptr [ecx + 0x114]
 L_4c8637: X86_PCL(0x4c8637u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8637 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c863c mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c863e push 0
     x86::pushL(m, MEM, esp, ebx);  // 4c8640 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8641 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8642u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8642 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8642u; X86_SO; m.icall(t_); X86_SI; }  // 4c8642 call dword ptr [edx + 0x104]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8648 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c864d mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c864f push 0
     x86::pushL(m, MEM, esp, 0xbu);  // 4c8651 push 0xb
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8653 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8655 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8656u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8656 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8656u; X86_SO; m.icall(t_); X86_SI; }  // 4c8656 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c865c mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8661 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8663 push ebx
     x86::pushL(m, MEM, esp, 0xbu);  // 4c8664 push 0xb
     x86::pushL(m, MEM, esp, ebx);  // 4c8666 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8667 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8668u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8668 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8668u; X86_SO; m.icall(t_); X86_SI; }  // 4c8668 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c866e mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8673 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8675 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8676 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8677 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8678 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8679u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8679 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8679u; X86_SO; m.icall(t_); X86_SI; }  // 4c8679 call dword ptr [ecx + 0x10c]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c867f pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c8680 pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4c8681 pop ebp
@@ -4811,7 +4811,7 @@ L_4c8686: X86_PCL(0x4c8686u);
     x86::pushL(m, MEM, esp, ebx);  // 4c86b2 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c86b3 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c86b5 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c86b6u; X86_SO; m.icall(t_); X86_SIC; }  // 4c86b6 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c86b6u; X86_SO; m.icall(t_); X86_SI; }  // 4c86b6 call dword ptr [edx + 0x114]
 L_4c86bc: X86_PCL(0x4c86bcu);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x74u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c86bc test byte ptr [esi + 0x74], 2
     if (!F.c_e()) goto L_4c86d6;  // 4c86c0 jne 0x4c86d6
@@ -4821,7 +4821,7 @@ L_4c86bc: X86_PCL(0x4c86bcu);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c86cb push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c86cd push 0
     x86::pushL(m, MEM, esp, eax);  // 4c86cf push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c86d0u; X86_SO; m.icall(t_); X86_SIC; }  // 4c86d0 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c86d0u; X86_SO; m.icall(t_); X86_SI; }  // 4c86d0 call dword ptr [ecx + 0x114]
 L_4c86d6: X86_PCL(0x4c86d6u);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x70u));  // 4c86d6 mov esi, dword ptr [esi + 0x70]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c86d9 mov al, byte ptr [esi + 0xd]
@@ -4833,7 +4833,7 @@ L_4c86d6: X86_PCL(0x4c86d6u);
     x86::pushL(m, MEM, esp, ecx);  // 4c86ea push ecx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c86eb push 0
     x86::pushL(m, MEM, esp, eax);  // 4c86ed push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c86eeu; X86_SO; m.icall(t_); X86_SIC; }  // 4c86ee call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c86eeu; X86_SO; m.icall(t_); X86_SI; }  // 4c86ee call dword ptr [edx + 0x104]
     goto L_4c874f;  // 4c86f4 jmp 0x4c874f
 L_4c86f6: X86_PCL(0x4c86f6u);
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0x340u));  // 4c86f6 mov ecx, dword ptr [ebp + 0x340]
@@ -4841,7 +4841,7 @@ L_4c86f6: X86_PCL(0x4c86f6u);
     x86::pushL(m, MEM, esp, ecx);  // 4c86ff push ecx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8700 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8702 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8703u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8703 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8703u; X86_SO; m.icall(t_); X86_SI; }  // 4c8703 call dword ptr [edx + 0x104]
     goto L_4c874f;  // 4c8709 jmp 0x4c874f
 L_4c870b: X86_PCL(0x4c870bu);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esi + 0x6cu)), b_ = 0x6000003u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c870b cmp dword ptr [esi + 0x6c], 0x6000003
@@ -4855,7 +4855,7 @@ L_4c870b: X86_PCL(0x4c870bu);
     x86::pushL(m, MEM, esp, eax);  // 4c8729 push eax
     x86::pushL(m, MEM, esp, 0x0u);  // 4c872a push 0
     x86::pushL(m, MEM, esp, ecx);  // 4c872c push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c872du; X86_SO; m.icall(t_); X86_SIC; }  // 4c872d call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c872du; X86_SO; m.icall(t_); X86_SI; }  // 4c872d call dword ptr [edx + 0x104]
     goto L_4c874f;  // 4c8733 jmp 0x4c874f
 L_4c8735: X86_PCL(0x4c8735u);
     edx = x86::rd32(MEM, (uint32_t)(ebp + 0x340u));  // 4c8735 mov edx, dword ptr [ebp + 0x340]
@@ -4865,7 +4865,7 @@ L_4c8735: X86_PCL(0x4c8735u);
     x86::pushL(m, MEM, esp, edx);  // 4c8745 push edx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8746 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8748 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8749u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8749 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8749u; X86_SO; m.icall(t_); X86_SI; }  // 4c8749 call dword ptr [ecx + 0x104]
 L_4c874f: X86_PCL(0x4c874fu);
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c874f mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x94u));  // 4c8752 mov eax, dword ptr [esi + 0x94]
@@ -4881,7 +4881,7 @@ L_4c874f: X86_PCL(0x4c874fu);
     x86::pushL(m, MEM, esp, ebx);  // 4c8776 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8777 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8778 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8779u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8779 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8779u; X86_SO; m.icall(t_); X86_SI; }  // 4c8779 call dword ptr [ecx + 0x114]
 L_4c877f: X86_PCL(0x4c877fu);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c877f test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c8798;  // 4c8783 jne 0x4c8798
@@ -4891,7 +4891,7 @@ L_4c877f: X86_PCL(0x4c877fu);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c878e push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c8790 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8791 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8792u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8792 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8792u; X86_SO; m.icall(t_); X86_SI; }  // 4c8792 call dword ptr [edx + 0x114]
 L_4c8798: X86_PCL(0x4c8798u);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 4c8798 mov esi, dword ptr [esi + 4]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c879b mov al, byte ptr [esi + 0xd]
@@ -4903,7 +4903,7 @@ L_4c8798: X86_PCL(0x4c8798u);
     x86::pushL(m, MEM, esp, edx);  // 4c87ac push edx
     x86::pushL(m, MEM, esp, ebx);  // 4c87ad push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c87ae push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c87afu; X86_SO; m.icall(t_); X86_SIC; }  // 4c87af call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c87afu; X86_SO; m.icall(t_); X86_SI; }  // 4c87af call dword ptr [ecx + 0x104]
     goto L_4c8f0c;  // 4c87b5 jmp 0x4c8f0c
 L_4c87ba: X86_PCL(0x4c87bau);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esi)), b_ = 0x6000003u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c87ba cmp dword ptr [esi], 0x6000003
@@ -4917,7 +4917,7 @@ L_4c87ba: X86_PCL(0x4c87bau);
     x86::pushL(m, MEM, esp, eax);  // 4c87d7 push eax
     x86::pushL(m, MEM, esp, ebx);  // 4c87d8 push ebx
     x86::pushL(m, MEM, esp, ecx);  // 4c87d9 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c87dau; X86_SO; m.icall(t_); X86_SIC; }  // 4c87da call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c87dau; X86_SO; m.icall(t_); X86_SI; }  // 4c87da call dword ptr [edx + 0x104]
     goto L_4c8f0c;  // 4c87e0 jmp 0x4c8f0c
 L_4c87e5: X86_PCL(0x4c87e5u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c87e5 mov eax, dword ptr [0x6495e4]
@@ -4928,13 +4928,13 @@ L_4c87ec: X86_PCL(0x4c87ecu);
     x86::pushL(m, MEM, esp, edx);  // 4c87f5 push edx
     x86::pushL(m, MEM, esp, ebx);  // 4c87f6 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c87f7 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c87f8u; X86_SO; m.icall(t_); X86_SIC; }  // 4c87f8 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c87f8u; X86_SO; m.icall(t_); X86_SI; }  // 4c87f8 call dword ptr [ecx + 0x104]
     goto L_4c8f0c;  // 4c87fe jmp 0x4c8f0c
 L_4c8803: X86_PCL(0x4c8803u);
     ebx = 0x1u;  // 4c8803 mov ebx, 1
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c8808 cmp eax, ebx
     if (!F.c_e()) goto L_4c8a60;  // 4c880a jne 0x4c8a60
-    esp -= 4; X86_SO; f_4e7760(m); X86_SIC;  // 4c8810 call 0x4e7760
+    esp -= 4; X86_SO; f_4e7760(m); X86_SI;  // 4c8810 call 0x4e7760
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8815 mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x70u));  // 4c8818 mov eax, dword ptr [esi + 0x70]
     { uint32_t a_ = esi, b_ = 0x6cu, r_ = (a_ + b_);  esi = r_; }  // 4c881b add esi, 0x6c
@@ -4948,7 +4948,7 @@ L_4c8803: X86_PCL(0x4c8803u);
     x86::pushL(m, MEM, esp, ebx);  // 4c882f push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8830 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8832 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8833u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8833 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8833u; X86_SO; m.icall(t_); X86_SI; }  // 4c8833 call dword ptr [edx + 0x114]
 L_4c8839: X86_PCL(0x4c8839u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8839 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c8852;  // 4c883d jne 0x4c8852
@@ -4958,14 +4958,14 @@ L_4c8839: X86_PCL(0x4c8839u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8847 push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8849 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c884b push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c884cu; X86_SO; m.icall(t_); X86_SIC; }  // 4c884c call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c884cu; X86_SO; m.icall(t_); X86_SI; }  // 4c884c call dword ptr [ecx + 0x114]
 L_4c8852: X86_PCL(0x4c8852u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8852 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8857 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8859 push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 4c885b push 0
     x86::pushL(m, MEM, esp, eax);  // 4c885d push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c885eu; X86_SO; m.icall(t_); X86_SIC; }  // 4c885e call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c885eu; X86_SO; m.icall(t_); X86_SI; }  // 4c885e call dword ptr [edx + 0x104]
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8864 mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x94u));  // 4c8867 mov eax, dword ptr [esi + 0x94]
     { uint32_t a_ = esi, b_ = 0x90u, r_ = (a_ + b_);  esi = r_; }  // 4c886d add esi, 0x90
@@ -4979,7 +4979,7 @@ L_4c8852: X86_PCL(0x4c8852u);
     x86::pushL(m, MEM, esp, ebx);  // 4c8884 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8885 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8886 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8887u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8887 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8887u; X86_SO; m.icall(t_); X86_SI; }  // 4c8887 call dword ptr [ecx + 0x114]
 L_4c888d: X86_PCL(0x4c888du);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c888d test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c88a5;  // 4c8891 jne 0x4c88a5
@@ -4989,14 +4989,14 @@ L_4c888d: X86_PCL(0x4c888du);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c889b push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c889d push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c889e push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c889fu; X86_SO; m.icall(t_); X86_SIC; }  // 4c889f call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c889fu; X86_SO; m.icall(t_); X86_SI; }  // 4c889f call dword ptr [edx + 0x114]
 L_4c88a5: X86_PCL(0x4c88a5u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c88a5 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c88aa mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c88ac push 0
     x86::pushL(m, MEM, esp, ebx);  // 4c88ae push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c88af push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c88b0u; X86_SO; m.icall(t_); X86_SIC; }  // 4c88b0 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c88b0u; X86_SO; m.icall(t_); X86_SI; }  // 4c88b0 call dword ptr [ecx + 0x104]
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c88b6 mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x28u));  // 4c88b9 mov eax, dword ptr [esi + 0x28]
     ebp = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c88bc mov ebp, dword ptr [0x6495dc]
@@ -5011,7 +5011,7 @@ L_4c88a5: X86_PCL(0x4c88a5u);
     x86::pushL(m, MEM, esp, ebx);  // 4c88d7 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c88d8 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c88da push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c88dbu; X86_SO; m.icall(t_); X86_SIC; }  // 4c88db call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c88dbu; X86_SO; m.icall(t_); X86_SI; }  // 4c88db call dword ptr [edx + 0x114]
 L_4c88e1: X86_PCL(0x4c88e1u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c88e1 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c88fb;  // 4c88e5 jne 0x4c88fb
@@ -5021,7 +5021,7 @@ L_4c88e1: X86_PCL(0x4c88e1u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c88f0 push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c88f2 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c88f4 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c88f5u; X86_SO; m.icall(t_); X86_SIC; }  // 4c88f5 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c88f5u; X86_SO; m.icall(t_); X86_SI; }  // 4c88f5 call dword ptr [ecx + 0x114]
 L_4c88fb: X86_PCL(0x4c88fbu);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 4c88fb mov esi, dword ptr [esi + 4]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c88fe mov al, byte ptr [esi + 0xd]
@@ -5033,7 +5033,7 @@ L_4c88fb: X86_PCL(0x4c88fbu);
     x86::pushL(m, MEM, esp, ecx);  // 4c890f push ecx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8910 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8912 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8913u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8913 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8913u; X86_SO; m.icall(t_); X86_SI; }  // 4c8913 call dword ptr [edx + 0x104]
     goto L_4c8973;  // 4c8919 jmp 0x4c8973
 L_4c891b: X86_PCL(0x4c891bu);
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0x340u));  // 4c891b mov ecx, dword ptr [ebp + 0x340]
@@ -5041,7 +5041,7 @@ L_4c891b: X86_PCL(0x4c891bu);
     x86::pushL(m, MEM, esp, ecx);  // 4c8924 push ecx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8925 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8927 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8928u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8928 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8928u; X86_SO; m.icall(t_); X86_SI; }  // 4c8928 call dword ptr [edx + 0x104]
     goto L_4c8973;  // 4c892e jmp 0x4c8973
 L_4c8930: X86_PCL(0x4c8930u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esi)), b_ = 0x6000003u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c8930 cmp dword ptr [esi], 0x6000003
@@ -5055,7 +5055,7 @@ L_4c8930: X86_PCL(0x4c8930u);
     x86::pushL(m, MEM, esp, eax);  // 4c894d push eax
     x86::pushL(m, MEM, esp, 0x0u);  // 4c894e push 0
     x86::pushL(m, MEM, esp, ecx);  // 4c8950 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8951u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8951 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8951u; X86_SO; m.icall(t_); X86_SI; }  // 4c8951 call dword ptr [edx + 0x104]
     goto L_4c8973;  // 4c8957 jmp 0x4c8973
 L_4c8959: X86_PCL(0x4c8959u);
     edx = x86::rd32(MEM, (uint32_t)(ebp + 0x340u));  // 4c8959 mov edx, dword ptr [ebp + 0x340]
@@ -5065,7 +5065,7 @@ L_4c8959: X86_PCL(0x4c8959u);
     x86::pushL(m, MEM, esp, edx);  // 4c8969 push edx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c896a push 0
     x86::pushL(m, MEM, esp, eax);  // 4c896c push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c896du; X86_SO; m.icall(t_); X86_SIC; }  // 4c896d call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c896du; X86_SO; m.icall(t_); X86_SI; }  // 4c896d call dword ptr [ecx + 0x104]
 L_4c8973: X86_PCL(0x4c8973u);
     edi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8973 mov edi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x4cu));  // 4c8976 mov eax, dword ptr [edi + 0x4c]
@@ -5081,7 +5081,7 @@ L_4c8973: X86_PCL(0x4c8973u);
     x86::pushL(m, MEM, esp, ebx);  // 4c8994 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8995 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8996 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8997u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8997 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8997u; X86_SO; m.icall(t_); X86_SI; }  // 4c8997 call dword ptr [ecx + 0x114]
 L_4c899d: X86_PCL(0x4c899du);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(edi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c899d test byte ptr [edi + 8], 2
     if (!F.c_e()) goto L_4c89b6;  // 4c89a1 jne 0x4c89b6
@@ -5092,7 +5092,7 @@ L_4c89a3: X86_PCL(0x4c89a3u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c89ac push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c89ae push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c89af push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c89b0u; X86_SO; m.icall(t_); X86_SIC; }  // 4c89b0 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c89b0u; X86_SO; m.icall(t_); X86_SI; }  // 4c89b0 call dword ptr [edx + 0x114]
 L_4c89b6: X86_PCL(0x4c89b6u);
     edi = x86::rd32(MEM, (uint32_t)(edi + 0x4u));  // 4c89b6 mov edi, dword ptr [edi + 4]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(edi + 0xdu)));  // 4c89b9 mov al, byte ptr [edi + 0xd]
@@ -5114,7 +5114,7 @@ L_4c89cc: X86_PCL(0x4c89ccu);
     x86::pushL(m, MEM, esp, eax);  // 4c89e9 push eax
     x86::pushL(m, MEM, esp, ebx);  // 4c89ea push ebx
     x86::pushL(m, MEM, esp, ecx);  // 4c89eb push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c89ecu; X86_SO; m.icall(t_); X86_SIC; }  // 4c89ec call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c89ecu; X86_SO; m.icall(t_); X86_SI; }  // 4c89ec call dword ptr [edx + 0x104]
     goto L_4c8a0d;  // 4c89f2 jmp 0x4c8a0d
 L_4c89f4: X86_PCL(0x4c89f4u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c89f4 mov eax, dword ptr [0x6495e4]
@@ -5126,7 +5126,7 @@ L_4c8a04: X86_PCL(0x4c8a04u);
     x86::pushL(m, MEM, esp, edx);  // 4c8a04 push edx
     x86::pushL(m, MEM, esp, ebx);  // 4c8a05 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8a06 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8a07u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8a07 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8a07u; X86_SO; m.icall(t_); X86_SI; }  // 4c8a07 call dword ptr [ecx + 0x104]
 L_4c8a0d: X86_PCL(0x4c8a0du);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8a0d mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8a12 mov ecx, dword ptr [eax]
@@ -5134,35 +5134,35 @@ L_4c8a0d: X86_PCL(0x4c8a0du);
     x86::pushL(m, MEM, esp, 0xbu);  // 4c8a16 push 0xb
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8a18 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8a1a push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8a1bu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8a1b call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8a1bu; X86_SO; m.icall(t_); X86_SI; }  // 4c8a1b call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8a21 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8a26 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8a28 push 3
     x86::pushL(m, MEM, esp, 0xbu);  // 4c8a2a push 0xb
     x86::pushL(m, MEM, esp, ebx);  // 4c8a2c push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8a2d push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8a2eu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8a2e call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8a2eu; X86_SO; m.icall(t_); X86_SI; }  // 4c8a2e call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8a34 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8a39 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x4u);  // 4c8a3b push 4
     x86::pushL(m, MEM, esp, ebx);  // 4c8a3d push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8a3e push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8a40 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8a41u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8a41 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8a41u; X86_SO; m.icall(t_); X86_SI; }  // 4c8a41 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8a47 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8a4c mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x7u);  // 4c8a4e push 7
     x86::pushL(m, MEM, esp, ebx);  // 4c8a50 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8a51 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8a52 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8a53u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8a53 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8a53u; X86_SO; m.icall(t_); X86_SI; }  // 4c8a53 call dword ptr [edx + 0x10c]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c8a59 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c8a5a pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4c8a5b pop ebp
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4c8a5c pop ebx
     esp += 8u; { X86_SO; return; }  // 4c8a5d ret 4
 L_4c8a60: X86_PCL(0x4c8a60u);
-    esp -= 4; X86_SO; f_4e7800(m); X86_SIC;  // 4c8a60 call 0x4e7800
+    esp -= 4; X86_SO; f_4e7800(m); X86_SI;  // 4c8a60 call 0x4e7800
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8a65 mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x28u));  // 4c8a68 mov eax, dword ptr [esi + 0x28]
     { uint32_t a_ = esi, b_ = 0x24u, r_ = (a_ + b_);  esi = r_; }  // 4c8a6b add esi, 0x24
@@ -5176,7 +5176,7 @@ L_4c8a60: X86_PCL(0x4c8a60u);
     x86::pushL(m, MEM, esp, ebx);  // 4c8a7f push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8a80 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8a82 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8a83u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8a83 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8a83u; X86_SO; m.icall(t_); X86_SI; }  // 4c8a83 call dword ptr [ecx + 0x114]
 L_4c8a89: X86_PCL(0x4c8a89u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8a89 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c8aa2;  // 4c8a8d jne 0x4c8aa2
@@ -5186,14 +5186,14 @@ L_4c8a89: X86_PCL(0x4c8a89u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8a97 push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8a99 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8a9b push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8a9cu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8a9c call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8a9cu; X86_SO; m.icall(t_); X86_SI; }  // 4c8a9c call dword ptr [edx + 0x114]
 L_4c8aa2: X86_PCL(0x4c8aa2u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8aa2 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8aa7 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8aa9 push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8aab push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8aad push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8aaeu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8aae call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8aaeu; X86_SO; m.icall(t_); X86_SI; }  // 4c8aae call dword ptr [ecx + 0x104]
     edi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8ab4 mov edi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x4cu));  // 4c8ab7 mov eax, dword ptr [edi + 0x4c]
     { uint32_t a_ = edi, b_ = 0x48u, r_ = (a_ + b_);  edi = r_; }  // 4c8aba add edi, 0x48
@@ -5207,7 +5207,7 @@ L_4c8aa2: X86_PCL(0x4c8aa2u);
     x86::pushL(m, MEM, esp, ebx);  // 4c8ace push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8acf push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8ad0 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8ad1u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8ad1 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8ad1u; X86_SO; m.icall(t_); X86_SI; }  // 4c8ad1 call dword ptr [edx + 0x114]
 L_4c8ad7: X86_PCL(0x4c8ad7u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(edi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8ad7 test byte ptr [edi + 8], 2
     if (!F.c_e()) goto L_4c8aef;  // 4c8adb jne 0x4c8aef
@@ -5217,35 +5217,35 @@ L_4c8ad7: X86_PCL(0x4c8ad7u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8ae5 push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c8ae7 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8ae8 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8ae9u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8ae9 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8ae9u; X86_SO; m.icall(t_); X86_SI; }  // 4c8ae9 call dword ptr [ecx + 0x114]
 L_4c8aef: X86_PCL(0x4c8aefu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8aef mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8af4 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8af6 push 0
     x86::pushL(m, MEM, esp, ebx);  // 4c8af8 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8af9 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8afau; X86_SO; m.icall(t_); X86_SIC; }  // 4c8afa call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8afau; X86_SO; m.icall(t_); X86_SI; }  // 4c8afa call dword ptr [edx + 0x104]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8b00 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8b05 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8b07 push 0
     x86::pushL(m, MEM, esp, 0xbu);  // 4c8b09 push 0xb
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8b0b push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8b0d push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8b0eu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8b0e call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8b0eu; X86_SO; m.icall(t_); X86_SI; }  // 4c8b0e call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8b14 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8b19 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8b1b push ebx
     x86::pushL(m, MEM, esp, 0xbu);  // 4c8b1c push 0xb
     x86::pushL(m, MEM, esp, ebx);  // 4c8b1e push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8b1f push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8b20u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8b20 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8b20u; X86_SO; m.icall(t_); X86_SI; }  // 4c8b20 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8b26 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8b2b mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8b2d push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8b2e push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8b2f push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8b30 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8b31u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8b31 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8b31u; X86_SO; m.icall(t_); X86_SI; }  // 4c8b31 call dword ptr [ecx + 0x10c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8b37 mov ecx, dword ptr [0x6495dc]
     ecx = x86::rd32(MEM, (uint32_t)(ecx + 0x338u));  // 4c8b3d mov ecx, dword ptr [ecx + 0x338]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8b43 mov eax, dword ptr [0x6495e4]
@@ -5254,7 +5254,7 @@ L_4c8aef: X86_PCL(0x4c8aefu);
     x86::pushL(m, MEM, esp, 0x7u);  // 4c8b4b push 7
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8b4d push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8b4f push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8b50u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8b50 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8b50u; X86_SO; m.icall(t_); X86_SI; }  // 4c8b50 call dword ptr [edx + 0x114]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8b56 mov ecx, dword ptr [0x6495dc]
     ecx = x86::rd32(MEM, (uint32_t)(ecx + 0x338u));  // 4c8b5c mov ecx, dword ptr [ecx + 0x338]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8b62 mov eax, dword ptr [0x6495e4]
@@ -5263,7 +5263,7 @@ L_4c8aef: X86_PCL(0x4c8aefu);
     x86::pushL(m, MEM, esp, 0x7u);  // 4c8b6a push 7
     x86::pushL(m, MEM, esp, ebx);  // 4c8b6c push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8b6d push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8b6eu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8b6e call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8b6eu; X86_SO; m.icall(t_); X86_SI; }  // 4c8b6e call dword ptr [edx + 0x114]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c8b74 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c8b75 pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4c8b76 pop ebp
@@ -5284,48 +5284,48 @@ L_4c8b7b: X86_PCL(0x4c8b7bu);
     { uint32_t a_ = esi, b_ = 0x6cu, r_ = (a_ + b_);  esi = r_; }  // 4c8ba9 add esi, 0x6c
     x86::pushL(m, MEM, esp, esi);  // 4c8bac push esi
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8bad push 0
-    esp -= 4; X86_SO; f_4c0180(m); X86_SIC;  // 4c8baf call 0x4c0180
+    esp -= 4; X86_SO; f_4c0180(m); X86_SI;  // 4c8baf call 0x4c0180
     edx = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8bb4 mov edx, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8bb7 mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = edx, b_ = 0x90u, r_ = (a_ + b_);  edx = r_; }  // 4c8bbd add edx, 0x90
     x86::pushL(m, MEM, esp, edx);  // 4c8bc3 push edx
     ebx = 0x1u;  // 4c8bc4 mov ebx, 1
     x86::pushL(m, MEM, esp, ebx);  // 4c8bc9 push ebx
-    esp -= 4; X86_SO; f_4c0180(m); X86_SIC;  // 4c8bca call 0x4c0180
+    esp -= 4; X86_SO; f_4c0180(m); X86_SI;  // 4c8bca call 0x4c0180
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8bcf mov eax, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8bd2 mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = eax, b_ = 0x24u, r_ = (a_ + b_);  eax = r_; }  // 4c8bd8 add eax, 0x24
     x86::pushL(m, MEM, esp, eax);  // 4c8bdb push eax
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8bdc push 2
-    esp -= 4; X86_SO; f_4c0180(m); X86_SIC;  // 4c8bde call 0x4c0180
+    esp -= 4; X86_SO; f_4c0180(m); X86_SI;  // 4c8bde call 0x4c0180
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8be3 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8be8 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8bea push 2
     x86::pushL(m, MEM, esp, ebx);  // 4c8bec push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8bed push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8bef push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8bf0u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8bf0 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8bf0u; X86_SO; m.icall(t_); X86_SI; }  // 4c8bf0 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8bf6 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8bfb mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0xdu);  // 4c8bfd push 0xd
     x86::pushL(m, MEM, esp, ebx);  // 4c8bff push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8c00 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8c01 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8c02u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8c02 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8c02u; X86_SO; m.icall(t_); X86_SI; }  // 4c8c02 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8c08 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8c0d mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x4u);  // 4c8c0f push 4
     x86::pushL(m, MEM, esp, ebx);  // 4c8c11 push ebx
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8c12 push 2
     x86::pushL(m, MEM, esp, eax);  // 4c8c14 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8c15u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8c15 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8c15u; X86_SO; m.icall(t_); X86_SI; }  // 4c8c15 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8c1b mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8c20 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x4u);  // 4c8c22 push 4
     x86::pushL(m, MEM, esp, ebx);  // 4c8c24 push ebx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8c25 push 3
     x86::pushL(m, MEM, esp, eax);  // 4c8c27 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8c28u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8c28 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8c28u; X86_SO; m.icall(t_); X86_SI; }  // 4c8c28 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8c2e mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8c33 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8c35 push 0
@@ -5337,55 +5337,55 @@ L_4c8c40: X86_PCL(0x4c8c40u);
     { uint32_t a_ = esi, b_ = 0x6cu, r_ = (a_ + b_);  esi = r_; }  // 4c8c46 add esi, 0x6c
     x86::pushL(m, MEM, esp, esi);  // 4c8c49 push esi
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8c4a push 0
-    esp -= 4; X86_SO; f_4c0260(m); X86_SIC;  // 4c8c4c call 0x4c0260
+    esp -= 4; X86_SO; f_4c0260(m); X86_SI;  // 4c8c4c call 0x4c0260
     ecx = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8c51 mov ecx, dword ptr [edi + 0x1c]
     { uint32_t a_ = ecx, b_ = 0x90u, r_ = (a_ + b_);  ecx = r_; }  // 4c8c54 add ecx, 0x90
     x86::pushL(m, MEM, esp, ecx);  // 4c8c5a push ecx
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8c5b mov ecx, dword ptr [0x6495dc]
     ebx = 0x1u;  // 4c8c61 mov ebx, 1
     x86::pushL(m, MEM, esp, ebx);  // 4c8c66 push ebx
-    esp -= 4; X86_SO; f_4c0260(m); X86_SIC;  // 4c8c67 call 0x4c0260
+    esp -= 4; X86_SO; f_4c0260(m); X86_SI;  // 4c8c67 call 0x4c0260
     edx = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8c6c mov edx, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8c6f mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = edx, b_ = 0x24u, r_ = (a_ + b_);  edx = r_; }  // 4c8c75 add edx, 0x24
     x86::pushL(m, MEM, esp, edx);  // 4c8c78 push edx
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8c79 push 2
-    esp -= 4; X86_SO; f_4c0260(m); X86_SIC;  // 4c8c7b call 0x4c0260
+    esp -= 4; X86_SO; f_4c0260(m); X86_SI;  // 4c8c7b call 0x4c0260
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8c80 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8c85 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x4u);  // 4c8c87 push 4
     x86::pushL(m, MEM, esp, ebx);  // 4c8c89 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8c8a push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8c8c push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8c8du; X86_SO; m.icall(t_); X86_SIC; }  // 4c8c8d call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8c8du; X86_SO; m.icall(t_); X86_SI; }  // 4c8c8d call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8c93 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8c98 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8c9a push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8c9b push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8c9c push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8c9d push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8c9eu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8c9e call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8c9eu; X86_SO; m.icall(t_); X86_SI; }  // 4c8c9e call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8ca4 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8ca9 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8cab push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8cac push ebx
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8cad push 2
     x86::pushL(m, MEM, esp, eax);  // 4c8caf push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8cb0u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8cb0 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8cb0u; X86_SO; m.icall(t_); X86_SI; }  // 4c8cb0 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8cb6 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8cbb mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8cbd push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8cbe push ebx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8cbf push 3
     x86::pushL(m, MEM, esp, eax);  // 4c8cc1 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8cc2u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8cc2 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8cc2u; X86_SO; m.icall(t_); X86_SI; }  // 4c8cc2 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8cc8 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8ccd mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8ccf push 2
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8cd1 push 2
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8cd3 push 3
     x86::pushL(m, MEM, esp, eax);  // 4c8cd5 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8cd6u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8cd6 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8cd6u; X86_SO; m.icall(t_); X86_SI; }  // 4c8cd6 call dword ptr [ecx + 0x10c]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c8cdc pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c8cdd pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4c8cde pop ebp
@@ -5399,14 +5399,14 @@ L_4c8ce3: X86_PCL(0x4c8ce3u);
     { uint32_t a_ = esi, b_ = 0x6cu, r_ = (a_ + b_);  esi = r_; }  // 4c8cf5 add esi, 0x6c
     x86::pushL(m, MEM, esp, esi);  // 4c8cf8 push esi
     x86::pushL(m, MEM, esp, eax);  // 4c8cf9 push eax
-    esp -= 4; X86_SO; f_4c0180(m); X86_SIC;  // 4c8cfa call 0x4c0180
+    esp -= 4; X86_SO; f_4c0180(m); X86_SI;  // 4c8cfa call 0x4c0180
     edx = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8cff mov edx, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8d02 mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = edx, b_ = 0x90u, r_ = (a_ + b_);  edx = r_; }  // 4c8d08 add edx, 0x90
     x86::pushL(m, MEM, esp, edx);  // 4c8d0e push edx
     ebx = 0x1u;  // 4c8d0f mov ebx, 1
     x86::pushL(m, MEM, esp, ebx);  // 4c8d14 push ebx
-    esp -= 4; X86_SO; f_4c0180(m); X86_SIC;  // 4c8d15 call 0x4c0180
+    esp -= 4; X86_SO; f_4c0180(m); X86_SI;  // 4c8d15 call 0x4c0180
 L_4c8d1a: X86_PCL(0x4c8d1au);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8d1a mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8d1f mov ecx, dword ptr [eax]
@@ -5414,14 +5414,14 @@ L_4c8d1a: X86_PCL(0x4c8d1au);
     x86::pushL(m, MEM, esp, ebx);  // 4c8d23 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8d24 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8d26 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8d27u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8d27 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8d27u; X86_SO; m.icall(t_); X86_SI; }  // 4c8d27 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8d2d mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8d32 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0xdu);  // 4c8d34 push 0xd
     x86::pushL(m, MEM, esp, ebx);  // 4c8d36 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8d37 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8d38 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8d39u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8d39 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8d39u; X86_SO; m.icall(t_); X86_SI; }  // 4c8d39 call dword ptr [edx + 0x10c]
 L_4c8d3f: X86_PCL(0x4c8d3fu);
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8d3f mov ecx, dword ptr [0x6495dc]
     esi = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8d45 mov esi, dword ptr [0x6495e4]
@@ -5431,12 +5431,12 @@ L_4c8d3f: X86_PCL(0x4c8d3fu);
     { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(eax + 0xc8u)); m.ST(0) = A * B; }  // 4c8d53 fmul dword ptr [eax + 0xc8]
 L_4c8d59: X86_PCL(0x4c8d59u);
     { double A = m.ST(0), B = (double)x86f(0x437f0000u); m.ST(0) = A * B; }  // 4c8d59 fmul dword ptr [0x5f17cc]
-    esp -= 4; X86_SO; h_ftol(m); X86_SIC;  // 4c8d5f call 0x5d6750
+    esp -= 4; X86_SO; h_ftol(m); X86_SI;  // 4c8d5f call 0x5d6750
     { uint32_t a_ = eax, n_ = (0x18u) & 31u; if (n_) { uint32_t r_ = (a_ << n_) & 0xffffffffu; F.setf(x86::F_SHL, a_, n_, r_, 32); eax = r_; } }  // 4c8d64 shl eax, 0x18
     x86::pushL(m, MEM, esp, eax);  // 4c8d67 push eax
     x86::pushL(m, MEM, esp, 0x3cu);  // 4c8d68 push 0x3c
     x86::pushL(m, MEM, esp, esi);  // 4c8d6a push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ebx + 0xe4u)); esp -= 4; m.site = 0x4c8d6bu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8d6b call dword ptr [ebx + 0xe4]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ebx + 0xe4u)); esp -= 4; m.site = 0x4c8d6bu; X86_SO; m.icall(t_); X86_SI; }  // 4c8d6b call dword ptr [ebx + 0xe4]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c8d71 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c8d72 pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4c8d73 pop ebp
@@ -5446,73 +5446,73 @@ L_4c8d78: X86_PCL(0x4c8d78u);
     ebx = 0x1u;  // 4c8d78 mov ebx, 1
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c8d7d cmp eax, ebx
     if (!F.c_e()) goto L_4c8e06;  // 4c8d7f jne 0x4c8e06
-    esp -= 4; X86_SO; f_4e7760(m); X86_SIC;  // 4c8d85 call 0x4e7760
+    esp -= 4; X86_SO; f_4e7760(m); X86_SI;  // 4c8d85 call 0x4e7760
     edx = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8d8a mov edx, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8d8d mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = edx, b_ = 0x6cu, r_ = (a_ + b_);  edx = r_; }  // 4c8d93 add edx, 0x6c
     x86::pushL(m, MEM, esp, edx);  // 4c8d96 push edx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8d97 push 0
-    esp -= 4; X86_SO; f_4c0260(m); X86_SIC;  // 4c8d99 call 0x4c0260
+    esp -= 4; X86_SO; f_4c0260(m); X86_SI;  // 4c8d99 call 0x4c0260
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8d9e mov eax, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8da1 mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = eax, b_ = 0x90u, r_ = (a_ + b_);  eax = r_; }  // 4c8da7 add eax, 0x90
     x86::pushL(m, MEM, esp, eax);  // 4c8dac push eax
     x86::pushL(m, MEM, esp, ebx);  // 4c8dad push ebx
-    esp -= 4; X86_SO; f_4c0260(m); X86_SIC;  // 4c8dae call 0x4c0260
+    esp -= 4; X86_SO; f_4c0260(m); X86_SI;  // 4c8dae call 0x4c0260
     ecx = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8db3 mov ecx, dword ptr [edi + 0x1c]
     { uint32_t a_ = ecx, b_ = 0x24u, r_ = (a_ + b_);  ecx = r_; }  // 4c8db6 add ecx, 0x24
     x86::pushL(m, MEM, esp, ecx);  // 4c8db9 push ecx
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8dba mov ecx, dword ptr [0x6495dc]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8dc0 push 0
-    esp -= 4; X86_SO; f_4c0180(m); X86_SIC;  // 4c8dc2 call 0x4c0180
+    esp -= 4; X86_SO; f_4c0180(m); X86_SI;  // 4c8dc2 call 0x4c0180
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8dc7 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8dcc mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8dce push 2
     x86::pushL(m, MEM, esp, 0xbu);  // 4c8dd0 push 0xb
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8dd2 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8dd4 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8dd5u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8dd5 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8dd5u; X86_SO; m.icall(t_); X86_SI; }  // 4c8dd5 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8ddb mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8de0 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x4u);  // 4c8de2 push 4
     x86::pushL(m, MEM, esp, ebx);  // 4c8de4 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8de5 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8de7 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8de8u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8de8 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8de8u; X86_SO; m.icall(t_); X86_SI; }  // 4c8de8 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8dee mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8df3 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8df5 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8df6 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8df7 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8df8 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8df9u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8df9 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8df9u; X86_SO; m.icall(t_); X86_SI; }  // 4c8df9 call dword ptr [edx + 0x10c]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c8dff pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c8e00 pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4c8e01 pop ebp
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4c8e02 pop ebx
     esp += 8u; { X86_SO; return; }  // 4c8e03 ret 4
 L_4c8e06: X86_PCL(0x4c8e06u);
-    esp -= 4; X86_SO; f_4e7800(m); X86_SIC;  // 4c8e06 call 0x4e7800
+    esp -= 4; X86_SO; f_4e7800(m); X86_SI;  // 4c8e06 call 0x4e7800
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8e0b mov eax, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8e0e mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = eax, b_ = 0x24u, r_ = (a_ + b_);  eax = r_; }  // 4c8e14 add eax, 0x24
     x86::pushL(m, MEM, esp, eax);  // 4c8e17 push eax
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8e18 push 0
-    esp -= 4; X86_SO; f_4c0260(m); X86_SIC;  // 4c8e1a call 0x4c0260
+    esp -= 4; X86_SO; f_4c0260(m); X86_SI;  // 4c8e1a call 0x4c0260
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8e1f mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8e24 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8e26 push 0
     x86::pushL(m, MEM, esp, 0xbu);  // 4c8e28 push 0xb
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8e2a push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8e2c push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8e2du; X86_SO; m.icall(t_); X86_SIC; }  // 4c8e2d call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8e2du; X86_SO; m.icall(t_); X86_SI; }  // 4c8e2d call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8e33 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8e38 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c8e3a push ebx
     x86::pushL(m, MEM, esp, 0x3u);  // 4c8e3b push 3
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8e3d push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8e3f push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8e40u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8e40 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8e40u; X86_SO; m.icall(t_); X86_SI; }  // 4c8e40 call dword ptr [edx + 0x10c]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c8e46 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c8e47 pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4c8e48 pop ebp
@@ -5535,7 +5535,7 @@ L_4c8e4d: X86_PCL(0x4c8e4du);
     x86::pushL(m, MEM, esp, ebx);  // 4c8e79 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8e7a push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8e7c push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8e7du; X86_SO; m.icall(t_); X86_SIC; }  // 4c8e7d call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8e7du; X86_SO; m.icall(t_); X86_SI; }  // 4c8e7d call dword ptr [ecx + 0x114]
 L_4c8e83: X86_PCL(0x4c8e83u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x74u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8e83 test byte ptr [esi + 0x74], 2
     if (!F.c_e()) goto L_4c8e9d;  // 4c8e87 jne 0x4c8e9d
@@ -5545,7 +5545,7 @@ L_4c8e83: X86_PCL(0x4c8e83u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8e92 push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8e94 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8e96 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8e97u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8e97 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8e97u; X86_SO; m.icall(t_); X86_SI; }  // 4c8e97 call dword ptr [edx + 0x114]
 L_4c8e9d: X86_PCL(0x4c8e9du);
     esi = x86::rd32(MEM, (uint32_t)(esi + 0x70u));  // 4c8e9d mov esi, dword ptr [esi + 0x70]
     x86::M::setlo8(eax, x86::rd8(MEM, (uint32_t)(esi + 0xdu)));  // 4c8ea0 mov al, byte ptr [esi + 0xd]
@@ -5567,7 +5567,7 @@ L_4c8eb3: X86_PCL(0x4c8eb3u);
     x86::pushL(m, MEM, esp, eax);  // 4c8ed1 push eax
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8ed2 push 0
     x86::pushL(m, MEM, esp, ecx);  // 4c8ed4 push ecx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8ed5u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8ed5 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8ed5u; X86_SO; m.icall(t_); X86_SI; }  // 4c8ed5 call dword ptr [edx + 0x104]
     goto L_4c8ef7;  // 4c8edb jmp 0x4c8ef7
 L_4c8edd: X86_PCL(0x4c8eddu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8edd mov eax, dword ptr [0x6495e4]
@@ -5579,14 +5579,14 @@ L_4c8eed: X86_PCL(0x4c8eedu);
     x86::pushL(m, MEM, esp, edx);  // 4c8eed push edx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8eee push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8ef0 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8ef1u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8ef1 call dword ptr [ecx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x104u)); esp -= 4; m.site = 0x4c8ef1u; X86_SO; m.icall(t_); X86_SI; }  // 4c8ef1 call dword ptr [ecx + 0x104]
 L_4c8ef7: X86_PCL(0x4c8ef7u);
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8ef7 mov eax, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8efa mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = eax, b_ = 0x90u, r_ = (a_ + b_);  eax = r_; }  // 4c8f00 add eax, 0x90
     x86::pushL(m, MEM, esp, eax);  // 4c8f05 push eax
     x86::pushL(m, MEM, esp, ebx);  // 4c8f06 push ebx
-    esp -= 4; X86_SO; f_4c0180(m); X86_SIC;  // 4c8f07 call 0x4c0180
+    esp -= 4; X86_SO; f_4c0180(m); X86_SI;  // 4c8f07 call 0x4c0180
 L_4c8f0c: X86_PCL(0x4c8f0cu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8f0c mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8f11 mov ecx, dword ptr [eax]
@@ -5594,34 +5594,34 @@ L_4c8f0c: X86_PCL(0x4c8f0cu);
     x86::pushL(m, MEM, esp, ebx);  // 4c8f15 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8f16 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8f18 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8f19u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8f19 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c8f19u; X86_SO; m.icall(t_); X86_SI; }  // 4c8f19 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8f1f mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8f24 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0xdu);  // 4c8f26 push 0xd
     x86::pushL(m, MEM, esp, ebx);  // 4c8f28 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c8f29 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8f2a push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8f2bu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8f2b call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8f2bu; X86_SO; m.icall(t_); X86_SI; }  // 4c8f2b call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8f31 mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8f36 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8f38 push 0
     x86::pushL(m, MEM, esp, 0x7u);  // 4c8f3a push 7
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8f3c push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8f3e push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8f3fu; X86_SO; m.icall(t_); X86_SIC; }  // 4c8f3f call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8f3fu; X86_SO; m.icall(t_); X86_SI; }  // 4c8f3f call dword ptr [ecx + 0x114]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8f45 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8f4a mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8f4c push 0
     x86::pushL(m, MEM, esp, 0x7u);  // 4c8f4e push 7
     x86::pushL(m, MEM, esp, ebx);  // 4c8f50 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c8f51 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8f52u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8f52 call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8f52u; X86_SO; m.icall(t_); X86_SI; }  // 4c8f52 call dword ptr [edx + 0x114]
     goto L_4c8d3f;  // 4c8f58 jmp 0x4c8d3f
 L_4c8f5d: X86_PCL(0x4c8f5du);
     ebx = 0x1u;  // 4c8f5d mov ebx, 1
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4c8f62 cmp eax, ebx
     if (!F.c_e()) goto L_4c9063;  // 4c8f64 jne 0x4c9063
-    esp -= 4; X86_SO; f_4e7760(m); X86_SIC;  // 4c8f6a call 0x4e7760
+    esp -= 4; X86_SO; f_4e7760(m); X86_SI;  // 4c8f6a call 0x4e7760
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8f6f mov esi, dword ptr [edi + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x70u));  // 4c8f72 mov eax, dword ptr [esi + 0x70]
     { uint32_t a_ = esi, b_ = 0x6cu, r_ = (a_ + b_);  esi = r_; }  // 4c8f75 add esi, 0x6c
@@ -5635,7 +5635,7 @@ L_4c8f5d: X86_PCL(0x4c8f5du);
     x86::pushL(m, MEM, esp, ebx);  // 4c8f89 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8f8a push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8f8c push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8f8du; X86_SO; m.icall(t_); X86_SIC; }  // 4c8f8d call dword ptr [edx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x4c8f8du; X86_SO; m.icall(t_); X86_SI; }  // 4c8f8d call dword ptr [edx + 0x114]
 L_4c8f93: X86_PCL(0x4c8f93u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x8u)) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 4c8f93 test byte ptr [esi + 8], 2
     if (!F.c_e()) goto L_4c8fac;  // 4c8f97 jne 0x4c8fac
@@ -5645,47 +5645,47 @@ L_4c8f93: X86_PCL(0x4c8f93u);
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8fa1 push 2
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8fa3 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8fa5 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8fa6u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8fa6 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c8fa6u; X86_SO; m.icall(t_); X86_SI; }  // 4c8fa6 call dword ptr [ecx + 0x114]
 L_4c8fac: X86_PCL(0x4c8facu);
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8fac mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8fb1 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8fb3 push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8fb5 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8fb7 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8fb8u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8fb8 call dword ptr [edx + 0x104]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x104u)); esp -= 4; m.site = 0x4c8fb8u; X86_SO; m.icall(t_); X86_SI; }  // 4c8fb8 call dword ptr [edx + 0x104]
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8fbe mov eax, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8fc1 mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = eax, b_ = 0x90u, r_ = (a_ + b_);  eax = r_; }  // 4c8fc7 add eax, 0x90
     x86::pushL(m, MEM, esp, eax);  // 4c8fcc push eax
     x86::pushL(m, MEM, esp, ebx);  // 4c8fcd push ebx
-    esp -= 4; X86_SO; f_4c0260(m); X86_SIC;  // 4c8fce call 0x4c0260
+    esp -= 4; X86_SO; f_4c0260(m); X86_SI;  // 4c8fce call 0x4c0260
     ecx = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c8fd3 mov ecx, dword ptr [edi + 0x1c]
     { uint32_t a_ = ecx, b_ = 0x24u, r_ = (a_ + b_);  ecx = r_; }  // 4c8fd6 add ecx, 0x24
     x86::pushL(m, MEM, esp, ecx);  // 4c8fd9 push ecx
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c8fda mov ecx, dword ptr [0x6495dc]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8fe0 push 0
-    esp -= 4; X86_SO; f_4c0180(m); X86_SIC;  // 4c8fe2 call 0x4c0180
+    esp -= 4; X86_SO; f_4c0180(m); X86_SI;  // 4c8fe2 call 0x4c0180
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8fe7 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c8fec mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x2u);  // 4c8fee push 2
     x86::pushL(m, MEM, esp, 0xbu);  // 4c8ff0 push 0xb
     x86::pushL(m, MEM, esp, 0x0u);  // 4c8ff2 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c8ff4 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8ff5u; X86_SO; m.icall(t_); X86_SIC; }  // 4c8ff5 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c8ff5u; X86_SO; m.icall(t_); X86_SI; }  // 4c8ff5 call dword ptr [edx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c8ffb mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c9000 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x4u);  // 4c9002 push 4
     x86::pushL(m, MEM, esp, ebx);  // 4c9004 push ebx
     x86::pushL(m, MEM, esp, 0x0u);  // 4c9005 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c9007 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c9008u; X86_SO; m.icall(t_); X86_SIC; }  // 4c9008 call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c9008u; X86_SO; m.icall(t_); X86_SI; }  // 4c9008 call dword ptr [ecx + 0x10c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c900e mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4c9013 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4c9015 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c9016 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 4c9017 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c9018 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c9019u; X86_SO; m.icall(t_); X86_SIC; }  // 4c9019 call dword ptr [edx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10cu)); esp -= 4; m.site = 0x4c9019u; X86_SO; m.icall(t_); X86_SI; }  // 4c9019 call dword ptr [edx + 0x10c]
     edx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c901f mov edx, dword ptr [0x6495dc]
     edx = x86::rd32(MEM, (uint32_t)(edx + 0x338u));  // 4c9025 mov edx, dword ptr [edx + 0x338]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c902b mov eax, dword ptr [0x6495e4]
@@ -5694,7 +5694,7 @@ L_4c8fac: X86_PCL(0x4c8facu);
     x86::pushL(m, MEM, esp, 0x7u);  // 4c9033 push 7
     x86::pushL(m, MEM, esp, 0x0u);  // 4c9035 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c9037 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c9038u; X86_SO; m.icall(t_); X86_SIC; }  // 4c9038 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c9038u; X86_SO; m.icall(t_); X86_SI; }  // 4c9038 call dword ptr [ecx + 0x114]
     edx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c903e mov edx, dword ptr [0x6495dc]
     edx = x86::rd32(MEM, (uint32_t)(edx + 0x338u));  // 4c9044 mov edx, dword ptr [edx + 0x338]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c904a mov eax, dword ptr [0x6495e4]
@@ -5703,27 +5703,27 @@ L_4c8fac: X86_PCL(0x4c8facu);
     x86::pushL(m, MEM, esp, 0x7u);  // 4c9052 push 7
     x86::pushL(m, MEM, esp, ebx);  // 4c9054 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4c9055 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c9056u; X86_SO; m.icall(t_); X86_SIC; }  // 4c9056 call dword ptr [ecx + 0x114]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x114u)); esp -= 4; m.site = 0x4c9056u; X86_SO; m.icall(t_); X86_SI; }  // 4c9056 call dword ptr [ecx + 0x114]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c905c pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c905d pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4c905e pop ebp
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4c905f pop ebx
     esp += 8u; { X86_SO; return; }  // 4c9060 ret 4
 L_4c9063: X86_PCL(0x4c9063u);
-    esp -= 4; X86_SO; f_4e7800(m); X86_SIC;  // 4c9063 call 0x4e7800
+    esp -= 4; X86_SO; f_4e7800(m); X86_SI;  // 4c9063 call 0x4e7800
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x1cu));  // 4c9068 mov eax, dword ptr [edi + 0x1c]
     ecx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4c906b mov ecx, dword ptr [0x6495dc]
     { uint32_t a_ = eax, b_ = 0x24u, r_ = (a_ + b_);  eax = r_; }  // 4c9071 add eax, 0x24
     x86::pushL(m, MEM, esp, eax);  // 4c9074 push eax
     x86::pushL(m, MEM, esp, 0x0u);  // 4c9075 push 0
-    esp -= 4; X86_SO; f_4c0260(m); X86_SIC;  // 4c9077 call 0x4c0260
+    esp -= 4; X86_SO; f_4c0260(m); X86_SI;  // 4c9077 call 0x4c0260
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4c907c mov eax, dword ptr [0x6495e4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4c9081 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4c9083 push 0
     x86::pushL(m, MEM, esp, 0xbu);  // 4c9085 push 0xb
     x86::pushL(m, MEM, esp, 0x0u);  // 4c9087 push 0
     x86::pushL(m, MEM, esp, eax);  // 4c9089 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c908au; X86_SO; m.icall(t_); X86_SIC; }  // 4c908a call dword ptr [ecx + 0x10c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10cu)); esp -= 4; m.site = 0x4c908au; X86_SO; m.icall(t_); X86_SI; }  // 4c908a call dword ptr [ecx + 0x10c]
 L_4c9090: X86_PCL(0x4c9090u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4c9090 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c9091 pop esi
@@ -5738,7 +5738,7 @@ L_4d0fb0: X86_PCL(0x4d0fb0u);
     x86::pushL(m, MEM, esp, esi);  // 4d0fb0 push esi
     x86::pushL(m, MEM, esp, 0x2cu);  // 4d0fb1 push 0x2c
     esi = ecx;  // 4d0fb3 mov esi, ecx
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 4d0fb5 call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 4d0fb5 call 0x401840
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 4d0fba add esp, 4
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4d0fbd test eax, eax
     if (F.c_e()) goto L_4d100b;  // 4d0fbf je 0x4d100b
@@ -5928,7 +5928,7 @@ L_4eaee0: X86_PCL(0x4eaee0u);
     if (F.c_e()) goto L_4eaeee;  // 4eaee6 je 0x4eaeee
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4eaee8 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, eax);  // 4eaeea push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x8u)); esp -= 4; m.site = 0x4eaeebu; X86_SO; m.icall(t_); X86_SIC; }  // 4eaeeb call dword ptr [ecx + 8]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x8u)); esp -= 4; m.site = 0x4eaeebu; X86_SO; m.icall(t_); X86_SI; }  // 4eaeeb call dword ptr [ecx + 8]
 L_4eaeee: X86_PCL(0x4eaeeeu);
     esp += 4u; { X86_SO; return; }  // 4eaeee ret 
 }
@@ -5949,7 +5949,7 @@ L_4eb9d0: X86_PCL(0x4eb9d0u);
     if (F.c_e()) goto L_4eb9ef;  // 4eb9e6 je 0x4eb9ef
 L_4eb9e8: X86_PCL(0x4eb9e8u);
     x86::pushL(m, MEM, esp, 0x618060u);  // 4eb9e8 push 0x618060
-    { uint32_t t_ = ebp; esp -= 4; m.site = 0x4eb9edu; X86_SO; m.icall(t_); X86_SIC; }  // 4eb9ed call ebp
+    { uint32_t t_ = ebp; esp -= 4; m.site = 0x4eb9edu; X86_SO; m.icall(t_); X86_SI; }  // 4eb9ed call ebp
 L_4eb9ef: X86_PCL(0x4eb9efu);
     esi = x86::rd32(MEM, (uint32_t)(ebx + 0x4u));  // 4eb9ef mov esi, dword ptr [ebx + 4]
     { uint32_t r_ = esi & esi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4eb9f2 test esi, esi
@@ -5961,17 +5961,17 @@ L_4eb9f6: X86_PCL(0x4eb9f6u);
     eax = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4eb9fd mov eax, dword ptr [0x6495dc]
     ecx = x86::rd32(MEM, (uint32_t)(eax + 0x324u));  // 4eba02 mov ecx, dword ptr [eax + 0x324]
     x86::pushL(m, MEM, esp, esi);  // 4eba08 push esi
-    esp -= 4; X86_SO; f_4ebf40(m); X86_SIC;  // 4eba09 call 0x4ebf40
+    esp -= 4; X86_SO; f_4ebf40(m); X86_SI;  // 4eba09 call 0x4ebf40
     eax = x86::rd32(MEM, (uint32_t)(esi));  // 4eba0e mov eax, dword ptr [esi]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4eba10 test eax, eax
     if (F.c_e()) goto L_4eba42;  // 4eba12 je 0x4eba42
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4eba14 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, eax);  // 4eba16 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x8u)); esp -= 4; m.site = 0x4eba17u; X86_SO; m.icall(t_); X86_SIC; }  // 4eba17 call dword ptr [ecx + 8]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x8u)); esp -= 4; m.site = 0x4eba17u; X86_SO; m.icall(t_); X86_SI; }  // 4eba17 call dword ptr [ecx + 8]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4eba1a test eax, eax
     if (F.c_e()) goto L_4eba27;  // 4eba1c je 0x4eba27
     x86::pushL(m, MEM, esp, 0x618034u);  // 4eba1e push 0x618034
-    { uint32_t t_ = ebp; esp -= 4; m.site = 0x4eba23u; X86_SO; m.icall(t_); X86_SIC; }  // 4eba23 call ebp
+    { uint32_t t_ = ebp; esp -= 4; m.site = 0x4eba23u; X86_SO; m.icall(t_); X86_SI; }  // 4eba23 call ebp
     goto L_4eba42;  // 4eba25 jmp 0x4eba42
 L_4eba27: X86_PCL(0x4eba27u);
     edx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4eba27 mov edx, dword ptr [0x6495dc]
@@ -5984,7 +5984,7 @@ L_4eba27: X86_PCL(0x4eba27u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0xcu), edx);  // 4eba3f mov dword ptr [eax + 0xc], edx
 L_4eba42: X86_PCL(0x4eba42u);
     x86::pushL(m, MEM, esp, esi);  // 4eba42 push esi
-    esp -= 4; X86_SO; f_401850(m); X86_SIC;  // 4eba43 call 0x401850
+    esp -= 4; X86_SO; f_401850(m); X86_SI;  // 4eba43 call 0x401850
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 4eba48 add esp, 4
 L_4eba4b: X86_PCL(0x4eba4bu);
     { uint32_t r_ = edi & edi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4eba4b test edi, edi
@@ -6001,17 +6001,17 @@ L_4eba57: X86_PCL(0x4eba57u);
     edx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4eba5e mov edx, dword ptr [0x6495dc]
     ecx = x86::rd32(MEM, (uint32_t)(edx + 0x324u));  // 4eba64 mov ecx, dword ptr [edx + 0x324]
     x86::pushL(m, MEM, esp, esi);  // 4eba6a push esi
-    esp -= 4; X86_SO; f_4ebf40(m); X86_SIC;  // 4eba6b call 0x4ebf40
+    esp -= 4; X86_SO; f_4ebf40(m); X86_SI;  // 4eba6b call 0x4ebf40
     eax = x86::rd32(MEM, (uint32_t)(esi));  // 4eba70 mov eax, dword ptr [esi]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4eba72 test eax, eax
     if (F.c_e()) goto L_4ebaa4;  // 4eba74 je 0x4ebaa4
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4eba76 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, eax);  // 4eba78 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x8u)); esp -= 4; m.site = 0x4eba79u; X86_SO; m.icall(t_); X86_SIC; }  // 4eba79 call dword ptr [ecx + 8]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x8u)); esp -= 4; m.site = 0x4eba79u; X86_SO; m.icall(t_); X86_SI; }  // 4eba79 call dword ptr [ecx + 8]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4eba7c test eax, eax
     if (F.c_e()) goto L_4eba89;  // 4eba7e je 0x4eba89
     x86::pushL(m, MEM, esp, 0x618034u);  // 4eba80 push 0x618034
-    { uint32_t t_ = ebp; esp -= 4; m.site = 0x4eba85u; X86_SO; m.icall(t_); X86_SIC; }  // 4eba85 call ebp
+    { uint32_t t_ = ebp; esp -= 4; m.site = 0x4eba85u; X86_SO; m.icall(t_); X86_SI; }  // 4eba85 call ebp
     goto L_4ebaa4;  // 4eba87 jmp 0x4ebaa4
 L_4eba89: X86_PCL(0x4eba89u);
     edx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4eba89 mov edx, dword ptr [0x6495dc]
@@ -6024,7 +6024,7 @@ L_4eba89: X86_PCL(0x4eba89u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0xcu), edx);  // 4ebaa1 mov dword ptr [eax + 0xc], edx
 L_4ebaa4: X86_PCL(0x4ebaa4u);
     x86::pushL(m, MEM, esp, esi);  // 4ebaa4 push esi
-    esp -= 4; X86_SO; f_401850(m); X86_SIC;  // 4ebaa5 call 0x401850
+    esp -= 4; X86_SO; f_401850(m); X86_SI;  // 4ebaa5 call 0x401850
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 4ebaaa add esp, 4
 L_4ebaad: X86_PCL(0x4ebaadu);
     { uint32_t r_ = edi & edi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4ebaad test edi, edi
@@ -6045,11 +6045,11 @@ L_4ebac4: X86_PCL(0x4ebac4u);
     eax = x86::rd32(MEM, (uint32_t)(esi + eax*4u + 0xcu));  // 4ebad5 mov eax, dword ptr [esi + eax*4 + 0xc]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4ebad9 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, eax);  // 4ebadb push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x8u)); esp -= 4; m.site = 0x4ebadcu; X86_SO; m.icall(t_); X86_SIC; }  // 4ebadc call dword ptr [edx + 8]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x8u)); esp -= 4; m.site = 0x4ebadcu; X86_SO; m.icall(t_); X86_SI; }  // 4ebadc call dword ptr [edx + 8]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4ebadf test eax, eax
     if (F.c_e()) goto L_4ebaec;  // 4ebae1 je 0x4ebaec
     x86::pushL(m, MEM, esp, 0x617ff8u);  // 4ebae3 push 0x617ff8
-    { uint32_t t_ = ebp; esp -= 4; m.site = 0x4ebae8u; X86_SO; m.icall(t_); X86_SIC; }  // 4ebae8 call ebp
+    { uint32_t t_ = ebp; esp -= 4; m.site = 0x4ebae8u; X86_SO; m.icall(t_); X86_SI; }  // 4ebae8 call ebp
     goto L_4ebac4;  // 4ebaea jmp 0x4ebac4
 L_4ebaec: X86_PCL(0x4ebaecu);
     ecx = x86::rd32(MEM, (uint32_t)(esi));  // 4ebaec mov ecx, dword ptr [esi]
@@ -6075,7 +6075,7 @@ L_4ebaec: X86_PCL(0x4ebaecu);
     goto L_4ebac4;  // 4ebb30 jmp 0x4ebac4
 L_4ebb32: X86_PCL(0x4ebb32u);
     x86::pushL(m, MEM, esp, esi);  // 4ebb32 push esi
-    esp -= 4; X86_SO; f_401850(m); X86_SIC;  // 4ebb33 call 0x401850
+    esp -= 4; X86_SO; f_401850(m); X86_SI;  // 4ebb33 call 0x401850
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 4ebb38 add esp, 4
     { uint32_t r_ = edi & edi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4ebb3b test edi, edi
     esi = edi;  // 4ebb3d mov esi, edi
@@ -6183,7 +6183,7 @@ L_4f7da9: X86_PCL(0x4f7da9u);
     x86::pushL(m, MEM, esp, edx);  // 4f7dcf push edx
     x86::pushL(m, MEM, esp, eax);  // 4f7dd0 push eax
 L_4f7dd1: X86_PCL(0x4f7dd1u);
-    esp -= 4; X86_SO; f_592579(m); X86_SIC;  // 4f7dd1 call 0x592579
+    esp -= 4; X86_SO; f_592579(m); X86_SI;  // 4f7dd1 call 0x592579
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4f7dd6 cmp eax, ebx
     if (!F.c_l()) goto L_4f7de5;  // 4f7dd8 jge 0x4f7de5
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4f7dda pop edi
@@ -6199,7 +6199,7 @@ L_4f7de5: X86_PCL(0x4f7de5u);
     { uint32_t a_ = ecx, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); ecx = r_; }  // 4f7dee inc ecx
     x86::pushL(m, MEM, esp, 0x4cu);  // 4f7def push 0x4c
     x86::wr32(m, MEM, (uint32_t)(eax + 0x10u), ecx);  // 4f7df1 mov dword ptr [eax + 0x10], ecx
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 4f7df4 call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 4f7df4 call 0x401840
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 4f7df9 add esp, 4
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4f7dfc cmp eax, ebx
     if (F.c_e()) goto L_4f7e31;  // 4f7dfe je 0x4f7e31
@@ -6231,7 +6231,7 @@ L_4f7e33: X86_PCL(0x4f7e33u);
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4f7e46 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4f7e48 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4f7e49 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x44u)); esp -= 4; m.site = 0x4f7e4au; X86_SO; m.icall(t_); X86_SIC; }  // 4f7e4a call dword ptr [edx + 0x44]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x44u)); esp -= 4; m.site = 0x4f7e4au; X86_SO; m.icall(t_); X86_SI; }  // 4f7e4a call dword ptr [edx + 0x44]
     edx = x86::rd32(MEM, (uint32_t)(esp + 0x54u));  // 4f7e4d mov edx, dword ptr [esp + 0x54]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x3cu), edx);  // 4f7e51 mov dword ptr [esi + 0x3c], edx
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x58u));  // 4f7e54 mov eax, dword ptr [esp + 0x58]
@@ -6239,7 +6239,7 @@ L_4f7e33: X86_PCL(0x4f7e33u);
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 4f7e5b mov eax, dword ptr [esi + 4]
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4f7e5e mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, eax);  // 4f7e60 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x34u)); esp -= 4; m.site = 0x4f7e61u; X86_SO; m.icall(t_); X86_SIC; }  // 4f7e61 call dword ptr [ecx + 0x34]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x34u)); esp -= 4; m.site = 0x4f7e61u; X86_SO; m.icall(t_); X86_SI; }  // 4f7e61 call dword ptr [ecx + 0x34]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x44u), eax);  // 4f7e64 mov dword ptr [esi + 0x44], eax
     x86::wr8(m, MEM, (uint32_t)(esi + 0xdu), 0x1u);  // 4f7e67 mov byte ptr [esi + 0xd], 1
     edx = x86::rd32(MEM, (uint32_t)(ebp));  // 4f7e6b mov edx, dword ptr [ebp]
@@ -6262,7 +6262,7 @@ L_4f7e33: X86_PCL(0x4f7e33u);
 L_4f7e91: X86_PCL(0x4f7e91u);
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4f7e91 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, eax);  // 4f7e93 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x34u)); esp -= 4; m.site = 0x4f7e94u; X86_SO; m.icall(t_); X86_SIC; }  // 4f7e94 call dword ptr [ecx + 0x34]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x34u)); esp -= 4; m.site = 0x4f7e94u; X86_SO; m.icall(t_); X86_SI; }  // 4f7e94 call dword ptr [ecx + 0x34]
     ebp = eax;  // 4f7e97 mov ebp, eax
     edi = 0u;   // 4f7e99 xor edi, edi
     { uint32_t a_ = ebp, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4f7e9b cmp ebp, ebx
@@ -6275,7 +6275,7 @@ L_4f7ea7: X86_PCL(0x4f7ea7u);
     x86::pushL(m, MEM, esp, ecx);  // 4f7eb0 push ecx
     x86::pushL(m, MEM, esp, edi);  // 4f7eb1 push edi
     x86::pushL(m, MEM, esp, eax);  // 4f7eb2 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x44u)); esp -= 4; m.site = 0x4f7eb3u; X86_SO; m.icall(t_); X86_SIC; }  // 4f7eb3 call dword ptr [edx + 0x44]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x44u)); esp -= 4; m.site = 0x4f7eb3u; X86_SO; m.icall(t_); X86_SI; }  // 4f7eb3 call dword ptr [edx + 0x44]
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x1cu));  // 4f7eb6 mov eax, dword ptr [esp + 0x1c]
     { uint32_t a_ = eax, b_ = 0x31545844u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4f7eba cmp eax, 0x31545844
     if (!F.c_le()) goto L_4f7ef2;  // 4f7ebf jg 0x4f7ef2
@@ -6320,7 +6320,7 @@ L_4f7f26: X86_PCL(0x4f7f26u);
     x86::wr32(m, MEM, (uint32_t)(esp + 0x18u), ebx);  // 4f7f33 mov dword ptr [esp + 0x18], ebx
     { int64_t v_; std::memcpy(&v_, (MEM + (uint32_t)(esp + 0x14u)), 8); m.fpush((double)v_); }  // 4f7f37 fild qword ptr [esp + 0x14]
     { double A = m.ST(0), B = m.ST(1); m.ST(0) = A * B; }  // 4f7f3b fmul st(1)
-    esp -= 4; X86_SO; h_ftol(m); X86_SIC;  // 4f7f3d call 0x5d6750
+    esp -= 4; X86_SO; h_ftol(m); X86_SI;  // 4f7f3d call 0x5d6750
     m.ST(0) = m.ST(0); m.fpop();  // 4f7f42 fstp st(0)
     edx = x86::rd32(MEM, (uint32_t)(esp + 0x60u));  // 4f7f44 mov edx, dword ptr [esp + 0x60]
     { uint32_t a_ = edx, b_ = eax, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); edx = r_; }  // 4f7f48 add edx, eax
@@ -6377,7 +6377,7 @@ L_4f9aa0: X86_PCL(0x4f9aa0u);
     ebx = 0x2u;  // 4f9af2 mov ebx, 2
     x86::pushL(m, MEM, esp, eax);  // 4f9af7 push eax
     ebp = ebx;  // 4f9af8 mov ebp, ebx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x1cu)); esp -= 4; m.site = 0x4f9afau; X86_SO; m.icall(t_); X86_SIC; }  // 4f9afa call dword ptr [ecx + 0x1c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x1cu)); esp -= 4; m.site = 0x4f9afau; X86_SO; m.icall(t_); X86_SI; }  // 4f9afa call dword ptr [ecx + 0x1c]
     { uint32_t r_ = x86::rd32(MEM, (uint32_t)(esp + 0x3cu)) & 0x20000000u; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4f9afd test dword ptr [esp + 0x3c], 0x20000000
     if (F.c_e()) goto L_4f9b11;  // 4f9b05 je 0x4f9b11
     x86::wr32(m, MEM, (uint32_t)(esi + 0x160u), 0x1u);  // 4f9b07 mov dword ptr [esi + 0x160], 1
@@ -6417,7 +6417,7 @@ L_4f9b4a: X86_PCL(0x4f9b4au);
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4f9b69 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ebx);  // 4f9b6b push ebx
     x86::pushL(m, MEM, esp, eax);  // 4f9b6c push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x5cu)); esp -= 4; m.site = 0x4f9b6du; X86_SO; m.icall(t_); X86_SIC; }  // 4f9b6d call dword ptr [ecx + 0x5c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x5cu)); esp -= 4; m.site = 0x4f9b6du; X86_SO; m.icall(t_); X86_SI; }  // 4f9b6d call dword ptr [ecx + 0x5c]
     eax = x86::rd32(MEM, (uint32_t)(0x6495e4u));  // 4f9b70 mov eax, dword ptr [0x6495e4]
     edx = x86::rd32(MEM, (uint32_t)(eax));  // 4f9b75 mov edx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4f9b77 push 0
@@ -6429,7 +6429,7 @@ L_4f9b4a: X86_PCL(0x4f9b4au);
     x86::pushL(m, MEM, esp, ebp);  // 4f9b86 push ebp
     x86::pushL(m, MEM, esp, ebx);  // 4f9b87 push ebx
     x86::pushL(m, MEM, esp, eax);  // 4f9b88 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x5cu)); esp -= 4; m.site = 0x4f9b89u; X86_SO; m.icall(t_); X86_SIC; }  // 4f9b89 call dword ptr [edx + 0x5c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x5cu)); esp -= 4; m.site = 0x4f9b89u; X86_SO; m.icall(t_); X86_SI; }  // 4f9b89 call dword ptr [edx + 0x5c]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4f9b8c test eax, eax
     x86::wr32(m, MEM, (uint32_t)(0x64a3b4u), 0x618574u);  // 4f9b8e mov dword ptr [0x64a3b4], 0x618574
     if (F.c_l()) goto L_4f9c4a;  // 4f9b98 jl 0x4f9c4a
@@ -6443,13 +6443,13 @@ L_4f9b4a: X86_PCL(0x4f9b4au);
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 4f9bb5 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x0u);  // 4f9bb7 push 0
     x86::pushL(m, MEM, esp, eax);  // 4f9bb9 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x44u)); esp -= 4; m.site = 0x4f9bbau; X86_SO; m.icall(t_); X86_SIC; }  // 4f9bba call dword ptr [ecx + 0x44]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x44u)); esp -= 4; m.site = 0x4f9bbau; X86_SO; m.icall(t_); X86_SI; }  // 4f9bba call dword ptr [ecx + 0x44]
     esi = eax;  // 4f9bbd mov esi, eax
     { uint32_t r_ = esi & esi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4f9bbf test esi, esi
     if (!F.c_l()) goto L_4f9be0;  // 4f9bc1 jge 0x4f9be0
     x86::pushL(m, MEM, esp, esi);  // 4f9bc3 push esi
     x86::pushL(m, MEM, esp, 0x6185d4u);  // 4f9bc4 push 0x6185d4
-    esp -= 4; X86_SO; f_4f9950(m); X86_SIC;  // 4f9bc9 call 0x4f9950
+    esp -= 4; X86_SO; f_4f9950(m); X86_SI;  // 4f9bc9 call 0x4f9950
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4f9bce add esp, 8
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4f9bd1 pop edi
     eax = esi;  // 4f9bd2 mov eax, esi
@@ -6465,13 +6465,13 @@ L_4f9be0: X86_PCL(0x4f9be0u);
     x86::pushL(m, MEM, esp, edx);  // 4f9beb push edx
     x86::pushL(m, MEM, esp, 0x0u);  // 4f9bec push 0
     x86::pushL(m, MEM, esp, eax);  // 4f9bee push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x44u)); esp -= 4; m.site = 0x4f9befu; X86_SO; m.icall(t_); X86_SIC; }  // 4f9bef call dword ptr [ecx + 0x44]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x44u)); esp -= 4; m.site = 0x4f9befu; X86_SO; m.icall(t_); X86_SI; }  // 4f9bef call dword ptr [ecx + 0x44]
     esi = eax;  // 4f9bf2 mov esi, eax
     { uint32_t r_ = esi & esi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4f9bf4 test esi, esi
     if (!F.c_l()) goto L_4f9c15;  // 4f9bf6 jge 0x4f9c15
     x86::pushL(m, MEM, esp, esi);  // 4f9bf8 push esi
     x86::pushL(m, MEM, esp, 0x618610u);  // 4f9bf9 push 0x618610
-    esp -= 4; X86_SO; f_4f9950(m); X86_SIC;  // 4f9bfe call 0x4f9950
+    esp -= 4; X86_SO; f_4f9950(m); X86_SI;  // 4f9bfe call 0x4f9950
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4f9c03 add esp, 8
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4f9c06 pop edi
     eax = esi;  // 4f9c07 mov eax, esi
@@ -6489,7 +6489,7 @@ L_4f9c15: X86_PCL(0x4f9c15u);
     if (F.c_e()) goto L_4f9c48;  // 4f9c26 je 0x4f9c48
     x86::pushL(m, MEM, esp, eax);  // 4f9c28 push eax
     x86::pushL(m, MEM, esp, 0x61864cu);  // 4f9c29 push 0x61864c
-    esp -= 4; X86_SO; f_4f9950(m); X86_SIC;  // 4f9c2e call 0x4f9950
+    esp -= 4; X86_SO; f_4f9950(m); X86_SI;  // 4f9c2e call 0x4f9950
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4f9c33 add esp, 8
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4f9c36 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4f9c37 pop esi
@@ -6522,7 +6522,7 @@ L_4fd150: X86_PCL(0x4fd150u);
     { uint32_t a_ = eax, b_ = 0x12u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4fd161 cmp eax, 0x12
     if (!F.c_e()) goto L_4fd18c;  // 4fd164 jne 0x4fd18c
     x86::pushL(m, MEM, esp, edx);  // 4fd166 push edx
-    esp -= 4; X86_SO; f_4fd220(m); X86_SIC;  // 4fd167 call 0x4fd220
+    esp -= 4; X86_SO; f_4fd220(m); X86_SI;  // 4fd167 call 0x4fd220
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4fd16c test eax, eax
     if (F.c_e()) goto L_4fd196;  // 4fd16e je 0x4fd196
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0x14u));  // 4fd170 mov ecx, dword ptr [esp + 0x14]
@@ -6532,7 +6532,7 @@ L_4fd150: X86_PCL(0x4fd150u);
     x86::pushL(m, MEM, esp, edx);  // 4fd17d push edx
     x86::pushL(m, MEM, esp, ecx);  // 4fd17e push ecx
     ecx = eax;  // 4fd17f mov ecx, eax
-    esp -= 4; X86_SO; f_516900(m); X86_SIC;  // 4fd181 call 0x516900
+    esp -= 4; X86_SO; f_516900(m); X86_SI;  // 4fd181 call 0x516900
     eax = esi;  // 4fd186 mov eax, esi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4fd188 pop esi
     esp += 20u; { X86_SO; return; }  // 4fd189 ret 0x10
@@ -6581,7 +6581,7 @@ L_506730: X86_PCL(0x506730u);
     esp += 4u; { X86_SO; return; }  // 506738 ret 
 L_506739: X86_PCL(0x506739u);
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 506739 mov eax, dword ptr [ecx]
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x8u)); esp -= 4; m.site = 0x50673bu; X86_SO; m.icall(t_); X86_SIC; }  // 50673b call dword ptr [eax + 8]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x8u)); esp -= 4; m.site = 0x50673bu; X86_SO; m.icall(t_); X86_SI; }  // 50673b call dword ptr [eax + 8]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 50673e test eax, eax
     if (F.c_e()) goto L_506749;  // 506740 je 0x506749
     x86::wr32(m, MEM, (uint32_t)(eax + 0x30u), 0x1u);  // 506742 mov dword ptr [eax + 0x30], 1
@@ -6596,13 +6596,13 @@ L_5204c0: X86_PCL(0x5204c0u);
     x86::pushL(m, MEM, esp, esi);  // 5204c3 push esi
     x86::pushL(m, MEM, esp, edi);  // 5204c4 push edi
     esi = ecx;  // 5204c5 mov esi, ecx
-    esp -= 4; X86_SO; h_rand(m); X86_SIC;  // 5204c7 call 0x5d7408
+    esp -= 4; X86_SO; h_rand(m); X86_SI;  // 5204c7 call 0x5d7408
     { uint32_t r_ = eax & 0x7fffu;  eax = r_; }  // 5204cc and eax, 0x7fff
     x86::wr32(m, MEM, (uint32_t)(esp + 0x8u), eax);  // 5204d1 mov dword ptr [esp + 8], eax
     m.fpush((double)(int32_t)x86::rd32(MEM, (uint32_t)(esp + 0x8u)));  // 5204d5 fild dword ptr [esp + 8]
     { double A = m.ST(0), B = (double)x86f(0x38000000u); m.ST(0) = A * B; }  // 5204d9 fmul dword ptr [0x5f0dbc]
     x86::wrf(m, MEM, (uint32_t)(esp + 0xcu), m.ST(0)); m.fpop();  // 5204df fstp dword ptr [esp + 0xc]
-    esp -= 4; X86_SO; h_rand(m); X86_SIC;  // 5204e3 call 0x5d7408
+    esp -= 4; X86_SO; h_rand(m); X86_SI;  // 5204e3 call 0x5d7408
     { uint32_t r_ = eax & 0x7fffu; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); eax = r_; }  // 5204e8 and eax, 0x7fff
     x86::wr32(m, MEM, (uint32_t)(esp + 0x8u), eax);  // 5204ed mov dword ptr [esp + 8], eax
     m.fpush((double)(int32_t)x86::rd32(MEM, (uint32_t)(esp + 0x8u)));  // 5204f1 fild dword ptr [esp + 8]
@@ -6685,7 +6685,7 @@ L_52bd10: X86_PCL(0x52bd10u);
     { uint32_t a_ = eax, n_ = (0x2u) & 31u; if (n_) { uint32_t r_ = (a_ << n_) & 0xffffffffu; F.setf(x86::F_SHL, a_, n_, r_, 32); eax = r_; } }  // 52bd54 shl eax, 2
     x86::pushL(m, MEM, esp, eax);  // 52bd57 push eax
     x86::pushL(m, MEM, esp, ecx);  // 52bd58 push ecx
-    esp -= 4; X86_SO; f_54f580(m); X86_SIC;  // 52bd59 call 0x54f580
+    esp -= 4; X86_SO; f_54f580(m); X86_SI;  // 52bd59 call 0x54f580
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 52bd5e add esp, 8
     x86::wr32(m, MEM, (uint32_t)(ebp + 0x10u), eax);  // 52bd61 mov dword ptr [ebp + 0x10], eax
 L_52bd64: X86_PCL(0x52bd64u);
@@ -6695,10 +6695,10 @@ L_52bd64: X86_PCL(0x52bd64u);
     x86::wr32(m, MEM, (uint32_t)(ebp + 0x14u), edx);  // 52bd6d mov dword ptr [ebp + 0x14], edx
     x86::pushL(m, MEM, esp, 0x68u);  // 52bd70 push 0x68
     x86::wr32(m, MEM, (uint32_t)(ecx + eax*4u), ebx);  // 52bd72 mov dword ptr [ecx + eax*4], ebx
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 52bd75 call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 52bd75 call 0x54f560
     x86::pushL(m, MEM, esp, 0x14u);  // 52bd7a push 0x14
     x86::wr32(m, MEM, (uint32_t)(ebx + 0x34u), eax);  // 52bd7c mov dword ptr [ebx + 0x34], eax
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 52bd7f call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 52bd7f call 0x54f560
     edx = x86::rd32(MEM, (uint32_t)(esp + 0x2cu));  // 52bd84 mov edx, dword ptr [esp + 0x2c]
     ecx = x86::rd32(MEM, (uint32_t)(ebx + 0x30u));  // 52bd88 mov ecx, dword ptr [ebx + 0x30]
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 52bd8b add esp, 8
@@ -6713,14 +6713,14 @@ L_52bd64: X86_PCL(0x52bd64u);
     x86::pushL(m, MEM, esp, eax);  // 52bda3 push eax
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 52bda4 mov eax, dword ptr [ecx]
     x86::pushL(m, MEM, esp, edx);  // 52bda6 push edx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x18u)); esp -= 4; m.site = 0x52bda7u; X86_SO; m.icall(t_); X86_SIC; }  // 52bda7 call dword ptr [eax + 0x18]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x18u)); esp -= 4; m.site = 0x52bda7u; X86_SO; m.icall(t_); X86_SI; }  // 52bda7 call dword ptr [eax + 0x18]
     ecx = eax;  // 52bdaa mov ecx, eax
-    esp -= 4; X86_SO; f_4fef70(m); X86_SIC;  // 52bdac call 0x4fef70
+    esp -= 4; X86_SO; f_4fef70(m); X86_SI;  // 52bdac call 0x4fef70
     ecx = x86::rd32(MEM, (uint32_t)(ebx + 0x30u));  // 52bdb1 mov ecx, dword ptr [ebx + 0x30]
     edi = x86::rd32(MEM, (uint32_t)(ebx + 0x38u));  // 52bdb4 mov edi, dword ptr [ebx + 0x38]
     edx = x86::rd32(MEM, (uint32_t)(ecx));  // 52bdb7 mov edx, dword ptr [ecx]
     x86::wr32(m, MEM, (uint32_t)(esp + 0x14u), edi);  // 52bdb9 mov dword ptr [esp + 0x14], edi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x1cu)); esp -= 4; m.site = 0x52bdbdu; X86_SO; m.icall(t_); X86_SIC; }  // 52bdbd call dword ptr [edx + 0x1c]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x1cu)); esp -= 4; m.site = 0x52bdbdu; X86_SO; m.icall(t_); X86_SI; }  // 52bdbd call dword ptr [edx + 0x1c]
     esi = eax;  // 52bdc0 mov esi, eax
     ecx = 0x5u;  // 52bdc2 mov ecx, 5
     X86_SOF; m.rep_movsd(); X86_SIF;  // 52bdc7 rep movsd dword ptr es:[edi], dword ptr [esi]
@@ -6728,7 +6728,7 @@ L_52bd64: X86_PCL(0x52bd64u);
     { int64_t r_ = (int64_t)(int32_t)ecx * (int32_t)x86::rd32(MEM, (uint32_t)(eax)); ecx = (uint32_t)r_; F.setf(x86::F_MUL, 0, r_ != (int32_t)r_, (uint32_t)r_); }  // 52bdcc imul ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, ecx);  // 52bdcf push ecx
     x86::wr32(m, MEM, (uint32_t)(esp + 0x28u), eax);  // 52bdd0 mov dword ptr [esp + 0x28], eax
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 52bdd4 call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 52bdd4 call 0x54f560
     edx = x86::rd32(MEM, (uint32_t)(esp + 0x18u));  // 52bdd9 mov edx, dword ptr [esp + 0x18]
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0x28u));  // 52bddd mov ecx, dword ptr [esp + 0x28]
     x86::wr32(m, MEM, (uint32_t)(edx + 0x4u), eax);  // 52bde1 mov dword ptr [edx + 4], eax
@@ -6796,10 +6796,10 @@ L_52be54: X86_PCL(0x52be54u);
     eax = x86::rd32(MEM, (uint32_t)(0x65b1f0u));  // 52be85 mov eax, dword ptr [0x65b1f0]
     x86::pushL(m, MEM, esp, edx);  // 52be8a push edx
     x86::pushL(m, MEM, esp, eax);  // 52be8b push eax
-    esp -= 4; X86_SO; f_54f580(m); X86_SIC;  // 52be8c call 0x54f580
+    esp -= 4; X86_SO; f_54f580(m); X86_SI;  // 52be8c call 0x54f580
     x86::pushL(m, MEM, esp, 0x3000u);  // 52be91 push 0x3000
     x86::wr32(m, MEM, (uint32_t)(0x65b1f0u), eax);  // 52be96 mov dword ptr [0x65b1f0], eax
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 52be9b call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 52be9b call 0x54f560
     ecx = x86::rd32(MEM, (uint32_t)(0x65b1f0u));  // 52bea0 mov ecx, dword ptr [0x65b1f0]
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 52bea6 add esp, 0xc
     x86::wr32(m, MEM, (uint32_t)(ecx + esi*4u), eax);  // 52bea9 mov dword ptr [ecx + esi*4], eax
@@ -6827,7 +6827,7 @@ L_52bed7: X86_PCL(0x52bed7u);
 L_52bee6: X86_PCL(0x52bee6u);
     ecx = 0x65b204u;  // 52bee6 mov ecx, 0x65b204
     x86::wr32(m, MEM, (uint32_t)(esi), ebp);  // 52beeb mov dword ptr [esi], ebp
-    esp -= 4; X86_SO; f_585400(m); X86_SIC;  // 52beed call 0x585400
+    esp -= 4; X86_SO; f_585400(m); X86_SI;  // 52beed call 0x585400
     x86::wr32(m, MEM, (uint32_t)(eax), ebp);  // 52bef2 mov dword ptr [eax], ebp
     x86::wr32(m, MEM, (uint32_t)(esi + 0x4u), eax);  // 52bef4 mov dword ptr [esi + 4], eax
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x8u));  // 52bef7 mov eax, dword ptr [edi + 8]
@@ -6863,10 +6863,10 @@ L_52bf21: X86_PCL(0x52bf21u);
     { uint32_t a_ = eax, n_ = (0x2u) & 31u; if (n_) { uint32_t r_ = (a_ << n_) & 0xffffffffu; F.setf(x86::F_SHL, a_, n_, r_, 32); eax = r_; } }  // 52bf51 shl eax, 2
     x86::pushL(m, MEM, esp, eax);  // 52bf54 push eax
     x86::pushL(m, MEM, esp, ecx);  // 52bf55 push ecx
-    esp -= 4; X86_SO; f_54f580(m); X86_SIC;  // 52bf56 call 0x54f580
+    esp -= 4; X86_SO; f_54f580(m); X86_SI;  // 52bf56 call 0x54f580
     x86::pushL(m, MEM, esp, 0x1000u);  // 52bf5b push 0x1000
     x86::wr32(m, MEM, (uint32_t)(0x65b204u), eax);  // 52bf60 mov dword ptr [0x65b204], eax
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 52bf65 call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 52bf65 call 0x54f560
     edx = x86::rd32(MEM, (uint32_t)(0x65b204u));  // 52bf6a mov edx, dword ptr [0x65b204]
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 52bf70 add esp, 0xc
     x86::wr32(m, MEM, (uint32_t)(edx + esi*4u), eax);  // 52bf73 mov dword ptr [edx + esi*4], eax
@@ -6924,7 +6924,7 @@ L_52eee0: X86_PCL(0x52eee0u);
     x86::pushL(m, MEM, esp, ebx);  // 52ef12 push ebx
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 52ef13 push 0x3f800000
     x86::pushL(m, MEM, esp, 0x80000000u);  // 52ef18 push 0x80000000
-    esp -= 4; X86_SO; f_419860(m); X86_SIC;  // 52ef1d call 0x419860
+    esp -= 4; X86_SO; f_419860(m); X86_SI;  // 52ef1d call 0x419860
     esi = eax;  // 52ef22 mov esi, eax
     { uint32_t a_ = esi, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 52ef24 cmp esi, ebx
     if (F.c_e()) goto L_52efd7;  // 52ef26 je 0x52efd7
@@ -6935,7 +6935,7 @@ L_52eee0: X86_PCL(0x52eee0u);
     x86::pushL(m, MEM, esp, ebx);  // 52ef38 push ebx
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 52ef39 push 0x3f800000
     x86::pushL(m, MEM, esp, 0x80000000u);  // 52ef3e push 0x80000000
-    esp -= 4; X86_SO; f_419860(m); X86_SIC;  // 52ef43 call 0x419860
+    esp -= 4; X86_SO; f_419860(m); X86_SI;  // 52ef43 call 0x419860
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 52ef48 cmp eax, ebx
     if (F.c_e()) goto L_52ef6f;  // 52ef4a je 0x52ef6f
     eax = x86::rd32(MEM, (uint32_t)(eax + 0x18u));  // 52ef4c mov eax, dword ptr [eax + 0x18]
@@ -6957,7 +6957,7 @@ L_52ef6f: X86_PCL(0x52ef6fu);
     x86::pushL(m, MEM, esp, ebx);  // 52ef7e push ebx
     x86::pushL(m, MEM, esp, 0x3f800000u);  // 52ef7f push 0x3f800000
     x86::pushL(m, MEM, esp, 0x80000000u);  // 52ef84 push 0x80000000
-    esp -= 4; X86_SO; f_419860(m); X86_SIC;  // 52ef89 call 0x419860
+    esp -= 4; X86_SO; f_419860(m); X86_SI;  // 52ef89 call 0x419860
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 52ef8e cmp eax, ebx
     if (F.c_e()) goto L_52efbd;  // 52ef90 je 0x52efbd
     eax = x86::rd32(MEM, (uint32_t)(eax + 0x18u));  // 52ef92 mov eax, dword ptr [eax + 0x18]
@@ -7003,7 +7003,7 @@ L_52f080: X86_PCL(0x52f080u);
     x86::pushL(m, MEM, esp, esi);  // 52f080 push esi
     x86::pushL(m, MEM, esp, 0xecu);  // 52f081 push 0xec
     esi = ecx;  // 52f086 mov esi, ecx
-    esp -= 4; X86_SO; h_malloc(m); X86_SIC;  // 52f088 call 0x54f560
+    esp -= 4; X86_SO; h_malloc(m); X86_SI;  // 52f088 call 0x54f560
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 52f08d add esp, 4
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 52f090 test eax, eax
     if (F.c_e()) goto L_52f0aa;  // 52f092 je 0x52f0aa
@@ -7013,7 +7013,7 @@ L_52f080: X86_PCL(0x52f080u);
     x86::pushL(m, MEM, esp, esi);  // 52f09d push esi
     x86::pushL(m, MEM, esp, edx);  // 52f09e push edx
     ecx = eax;  // 52f09f mov ecx, eax
-    esp -= 4; X86_SO; f_526760(m); X86_SIC;  // 52f0a1 call 0x526760
+    esp -= 4; X86_SO; f_526760(m); X86_SI;  // 52f0a1 call 0x526760
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 52f0a6 pop esi
     esp += 12u; { X86_SO; return; }  // 52f0a7 ret 8
 L_52f0aa: X86_PCL(0x52f0aau);
@@ -7132,7 +7132,7 @@ L_5386b8: X86_PCL(0x5386b8u);
     x86::wr32(m, MEM, (uint32_t)(esi + 0x8u), edx);  // 5386c0 mov dword ptr [esi + 8], edx
     if (F.c_e()) goto L_5386ce;  // 5386c3 je 0x5386ce
     x86::pushL(m, MEM, esp, esi);  // 5386c5 push esi
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 5386c6 call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 5386c6 call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 5386cb add esp, 4
 L_5386ce: X86_PCL(0x5386ceu);
     eax = esi;  // 5386ce mov eax, esi
@@ -7159,7 +7159,7 @@ L_53b9d0: X86_PCL(0x53b9d0u);
     if (F.c_e()) goto L_53ba44;  // 53b9f4 je 0x53ba44
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 53b9f6 mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, esi);  // 53b9fc push esi
-    esp -= 4; X86_SO; f_537d10(m); X86_SIC;  // 53b9fd call 0x537d10
+    esp -= 4; X86_SO; f_537d10(m); X86_SI;  // 53b9fd call 0x537d10
     goto L_53ba44;  // 53ba02 jmp 0x53ba44
 L_53ba04: X86_PCL(0x53ba04u);
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x98u));  // 53ba04 mov ecx, dword ptr [esi + 0x98]
@@ -7167,7 +7167,7 @@ L_53ba04: X86_PCL(0x53ba04u);
     if (F.c_e()) goto L_53ba1a;  // 53ba0c je 0x53ba1a
     edx = x86::rd32(MEM, (uint32_t)(ecx));  // 53ba0e mov edx, dword ptr [ecx]
     x86::pushL(m, MEM, esp, 0x1u);  // 53ba10 push 1
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx)); esp -= 4; m.site = 0x53ba12u; X86_SO; m.icall(t_); X86_SIC; }  // 53ba12 call dword ptr [edx]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx)); esp -= 4; m.site = 0x53ba12u; X86_SO; m.icall(t_); X86_SI; }  // 53ba12 call dword ptr [edx]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x98u), edi);  // 53ba14 mov dword ptr [esi + 0x98], edi
 L_53ba1a: X86_PCL(0x53ba1au);
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x8cu));  // 53ba1a mov eax, dword ptr [esi + 0x8c]
@@ -7175,14 +7175,14 @@ L_53ba1a: X86_PCL(0x53ba1au);
     x86::wr32(m, MEM, (uint32_t)(esi + 0x9cu), edi);  // 53ba22 mov dword ptr [esi + 0x9c], edi
     if (F.c_e()) goto L_53ba39;  // 53ba28 je 0x53ba39
     x86::pushL(m, MEM, esp, eax);  // 53ba2a push eax
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 53ba2b call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 53ba2b call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 53ba30 add esp, 4
     x86::wr32(m, MEM, (uint32_t)(esi + 0x8cu), edi);  // 53ba33 mov dword ptr [esi + 0x8c], edi
 L_53ba39: X86_PCL(0x53ba39u);
     x86::pushL(m, MEM, esp, edi);  // 53ba39 push edi
     ecx = esi;  // 53ba3a mov ecx, esi
     x86::wr32(m, MEM, (uint32_t)(esi + 0x68u), edi);  // 53ba3c mov dword ptr [esi + 0x68], edi
-    esp -= 4; X86_SO; f_544b90(m); X86_SIC;  // 53ba3f call 0x544b90
+    esp -= 4; X86_SO; f_544b90(m); X86_SI;  // 53ba3f call 0x544b90
 L_53ba44: X86_PCL(0x53ba44u);
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x98u));  // 53ba44 mov ecx, dword ptr [esi + 0x98]
     { uint32_t a_ = ecx, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 53ba4a cmp ecx, edi
@@ -7190,7 +7190,7 @@ L_53ba44: X86_PCL(0x53ba44u);
     if (F.c_e()) goto L_53ba64;  // 53ba56 je 0x53ba64
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 53ba58 mov eax, dword ptr [ecx]
     x86::pushL(m, MEM, esp, 0x1u);  // 53ba5a push 1
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x53ba5cu; X86_SO; m.icall(t_); X86_SIC; }  // 53ba5c call dword ptr [eax]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x53ba5cu; X86_SO; m.icall(t_); X86_SI; }  // 53ba5c call dword ptr [eax]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x98u), edi);  // 53ba5e mov dword ptr [esi + 0x98], edi
 L_53ba64: X86_PCL(0x53ba64u);
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x8cu));  // 53ba64 mov eax, dword ptr [esi + 0x8c]
@@ -7198,16 +7198,16 @@ L_53ba64: X86_PCL(0x53ba64u);
     x86::wr32(m, MEM, (uint32_t)(esi + 0x9cu), edi);  // 53ba6c mov dword ptr [esi + 0x9c], edi
     if (F.c_e()) goto L_53ba83;  // 53ba72 je 0x53ba83
     x86::pushL(m, MEM, esp, eax);  // 53ba74 push eax
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 53ba75 call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 53ba75 call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 53ba7a add esp, 4
     x86::wr32(m, MEM, (uint32_t)(esi + 0x8cu), edi);  // 53ba7d mov dword ptr [esi + 0x8c], edi
 L_53ba83: X86_PCL(0x53ba83u);
     ecx = esi;  // 53ba83 mov ecx, esi
-    esp -= 4; X86_SO; f_544700(m); X86_SIC;  // 53ba85 call 0x544700
+    esp -= 4; X86_SO; f_544700(m); X86_SI;  // 53ba85 call 0x544700
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esp + 0xcu)) & 0x1u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 53ba8a test byte ptr [esp + 0xc], 1
     if (F.c_e()) goto L_53ba9a;  // 53ba8f je 0x53ba9a
     x86::pushL(m, MEM, esp, esi);  // 53ba91 push esi
-    esp -= 4; X86_SO; h_free(m); X86_SIC;  // 53ba92 call 0x54f5b0
+    esp -= 4; X86_SO; h_free(m); X86_SI;  // 53ba92 call 0x54f5b0
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 53ba97 add esp, 4
 L_53ba9a: X86_PCL(0x53ba9au);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 53ba9a pop edi
@@ -7239,7 +7239,7 @@ L_53cfbe: X86_PCL(0x53cfbeu);
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 53cfc1 test eax, eax
     if (!F.c_e()) goto L_53cfcd;  // 53cfc3 jne 0x53cfcd
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 53cfc5 mov eax, dword ptr [ecx]
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0xcu)); esp -= 4; m.site = 0x53cfc7u; X86_SO; m.icall(t_); X86_SIC; }  // 53cfc7 call dword ptr [eax + 0xc]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0xcu)); esp -= 4; m.site = 0x53cfc7u; X86_SO; m.icall(t_); X86_SI; }  // 53cfc7 call dword ptr [eax + 0xc]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x1cu), eax);  // 53cfca mov dword ptr [esi + 0x1c], eax
 L_53cfcd: X86_PCL(0x53cfcdu);
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x1cu));  // 53cfcd mov ecx, dword ptr [esi + 0x1c]
@@ -7249,15 +7249,15 @@ L_53cfcd: X86_PCL(0x53cfcdu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53cfd6 pop esi
     esp += 4u; { X86_SO; return; }  // 53cfd7 ret 
 L_53cfd8: X86_PCL(0x53cfd8u);
-    esp -= 4; X86_SO; f_506420(m); X86_SIC;  // 53cfd8 call 0x506420
+    esp -= 4; X86_SO; f_506420(m); X86_SI;  // 53cfd8 call 0x506420
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 53cfdd test eax, eax
     if (F.c_e()) goto L_53cff5;  // 53cfdf je 0x53cff5
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x18u));  // 53cfe1 mov ecx, dword ptr [esi + 0x18]
     x86::pushL(m, MEM, esp, ecx);  // 53cfe4 push ecx
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x1cu));  // 53cfe5 mov ecx, dword ptr [esi + 0x1c]
-    esp -= 4; X86_SO; f_5063b0(m); X86_SIC;  // 53cfe8 call 0x5063b0
+    esp -= 4; X86_SO; f_5063b0(m); X86_SI;  // 53cfe8 call 0x5063b0
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x1cu));  // 53cfed mov ecx, dword ptr [esi + 0x1c]
-    esp -= 4; X86_SO; f_506440(m); X86_SIC;  // 53cff0 call 0x506440
+    esp -= 4; X86_SO; f_506440(m); X86_SI;  // 53cff0 call 0x506440
 L_53cff5: X86_PCL(0x53cff5u);
     eax = 0x1u;  // 53cff5 mov eax, 1
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53cffa pop esi
@@ -7280,7 +7280,7 @@ L_544847: X86_PCL(0x544847u);
     x86::pushL(m, MEM, esp, ecx);  // 544863 push ecx
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 544864 mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, esi);  // 54486a push esi
-    esp -= 4; X86_SO; f_537240(m); X86_SIC;  // 54486b call 0x537240
+    esp -= 4; X86_SO; f_537240(m); X86_SI;  // 54486b call 0x537240
 L_544870: X86_PCL(0x544870u);
     { uint32_t r_ = edi & 0x20000000u; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 544870 test edi, 0x20000000
     if (!F.c_e()) goto L_544895;  // 544876 jne 0x544895
@@ -7294,7 +7294,7 @@ L_544870: X86_PCL(0x544870u);
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 544886 mov ecx, dword ptr [0x618d48]
     x86::wrf(m, MEM, (uint32_t)(esp), m.ST(0)); m.fpop();  // 54488c fstp dword ptr [esp]
     x86::pushL(m, MEM, esp, esi);  // 54488f push esi
-    esp -= 4; X86_SO; f_537790(m); X86_SIC;  // 544890 call 0x537790
+    esp -= 4; X86_SO; f_537790(m); X86_SI;  // 544890 call 0x537790
 L_544895: X86_PCL(0x544895u);
     edx = x86::rd32(MEM, (uint32_t)(esi + 0x4cu));  // 544895 mov edx, dword ptr [esi + 0x4c]
     eax = x86::rd32(MEM, (uint32_t)(edx*4u + 0x619dc0u));  // 544898 mov eax, dword ptr [edx*4 + 0x619dc0]
@@ -7308,11 +7308,11 @@ L_544895: X86_PCL(0x544895u);
     if (!F.c_e()) goto L_5449c8;  // 5448b6 jne 0x5449c8
     eax = x86::rd32(MEM, (uint32_t)(esi));  // 5448bc mov eax, dword ptr [esi]
     ecx = esi;  // 5448be mov ecx, esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x4u)); esp -= 4; m.site = 0x5448c0u; X86_SO; m.icall(t_); X86_SIC; }  // 5448c0 call dword ptr [eax + 4]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x4u)); esp -= 4; m.site = 0x5448c0u; X86_SO; m.icall(t_); X86_SI; }  // 5448c0 call dword ptr [eax + 4]
     x86::wrf(m, MEM, (uint32_t)(esp + 0x10u), m.ST(0)); m.fpop();  // 5448c3 fstp dword ptr [esp + 0x10]
     edx = x86::rd32(MEM, (uint32_t)(esi));  // 5448c7 mov edx, dword ptr [esi]
     ecx = esi;  // 5448c9 mov ecx, esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x8u)); esp -= 4; m.site = 0x5448cbu; X86_SO; m.icall(t_); X86_SIC; }  // 5448cb call dword ptr [edx + 8]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x8u)); esp -= 4; m.site = 0x5448cbu; X86_SO; m.icall(t_); X86_SI; }  // 5448cb call dword ptr [edx + 8]
     m.ST(0) = m.ST(0); m.fpop();  // 5448ce fstp st(0)
     m.fpush((double)x86::rdf(MEM, (uint32_t)(esp + 0x1cu)));  // 5448d0 fld dword ptr [esp + 0x1c]
     m.fcom(m.ST(0), (double)x86f(0x00000000u)); m.fpop();  // 5448d4 fcomp dword ptr [0x5e73cc]
@@ -7386,7 +7386,7 @@ L_5449b5: X86_PCL(0x5449b5u);
 L_5449bc: X86_PCL(0x5449bcu);
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 5449bc mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, esi);  // 5449c2 push esi
-    esp -= 4; X86_SO; f_537240(m); X86_SIC;  // 5449c3 call 0x537240
+    esp -= 4; X86_SO; f_537240(m); X86_SI;  // 5449c3 call 0x537240
 L_5449c8: X86_PCL(0x5449c8u);
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esi + 0x64u)) & 0x1u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 5449c8 test byte ptr [esi + 0x64], 1
     if (!F.c_e()) goto L_5449dd;  // 5449cc jne 0x5449dd
@@ -7406,7 +7406,7 @@ L_5449dd: X86_PCL(0x5449ddu);
     if (F.c_e()) goto L_5449fc;  // 5449ee je 0x5449fc
     ecx = x86::rd32(MEM, (uint32_t)(0x618d48u));  // 5449f0 mov ecx, dword ptr [0x618d48]
     x86::pushL(m, MEM, esp, esi);  // 5449f6 push esi
-    esp -= 4; X86_SO; f_537d10(m); X86_SIC;  // 5449f7 call 0x537d10
+    esp -= 4; X86_SO; f_537d10(m); X86_SI;  // 5449f7 call 0x537d10
 L_5449fc: X86_PCL(0x5449fcu);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5449fc pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5449fd pop esi
@@ -7422,7 +7422,7 @@ void f_54b220(x86::M& m) {
 L_54b220: X86_PCL(0x54b220u);
     x86::pushL(m, MEM, esp, 0x54b240u);  // 54b220 push 0x54b240
     x86::wr32(m, MEM, (uint32_t)(0x7663d4u), 0x0u);  // 54b225 mov dword ptr [0x7663d4], 0
-    esp -= 4; X86_SO; h_atexit(m); X86_SIC;  // 54b22f call 0x5d707d
+    esp -= 4; X86_SO; h_atexit(m); X86_SI;  // 54b22f call 0x5d707d
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 54b234 pop ecx
     esp += 4u; { X86_SO; return; }  // 54b235 ret 
 }
@@ -7439,7 +7439,7 @@ L_5504c9: X86_PCL(0x5504c9u);
     x86::pushL(m, MEM, esp, ecx);  // 5504cd push ecx
     { uint32_t a_ = eax, r_ = (a_ - 1u); F.setf(x86::F_DEC, a_, 1u, r_, 32); eax = r_; }  // 5504ce dec eax
     x86::pushL(m, MEM, esp, eax);  // 5504cf push eax
-    esp -= 4; X86_SO; f_559830(m); X86_SIC;  // 5504d0 call 0x559830
+    esp -= 4; X86_SO; f_559830(m); X86_SI;  // 5504d0 call 0x559830
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 5504d5 add esp, 8
     { uint32_t a_ = eax, r_ = (0u - a_); F.setf(x86::F_NEG, a_, 0u, r_, 32); eax = r_; }  // 5504d8 neg eax
     { uint32_t a_ = eax, b_ = eax, c_ = F.cf(); uint32_t r_ = (a_ - b_ - c_) & 0xffffffffu; F.setfc(x86::F_SBB, a_, b_, r_, (uint64_t)a_ < (uint64_t)b_ + c_, 32); eax = r_; }  // 5504da sbb eax, eax
@@ -7509,7 +7509,7 @@ L_559150: X86_PCL(0x559150u);
     x86::pushL(m, MEM, esp, 0x0u);  // 55916a push 0
     x86::pushL(m, MEM, esp, 0x0u);  // 55916c push 0
     x86::pushL(m, MEM, esp, eax);  // 55916e push eax
-    { uint32_t t_ = esi; esp -= 4; m.site = 0x55916fu; X86_SO; m.icall(t_); X86_SIC; }  // 55916f call esi
+    { uint32_t t_ = esi; esp -= 4; m.site = 0x55916fu; X86_SO; m.icall(t_); X86_SI; }  // 55916f call esi
     ecx = x86::rd32(MEM, (uint32_t)(ebx*8u + 0x777558u));  // 559171 mov ecx, dword ptr [ebx*8 + 0x777558]
     x86::pushL(m, MEM, esp, 0x0u);  // 559178 push 0
     edi = eax;  // 55917a mov edi, eax
@@ -7517,7 +7517,7 @@ L_559150: X86_PCL(0x559150u);
     x86::pushL(m, MEM, esp, 0x0u);  // 559180 push 0
     x86::pushL(m, MEM, esp, eax);  // 559182 push eax
     x86::pushL(m, MEM, esp, ecx);  // 559183 push ecx
-    { uint32_t t_ = esi; esp -= 4; m.site = 0x559184u; X86_SO; m.icall(t_); X86_SIC; }  // 559184 call esi
+    { uint32_t t_ = esi; esp -= 4; m.site = 0x559184u; X86_SO; m.icall(t_); X86_SI; }  // 559184 call esi
     eax = edi;  // 559186 mov eax, edi
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 559188 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 559189 pop esi
@@ -7548,7 +7548,7 @@ L_55c660: X86_PCL(0x55c660u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x1cu), eax);  // 55c688 mov dword ptr [ecx + 0x1c], eax
     edx = x86::rd32(MEM, (uint32_t)(esi));  // 55c68b mov edx, dword ptr [esi]
     x86::pushL(m, MEM, esp, esi);  // 55c68d push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx)); esp -= 4; m.site = 0x55c68eu; X86_SO; m.icall(t_); X86_SIC; }  // 55c68e call dword ptr [edx]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx)); esp -= 4; m.site = 0x55c68eu; X86_SO; m.icall(t_); X86_SI; }  // 55c68e call dword ptr [edx]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 55c690 add esp, 4
 L_55c693: X86_PCL(0x55c693u);
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x14u));  // 55c693 mov eax, dword ptr [esp + 0x14]
@@ -7562,7 +7562,7 @@ L_55c693: X86_PCL(0x55c693u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x1cu), eax);  // 55c6b2 mov dword ptr [ecx + 0x1c], eax
     edx = x86::rd32(MEM, (uint32_t)(esi));  // 55c6b5 mov edx, dword ptr [esi]
     x86::pushL(m, MEM, esp, esi);  // 55c6b7 push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx)); esp -= 4; m.site = 0x55c6b8u; X86_SO; m.icall(t_); X86_SIC; }  // 55c6b8 call dword ptr [edx]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx)); esp -= 4; m.site = 0x55c6b8u; X86_SO; m.icall(t_); X86_SI; }  // 55c6b8 call dword ptr [edx]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 55c6ba add esp, 4
 L_55c6bd: X86_PCL(0x55c6bdu);
     edx = x86::rd32(MEM, (uint32_t)(esi));  // 55c6bd mov edx, dword ptr [esi]
@@ -7574,7 +7574,7 @@ L_55c6bd: X86_PCL(0x55c6bdu);
     x86::pushL(m, MEM, esp, esi);  // 55c6cb push esi
     x86::wr32(m, MEM, (uint32_t)(esi), edx);  // 55c6cc mov dword ptr [esi], edx
     x86::wr32(m, MEM, (uint32_t)(esi + 0xcu), ebx);  // 55c6ce mov dword ptr [esi + 0xc], ebx
-    esp -= 4; X86_SO; f_56d710(m); X86_SIC;  // 55c6d1 call 0x56d710
+    esp -= 4; X86_SO; f_56d710(m); X86_SI;  // 55c6d1 call 0x56d710
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 55c6d6 add esp, 4
     eax = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 55c6d9 xor eax, eax
     x86::wr32(m, MEM, (uint32_t)(esi + 0x8u), ebx);  // 55c6db mov dword ptr [esi + 8], ebx
@@ -7620,7 +7620,7 @@ L_55f239: X86_PCL(0x55f239u);
     eax = x86::rd32(MEM, (uint32_t)(ebx));  // 55f239 mov eax, dword ptr [ebx]
     x86::pushL(m, MEM, esp, eax);  // 55f23b push eax
     x86::pushL(m, MEM, esp, esi);  // 55f23c push esi
-    esp -= 4; X86_SO; f_55f320(m); X86_SIC;  // 55f23d call 0x55f320
+    esp -= 4; X86_SO; f_55f320(m); X86_SI;  // 55f23d call 0x55f320
     { uint32_t a_ = ebp, b_ = eax, r_ = (a_ + b_);  ebp = r_; }  // 55f242 add ebp, eax
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x34u));  // 55f244 mov eax, dword ptr [esi + 0x34]
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 55f247 add esp, 8
@@ -7666,7 +7666,7 @@ L_55f291: X86_PCL(0x55f291u);
     edx = x86::rd32(MEM, (uint32_t)(esi));  // 55f2a4 mov edx, dword ptr [esi]
     x86::pushL(m, MEM, esp, edi);  // 55f2a6 push edi
     x86::pushL(m, MEM, esp, esi);  // 55f2a7 push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x4u)); esp -= 4; m.site = 0x55f2a8u; X86_SO; m.icall(t_); X86_SIC; }  // 55f2a8 call dword ptr [edx + 4]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x4u)); esp -= 4; m.site = 0x55f2a8u; X86_SO; m.icall(t_); X86_SI; }  // 55f2a8 call dword ptr [edx + 4]
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 55f2ab add esp, 8
     goto L_55f2b2;  // 55f2ae jmp 0x55f2b2
 L_55f2b0: X86_PCL(0x55f2b0u);
@@ -7677,7 +7677,7 @@ L_55f2b2: X86_PCL(0x55f2b2u);
     if (F.c_e()) goto L_55f2cf;  // 55f2ba je 0x55f2cf
     x86::pushL(m, MEM, esp, 0xc9u);  // 55f2bc push 0xc9
     x86::pushL(m, MEM, esp, esi);  // 55f2c1 push esi
-    esp -= 4; X86_SO; f_55f540(m); X86_SIC;  // 55f2c2 call 0x55f540
+    esp -= 4; X86_SO; f_55f540(m); X86_SI;  // 55f2c2 call 0x55f540
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 55f2c7 add esp, 8
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 55f2ca pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 55f2cb pop esi
@@ -7690,7 +7690,7 @@ L_55f2cf: X86_PCL(0x55f2cfu);
     if (F.c_e()) goto L_55f2ec;  // 55f2d7 je 0x55f2ec
     x86::pushL(m, MEM, esp, 0xc2u);  // 55f2d9 push 0xc2
     x86::pushL(m, MEM, esp, esi);  // 55f2de push esi
-    esp -= 4; X86_SO; f_55f540(m); X86_SIC;  // 55f2df call 0x55f540
+    esp -= 4; X86_SO; f_55f540(m); X86_SI;  // 55f2df call 0x55f540
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 55f2e4 add esp, 8
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 55f2e7 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 55f2e8 pop esi
@@ -7702,7 +7702,7 @@ L_55f2ec: X86_PCL(0x55f2ecu);
     if (F.c_e()) goto L_55f303;  // 55f2ee je 0x55f303
     x86::pushL(m, MEM, esp, 0xc0u);  // 55f2f0 push 0xc0
     x86::pushL(m, MEM, esp, esi);  // 55f2f5 push esi
-    esp -= 4; X86_SO; f_55f540(m); X86_SIC;  // 55f2f6 call 0x55f540
+    esp -= 4; X86_SO; f_55f540(m); X86_SI;  // 55f2f6 call 0x55f540
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 55f2fb add esp, 8
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 55f2fe pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 55f2ff pop esi
@@ -7712,7 +7712,7 @@ L_55f2ec: X86_PCL(0x55f2ecu);
 L_55f303: X86_PCL(0x55f303u);
     x86::pushL(m, MEM, esp, 0xc1u);  // 55f303 push 0xc1
     x86::pushL(m, MEM, esp, esi);  // 55f308 push esi
-    esp -= 4; X86_SO; f_55f540(m); X86_SIC;  // 55f309 call 0x55f540
+    esp -= 4; X86_SO; f_55f540(m); X86_SI;  // 55f309 call 0x55f540
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 55f30e add esp, 8
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 55f311 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 55f312 pop esi
@@ -7765,7 +7765,7 @@ L_562781: X86_PCL(0x562781u);
     x86::pushL(m, MEM, esp, edx);  // 562790 push edx
     x86::pushL(m, MEM, esp, eax);  // 562791 push eax
     x86::pushL(m, MEM, esp, esi);  // 562792 push esi
-    esp -= 4; X86_SO; f_561a10(m); X86_SIC;  // 562793 call 0x561a10
+    esp -= 4; X86_SO; f_561a10(m); X86_SI;  // 562793 call 0x561a10
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 562798 add esp, 0xc
 L_56279b: X86_PCL(0x56279bu);
     { uint32_t a_ = edi, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 56279b cmp edi, ebx
@@ -7774,7 +7774,7 @@ L_56279b: X86_PCL(0x56279bu);
     x86::pushL(m, MEM, esp, edi);  // 5627a2 push edi
     x86::pushL(m, MEM, esp, ecx);  // 5627a3 push ecx
     x86::pushL(m, MEM, esp, esi);  // 5627a4 push esi
-    esp -= 4; X86_SO; f_561a10(m); X86_SIC;  // 5627a5 call 0x561a10
+    esp -= 4; X86_SO; f_561a10(m); X86_SI;  // 5627a5 call 0x561a10
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 5627aa add esp, 0xc
 L_5627ad: X86_PCL(0x5627adu);
     eax = x86::rd32(MEM, (uint32_t)(esi + 0xcu));  // 5627ad mov eax, dword ptr [esi + 0xc]
@@ -7790,7 +7790,7 @@ L_5627c1: X86_PCL(0x5627c1u);
     x86::pushL(m, MEM, esp, 0x1u);  // 5627c4 push 1
     x86::pushL(m, MEM, esp, edx);  // 5627c6 push edx
     x86::pushL(m, MEM, esp, esi);  // 5627c7 push esi
-    esp -= 4; X86_SO; f_561a10(m); X86_SIC;  // 5627c8 call 0x561a10
+    esp -= 4; X86_SO; f_561a10(m); X86_SI;  // 5627c8 call 0x561a10
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 5627cd add esp, 0xc
     { uint32_t a_ = edi, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); edi = r_; }  // 5627d0 inc edi
     { uint32_t a_ = ebx, r_ = (a_ - 1u); F.setf(x86::F_DEC, a_, 1u, r_, 32); ebx = r_; }  // 5627d1 dec ebx
@@ -7803,7 +7803,7 @@ L_5627de: X86_PCL(0x5627deu);
     x86::pushL(m, MEM, esp, 0x7u);  // 5627de push 7
     x86::pushL(m, MEM, esp, 0x7fu);  // 5627e0 push 0x7f
     x86::pushL(m, MEM, esp, esi);  // 5627e2 push esi
-    esp -= 4; X86_SO; f_561a10(m); X86_SIC;  // 5627e3 call 0x561a10
+    esp -= 4; X86_SO; f_561a10(m); X86_SI;  // 5627e3 call 0x561a10
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x10u));  // 5627e8 mov ecx, dword ptr [esi + 0x10]
     x86::wr32(m, MEM, (uint32_t)(esi + 0x18u), ebx);  // 5627eb mov dword ptr [esi + 0x18], ebx
     x86::wr32(m, MEM, (uint32_t)(esi + 0x1cu), ebx);  // 5627ee mov dword ptr [esi + 0x1c], ebx
@@ -7853,11 +7853,11 @@ L_56519c: X86_PCL(0x56519cu);
     esi = (uint32_t)(edi + 0x20u);  // 5651a8 lea esi, [edi + 0x20]
     x86::pushL(m, MEM, esp, eax);  // 5651ab push eax
     x86::pushL(m, MEM, esp, ecx);  // 5651ac push ecx
-    esp -= 4; X86_SO; f_5703e0(m); X86_SIC;  // 5651ad call 0x5703e0
+    esp -= 4; X86_SO; f_5703e0(m); X86_SI;  // 5651ad call 0x5703e0
     edx = x86::rd32(MEM, (uint32_t)(ebx + 0x1b8u));  // 5651b2 mov edx, dword ptr [ebx + 0x1b8]
     x86::pushL(m, MEM, esp, esi);  // 5651b8 push esi
     x86::pushL(m, MEM, esp, ebx);  // 5651b9 push ebx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x4u)); esp -= 4; m.site = 0x5651bau; X86_SO; m.icall(t_); X86_SIC; }  // 5651ba call dword ptr [edx + 4]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x4u)); esp -= 4; m.site = 0x5651bau; X86_SO; m.icall(t_); X86_SI; }  // 5651ba call dword ptr [edx + 4]
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 5651bd add esp, 0x10
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5651c0 test eax, eax
     if (F.c_e()) goto L_565393;  // 5651c2 je 0x565393
@@ -7933,7 +7933,7 @@ L_56528d: X86_PCL(0x56528du);
     x86::pushL(m, MEM, esp, ecx);  // 565295 push ecx
     x86::pushL(m, MEM, esp, esi);  // 565296 push esi
     x86::pushL(m, MEM, esp, edx);  // 565297 push edx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(esp + 0x54u)); esp -= 4; m.site = 0x565298u; X86_SO; m.icall(t_); X86_SIC; }  // 565298 call dword ptr [esp + 0x54]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(esp + 0x54u)); esp -= 4; m.site = 0x565298u; X86_SO; m.icall(t_); X86_SI; }  // 565298 call dword ptr [esp + 0x54]
     edx = x86::rd32(MEM, (uint32_t)(esi + 0x24u));  // 56529c mov edx, dword ptr [esi + 0x24]
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x40u));  // 56529f mov eax, dword ptr [esp + 0x40]
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 5652a3 add esp, 0x14
@@ -8048,7 +8048,7 @@ L_5653ba: X86_PCL(0x5653bau);
 L_5653d2: X86_PCL(0x5653d2u);
     eax = x86::rd32(MEM, (uint32_t)(ebx + 0x1b0u));  // 5653d2 mov eax, dword ptr [ebx + 0x1b0]
     x86::pushL(m, MEM, esp, ebx);  // 5653d8 push ebx
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0xcu)); esp -= 4; m.site = 0x5653d9u; X86_SO; m.icall(t_); X86_SIC; }  // 5653d9 call dword ptr [eax + 0xc]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0xcu)); esp -= 4; m.site = 0x5653d9u; X86_SO; m.icall(t_); X86_SI; }  // 5653d9 call dword ptr [eax + 0xc]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 5653dc add esp, 4
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5653df pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5653e0 pop esi
@@ -8074,7 +8074,7 @@ L_5684c0: X86_PCL(0x5684c0u);
     { uint32_t r_ = edi & edi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5684d3 test edi, edi
     if (!F.c_e()) goto L_5684eb;  // 5684d5 jne 0x5684eb
     x86::pushL(m, MEM, esp, esi);  // 5684d7 push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ebx + 0xcu)); esp -= 4; m.site = 0x5684d8u; X86_SO; m.icall(t_); X86_SIC; }  // 5684d8 call dword ptr [ebx + 0xc]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ebx + 0xcu)); esp -= 4; m.site = 0x5684d8u; X86_SO; m.icall(t_); X86_SI; }  // 5684d8 call dword ptr [ebx + 0xc]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 5684db add esp, 4
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5684de test eax, eax
     if (F.c_e()) goto L_56863a;  // 5684e0 je 0x56863a
@@ -8089,7 +8089,7 @@ L_5684eb: X86_PCL(0x5684ebu);
     x86::wr32(m, MEM, (uint32_t)(esp + 0x28u), ecx);  // 5684f4 mov dword ptr [esp + 0x28], ecx
     if (!F.c_e()) goto L_568512;  // 5684f8 jne 0x568512
     x86::pushL(m, MEM, esp, esi);  // 5684fa push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ebx + 0xcu)); esp -= 4; m.site = 0x5684fbu; X86_SO; m.icall(t_); X86_SIC; }  // 5684fb call dword ptr [ebx + 0xc]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ebx + 0xcu)); esp -= 4; m.site = 0x5684fbu; X86_SO; m.icall(t_); X86_SI; }  // 5684fb call dword ptr [ebx + 0xc]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 5684fe add esp, 4
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 568501 test eax, eax
     if (F.c_e()) goto L_56863a;  // 568503 je 0x56863a
@@ -8112,7 +8112,7 @@ L_568531: X86_PCL(0x568531u);
     { uint32_t r_ = edi & edi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 568531 test edi, edi
     if (!F.c_e()) goto L_568551;  // 568533 jne 0x568551
     x86::pushL(m, MEM, esp, esi);  // 568535 push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ebx + 0xcu)); esp -= 4; m.site = 0x568536u; X86_SO; m.icall(t_); X86_SIC; }  // 568536 call dword ptr [ebx + 0xc]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ebx + 0xcu)); esp -= 4; m.site = 0x568536u; X86_SO; m.icall(t_); X86_SI; }  // 568536 call dword ptr [ebx + 0xc]
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 568539 add esp, 4
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 56853c test eax, eax
     if (F.c_e()) goto L_56863a;  // 56853e je 0x56863a
@@ -8175,7 +8175,7 @@ L_568551: X86_PCL(0x568551u);
     eax = x86::rd32(MEM, (uint32_t)(esi));  // 568619 mov eax, dword ptr [esi]
     x86::pushL(m, MEM, esp, 0x1u);  // 56861b push 1
     x86::pushL(m, MEM, esp, esi);  // 56861d push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x4u)); esp -= 4; m.site = 0x56861eu; X86_SO; m.icall(t_); X86_SIC; }  // 56861e call dword ptr [eax + 4]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x4u)); esp -= 4; m.site = 0x56861eu; X86_SO; m.icall(t_); X86_SI; }  // 56861e call dword ptr [eax + 4]
     x86::M::setlo8(ecx, x86::rd8(MEM, (uint32_t)(esp + 0x18u)));  // 568621 mov cl, byte ptr [esp + 0x18]
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 568625 add esp, 8
     x86::wr32(m, MEM, (uint32_t)(esi + 0x124u), 0x1u);  // 568628 mov dword ptr [esi + 0x124], 1
@@ -8203,7 +8203,7 @@ L_56865b: X86_PCL(0x56865bu);
     ecx = x86::rd32(MEM, (uint32_t)(esi));  // 568660 mov ecx, dword ptr [esi]
     x86::pushL(m, MEM, esp, 0x1u);  // 568662 push 1
     x86::pushL(m, MEM, esp, esi);  // 568664 push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x4u)); esp -= 4; m.site = 0x568665u; X86_SO; m.icall(t_); X86_SIC; }  // 568665 call dword ptr [ecx + 4]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0x4u)); esp -= 4; m.site = 0x568665u; X86_SO; m.icall(t_); X86_SI; }  // 568665 call dword ptr [ecx + 4]
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 568668 add esp, 8
 L_56866b: X86_PCL(0x56866bu);
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x28u));  // 56866b mov eax, dword ptr [esp + 0x28]
@@ -8214,7 +8214,7 @@ L_56866b: X86_PCL(0x56866bu);
     edx = x86::rd32(MEM, (uint32_t)(esi + 0x14u));  // 568678 mov edx, dword ptr [esi + 0x14]
     x86::pushL(m, MEM, esp, eax);  // 56867b push eax
     x86::pushL(m, MEM, esp, esi);  // 56867c push esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10u)); esp -= 4; m.site = 0x56867du; X86_SO; m.icall(t_); X86_SIC; }  // 56867d call dword ptr [edx + 0x10]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x10u)); esp -= 4; m.site = 0x56867du; X86_SO; m.icall(t_); X86_SI; }  // 56867d call dword ptr [edx + 0x10]
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 568680 add esp, 8
 L_568683: X86_PCL(0x568683u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 568683 pop edi
@@ -8295,7 +8295,7 @@ L_57b220: X86_PCL(0x57b220u);
     x86::pushL(m, MEM, esp, eax);  // 57b29c push eax
     edx = (uint32_t)(edi + 0x64u);  // 57b29d lea edx, [edi + 0x64]
     x86::pushL(m, MEM, esp, edx);  // 57b2a0 push edx
-    esp -= 4; X86_SO; f_5d6780(m); X86_SIC;  // 57b2a1 call 0x5d6780
+    esp -= 4; X86_SO; f_5d6780(m); X86_SI;  // 57b2a1 call 0x5d6780
     edx = x86::rd32(MEM, (uint32_t)(esi));  // 57b2a6 mov edx, dword ptr [esi]
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 57b2a8 add esp, 0xc
     x86::pushL(m, MEM, esp, ebx);  // 57b2ab push ebx
@@ -8303,7 +8303,7 @@ L_57b220: X86_PCL(0x57b220u);
     x86::pushL(m, MEM, esp, esi);  // 57b2af push esi
     ecx = (uint32_t)(edi + 0x28u);  // 57b2b0 lea ecx, [edi + 0x28]
     x86::wr32(m, MEM, (uint32_t)(esi), edx);  // 57b2b3 mov dword ptr [esi], edx
-    esp -= 4; X86_SO; f_57f1a0(m); X86_SIC;  // 57b2b5 call 0x57f1a0
+    esp -= 4; X86_SO; f_57f1a0(m); X86_SI;  // 57b2b5 call 0x57f1a0
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 57b2ba pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 57b2bb pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 57b2bc pop ebx
@@ -8328,7 +8328,7 @@ void f_58d1de(x86::M& m) {
     X86_PCL(0x58d1deu);
 L_58d1de: X86_PCL(0x58d1deu);
     x86::pushL(m, MEM, esp, 0x1u);  // 58d1de push 1
-    esp -= 4; X86_SO; f_592feb(m); X86_SIC;  // 58d1e0 call 0x592feb
+    esp -= 4; X86_SO; f_592feb(m); X86_SI;  // 58d1e0 call 0x592feb
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(0x620300u)); m.site = 0x58d1e5u; X86_SOF; m.ijump(t_); X86_SIF; { X86_SO; return; } }  // 58d1e5 jmp dword ptr [0x620300]
 }
 void f_58d337(x86::M& m) {
@@ -8438,7 +8438,7 @@ void f_58efab(x86::M& m) {
     X86_PCL(0x58efabu);
 L_58efab: X86_PCL(0x58efabu);
     x86::pushL(m, MEM, esp, 0x1u);  // 58efab push 1
-    esp -= 4; X86_SO; f_592feb(m); X86_SIC;  // 58efad call 0x592feb
+    esp -= 4; X86_SO; f_592feb(m); X86_SI;  // 58efad call 0x592feb
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(0x620334u)); m.site = 0x58efb2u; X86_SOF; m.ijump(t_); X86_SIF; { X86_SO; return; } }  // 58efb2 jmp dword ptr [0x620334]
 }
 void f_58f56a(x86::M& m) {
@@ -8446,7 +8446,7 @@ void f_58f56a(x86::M& m) {
     X86_PCL(0x58f56au);
 L_58f56a: X86_PCL(0x58f56au);
     x86::pushL(m, MEM, esp, 0x1u);  // 58f56a push 1
-    esp -= 4; X86_SO; f_592feb(m); X86_SIC;  // 58f56c call 0x592feb
+    esp -= 4; X86_SO; f_592feb(m); X86_SI;  // 58f56c call 0x592feb
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(0x62033cu)); m.site = 0x58f571u; X86_SOF; m.ijump(t_); X86_SIF; { X86_SO; return; } }  // 58f571 jmp dword ptr [0x62033c]
 }
 void f_58f6cd(x86::M& m) {
@@ -8454,7 +8454,7 @@ void f_58f6cd(x86::M& m) {
     X86_PCL(0x58f6cdu);
 L_58f6cd: X86_PCL(0x58f6cdu);
     x86::pushL(m, MEM, esp, 0x1u);  // 58f6cd push 1
-    esp -= 4; X86_SO; f_592feb(m); X86_SIC;  // 58f6cf call 0x592feb
+    esp -= 4; X86_SO; f_592feb(m); X86_SI;  // 58f6cf call 0x592feb
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(0x620318u)); m.site = 0x58f6d4u; X86_SOF; m.ijump(t_); X86_SIF; { X86_SO; return; } }  // 58f6d4 jmp dword ptr [0x620318]
 }
 void f_58f86d(x86::M& m) {
@@ -8464,7 +8464,7 @@ L_58f86d: X86_PCL(0x58f86du);
     x86::pushL(m, MEM, esp, ebp);  // 58f86d push ebp
     ebp = esp;  // 58f86e mov ebp, esp
     x86::pushL(m, MEM, esp, 0x1u);  // 58f870 push 1
-    esp -= 4; X86_SO; f_592feb(m); X86_SIC;  // 58f872 call 0x592feb
+    esp -= 4; X86_SO; f_592feb(m); X86_SI;  // 58f872 call 0x592feb
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 58f877 pop ebp
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(0x6203f8u)); m.site = 0x58f878u; X86_SOF; m.ijump(t_); X86_SIF; { X86_SO; return; } }  // 58f878 jmp dword ptr [0x6203f8]
 }
@@ -8538,11 +8538,11 @@ void f_59333c(x86::M& m) {
 L_59333c: X86_PCL(0x59333cu);
     x86::pushL(m, MEM, esp, esi);  // 59333c push esi
     esi = ecx;  // 59333d mov esi, ecx
-    esp -= 4; X86_SO; f_593308(m); X86_SIC;  // 59333f call 0x593308
+    esp -= 4; X86_SO; f_593308(m); X86_SI;  // 59333f call 0x593308
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esp + 0x8u)) & 0x1u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 593344 test byte ptr [esp + 8], 1
     if (F.c_e()) goto L_593352;  // 593349 je 0x593352
     x86::pushL(m, MEM, esp, esi);  // 59334b push esi
-    esp -= 4; X86_SO; f_401850(m); X86_SIC;  // 59334c call 0x401850
+    esp -= 4; X86_SO; f_401850(m); X86_SI;  // 59334c call 0x401850
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 593351 pop ecx
 L_593352: X86_PCL(0x593352u);
     eax = esi;  // 593352 mov eax, esi
@@ -8582,7 +8582,7 @@ L_599b50: X86_PCL(0x599b50u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0xcu), ebx);  // 599b6d mov dword ptr [ecx + 0xc], ebx
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 599b70 mov eax, dword ptr [ecx]
     x86::pushL(m, MEM, esp, 0x1u);  // 599b72 push 1
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x599b74u; X86_SO; m.icall(t_); X86_SIC; }  // 599b74 call dword ptr [eax]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x599b74u; X86_SO; m.icall(t_); X86_SI; }  // 599b74 call dword ptr [eax]
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ebp + 0xfffffffcu)), b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 599b76 cmp dword ptr [ebp - 4], ebx
     if (!F.c_be()) goto L_599b50;  // 599b79 ja 0x599b50
 L_599b7b: X86_PCL(0x599b7bu);
@@ -8597,7 +8597,7 @@ L_599b95: X86_PCL(0x599b95u);
     eax = (uint32_t)(edi + 0x10u);  // 599b9b lea eax, [edi + 0x10]
     x86::pushL(m, MEM, esp, eax);  // 599b9e push eax
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(edi)));  // 599b9f push dword ptr [edi]
-    esp -= 4; X86_SO; f_5967fc(m); X86_SIC;  // 599ba1 call 0x5967fc
+    esp -= 4; X86_SO; f_5967fc(m); X86_SI;  // 599ba1 call 0x5967fc
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 599ba6 add esp, 0x10
     x86::wr32(m, MEM, (uint32_t)(edi + 0x4cu), 0x1u);  // 599ba9 mov dword ptr [edi + 0x4c], 1
     goto L_59a0bd;  // 599bb0 jmp 0x59a0bd
@@ -8607,7 +8607,7 @@ L_599bb5: X86_PCL(0x599bb5u);
 L_599bbd: X86_PCL(0x599bbdu);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xffffffbcu)));  // 599bbd push dword ptr [ebp - 0x44]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xffffffc0u)));  // 599bc0 push dword ptr [ebp - 0x40]
-    esp -= 4; X86_SO; f_5a94dd(m); X86_SIC;  // 599bc3 call 0x5a94dd
+    esp -= 4; X86_SO; f_5a94dd(m); X86_SI;  // 599bc3 call 0x5a94dd
     esi = eax;  // 599bc8 mov esi, eax
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffbcu), ebx);  // 599bca mov dword ptr [ebp - 0x44], ebx
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffc0u), ebx);  // 599bcd mov dword ptr [ebp - 0x40], ebx
@@ -8637,7 +8637,7 @@ L_599bf2: X86_PCL(0x599bf2u);
 L_599c0c: X86_PCL(0x599c0cu);
     x86::pushL(m, MEM, esp, esi);  // 599c0c push esi
     ecx = edi;  // 599c0d mov ecx, edi
-    esp -= 4; X86_SO; f_59841e(m); X86_SIC;  // 599c0f call 0x59841e
+    esp -= 4; X86_SO; f_59841e(m); X86_SI;  // 599c0f call 0x59841e
     goto L_59a040;  // 599c14 jmp 0x59a040
 L_599c19: X86_PCL(0x599c19u);
     x86::pushL(m, MEM, esp, 0x5fa500u);  // 599c19 push 0x5fa500
@@ -8726,7 +8726,7 @@ L_599ce1: X86_PCL(0x599ce1u);
     eax = (uint32_t)(edi + 0x10u);  // 599cf6 lea eax, [edi + 0x10]
     x86::pushL(m, MEM, esp, eax);  // 599cf9 push eax
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(edi)));  // 599cfa push dword ptr [edi]
-    esp -= 4; X86_SO; f_5967fc(m); X86_SIC;  // 599cfc call 0x5967fc
+    esp -= 4; X86_SO; f_5967fc(m); X86_SI;  // 599cfc call 0x5967fc
     x86::wr32(m, MEM, (uint32_t)(edi + 0x4cu), 0x1u);  // 599d01 mov dword ptr [edi + 0x4c], 1
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 599d08 add esp, 0x10
     x86::wr32(m, MEM, (uint32_t)(esi + 0x20u), 0xf0000u);  // 599d0b mov dword ptr [esi + 0x20], 0xf0000
@@ -8736,7 +8736,7 @@ L_599d17: X86_PCL(0x599d17u);
     { uint32_t a_ = eax, b_ = 0x10u, r_ = (a_ + b_);  eax = r_; }  // 599d1a add eax, 0x10
     x86::pushL(m, MEM, esp, eax);  // 599d1d push eax
     ecx = edi;  // 599d1e mov ecx, edi
-    esp -= 4; X86_SO; f_5981bf(m); X86_SIC;  // 599d20 call 0x5981bf
+    esp -= 4; X86_SO; f_5981bf(m); X86_SI;  // 599d20 call 0x5981bf
     x86::wr32(m, MEM, (uint32_t)(esi + 0x20u), eax);  // 599d25 mov dword ptr [esi + 0x20], eax
     goto L_59a040;  // 599d28 jmp 0x59a040
 L_599d2d: X86_PCL(0x599d2du);
@@ -8810,7 +8810,7 @@ L_599e0d: X86_PCL(0x599e0du);
 L_599e10: X86_PCL(0x599e10u);
     x86::pushL(m, MEM, esp, eax);  // 599e10 push eax
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(edi)));  // 599e11 push dword ptr [edi]
-    esp -= 4; X86_SO; f_5967fc(m); X86_SIC;  // 599e13 call 0x5967fc
+    esp -= 4; X86_SO; f_5967fc(m); X86_SI;  // 599e13 call 0x5967fc
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 599e18 add esp, 0x10
     x86::wr32(m, MEM, (uint32_t)(edi + 0x4cu), 0x1u);  // 599e1b mov dword ptr [edi + 0x4c], 1
     goto L_59a040;  // 599e22 jmp 0x59a040
@@ -8831,7 +8831,7 @@ L_599e3f: X86_PCL(0x599e3fu);
     eax = (uint32_t)(edi + 0x10u);  // 599e54 lea eax, [edi + 0x10]
     x86::pushL(m, MEM, esp, eax);  // 599e57 push eax
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(edi)));  // 599e58 push dword ptr [edi]
-    esp -= 4; X86_SO; f_5967fc(m); X86_SIC;  // 599e5a call 0x5967fc
+    esp -= 4; X86_SO; f_5967fc(m); X86_SI;  // 599e5a call 0x5967fc
     x86::wr32(m, MEM, (uint32_t)(edi + 0x4cu), 0x1u);  // 599e5f mov dword ptr [edi + 0x4c], 1
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 599e66 add esp, 0x10
     x86::wr32(m, MEM, (uint32_t)(esi + 0x24u), 0xe40000u);  // 599e69 mov dword ptr [esi + 0x24], 0xe40000
@@ -8841,7 +8841,7 @@ L_599e75: X86_PCL(0x599e75u);
     { uint32_t a_ = eax, b_ = 0x10u, r_ = (a_ + b_);  eax = r_; }  // 599e78 add eax, 0x10
     x86::pushL(m, MEM, esp, eax);  // 599e7b push eax
     ecx = edi;  // 599e7c mov ecx, edi
-    esp -= 4; X86_SO; f_598272(m); X86_SIC;  // 599e7e call 0x598272
+    esp -= 4; X86_SO; f_598272(m); X86_SI;  // 599e7e call 0x598272
     x86::wr32(m, MEM, (uint32_t)(esi + 0x24u), eax);  // 599e83 mov dword ptr [esi + 0x24], eax
     goto L_59a040;  // 599e86 jmp 0x59a040
 L_599e8b: X86_PCL(0x599e8bu);
@@ -8851,7 +8851,7 @@ L_599e8c: X86_PCL(0x599e8cu);
     { uint32_t a_ = eax, b_ = 0x10u, r_ = (a_ + b_);  eax = r_; }  // 599e8f add eax, 0x10
     x86::pushL(m, MEM, esp, eax);  // 599e92 push eax
     ecx = edi;  // 599e93 mov ecx, edi
-    esp -= 4; X86_SO; f_5995d8(m); X86_SIC;  // 599e95 call 0x5995d8
+    esp -= 4; X86_SO; f_5995d8(m); X86_SI;  // 599e95 call 0x5995d8
     goto L_59a019;  // 599e9a jmp 0x59a019
 L_599e9f: X86_PCL(0x599e9fu);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xffffffc0u)));  // 599e9f push dword ptr [ebp - 0x40]
@@ -8876,7 +8876,7 @@ L_599ec6: X86_PCL(0x599ec6u);
     goto L_599e0d;  // 599ed9 jmp 0x599e0d
 L_599ede: X86_PCL(0x599edeu);
     x86::pushL(m, MEM, esp, 0x2cu);  // 599ede push 0x2c
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 599ee0 call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 599ee0 call 0x401840
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 599ee5 cmp eax, ebx
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 599ee7 pop ecx
     if (F.c_e()) goto L_599efc;  // 599ee8 je 0x599efc
@@ -8886,7 +8886,7 @@ L_599ede: X86_PCL(0x599edeu);
     x86::pushL(m, MEM, esp, ebx);  // 599ef0 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 599ef1 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 599ef2 push ebx
-    esp -= 4; X86_SO; f_5aa69b(m); X86_SIC;  // 599ef3 call 0x5aa69b
+    esp -= 4; X86_SO; f_5aa69b(m); X86_SI;  // 599ef3 call 0x5aa69b
     esi = eax;  // 599ef8 mov esi, eax
     goto L_599efe;  // 599efa jmp 0x599efe
 L_599efc: X86_PCL(0x599efcu);
@@ -8894,11 +8894,11 @@ L_599efc: X86_PCL(0x599efcu);
 L_599efe: X86_PCL(0x599efeu);
     x86::pushL(m, MEM, esp, esi);  // 599efe push esi
     ecx = edi;  // 599eff mov ecx, edi
-    esp -= 4; X86_SO; f_5977f6(m); X86_SIC;  // 599f01 call 0x5977f6
+    esp -= 4; X86_SO; f_5977f6(m); X86_SI;  // 599f01 call 0x5977f6
     goto L_599c4e;  // 599f06 jmp 0x599c4e
 L_599f0b: X86_PCL(0x599f0bu);
     x86::pushL(m, MEM, esp, 0x2cu);  // 599f0b push 0x2c
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 599f0d call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 599f0d call 0x401840
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 599f12 cmp eax, ebx
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 599f14 pop ecx
     if (F.c_e()) goto L_59a036;  // 599f15 je 0x59a036
@@ -8909,18 +8909,18 @@ L_599f0b: X86_PCL(0x599f0bu);
     ecx = eax;  // 599f23 mov ecx, eax
     x86::pushL(m, MEM, esp, ebx);  // 599f25 push ebx
     x86::pushL(m, MEM, esp, ebx);  // 599f26 push ebx
-    esp -= 4; X86_SO; f_5aa69b(m); X86_SIC;  // 599f27 call 0x5aa69b
+    esp -= 4; X86_SO; f_5aa69b(m); X86_SI;  // 599f27 call 0x5aa69b
     goto L_59a019;  // 599f2c jmp 0x59a019
 L_599f31: X86_PCL(0x599f31u);
     x86::pushL(m, MEM, esp, 0x30u);  // 599f31 push 0x30
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 599f33 call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 599f33 call 0x401840
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 599f38 cmp eax, ebx
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 599f3a pop ecx
     if (F.c_e()) goto L_599f4c;  // 599f3b je 0x599f4c
     ecx = (uint32_t)(edi + 0x10u);  // 599f3d lea ecx, [edi + 0x10]
     x86::pushL(m, MEM, esp, ecx);  // 599f40 push ecx
     ecx = eax;  // 599f41 mov ecx, eax
-    esp -= 4; X86_SO; f_5a9706(m); X86_SIC;  // 599f43 call 0x5a9706
+    esp -= 4; X86_SO; f_5a9706(m); X86_SI;  // 599f43 call 0x5a9706
     esi = eax;  // 599f48 mov esi, eax
     goto L_599f4e;  // 599f4a jmp 0x599f4e
 L_599f4c: X86_PCL(0x599f4cu);
@@ -8928,20 +8928,20 @@ L_599f4c: X86_PCL(0x599f4cu);
 L_599f4e: X86_PCL(0x599f4eu);
     x86::pushL(m, MEM, esp, esi);  // 599f4e push esi
     ecx = edi;  // 599f4f mov ecx, edi
-    esp -= 4; X86_SO; f_5977f6(m); X86_SIC;  // 599f51 call 0x5977f6
+    esp -= 4; X86_SO; f_5977f6(m); X86_SI;  // 599f51 call 0x5977f6
     x86::wr32(m, MEM, (uint32_t)(esi + 0x10u), 0x2u);  // 599f56 mov dword ptr [esi + 0x10], 2
     x86::wr32(m, MEM, (uint32_t)(esi + 0x18u), 0x1u);  // 599f5d mov dword ptr [esi + 0x18], 1
     goto L_59a040;  // 599f64 jmp 0x59a040
 L_599f69: X86_PCL(0x599f69u);
     x86::pushL(m, MEM, esp, 0x30u);  // 599f69 push 0x30
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 599f6b call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 599f6b call 0x401840
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 599f70 cmp eax, ebx
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 599f72 pop ecx
     if (F.c_e()) goto L_599f84;  // 599f73 je 0x599f84
     ecx = (uint32_t)(edi + 0x10u);  // 599f75 lea ecx, [edi + 0x10]
     x86::pushL(m, MEM, esp, ecx);  // 599f78 push ecx
     ecx = eax;  // 599f79 mov ecx, eax
-    esp -= 4; X86_SO; f_5a9706(m); X86_SIC;  // 599f7b call 0x5a9706
+    esp -= 4; X86_SO; f_5a9706(m); X86_SI;  // 599f7b call 0x5a9706
     esi = eax;  // 599f80 mov esi, eax
     goto L_599f86;  // 599f82 jmp 0x599f86
 L_599f84: X86_PCL(0x599f84u);
@@ -8949,7 +8949,7 @@ L_599f84: X86_PCL(0x599f84u);
 L_599f86: X86_PCL(0x599f86u);
     x86::pushL(m, MEM, esp, esi);  // 599f86 push esi
     ecx = edi;  // 599f87 mov ecx, edi
-    esp -= 4; X86_SO; f_5977f6(m); X86_SIC;  // 599f89 call 0x5977f6
+    esp -= 4; X86_SO; f_5977f6(m); X86_SI;  // 599f89 call 0x5977f6
     x86::wr32(m, MEM, (uint32_t)(esi + 0x10u), 0x2u);  // 599f8e mov dword ptr [esi + 0x10], 2
     x86::wr32(m, MEM, (uint32_t)(esi + 0x18u), ebx);  // 599f95 mov dword ptr [esi + 0x18], ebx
     goto L_59a040;  // 599f98 jmp 0x59a040
@@ -8989,7 +8989,7 @@ L_599ff4: X86_PCL(0x599ff4u);
     goto L_59a040;  // 599ff7 jmp 0x59a040
 L_599ff9: X86_PCL(0x599ff9u);
     x86::pushL(m, MEM, esp, 0x60u);  // 599ff9 push 0x60
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 599ffb call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 599ffb call 0x401840
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 59a000 cmp eax, ebx
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 59a002 pop ecx
     if (F.c_e()) goto L_59a036;  // 59a003 je 0x59a036
@@ -8999,27 +8999,27 @@ L_599ff9: X86_PCL(0x599ff9u);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(edi + 0x40u)));  // 59a00e push dword ptr [edi + 0x40]
     x86::pushL(m, MEM, esp, ecx);  // 59a011 push ecx
     ecx = eax;  // 59a012 mov ecx, eax
-    esp -= 4; X86_SO; f_5aa50d(m); X86_SIC;  // 59a014 call 0x5aa50d
+    esp -= 4; X86_SO; f_5aa50d(m); X86_SI;  // 59a014 call 0x5aa50d
 L_59a019: X86_PCL(0x59a019u);
     esi = eax;  // 59a019 mov esi, eax
     goto L_59a038;  // 59a01b jmp 0x59a038
 L_59a01d: X86_PCL(0x59a01du);
     x86::pushL(m, MEM, esp, 0x30u);  // 59a01d push 0x30
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 59a01f call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 59a01f call 0x401840
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 59a024 cmp eax, ebx
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 59a026 pop ecx
     if (F.c_e()) goto L_59a036;  // 59a027 je 0x59a036
     ecx = (uint32_t)(edi + 0x10u);  // 59a029 lea ecx, [edi + 0x10]
     x86::pushL(m, MEM, esp, ecx);  // 59a02c push ecx
     ecx = eax;  // 59a02d mov ecx, eax
-    esp -= 4; X86_SO; f_5a9706(m); X86_SIC;  // 59a02f call 0x5a9706
+    esp -= 4; X86_SO; f_5a9706(m); X86_SI;  // 59a02f call 0x5a9706
     goto L_59a019;  // 59a034 jmp 0x59a019
 L_59a036: X86_PCL(0x59a036u);
     esi = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 59a036 xor esi, esi
 L_59a038: X86_PCL(0x59a038u);
     ecx = edi;  // 59a038 mov ecx, edi
     x86::pushL(m, MEM, esp, esi);  // 59a03a push esi
-    esp -= 4; X86_SO; f_5977f6(m); X86_SIC;  // 59a03b call 0x5977f6
+    esp -= 4; X86_SO; f_5977f6(m); X86_SI;  // 59a03b call 0x5977f6
 L_59a040: X86_PCL(0x59a040u);
     eax = 0u;   // 59a040 xor eax, eax
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ebp + 0xcu)), b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 59a042 cmp dword ptr [ebp + 0xc], ebx
@@ -9031,7 +9031,7 @@ L_59a04a: X86_PCL(0x59a04au);
     if (F.c_e()) goto L_59a058;  // 59a050 je 0x59a058
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 59a052 mov eax, dword ptr [ecx]
     x86::pushL(m, MEM, esp, 0x1u);  // 59a054 push 1
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x59a056u; X86_SO; m.icall(t_); X86_SIC; }  // 59a056 call dword ptr [eax]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x59a056u; X86_SO; m.icall(t_); X86_SI; }  // 59a056 call dword ptr [eax]
 L_59a058: X86_PCL(0x59a058u);
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 59a058 mov eax, dword ptr [ebp + 8]
     { uint32_t a_ = eax, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); eax = r_; }  // 59a05b inc eax
@@ -9046,11 +9046,11 @@ L_59a064: X86_PCL(0x59a064u);
     eax = x86::rd32(MEM, (uint32_t)(esi));  // 59a06d mov eax, dword ptr [esi]
     x86::pushL(m, MEM, esp, 0x1u);  // 59a06f push 1
     ecx = esi;  // 59a071 mov ecx, esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x59a073u; X86_SO; m.icall(t_); X86_SIC; }  // 59a073 call dword ptr [eax]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax)); esp -= 4; m.site = 0x59a073u; X86_SO; m.icall(t_); X86_SI; }  // 59a073 call dword ptr [eax]
     goto L_59a0bd;  // 59a075 jmp 0x59a0bd
 L_59a077: X86_PCL(0x59a077u);
     x86::pushL(m, MEM, esp, 0x14u);  // 59a077 push 0x14
-    esp -= 4; X86_SO; f_401840(m); X86_SIC;  // 59a079 call 0x401840
+    esp -= 4; X86_SO; f_401840(m); X86_SI;  // 59a079 call 0x401840
     { uint32_t a_ = eax, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 59a07e cmp eax, ebx
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 59a080 pop ecx
     if (F.c_e()) goto L_59a095;  // 59a081 je 0x59a095
@@ -9058,7 +9058,7 @@ L_59a077: X86_PCL(0x59a077u);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(edi + 0x34u)));  // 59a088 push dword ptr [edi + 0x34]
     ecx = eax;  // 59a08b mov ecx, eax
     x86::pushL(m, MEM, esp, esi);  // 59a08d push esi
-    esp -= 4; X86_SO; f_5a951f(m); X86_SIC;  // 59a08e call 0x5a951f
+    esp -= 4; X86_SO; f_5a951f(m); X86_SI;  // 59a08e call 0x5a951f
     goto L_59a097;  // 59a093 jmp 0x59a097
 L_59a095: X86_PCL(0x59a095u);
     eax = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 59a095 xor eax, eax
@@ -9070,7 +9070,7 @@ L_59a097: X86_PCL(0x59a097u);
     eax = (uint32_t)(edi + 0x10u);  // 59a0a1 lea eax, [edi + 0x10]
     x86::pushL(m, MEM, esp, eax);  // 59a0a4 push eax
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(edi)));  // 59a0a5 push dword ptr [edi]
-    esp -= 4; X86_SO; f_5967fc(m); X86_SIC;  // 59a0a7 call 0x5967fc
+    esp -= 4; X86_SO; f_5967fc(m); X86_SI;  // 59a0a7 call 0x5967fc
     eax = 0u;   // 59a0ac xor eax, eax
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 59a0ae add esp, 0x10
     { uint32_t a_ = eax, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); eax = r_; }  // 59a0b1 inc eax
@@ -9144,7 +9144,7 @@ L_59a1ab: X86_PCL(0x59a1abu);
     { uint32_t a_ = eax, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 59a1bb cmp eax, ebp
     if (!F.c_l()) goto L_59a1da;  // 59a1bd jge 0x59a1da
     ecx = x86::rd32(MEM, (uint32_t)(0x79c970u));  // 59a1bf mov ecx, dword ptr [0x79c970]
-    esp -= 4; X86_SO; f_5994fc(m); X86_SIC;  // 59a1c5 call 0x5994fc
+    esp -= 4; X86_SO; f_5994fc(m); X86_SI;  // 59a1c5 call 0x5994fc
     { uint32_t a_ = eax, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 59a1ca cmp eax, ebp
     x86::wr32(m, MEM, (uint32_t)(0x79c960u), eax);  // 59a1cc mov dword ptr [0x79c960], eax
     if (!F.c_l()) goto L_59a1da;  // 59a1d1 jge 0x59a1da
@@ -9458,7 +9458,7 @@ L_59a48d: X86_PCL(0x59a48du);
     x86::pushL(m, MEM, esp, 0x3fu);  // 59a48e push 0x3f
 L_59a490: X86_PCL(0x59a490u);
     ecx = x86::rd32(MEM, (uint32_t)(0x79c970u));  // 59a490 mov ecx, dword ptr [0x79c970]
-    esp -= 4; X86_SO; f_599b2e(m); X86_SIC;  // 59a496 call 0x599b2e
+    esp -= 4; X86_SO; f_599b2e(m); X86_SI;  // 59a496 call 0x599b2e
 L_59a49b: X86_PCL(0x59a49bu);
     eax = x86::rd32(MEM, (uint32_t)(0x79c95cu));  // 59a49b mov eax, dword ptr [0x79c95c]
     edx = (uint32_t)(int32_t)(int16_t)(x86::rd16(MEM, (uint32_t)(edi + 0x621b00u)));  // 59a4a0 movsx edx, word ptr [edi + 0x621b00]
@@ -9485,7 +9485,7 @@ L_59a49b: X86_PCL(0x59a49bu);
     { uint32_t a_ = eax, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 59a4e8 cmp eax, ebp
     if (!F.c_l()) goto L_59a509;  // 59a4ea jge 0x59a509
     ecx = x86::rd32(MEM, (uint32_t)(0x79c970u));  // 59a4ec mov ecx, dword ptr [0x79c970]
-    esp -= 4; X86_SO; f_5994fc(m); X86_SIC;  // 59a4f2 call 0x5994fc
+    esp -= 4; X86_SO; f_5994fc(m); X86_SI;  // 59a4f2 call 0x5994fc
     { uint32_t a_ = eax, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 59a4f7 cmp eax, ebp
     x86::wr32(m, MEM, (uint32_t)(0x79c960u), eax);  // 59a4f9 mov dword ptr [0x79c960], eax
     if (!F.c_l()) goto L_59a509;  // 59a4fe jge 0x59a509
@@ -9527,7 +9527,7 @@ L_59a56c: X86_PCL(0x59a56cu);
     if (!F.c_e()) goto L_59a591;  // 59a572 jne 0x59a591
     x86::pushL(m, MEM, esp, 0x5f763cu);  // 59a574 push 0x5f763c
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(0x79c970u)));  // 59a579 push dword ptr [0x79c970]
-    esp -= 4; X86_SO; f_5976cc(m); X86_SIC;  // 59a57f call 0x5976cc
+    esp -= 4; X86_SO; f_5976cc(m); X86_SI;  // 59a57f call 0x5976cc
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(0x79c968u)), r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); x86::wr32(m, MEM, (uint32_t)(0x79c968u), r_); }  // 59a584 inc dword ptr [0x79c968]
     eax = x86::rd32(MEM, (uint32_t)(0x79c960u));  // 59a58a mov eax, dword ptr [0x79c960]
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 59a58f pop ecx
@@ -9582,7 +9582,7 @@ L_59a624: X86_PCL(0x59a624u);
 L_59a630: X86_PCL(0x59a630u);
     x86::pushL(m, MEM, esp, 0x5f7940u);  // 59a630 push 0x5f7940
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(0x79c970u)));  // 59a635 push dword ptr [0x79c970]
-    esp -= 4; X86_SO; f_5976cc(m); X86_SIC;  // 59a63b call 0x5976cc
+    esp -= 4; X86_SO; f_5976cc(m); X86_SI;  // 59a63b call 0x5976cc
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 59a640 pop ecx
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 59a641 pop ecx
 L_59a642: X86_PCL(0x59a642u);
@@ -9776,7 +9776,7 @@ L_5a63b8: X86_PCL(0x5a63b8u);
     edx = esi;  // 5a63c7 mov edx, esi
     { uint32_t a_ = edx, b_ = eax, r_ = (a_ - b_);  edx = r_; }  // 5a63c9 sub edx, eax
     x86::pushL(m, MEM, esp, edx);  // 5a63cb push edx
-    esp -= 4; X86_SO; f_5a1f3c(m); X86_SIC;  // 5a63cc call 0x5a1f3c
+    esp -= 4; X86_SO; f_5a1f3c(m); X86_SI;  // 5a63cc call 0x5a1f3c
 L_5a63d1: X86_PCL(0x5a63d1u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ecx + 0x10u)), b_ = 0x0u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5a63d1 cmp dword ptr [ecx + 0x10], 0
     if (F.c_e()) goto L_5a63e8;  // 5a63d5 je 0x5a63e8
@@ -9784,7 +9784,7 @@ L_5a63d1: X86_PCL(0x5a63d1u);
     { uint32_t a_ = eax, n_ = (0x4u) & 31u; if (n_) { uint32_t r_ = (a_ << n_) & 0xffffffffu; F.setf(x86::F_SHL, a_, n_, r_, 32); eax = r_; } }  // 5a63dd shl eax, 4
     { uint32_t a_ = esi, b_ = eax, r_ = (a_ - b_);  esi = r_; }  // 5a63e0 sub esi, eax
     x86::pushL(m, MEM, esp, esi);  // 5a63e2 push esi
-    esp -= 4; X86_SO; f_5a222e(m); X86_SIC;  // 5a63e3 call 0x5a222e
+    esp -= 4; X86_SO; f_5a222e(m); X86_SI;  // 5a63e3 call 0x5a222e
 L_5a63e8: X86_PCL(0x5a63e8u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5a63e8 pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 5a63e9 pop ebp
@@ -9812,7 +9812,7 @@ L_5a879d: X86_PCL(0x5a879du);
     eax = (uint32_t)(ebp + 0xffffffd8u);  // 5a87a2 lea eax, [ebp - 0x28]
     x86::pushL(m, MEM, esp, eax);  // 5a87a5 push eax
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffd8u), 0x94u);  // 5a87a6 mov dword ptr [ebp - 0x28], 0x94
-    esp -= 4; X86_SO; x86::import(m, 0x5e70f8u, "GetVersionExA"); X86_SIC;  // 5a87ad call dword ptr [0x5e70f8]
+    esp -= 4; X86_SO; x86::import(m, 0x5e70f8u, "GetVersionExA"); X86_SI;  // 5a87ad call dword ptr [0x5e70f8]
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ebp + 0xffffffe8u)), b_ = 0x2u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5a87b3 cmp dword ptr [ebp - 0x18], 2
     if (F.c_e()) goto L_5a87ff;  // 5a87b7 je 0x5a87ff
     ebx = x86::rd32(MEM, (uint32_t)(0x5e70e4u));  // 5a87b9 mov ebx, dword ptr [0x5e70e4]
@@ -9824,11 +9824,11 @@ L_5a879d: X86_PCL(0x5a879du);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x78u)));  // 5a87c5 push dword ptr [ebp + 0x78]
     x86::pushL(m, MEM, esp, esi);  // 5a87c8 push esi
     x86::pushL(m, MEM, esp, 0xfde9u);  // 5a87c9 push 0xfde9
-    { uint32_t t_ = ebx; esp -= 4; m.site = 0x5a87ceu; X86_SO; m.icall(t_); X86_SIC; }  // 5a87ce call ebx
+    { uint32_t t_ = ebx; esp -= 4; m.site = 0x5a87ceu; X86_SO; m.icall(t_); X86_SI; }  // 5a87ce call ebx
     x86::wr32(m, MEM, (uint32_t)(ebp + 0x6cu), eax);  // 5a87d0 mov dword ptr [ebp + 0x6c], eax
     { uint32_t a_ = eax, b_ = 0x3u, r_ = (a_ + b_);  eax = r_; }  // 5a87d3 add eax, 3
     { uint32_t r_ = eax & 0xfffffffcu;  eax = r_; }  // 5a87d6 and eax, 0xfffffffc
-    esp -= 4; X86_SO; f_5d6fd0(m); X86_SIC;  // 5a87d9 call 0x5d6fd0
+    esp -= 4; X86_SO; f_5d6fd0(m); X86_SI;  // 5a87d9 call 0x5d6fd0
     x86::wr32(m, MEM, (uint32_t)(ebp + 0x7cu), esp);  // 5a87de mov dword ptr [ebp + 0x7c], esp
     x86::pushL(m, MEM, esp, esi);  // 5a87e1 push esi
     x86::pushL(m, MEM, esp, esi);  // 5a87e2 push esi
@@ -9838,7 +9838,7 @@ L_5a879d: X86_PCL(0x5a879du);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x78u)));  // 5a87eb push dword ptr [ebp + 0x78]
     x86::pushL(m, MEM, esp, esi);  // 5a87ee push esi
     x86::pushL(m, MEM, esp, 0xfde9u);  // 5a87ef push 0xfde9
-    { uint32_t t_ = ebx; esp -= 4; m.site = 0x5a87f4u; X86_SO; m.icall(t_); X86_SIC; }  // 5a87f4 call ebx
+    { uint32_t t_ = ebx; esp -= 4; m.site = 0x5a87f4u; X86_SO; m.icall(t_); X86_SI; }  // 5a87f4 call ebx
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0x7cu));  // 5a87f6 mov eax, dword ptr [ebp + 0x7c]
     x86::wr32(m, MEM, (uint32_t)(ebp + 0x78u), eax);  // 5a87f9 mov dword ptr [ebp + 0x78], eax
     x86::wr32(m, MEM, (uint32_t)(ebp + 0x7cu), esi);  // 5a87fc mov dword ptr [ebp + 0x7c], esi
@@ -9852,7 +9852,7 @@ L_5a87ff: X86_PCL(0x5a87ffu);
     x86::pushL(m, MEM, esp, 0x1u);  // 5a880d push 1
     x86::pushL(m, MEM, esp, 0x80000000u);  // 5a880f push 0x80000000
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x78u)));  // 5a8814 push dword ptr [ebp + 0x78]
-    esp -= 4; X86_SO; x86::import(m, 0x5e70f4u, "CreateFileW"); X86_SIC;  // 5a8817 call dword ptr [0x5e70f4]
+    esp -= 4; X86_SO; x86::import(m, 0x5e70f4u, "CreateFileW"); X86_SI;  // 5a8817 call dword ptr [0x5e70f4]
     goto L_5a8838;  // 5a881d jmp 0x5a8838
 L_5a881f: X86_PCL(0x5a881fu);
     x86::pushL(m, MEM, esp, esi);  // 5a881f push esi
@@ -9862,7 +9862,7 @@ L_5a881f: X86_PCL(0x5a881fu);
     x86::pushL(m, MEM, esp, 0x1u);  // 5a8828 push 1
     x86::pushL(m, MEM, esp, 0x80000000u);  // 5a882a push 0x80000000
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x78u)));  // 5a882f push dword ptr [ebp + 0x78]
-    esp -= 4; X86_SO; x86::import(m, 0x5e7194u, "CreateFileA"); X86_SIC;  // 5a8832 call dword ptr [0x5e7194]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7194u, "CreateFileA"); X86_SI;  // 5a8832 call dword ptr [0x5e7194]
 L_5a8838: X86_PCL(0x5a8838u);
     { uint32_t a_ = eax, b_ = 0xffffffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5a8838 cmp eax, -1
     x86::wr32(m, MEM, (uint32_t)(edi), eax);  // 5a883b mov dword ptr [edi], eax
@@ -9873,13 +9873,13 @@ L_5a8838: X86_PCL(0x5a8838u);
     x86::pushL(m, MEM, esp, 0x2u);  // 5a8842 push 2
     x86::pushL(m, MEM, esp, esi);  // 5a8844 push esi
     x86::pushL(m, MEM, esp, eax);  // 5a8845 push eax
-    esp -= 4; X86_SO; x86::import(m, 0x5e70f0u, "CreateFileMappingA"); X86_SIC;  // 5a8846 call dword ptr [0x5e70f0]
+    esp -= 4; X86_SO; x86::import(m, 0x5e70f0u, "CreateFileMappingA"); X86_SI;  // 5a8846 call dword ptr [0x5e70f0]
     { uint32_t a_ = eax, b_ = 0xffffffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5a884c cmp eax, -1
     x86::wr32(m, MEM, (uint32_t)(edi + 0x4u), eax);  // 5a884f mov dword ptr [edi + 4], eax
     if (F.c_e()) goto L_5a887e;  // 5a8852 je 0x5a887e
     x86::pushL(m, MEM, esp, esi);  // 5a8854 push esi
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(edi)));  // 5a8855 push dword ptr [edi]
-    esp -= 4; X86_SO; x86::import(m, 0x5e7198u, "GetFileSize"); X86_SIC;  // 5a8857 call dword ptr [0x5e7198]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7198u, "GetFileSize"); X86_SI;  // 5a8857 call dword ptr [0x5e7198]
     { uint32_t a_ = eax, b_ = 0xffffffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5a885d cmp eax, -1
     x86::wr32(m, MEM, (uint32_t)(edi + 0xcu), eax);  // 5a8860 mov dword ptr [edi + 0xc], eax
     if (F.c_e()) goto L_5a887e;  // 5a8863 je 0x5a887e
@@ -9890,12 +9890,12 @@ L_5a8838: X86_PCL(0x5a8838u);
     x86::pushL(m, MEM, esp, esi);  // 5a886b push esi
     x86::pushL(m, MEM, esp, 0x4u);  // 5a886c push 4
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(edi + 0x4u)));  // 5a886e push dword ptr [edi + 4]
-    esp -= 4; X86_SO; x86::import(m, 0x5e70ecu, "MapViewOfFile"); X86_SIC;  // 5a8871 call dword ptr [0x5e70ec]
+    esp -= 4; X86_SO; x86::import(m, 0x5e70ecu, "MapViewOfFile"); X86_SI;  // 5a8871 call dword ptr [0x5e70ec]
     { uint32_t a_ = eax, b_ = esi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5a8877 cmp eax, esi
     x86::wr32(m, MEM, (uint32_t)(edi + 0x8u), eax);  // 5a8879 mov dword ptr [edi + 8], eax
     if (!F.c_e()) goto L_5a888e;  // 5a887c jne 0x5a888e
 L_5a887e: X86_PCL(0x5a887eu);
-    esp -= 4; X86_SO; x86::import(m, 0x5e7040u, "GetLastError"); X86_SIC;  // 5a887e call dword ptr [0x5e7040]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7040u, "GetLastError"); X86_SI;  // 5a887e call dword ptr [0x5e7040]
     eax = 0x88760b59u;  // 5a8884 mov eax, 0x88760b59
     goto L_5a8890;  // 5a8889 jmp 0x5a8890
 L_5a888b: X86_PCL(0x5a888bu);
@@ -10098,7 +10098,7 @@ L_5b2ca8: X86_PCL(0x5b2ca8u);
     if (F.c_e()) goto L_5b2ea8;  // 5b2cdb je 0x5b2ea8
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x18u)));  // 5b2ce1 push dword ptr [ebp + 0x18]
     ecx = (uint32_t)(esp + 0x34u);  // 5b2ce4 lea ecx, [esp + 0x34]
-    esp -= 4; X86_SO; f_5b2116(m); X86_SIC;  // 5b2ce8 call 0x5b2116
+    esp -= 4; X86_SO; f_5b2116(m); X86_SI;  // 5b2ce8 call 0x5b2116
     { uint32_t r_ = esi & esi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5b2ced test esi, esi
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0xcu));  // 5b2cef mov eax, dword ptr [ebp + 0xc]
     ecx = (uint32_t)(ebx + ebx*2u);  // 5b2cf2 lea ecx, [ebx + ebx*2]
@@ -10230,7 +10230,7 @@ L_5b2eb7: X86_PCL(0x5b2eb7u);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x18u)));  // 5b2eb7 push dword ptr [ebp + 0x18]
     x86::pushL(m, MEM, esp, esi);  // 5b2eba push esi
     x86::pushL(m, MEM, esp, edi);  // 5b2ebb push edi
-    esp -= 4; X86_SO; f_5b4492(m); X86_SIC;  // 5b2ebc call 0x5b4492
+    esp -= 4; X86_SO; f_5b4492(m); X86_SI;  // 5b2ebc call 0x5b4492
     { uint32_t a_ = edi, b_ = x86::rd32(MEM, (uint32_t)(ebp + 0xcu)), r_ = (a_ + b_);  edi = r_; }  // 5b2ec1 add edi, dword ptr [ebp + 0xc]
     { uint32_t a_ = esi, b_ = ebx, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esi = r_; }  // 5b2ec4 add esi, ebx
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esp + 0x14u)), r_ = (a_ - 1u); F.setf(x86::F_DEC, a_, 1u, r_, 32); x86::wr32(m, MEM, (uint32_t)(esp + 0x14u), r_); }  // 5b2ec6 dec dword ptr [esp + 0x14]
@@ -10262,9 +10262,9 @@ L_5ba730: X86_PCL(0x5ba730u);
     m.bad("unhandled movd", 0x5ba752u);  // 5ba752 movd dword ptr [esp + 8], mm1
     x86::pushL(m, MEM, esp, eax);  // 5ba757 push eax
     x86::pushL(m, MEM, esp, eax);  // 5ba758 push eax
-    esp -= 4; X86_SO; f_5bc49f(m); X86_SIC;  // 5ba759 call 0x5bc49f
+    esp -= 4; X86_SO; f_5bc49f(m); X86_SI;  // 5ba759 call 0x5bc49f
     m.bad("unhandled movd", 0x5ba75eu);  // 5ba75e movd mm0, dword ptr [ebp + 0x10]
-    esp -= 4; X86_SO; f_5c1b20(m); X86_SIC;  // 5ba762 call 0x5c1b20
+    esp -= 4; X86_SO; f_5c1b20(m); X86_SI;  // 5ba762 call 0x5c1b20
     m.bad("unhandled movq", 0x5ba767u);  // 5ba767 movq mm7, mm0
     m.bad("unhandled movq", 0x5ba76au);  // 5ba76a movq mm1, mm0
     m.bad("unhandled pfsubr", 0x5ba76du);  // 5ba76d pfsubr mm0, qword ptr [0x5fb288]
@@ -11011,13 +11011,13 @@ L_5d04c0: X86_PCL(0x5d04c0u);
     if (!F.c_e()) goto L_5d04f0;  // 5d04d6 jne 0x5d04f0
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x5cu));  // 5d04d8 mov eax, dword ptr [esi + 0x5c]
     x86::pushL(m, MEM, esp, eax);  // 5d04db push eax
-    esp -= 4; X86_SO; x86::import(m, 0x5e70ccu, "SetEvent"); X86_SIC;  // 5d04dc call dword ptr [0x5e70cc]
+    esp -= 4; X86_SO; x86::import(m, 0x5e70ccu, "SetEvent"); X86_SI;  // 5d04dc call dword ptr [0x5e70cc]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x64u));  // 5d04e2 mov eax, dword ptr [esi + 0x64]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5d04e5 test eax, eax
     if (F.c_e()) goto L_5d04f0;  // 5d04e7 je 0x5d04f0
     edx = x86::rd32(MEM, (uint32_t)(esi));  // 5d04e9 mov edx, dword ptr [esi]
     ecx = esi;  // 5d04eb mov ecx, esi
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x60u)); esp -= 4; m.site = 0x5d04edu; X86_SO; m.icall(t_); X86_SIC; }  // 5d04ed call dword ptr [edx + 0x60]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x60u)); esp -= 4; m.site = 0x5d04edu; X86_SO; m.icall(t_); X86_SI; }  // 5d04ed call dword ptr [edx + 0x60]
 L_5d04f0: X86_PCL(0x5d04f0u);
     eax = 0u;   // 5d04f0 xor eax, eax
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5d04f2 pop esi
@@ -11029,11 +11029,11 @@ void f_5d3080(x86::M& m) {
 L_5d3080: X86_PCL(0x5d3080u);
     x86::pushL(m, MEM, esp, esi);  // 5d3080 push esi
     esi = ecx;  // 5d3081 mov esi, ecx
-    esp -= 4; X86_SO; f_5d30a0(m); X86_SIC;  // 5d3083 call 0x5d30a0
+    esp -= 4; X86_SO; f_5d30a0(m); X86_SI;  // 5d3083 call 0x5d30a0
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(esp + 0x8u)) & 0x1u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 5d3088 test byte ptr [esp + 8], 1
     if (F.c_e()) goto L_5d3098;  // 5d308d je 0x5d3098
     x86::pushL(m, MEM, esp, esi);  // 5d308f push esi
-    esp -= 4; X86_SO; f_401850(m); X86_SIC;  // 5d3090 call 0x401850
+    esp -= 4; X86_SO; f_401850(m); X86_SI;  // 5d3090 call 0x401850
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 5d3095 add esp, 4
 L_5d3098: X86_PCL(0x5d3098u);
     eax = esi;  // 5d3098 mov eax, esi
@@ -11063,7 +11063,7 @@ L_5d3252: X86_PCL(0x5d3252u);
     esi = x86::rd32(MEM, (uint32_t)(esp + 0xb0u));  // 5d3252 mov esi, dword ptr [esp + 0xb0]
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x8u));  // 5d3259 mov ecx, dword ptr [esi + 8]
     eax = x86::rd32(MEM, (uint32_t)(ecx));  // 5d325c mov eax, dword ptr [ecx]
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x10u)); esp -= 4; m.site = 0x5d325eu; X86_SO; m.icall(t_); X86_SIC; }  // 5d325e call dword ptr [eax + 0x10]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x10u)); esp -= 4; m.site = 0x5d325eu; X86_SO; m.icall(t_); X86_SI; }  // 5d325e call dword ptr [eax + 0x10]
     edx = x86::rd32(MEM, (uint32_t)(esi + 0xcu));  // 5d3261 mov edx, dword ptr [esi + 0xc]
     ecx = 0u;   // 5d3264 xor ecx, ecx
     { uint32_t a_ = eax, b_ = edx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5d3266 cmp eax, edx
@@ -11094,7 +11094,7 @@ L_5d32ae: X86_PCL(0x5d32aeu);
     esi = x86::rd32(MEM, (uint32_t)(esp + 0xb4u));  // 5d32ae mov esi, dword ptr [esp + 0xb4]
 L_5d32b5: X86_PCL(0x5d32b5u);
     ecx = (uint32_t)(esp + 0x14u);  // 5d32b5 lea ecx, [esp + 0x14]
-    esp -= 4; X86_SO; f_5d6260(m); X86_SIC;  // 5d32b9 call 0x5d6260
+    esp -= 4; X86_SO; f_5d6260(m); X86_SI;  // 5d32b9 call 0x5d6260
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 5d32be mov eax, dword ptr [esi + 4]
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x8u));  // 5d32c1 mov ecx, dword ptr [esi + 8]
     x86::wr32(m, MEM, (uint32_t)(esp + 0xacu), ebp);  // 5d32c4 mov dword ptr [esp + 0xac], ebp
@@ -11104,11 +11104,11 @@ L_5d32b5: X86_PCL(0x5d32b5u);
     esi = (uint32_t)(esp + 0x14u);  // 5d32d3 lea esi, [esp + 0x14]
     x86::pushL(m, MEM, esp, esi);  // 5d32d7 push esi
     x86::pushL(m, MEM, esp, eax);  // 5d32d8 push eax
-    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x34u)); esp -= 4; m.site = 0x5d32d9u; X86_SO; m.icall(t_); X86_SIC; }  // 5d32d9 call dword ptr [edx + 0x34]
+    { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x34u)); esp -= 4; m.site = 0x5d32d9u; X86_SO; m.icall(t_); X86_SI; }  // 5d32d9 call dword ptr [edx + 0x34]
     { uint32_t a_ = eax, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5d32dc cmp eax, ebp
     if (!F.c_e()) goto L_5d3356;  // 5d32de jne 0x5d3356
     x86::pushL(m, MEM, esp, 0x48u);  // 5d32e0 push 0x48
-    esp -= 4; X86_SO; x86::import(m, 0x5e7318u, "CoTaskMemAlloc"); X86_SIC;  // 5d32e2 call dword ptr [0x5e7318]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7318u, "CoTaskMemAlloc"); X86_SI;  // 5d32e2 call dword ptr [0x5e7318]
     { uint32_t a_ = eax, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5d32e8 cmp eax, ebp
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0xbcu));  // 5d32ea mov ecx, dword ptr [esp + 0xbc]
     x86::wr32(m, MEM, (uint32_t)(ecx), eax);  // 5d32f1 mov dword ptr [ecx], eax
@@ -11133,14 +11133,14 @@ L_5d32b5: X86_PCL(0x5d32b5u);
     x86::wr32(m, MEM, (uint32_t)(esp + 0xbcu), esi);  // 5d333b mov dword ptr [esp + 0xbc], esi
     x86::wr32(m, MEM, (uint32_t)(esp + 0x10u), edx);  // 5d3342 mov dword ptr [esp + 0x10], edx
     { uint32_t a_ = ebx, r_ = (a_ - 1u); F.setf(x86::F_DEC, a_, 1u, r_, 32); ebx = r_; }  // 5d3346 dec ebx
-    esp -= 4; X86_SO; f_5d6250(m); X86_SIC;  // 5d3347 call 0x5d6250
+    esp -= 4; X86_SO; f_5d6250(m); X86_SI;  // 5d3347 call 0x5d6250
     { uint32_t a_ = ebx, b_ = ebp, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5d334c cmp ebx, ebp
     if (!F.c_e()) goto L_5d32ae;  // 5d334e jne 0x5d32ae
     goto L_5d336a;  // 5d3354 jmp 0x5d336a
 L_5d3356: X86_PCL(0x5d3356u);
     ecx = (uint32_t)(esp + 0x14u);  // 5d3356 lea ecx, [esp + 0x14]
     x86::wr32(m, MEM, (uint32_t)(esp + 0xacu), 0xffffffffu);  // 5d335a mov dword ptr [esp + 0xac], 0xffffffff
-    esp -= 4; X86_SO; f_5d6250(m); X86_SIC;  // 5d3365 call 0x5d6250
+    esp -= 4; X86_SO; f_5d6250(m); X86_SI;  // 5d3365 call 0x5d6250
 L_5d336a: X86_PCL(0x5d336au);
     eax = x86::rd32(MEM, (uint32_t)(esp + 0xc0u));  // 5d336a mov eax, dword ptr [esp + 0xc0]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5d3371 pop edi
@@ -11189,7 +11189,7 @@ L_5d3d49: X86_PCL(0x5d3d49u);
     esi = x86::rd32(MEM, (uint32_t)(edi + 0x14u));  // 5d3d4d mov esi, dword ptr [edi + 0x14]
     x86::pushL(m, MEM, esp, esi);  // 5d3d50 push esi
     x86::wr32(m, MEM, (uint32_t)(esp + 0x24u), esi);  // 5d3d51 mov dword ptr [esp + 0x24], esi
-    esp -= 4; X86_SO; x86::import(m, 0x5e7200u, "EnterCriticalSection"); X86_SIC;  // 5d3d55 call dword ptr [0x5e7200]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7200u, "EnterCriticalSection"); X86_SI;  // 5d3d55 call dword ptr [0x5e7200]
     eax = x86::rd32(MEM, (uint32_t)(edi + 0xcu));  // 5d3d5b mov eax, dword ptr [edi + 0xc]
     x86::wr32(m, MEM, (uint32_t)(esp + 0x14u), 0x0u);  // 5d3d5e mov dword ptr [esp + 0x14], 0
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5d3d66 test eax, eax
@@ -11197,9 +11197,9 @@ L_5d3d49: X86_PCL(0x5d3d49u);
     { uint32_t a_ = edi, b_ = 0x28u, r_ = (a_ + b_);  edi = r_; }  // 5d3d6a add edi, 0x28
     x86::pushL(m, MEM, esp, edi);  // 5d3d6d push edi
     x86::pushL(m, MEM, esp, ebx);  // 5d3d6e push ebx
-    esp -= 4; X86_SO; f_5d6400(m); X86_SIC;  // 5d3d6f call 0x5d6400
+    esp -= 4; X86_SO; f_5d6400(m); X86_SI;  // 5d3d6f call 0x5d6400
     x86::pushL(m, MEM, esp, esi);  // 5d3d74 push esi
-    esp -= 4; X86_SO; x86::import(m, 0x5e71fcu, "LeaveCriticalSection"); X86_SIC;  // 5d3d75 call dword ptr [0x5e71fc]
+    esp -= 4; X86_SO; x86::import(m, 0x5e71fcu, "LeaveCriticalSection"); X86_SI;  // 5d3d75 call dword ptr [0x5e71fc]
     eax = 0u;   // 5d3d7b xor eax, eax
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0xcu));  // 5d3d7d mov ecx, dword ptr [esp + 0xc]
     x86::wr32(m, MEM, (uint32_t)(m.fsbase), ecx);  // 5d3d81 mov dword ptr fs:[0], ecx
@@ -11210,9 +11210,9 @@ L_5d3d49: X86_PCL(0x5d3d49u);
     esp += 12u; { X86_SO; return; }  // 5d3d8e ret 8
 L_5d3d91: X86_PCL(0x5d3d91u);
     ecx = ebx;  // 5d3d91 mov ecx, ebx
-    esp -= 4; X86_SO; f_5d62b0(m); X86_SIC;  // 5d3d93 call 0x5d62b0
+    esp -= 4; X86_SO; f_5d62b0(m); X86_SI;  // 5d3d93 call 0x5d62b0
     x86::pushL(m, MEM, esp, esi);  // 5d3d98 push esi
-    esp -= 4; X86_SO; x86::import(m, 0x5e71fcu, "LeaveCriticalSection"); X86_SIC;  // 5d3d99 call dword ptr [0x5e71fc]
+    esp -= 4; X86_SO; x86::import(m, 0x5e71fcu, "LeaveCriticalSection"); X86_SI;  // 5d3d99 call dword ptr [0x5e71fc]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5d3d9f pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5d3da0 pop esi
     ecx = x86::rd32(MEM, (uint32_t)(esp + 0x4u));  // 5d3da1 mov ecx, dword ptr [esp + 4]
@@ -11231,12 +11231,12 @@ L_5d44c0: X86_PCL(0x5d44c0u);
     x86::pushL(m, MEM, esp, edi);  // 5d44c5 push edi
     edi = x86::rd32(MEM, (uint32_t)(esi + 0x14u));  // 5d44c6 mov edi, dword ptr [esi + 0x14]
     x86::pushL(m, MEM, esp, edi);  // 5d44c9 push edi
-    esp -= 4; X86_SO; x86::import(m, 0x5e7200u, "EnterCriticalSection"); X86_SIC;  // 5d44ca call dword ptr [0x5e7200]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7200u, "EnterCriticalSection"); X86_SI;  // 5d44ca call dword ptr [0x5e7200]
     x86::M::setlo8(eax, 0u);   // 5d44d0 xor al, al
     x86::pushL(m, MEM, esp, edi);  // 5d44d2 push edi
     x86::wr8(m, MEM, (uint32_t)(esi + 0x95u), (eax & 0xffu));  // 5d44d3 mov byte ptr [esi + 0x95], al
     x86::wr8(m, MEM, (uint32_t)(esi + 0x18u), (eax & 0xffu));  // 5d44d9 mov byte ptr [esi + 0x18], al
-    esp -= 4; X86_SO; x86::import(m, 0x5e71fcu, "LeaveCriticalSection"); X86_SIC;  // 5d44dc call dword ptr [0x5e71fc]
+    esp -= 4; X86_SO; x86::import(m, 0x5e71fcu, "LeaveCriticalSection"); X86_SI;  // 5d44dc call dword ptr [0x5e71fc]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5d44e2 pop edi
     eax = 0u;   // 5d44e3 xor eax, eax
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5d44e5 pop esi
@@ -11247,7 +11247,7 @@ void f_5d7bb7(x86::M& m) {
     X86_PCL(0x5d7bb7u);
 L_5d7bb7: X86_PCL(0x5d7bb7u);
     x86::pushL(m, MEM, esp, 0x9u);  // 5d7bb7 push 9
-    esp -= 4; X86_SO; f_5d9cc2(m); X86_SIC;  // 5d7bb9 call 0x5d9cc2
+    esp -= 4; X86_SO; f_5d9cc2(m); X86_SI;  // 5d7bb9 call 0x5d9cc2
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 5d7bbe pop ecx
     esp += 4u; { X86_SO; return; }  // 5d7bbf ret 
 }
@@ -11260,7 +11260,7 @@ L_5de502: X86_PCL(0x5de502u);
     m.w80((uint32_t)(esp), m.ST(0)); m.fpop();  // 5de507 fstp xword ptr [esp]
     { double t_ = m.ST(0); m.ST(0) = m.ST(2); m.ST(2) = t_; }  // 5de50a fxch st(2)
     m.w80((uint32_t)(esp + 0xcu), m.ST(0)); m.fpop();  // 5de50c fstp xword ptr [esp + 0xc]
-    esp -= 4; X86_SO; f_5de260(m); X86_SIC;  // 5de510 call 0x5de260
+    esp -= 4; X86_SO; f_5de260(m); X86_SI;  // 5de510 call 0x5de260
     { double t_ = m.ST(0); m.ST(0) = m.ST(2); m.ST(2) = t_; }  // 5de515 fxch st(2)
     m.fpush((double)m.r80((uint32_t)(esp + 0xcu)));  // 5de517 fld xword ptr [esp + 0xc]
     { double t_ = m.ST(0); m.ST(0) = m.ST(3); m.ST(3) = t_; }  // 5de51b fxch st(3)
@@ -11274,7 +11274,7 @@ L_5de6a2: X86_PCL(0x5de6a2u);
     m.w80((uint32_t)(esp + 0xcu), m.ST(0)); m.fpop();  // 5de6a2 fstp xword ptr [esp + 0xc]
     { double t_ = m.ST(0); m.ST(0) = m.ST(4); m.ST(4) = t_; }  // 5de6a6 fxch st(4)
     m.w80((uint32_t)(esp), m.ST(0)); m.fpop();  // 5de6a8 fstp xword ptr [esp]
-    esp -= 4; X86_SO; f_5de260(m); X86_SIC;  // 5de6ab call 0x5de260
+    esp -= 4; X86_SO; f_5de260(m); X86_SI;  // 5de6ab call 0x5de260
     { double t_ = m.ST(0); m.ST(0) = m.ST(4); m.ST(4) = t_; }  // 5de6b0 fxch st(4)
     m.fpush((double)m.r80((uint32_t)(esp + 0xcu)));  // 5de6b2 fld xword ptr [esp + 0xc]
     { uint32_t a_ = esp, b_ = 0x2cu, r_ = (a_ + b_);  esp = r_; }  // 5de6b6 add esp, 0x2c
@@ -11326,7 +11326,7 @@ L_5e1337: X86_PCL(0x5e1337u);
     edi = 0x19930520u;  // 5e133f mov edi, 0x19930520
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esi)), b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5e1344 cmp dword ptr [esi], edi
     if (F.c_e()) goto L_5e134d;  // 5e1346 je 0x5e134d
-    esp -= 4; X86_SO; f_5e1bfd(m); X86_SIC;  // 5e1348 call 0x5e1bfd
+    esp -= 4; X86_SO; f_5e1bfd(m); X86_SI;  // 5e1348 call 0x5e1bfd
 L_5e134d: X86_PCL(0x5e134du);
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 5e134d mov eax, dword ptr [ebp + 8]
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(eax + 0x4u)) & 0x66u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 5e1350 test byte ptr [eax + 4], 0x66
@@ -11339,7 +11339,7 @@ L_5e134d: X86_PCL(0x5e134du);
     x86::pushL(m, MEM, esp, esi);  // 5e1364 push esi
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x14u)));  // 5e1365 push dword ptr [ebp + 0x14]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xcu)));  // 5e1368 push dword ptr [ebp + 0xc]
-    esp -= 4; X86_SO; f_5e168c(m); X86_SIC;  // 5e136b call 0x5e168c
+    esp -= 4; X86_SO; f_5e168c(m); X86_SI;  // 5e136b call 0x5e168c
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 5e1370 add esp, 0x10
     goto L_5e13cb;  // 5e1373 jmp 0x5e13cb
 L_5e1375: X86_PCL(0x5e1375u);
@@ -11362,7 +11362,7 @@ L_5e1375: X86_PCL(0x5e1375u);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x10u)));  // 5e13a1 push dword ptr [ebp + 0x10]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xcu)));  // 5e13a4 push dword ptr [ebp + 0xc]
     x86::pushL(m, MEM, esp, eax);  // 5e13a7 push eax
-    { uint32_t t_ = ecx; esp -= 4; m.site = 0x5e13a8u; X86_SO; m.icall(t_); X86_SIC; }  // 5e13a8 call ecx
+    { uint32_t t_ = ecx; esp -= 4; m.site = 0x5e13a8u; X86_SO; m.icall(t_); X86_SI; }  // 5e13a8 call ecx
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 5e13aa add esp, 0x20
     goto L_5e13ce;  // 5e13ad jmp 0x5e13ce
 L_5e13af: X86_PCL(0x5e13afu);
@@ -11374,7 +11374,7 @@ L_5e13af: X86_PCL(0x5e13afu);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x10u)));  // 5e13bc push dword ptr [ebp + 0x10]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xcu)));  // 5e13bf push dword ptr [ebp + 0xc]
     x86::pushL(m, MEM, esp, eax);  // 5e13c2 push eax
-    esp -= 4; X86_SO; f_5e13d2(m); X86_SIC;  // 5e13c3 call 0x5e13d2
+    esp -= 4; X86_SO; f_5e13d2(m); X86_SI;  // 5e13c3 call 0x5e13d2
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 5e13c8 add esp, 0x20
 L_5e13cb: X86_PCL(0x5e13cbu);
     x86::pushL(m, MEM, esp, 0x1u);  // 5e13cb push 1
@@ -11414,7 +11414,7 @@ L_5e32f5: X86_PCL(0x5e32f5u);
     esi = 0x100u;  // 5e3330 mov esi, 0x100
     x86::pushL(m, MEM, esp, esi);  // 5e3335 push esi
     x86::pushL(m, MEM, esp, edi);  // 5e3336 push edi
-    esp -= 4; X86_SO; x86::import(m, 0x5e7148u, "LCMapStringW"); X86_SIC;  // 5e3337 call dword ptr [0x5e7148]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7148u, "LCMapStringW"); X86_SI;  // 5e3337 call dword ptr [0x5e7148]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5e333d test eax, eax
     if (F.c_e()) goto L_5e3349;  // 5e333f je 0x5e3349
     x86::wr32(m, MEM, (uint32_t)(0x79d854u), ebx);  // 5e3341 mov dword ptr [0x79d854], ebx
@@ -11426,7 +11426,7 @@ L_5e3349: X86_PCL(0x5e3349u);
     x86::pushL(m, MEM, esp, 0x604870u);  // 5e334c push 0x604870
     x86::pushL(m, MEM, esp, esi);  // 5e3351 push esi
     x86::pushL(m, MEM, esp, edi);  // 5e3352 push edi
-    esp -= 4; X86_SO; x86::import(m, 0x5e714cu, "LCMapStringA"); X86_SIC;  // 5e3353 call dword ptr [0x5e714c]
+    esp -= 4; X86_SO; x86::import(m, 0x5e714cu, "LCMapStringA"); X86_SI;  // 5e3353 call dword ptr [0x5e714c]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5e3359 test eax, eax
     if (F.c_e()) goto L_5e3483;  // 5e335b je 0x5e3483
     x86::wr32(m, MEM, (uint32_t)(0x79d854u), 0x2u);  // 5e3361 mov dword ptr [0x79d854], 2
@@ -11435,7 +11435,7 @@ L_5e336b: X86_PCL(0x5e336bu);
     if (F.c_le()) goto L_5e3380;  // 5e336e jle 0x5e3380
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x14u)));  // 5e3370 push dword ptr [ebp + 0x14]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x10u)));  // 5e3373 push dword ptr [ebp + 0x10]
-    esp -= 4; X86_SO; f_5e4945(m); X86_SIC;  // 5e3376 call 0x5e4945
+    esp -= 4; X86_SO; f_5e4945(m); X86_SI;  // 5e3376 call 0x5e4945
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 5e337b pop ecx
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 5e337c pop ecx
     x86::wr32(m, MEM, (uint32_t)(ebp + 0x14u), eax);  // 5e337d mov dword ptr [ebp + 0x14], eax
@@ -11449,7 +11449,7 @@ L_5e3380: X86_PCL(0x5e3380u);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x10u)));  // 5e3393 push dword ptr [ebp + 0x10]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xcu)));  // 5e3396 push dword ptr [ebp + 0xc]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x8u)));  // 5e3399 push dword ptr [ebp + 8]
-    esp -= 4; X86_SO; x86::import(m, 0x5e714cu, "LCMapStringA"); X86_SIC;  // 5e339c call dword ptr [0x5e714c]
+    esp -= 4; X86_SO; x86::import(m, 0x5e714cu, "LCMapStringA"); X86_SI;  // 5e339c call dword ptr [0x5e714c]
     goto L_5e3485;  // 5e33a2 jmp 0x5e3485
 L_5e33a7: X86_PCL(0x5e33a7u);
     { uint32_t a_ = eax, b_ = 0x1u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5e33a7 cmp eax, 1
@@ -11470,7 +11470,7 @@ L_5e33bd: X86_PCL(0x5e33bdu);
     { uint32_t a_ = eax, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); eax = r_; }  // 5e33cf inc eax
     x86::pushL(m, MEM, esp, eax);  // 5e33d0 push eax
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x20u)));  // 5e33d1 push dword ptr [ebp + 0x20]
-    esp -= 4; X86_SO; x86::import(m, 0x5e7114u, "MultiByteToWideChar"); X86_SIC;  // 5e33d4 call dword ptr [0x5e7114]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7114u, "MultiByteToWideChar"); X86_SI;  // 5e33d4 call dword ptr [0x5e7114]
     ebx = eax;  // 5e33da mov ebx, eax
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffe4u), ebx);  // 5e33dc mov dword ptr [ebp - 0x1c], ebx
     { uint32_t a_ = ebx, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5e33df cmp ebx, edi
@@ -11479,7 +11479,7 @@ L_5e33bd: X86_PCL(0x5e33bdu);
     eax = (uint32_t)(ebx + ebx);  // 5e33ea lea eax, [ebx + ebx]
     { uint32_t a_ = eax, b_ = 0x3u, r_ = (a_ + b_);  eax = r_; }  // 5e33ed add eax, 3
     { uint32_t r_ = (eax & 0xffu) & 0xfcu;  x86::M::setlo8(eax, r_); }  // 5e33f0 and al, 0xfc
-    esp -= 4; X86_SO; f_5d6fd0(m); X86_SIC;  // 5e33f2 call 0x5d6fd0
+    esp -= 4; X86_SO; f_5d6fd0(m); X86_SI;  // 5e33f2 call 0x5d6fd0
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffe8u), esp);  // 5e33f7 mov dword ptr [ebp - 0x18], esp
     eax = esp;  // 5e33fa mov eax, esp
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffdcu), eax);  // 5e33fc mov dword ptr [ebp - 0x24], eax
@@ -11494,7 +11494,7 @@ L_5e3418: X86_PCL(0x5e3418u);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x10u)));  // 5e3424 push dword ptr [ebp + 0x10]
     x86::pushL(m, MEM, esp, 0x1u);  // 5e3427 push 1
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x20u)));  // 5e3429 push dword ptr [ebp + 0x20]
-    esp -= 4; X86_SO; x86::import(m, 0x5e7114u, "MultiByteToWideChar"); X86_SIC;  // 5e342c call dword ptr [0x5e7114]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7114u, "MultiByteToWideChar"); X86_SI;  // 5e342c call dword ptr [0x5e7114]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5e3432 test eax, eax
     if (F.c_e()) goto L_5e3483;  // 5e3434 je 0x5e3483
     x86::pushL(m, MEM, esp, edi);  // 5e3436 push edi
@@ -11503,7 +11503,7 @@ L_5e3418: X86_PCL(0x5e3418u);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xffffffdcu)));  // 5e3439 push dword ptr [ebp - 0x24]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xcu)));  // 5e343c push dword ptr [ebp + 0xc]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x8u)));  // 5e343f push dword ptr [ebp + 8]
-    esp -= 4; X86_SO; x86::import(m, 0x5e7148u, "LCMapStringW"); X86_SIC;  // 5e3442 call dword ptr [0x5e7148]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7148u, "LCMapStringW"); X86_SI;  // 5e3442 call dword ptr [0x5e7148]
     esi = eax;  // 5e3448 mov esi, eax
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffd8u), esi);  // 5e344a mov dword ptr [ebp - 0x28], esi
     { uint32_t a_ = esi, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5e344d cmp esi, edi
@@ -11520,7 +11520,7 @@ L_5e3418: X86_PCL(0x5e3418u);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xffffffdcu)));  // 5e346c push dword ptr [ebp - 0x24]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xcu)));  // 5e346f push dword ptr [ebp + 0xc]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x8u)));  // 5e3472 push dword ptr [ebp + 8]
-    esp -= 4; X86_SO; x86::import(m, 0x5e7148u, "LCMapStringW"); X86_SIC;  // 5e3475 call dword ptr [0x5e7148]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7148u, "LCMapStringW"); X86_SI;  // 5e3475 call dword ptr [0x5e7148]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5e347b test eax, eax
     if (!F.c_e()) goto L_5e3512;  // 5e347d jne 0x5e3512
 L_5e3483: X86_PCL(0x5e3483u);
@@ -11539,7 +11539,7 @@ L_5e3497: X86_PCL(0x5e3497u);
     eax = (uint32_t)(esi + esi);  // 5e349e lea eax, [esi + esi]
     { uint32_t a_ = eax, b_ = 0x3u, r_ = (a_ + b_);  eax = r_; }  // 5e34a1 add eax, 3
     { uint32_t r_ = (eax & 0xffu) & 0xfcu;  x86::M::setlo8(eax, r_); }  // 5e34a4 and al, 0xfc
-    esp -= 4; X86_SO; f_5d6fd0(m); X86_SIC;  // 5e34a6 call 0x5d6fd0
+    esp -= 4; X86_SO; f_5d6fd0(m); X86_SI;  // 5e34a6 call 0x5d6fd0
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffe8u), esp);  // 5e34ab mov dword ptr [ebp - 0x18], esp
     ebx = esp;  // 5e34ae mov ebx, esp
     x86::wr32(m, MEM, (uint32_t)(ebp + 0xffffffe0u), ebx);  // 5e34b0 mov dword ptr [ebp - 0x20], ebx
@@ -11554,7 +11554,7 @@ L_5e34cb: X86_PCL(0x5e34cbu);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xffffffdcu)));  // 5e34d4 push dword ptr [ebp - 0x24]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xcu)));  // 5e34d7 push dword ptr [ebp + 0xc]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x8u)));  // 5e34da push dword ptr [ebp + 8]
-    esp -= 4; X86_SO; x86::import(m, 0x5e7148u, "LCMapStringW"); X86_SIC;  // 5e34dd call dword ptr [0x5e7148]
+    esp -= 4; X86_SO; x86::import(m, 0x5e7148u, "LCMapStringW"); X86_SI;  // 5e34dd call dword ptr [0x5e7148]
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5e34e3 test eax, eax
     if (F.c_e()) goto L_5e3483;  // 5e34e5 je 0x5e3483
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ebp + 0x1cu)), b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5e34e7 cmp dword ptr [ebp + 0x1c], edi
@@ -11572,7 +11572,7 @@ L_5e34f8: X86_PCL(0x5e34f8u);
     x86::pushL(m, MEM, esp, ebx);  // 5e34f9 push ebx
     x86::pushL(m, MEM, esp, 0x220u);  // 5e34fa push 0x220
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x20u)));  // 5e34ff push dword ptr [ebp + 0x20]
-    esp -= 4; X86_SO; x86::import(m, 0x5e70e4u, "WideCharToMultiByte"); X86_SIC;  // 5e3502 call dword ptr [0x5e70e4]
+    esp -= 4; X86_SO; x86::import(m, 0x5e70e4u, "WideCharToMultiByte"); X86_SI;  // 5e3502 call dword ptr [0x5e70e4]
     esi = eax;  // 5e3508 mov esi, eax
     { uint32_t a_ = esi, b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5e350a cmp esi, edi
     if (F.c_e()) goto L_5e3483;  // 5e350c je 0x5e3483
@@ -11611,7 +11611,7 @@ L_5e60ed: X86_PCL(0x5e60edu);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xfffffff0u)));  // 5e6112 push dword ptr [ebp - 0x10]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xffffffe4u)));  // 5e6115 push dword ptr [ebp - 0x1c]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xffffffe0u)));  // 5e6118 push dword ptr [ebp - 0x20]
-    esp -= 4; X86_SO; x86::import(m, 0x5e71bcu, "RaiseException"); X86_SIC;  // 5e611b call dword ptr [0x5e71bc]
+    esp -= 4; X86_SO; x86::import(m, 0x5e71bcu, "RaiseException"); X86_SI;  // 5e611b call dword ptr [0x5e71bc]
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5e6121 pop edi
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5e6122 pop esi
     esp = ebp; ebp = x86::popL(MEM, esp);  // 5e6123 leave 
@@ -11639,7 +11639,7 @@ L_5d8a03: X86_PCL(0x5d8a03u);
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x10u)));  // 5d8a1b push dword ptr [ebp + 0x10]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0xcu)));  // 5d8a1e push dword ptr [ebp + 0xc]
     x86::pushL(m, MEM, esp, x86::rd32(MEM, (uint32_t)(ebp + 0x8u)));  // 5d8a21 push dword ptr [ebp + 8]
-    esp -= 4; X86_SO; f_5e1337(m); X86_SIC;  // 5d8a24 call 0x5e1337
+    esp -= 4; X86_SO; f_5e1337(m); X86_SI;  // 5d8a24 call 0x5e1337
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 5d8a29 add esp, 0x20
     x86::wr32(m, MEM, (uint32_t)(ebp + 0x14u), eax);  // 5d8a2c mov dword ptr [ebp + 0x14], eax
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5d8a2f pop edi

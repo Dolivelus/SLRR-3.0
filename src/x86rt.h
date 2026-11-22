@@ -288,11 +288,6 @@ X86_INL uint32_t popL(const uint8_t* mem, uint32_t& esp) { const uint32_t v = rd
 #define X86_LOCALS uint8_t* const MEM = m.mem; uint32_t eax = m.eax, ecx = m.ecx, edx = m.edx, ebx = m.ebx, esp = m.esp, ebp = m.ebp, esi = m.esi, edi = m.edi; ::slrr::x86::Flags F = m
 #define X86_SO (m.eax = eax, m.ecx = ecx, m.edx = edx, m.ebx = ebx, m.esp = esp, m.ebp = ebp, m.esi = esi, m.edi = edi)
 #define X86_SI (eax = m.eax, ecx = m.ecx, edx = m.edx, ebx = m.ebx, esp = m.esp, ebp = m.ebp, esi = m.esi, edi = m.edi)
-// after a call: what the callee may have changed (eax, ecx, edx are the
-// caller's to lose; esp and ebp for the CRT's frame helpers, _EH_prolog,
-// _SEH_prolog and _chkstk, which return with them moved). ebx, esi, edi
-// come back as they went.
-#define X86_SIC (eax = m.eax, ecx = m.ecx, edx = m.edx, esp = m.esp, ebp = m.ebp)
 #define X86_SOF (X86_SO, static_cast<::slrr::x86::Flags&>(m) = F)
 #define X86_SIF (X86_SI, F = static_cast<const ::slrr::x86::Flags&>(m))
 // The translation of a function, also where a native rewrite replaces it

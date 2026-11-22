@@ -229,6 +229,9 @@ NO_DEADFLAGS = bool(os.environ.get('LIFT_NO_DEADFLAGS'))
 # are handed to the machine around what looks at it: calls (registers; the
 # flags too for a tail jump, whose target may still read them), returns, and
 # helpers that work on the machine (string instructions, pushf/popf, ...),
+# All registers are taken back after a call: the CRT's __SEH_epilog restores
+# the caller's ebx/esi/edi from the stack and returns to a function that
+# returns at once, so callee-saved registers do change across that call.
 # which run on the machine as before between a full hand-over and back.
 NO_LOCALREGS = bool(os.environ.get('LIFT_NO_LOCALREGS'))
 REG_RE = re.compile(r'\bm\.(eax|ecx|edx|ebx|esp|ebp|esi|edi)\b')
@@ -250,7 +253,7 @@ def localize(code, mnem):
     c = re.sub(r'\bm\.(c_\w+)\(', r'F.\1(', c)
     c = c.replace('m.fop', 'F.fop').replace('m.rawf', 'F.rawf')
     tail = mnem.startswith('j')
-    c = CALL_RE.sub(lambda mo: ('X86_SOF; %s X86_SIF;' if tail else 'X86_SO; %s X86_SIC;') % mo.group(1), c)
+    c = CALL_RE.sub(lambda mo: ('X86_SOF; %s X86_SIF;' if tail else 'X86_SO; %s X86_SI;') % mo.group(1), c)
     c = c.replace('return;', '{ X86_SO; return; }')
     if LEFT_RE.search(c): raise Exception('machine state left in: ' + c)
     return c
