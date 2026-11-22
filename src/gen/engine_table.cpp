@@ -5,6 +5,7 @@
 #include <cstring>
 namespace slrr {
 using namespace x86;
+void h_bodyLocalToWorld(x86::M& m);
 void f_401000(x86::M& m);
 void f_401050(x86::M& m);
 void f_401260(x86::M& m);
@@ -8250,7 +8251,7 @@ Fn lookup(uint32_t a) {
     case 0x4a6ef0u: return f_4a6ef0;
     case 0x4a6f30u: return f_4a6f30;
     case 0x4a6ff0u: return f_4a6ff0;
-    case 0x4a7190u: return f_4a7190;
+    case 0x4a7190u: return h_bodyLocalToWorld;
     case 0x4a72f0u: return f_4a72f0;
     case 0x4a73c0u: return f_4a73c0;
     case 0x4a76d0u: return f_4a76d0;
@@ -12882,6 +12883,12 @@ Fn lookup(uint32_t a) {
     case 0x5d98e8u: return h_longjmp;
     case 0x5d9964u: return h_setjmp3;
     default: return nullptr;
+    }
+}
+Fn translated(uint32_t a) {
+    switch (a) {
+    case 0x4a7190u: return f_4a7190;
+    default: return lookup(a);
     }
 }
 const char* importByValue(uint32_t v, uint32_t& slot) {

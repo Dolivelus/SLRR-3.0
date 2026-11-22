@@ -5,6 +5,7 @@
 #include <cstring>
 namespace slrr {
 using namespace x86;
+void h_bodyLocalToWorld(x86::M& m);
 void f_401840(x86::M& m);
 void f_4044e0(x86::M& m);
 void f_404ea0(x86::M& m);

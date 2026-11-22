@@ -104,12 +104,19 @@ uint32_t heapClass(uint32_t n) {
 }
 }
 uint32_t Space::heapAlloc(uint32_t n) {
-    const uint32_t cap = heapClass(n ? n : 1);
+    uint32_t cap = heapClass(n ? n : 1);
     uint32_t blk = 0;
     {
         std::lock_guard<std::mutex> lk(gMu);
         auto it = gFreeBlocks.find(cap);
         if (it != gFreeBlocks.end() && !it->second.empty()) { blk = it->second.back(); it->second.pop_back(); }
+        else if (cap > 65536) {
+            // a large block: the smallest free one that fits and wastes less
+            // than half again its size (large sizes are too varied for exact
+            // classes to be reused)
+            for (auto f = gFreeBlocks.lower_bound(cap); f != gFreeBlocks.end() && f->first <= cap + cap / 2; ++f)
+                if (!f->second.empty()) { blk = f->second.back(); f->second.pop_back(); cap = f->first; break; }
+        }
         heapInUse += cap;
     }
     if (blk) {

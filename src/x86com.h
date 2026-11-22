@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <vector>
 
 namespace slrr {
 namespace x86 {
@@ -18,12 +19,22 @@ struct ComInfo {
     uint32_t parent = 0, sub = 0;                              // a texture's surface: the texture, face*32+level
     uint32_t gen = 0;                                          // bumped when the engine may have written the memory
     uint32_t dirtyLo = 0xffffffffu, dirtyHi = 0;               // buffers: bytes locked since the renderer last took them
+    // Texture levels and vertex/index buffers live in host memory, outside
+    // the engine's 4 GB. While the engine has one locked, the locked span is
+    // copied into a window in the 4 GB that it writes through; Unlock copies
+    // it back and gives the window up.
+    std::vector<uint8_t> host;                                 // buffers
+    std::map<uint32_t, std::vector<uint8_t>> hostLevels;       // textures: face*32+level -> memory
+    struct LockWin { uint32_t win = 0, lo = 0, hi = 0; };
+    std::map<uint32_t, LockWin> locks;                         // what is locked now (key: level, or 0)
 };
 
 uint32_t comCreate(const char* iface);
 ComInfo* comInfo(uint32_t obj);
 // Memory of one level of a texture (allocated on first use) and its pitch.
-uint32_t comLevelMemory(uint32_t tex, uint32_t sub, uint32_t* pitch);
+uint32_t comLevelMemory(uint32_t tex, uint32_t sub, uint32_t* pitch);   // (surfaces with no texture)
+// A texture level's memory in the host (allocated on first use) and its pitch.
+const uint8_t* comLevelHost(uint32_t tex, uint32_t sub, uint32_t* pitch);
 uint32_t comLevelBytes(const ComInfo& ci, uint32_t level, uint32_t* pitch);
 
 // Called for every method of a Direct3D device-side interface after its

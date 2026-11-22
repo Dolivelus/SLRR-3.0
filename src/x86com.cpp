@@ -105,6 +105,45 @@ uint32_t rectOffset(M& m, const ComInfo& ci, uint32_t rect, uint32_t pitch) {
     return top * pitch + left * bytesPerPixel(ci.format);
 }
 
+// The rows a lock with this rectangle covers: [lo, hi) of the level.
+void rectSpan(M& m, const ComInfo& ci, uint32_t rect, uint32_t pitch, uint32_t n, uint32_t& lo, uint32_t& hi) {
+    lo = 0; hi = n;
+    if (!rect) return;
+    const uint32_t top = m.r32(rect + 4), bottom = m.r32(rect + 12);
+    if (isDxt(ci.format)) { lo = (top / 4) * pitch; hi = ((bottom + 3) / 4) * pitch; }
+    else { lo = top * pitch; hi = bottom * pitch; }
+    if (hi > n) hi = n;
+    if (lo > hi) lo = hi;
+}
+// Map [lo, hi) of `store` into the engine's 4 GB for writing; returns the window.
+uint32_t lockWindow(ComInfo& ci, std::vector<uint8_t>& store, uint32_t key, uint32_t lo, uint32_t hi) {
+    ComInfo::LockWin& L = ci.locks[key];
+    uint8_t* const base = space().base;
+    if (!L.win) {
+        L.win = space().heapAlloc(store.size() ? (uint32_t)store.size() : 4);
+        L.lo = lo; L.hi = hi;
+        if (hi > lo) std::memcpy(base + L.win + lo, store.data() + lo, hi - lo);
+        return L.win;
+    }
+    // locked again before the unlock: bring in what is new
+    if (lo < L.lo) { std::memcpy(base + L.win + lo, store.data() + lo, L.lo - lo); L.lo = lo; }
+    if (hi > L.hi) { std::memcpy(base + L.win + L.hi, store.data() + L.hi, hi - L.hi); L.hi = hi; }
+    return L.win;
+}
+void unlockWindow(ComInfo& ci, std::vector<uint8_t>& store, uint32_t key) {
+    auto it = ci.locks.find(key);
+    if (it == ci.locks.end()) return;
+    const ComInfo::LockWin L = it->second;
+    if (L.hi > L.lo && L.hi <= store.size()) std::memcpy(store.data() + L.lo, space().base + L.win + L.lo, L.hi - L.lo);
+    space().heapFree(L.win);
+    ci.locks.erase(it);
+}
+std::vector<uint8_t>& levelStore(ComInfo& ti, uint32_t key, uint32_t n) {
+    std::vector<uint8_t>& v = ti.hostLevels[key];
+    if (v.size() < n) v.resize(n ? n : 4, 0);
+    return v;
+}
+
 void fillCaps(M& m, uint32_t p) {
     std::memset(m.p(p), 0, 304);
     m.w32(p + 0, 1);                 // DeviceType HAL
@@ -187,7 +226,10 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             const uint32_t b = give(vb ? a[4] : a[4], vb ? "IDirect3DVertexBuffer9" : "IDirect3DIndexBuffer9");
             ComInfo& bi = gObjs[b];
             bi.bytes = a[0]; bi.format = vb ? a[2] : a[2];   // FVF / index format
-            bi.data = space().alloc(a[0] ? a[0] : 4);
+            // Buffers stay in the engine's 4 GB: the engine keeps the
+            // pointer Lock gave it and reads its meshes through it after the
+            // Unlock (the city's geometry disappeared when they moved out).
+            bi.data = space().heapAlloc(a[0] ? a[0] : 4);
             m.eax = 0; return true;
         }
         if (mn == "CreateRenderTarget" || mn == "CreateDepthStencilSurface" || mn == "CreateOffscreenPlainSurface") {
@@ -221,12 +263,19 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             const uint32_t face = cube ? a[0] : 0, lv = cube ? a[1] : a[0], out = cube ? a[2] : a[1], rect = cube ? a[3] : a[2];
             const uint32_t key = face * 32 + lv;
             uint32_t pitch; const uint32_t n = levelBytes(ci, lv, pitch);
-            if (!ci.levelData.count(key)) ci.levelData[key] = space().alloc(n ? n : 4);
-            m.w32(out, pitch); m.w32(out + 4, ci.levelData[key] + rectOffset(m, ci, rect, pitch));
+            uint32_t lo, hi; rectSpan(m, ci, rect, pitch, n, lo, hi);
+            const uint32_t win = lockWindow(ci, levelStore(ci, key, n), key, lo, hi);
+            m.w32(out, pitch); m.w32(out + 4, win + rectOffset(m, ci, rect, pitch));
             ci.gen++;
             m.eax = 0; return true;
         }
-        if (mn == "UnlockRect" || mn == "AddDirtyRect") { ci.gen++; m.eax = 0; return true; }
+        if (mn == "UnlockRect") {
+            const uint32_t key = cube ? a[0] * 32 + a[1] : a[0];
+            auto st = ci.hostLevels.find(key);
+            if (st != ci.hostLevels.end()) unlockWindow(ci, st->second, key);
+            ci.gen++; m.eax = 0; return true;
+        }
+        if (mn == "AddDirtyRect") { ci.gen++; m.eax = 0; return true; }
         if (mn == "GetSurfaceLevel" || mn == "GetCubeMapSurface") {
             const uint32_t s = give(cube ? a[2] : a[1], "IDirect3DSurface9");
             const uint32_t lv = cube ? a[1] : a[0];
@@ -248,9 +297,10 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             if (pt != gObjs.end()) {
                 ComInfo& ti = pt->second;
                 uint32_t pitch; const uint32_t n = levelBytes(ti, ci.sub & 31, pitch);
-                if (!ti.levelData.count(ci.sub)) ti.levelData[ci.sub] = space().alloc(n ? n : 4);
+                uint32_t lo, hi; rectSpan(m, ti, a[1], pitch, n, lo, hi);
+                const uint32_t win = lockWindow(ti, levelStore(ti, ci.sub, n), ci.sub, lo, hi);
                 ti.gen++;
-                m.w32(a[0], pitch); m.w32(a[0] + 4, ti.levelData[ci.sub] + rectOffset(m, ti, a[1], pitch));
+                m.w32(a[0], pitch); m.w32(a[0] + 4, win + rectOffset(m, ti, a[1], pitch));
                 m.eax = 0; return true;
             }
             uint32_t pitch; const uint32_t n = levelBytes(ci, 0, pitch);
@@ -259,7 +309,16 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             m.w32(a[0], pitch); m.w32(a[0] + 4, ci.data + rectOffset(m, ci, a[1], pitch));
             m.eax = 0; return true;
         }
-        if (mn == "UnlockRect") { auto pt = ci.parent ? gObjs.find(ci.parent) : gObjs.end(); if (pt != gObjs.end()) pt->second.gen++; ci.gen++; m.eax = 0; return true; }
+        if (mn == "UnlockRect") {
+            auto pt = ci.parent ? gObjs.find(ci.parent) : gObjs.end();
+            if (pt != gObjs.end()) {
+                ComInfo& ti = pt->second;
+                auto st = ti.hostLevels.find(ci.sub);
+                if (st != ti.hostLevels.end()) unlockWindow(ti, st->second, ci.sub);
+                ti.gen++;
+            }
+            ci.gen++; m.eax = 0; return true;
+        }
         if (mn == "GetDC") { m.w32(a[0], 0x2000); m.eax = 0; return true; }
     }
     if (in == "IDirect3DVertexBuffer9" || in == "IDirect3DIndexBuffer9") {
@@ -267,7 +326,7 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             // Lock(offset, size, ppData, flags): size 0 is the whole buffer
             const uint32_t off = std::min(a[0], ci.bytes), n = a[1] ? std::min(a[1], ci.bytes - off) : ci.bytes - off;
             ci.dirtyLo = std::min(ci.dirtyLo, off); ci.dirtyHi = std::max(ci.dirtyHi, off + n);
-            m.w32(a[2], ci.data + a[0]); ci.gen++; m.eax = 0; return true;
+            m.w32(a[2], ci.data + off); ci.gen++; m.eax = 0; return true;
         }
         if (mn == "Unlock") { ci.gen++; m.eax = 0; return true; }
         if (mn == "GetDesc") {
@@ -283,9 +342,9 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             const uint32_t b = give(a[1], "IDirectSoundBuffer");
             ComInfo& bi = gObjs[b];
             bi.bytes = m.r32(d + 8); bi.format = m.r32(d + 4);   // dwBufferBytes, dwFlags
-            bi.data = space().alloc(bi.bytes ? bi.bytes : 64);
+            bi.data = 1;   // has memory (x86dsound's, in the host)
             const uint32_t wfx = m.r32(d + 16);
-            dsCreate(b, bi.data, bi.bytes, bi.format, wfx ? m.p(wfx) : nullptr);
+            dsCreate(b, bi.bytes, bi.format, wfx ? m.p(wfx) : nullptr);
             m.eax = 0; return true;
         }
         if (mn == "DuplicateSoundBuffer") {
@@ -302,15 +361,43 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         if (mn == "Lock") {
             // (offset, bytes, ptr1, len1, ptr2, len2, flags): a region past
             // the end wraps to the start as the second part
+            // The memory is the host's: the locked part is copied into a
+            // window in the engine's 4 GB and back at Unlock.
             auto bo = gObjs.find(buf);
-            const ComInfo& bi = bo != gObjs.end() ? bo->second : ci;
+            ComInfo& bi = bo != gObjs.end() ? bo->second : ci;
+            uint32_t total = 0;
+            uint8_t* hostMem = dsMemory(buf, &total);
             const uint32_t n = (a[6] & 2) || !a[1] ? bi.bytes : (a[1] > bi.bytes ? bi.bytes : a[1]);
             const uint32_t start = bi.bytes ? a[0] % bi.bytes : 0;
             const uint32_t first = start + n > bi.bytes ? bi.bytes - start : n;
-            if (a[2]) m.w32(a[2], bi.data + start);
+            ComInfo::LockWin& L = bi.locks[0];
+            if (!L.win) L.win = space().heapAlloc(bi.bytes ? bi.bytes : 64);
+            if (hostMem && total >= bi.bytes) {
+                std::memcpy(space().base + L.win + start, hostMem + start, first);
+                if (first < n) std::memcpy(space().base + L.win, hostMem, n - first);
+            }
+            if (a[2]) m.w32(a[2], L.win + start);
             if (a[3]) m.w32(a[3], first);
-            if (a[4]) m.w32(a[4], first < n ? bi.data : 0);
+            if (a[4]) m.w32(a[4], first < n ? L.win : 0);
             if (a[5]) m.w32(a[5], n - first);
+            m.eax = 0; return true;
+        }
+        if (mn == "Unlock") {
+            // (ptr1, len1, ptr2, len2): what the engine wrote goes to the host's memory
+            auto bo = gObjs.find(buf);
+            ComInfo& bi = bo != gObjs.end() ? bo->second : ci;
+            auto lw = bi.locks.find(0);
+            if (lw != bi.locks.end()) {
+                uint32_t total = 0;
+                uint8_t* hostMem = dsMemory(buf, &total);
+                const uint32_t win = lw->second.win;
+                for (int k = 0; k < 2; ++k) {
+                    const uint32_t p = a[2 * k], len = a[2 * k + 1];
+                    if (hostMem && p >= win && len && p - win + len <= total) std::memcpy(hostMem + (p - win), space().base + p, len);
+                }
+                space().heapFree(win);
+                bi.locks.erase(lw);
+            }
             m.eax = 0; return true;
         }
         if (mn == "GetFormat") { if (a[0] && a[1] >= 18) { std::memset(m.p(a[0]), 0, 18); m.w16(a[0], 1); m.w16(a[0] + 2, 2); m.w32(a[0] + 4, 44100); m.w32(a[0] + 8, 176400); m.w16(a[0] + 12, 4); m.w16(a[0] + 14, 16); } if (a[2]) m.w32(a[2], 18); m.eax = 0; return true; }
@@ -360,7 +447,17 @@ void dispatch(M& m, int ti) {
         if (std::getenv("X86_COM_TRACE")) std::fprintf(stderr, "[com] %s::%s\n", ifc.name, me.name);
         m.eax = 0;
         if (!std::strcmp(me.name, "AddRef")) m.eax = ++ci.refs;
-        else if (!std::strcmp(me.name, "Release")) m.eax = ci.refs ? --ci.refs : 0;
+        else if (!std::strcmp(me.name, "Release")) {
+            m.eax = ci.refs ? --ci.refs : 0;
+            if (!ci.refs && (!ci.hostLevels.empty() || !ci.host.empty())) {
+                // gone: give its memory back (and any window still open)
+                for (auto& l : ci.locks) space().heapFree(l.second.win);
+                ci.locks.clear();
+                std::vector<uint8_t>().swap(ci.host);
+                ci.hostLevels.clear();
+                ci.gen++;
+            }
+        }
         else if (!std::strcmp(me.name, "QueryInterface")) {
             // a different interface gets its own object (DirectSound's 3D
             // buffer and listener); anything else is the same object
@@ -409,6 +506,15 @@ ComInfo* comInfo(uint32_t obj) {
 void setComObserver(ComObserver f) { gObserver = f; }
 void setInputProvider(InputProvider* p) { gInput = p; }
 uint32_t comLevelBytes(const ComInfo& ci, uint32_t level, uint32_t* pitch) { uint32_t p; const uint32_t n = levelBytes(ci, level, p); if (pitch) *pitch = p; return n; }
+const uint8_t* comLevelHost(uint32_t tex, uint32_t sub, uint32_t* pitch) {
+    std::lock_guard<std::mutex> lk(gMu);
+    auto it = gObjs.find(tex);
+    if (it == gObjs.end()) return nullptr;
+    ComInfo& ti = it->second;
+    uint32_t p; const uint32_t n = levelBytes(ti, sub & 31, p);
+    if (pitch) *pitch = p;
+    return levelStore(ti, sub, n).data();
+}
 uint32_t comLevelMemory(uint32_t tex, uint32_t sub, uint32_t* pitch) {
     std::lock_guard<std::mutex> lk(gMu);
     auto it = gObjs.find(tex);

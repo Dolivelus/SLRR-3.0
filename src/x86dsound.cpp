@@ -13,13 +13,16 @@
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <vector>
+#include <memory>
 
 namespace slrr {
 namespace x86 {
 
 namespace {
 struct Buf {
-    uint32_t data = 0, bytes = 0;
+    std::shared_ptr<std::vector<uint8_t>> mem;   // shared by duplicates
+    uint32_t bytes = 0;
     uint16_t channels = 2, bits = 16, block = 4;
     uint32_t rate = 44100, freq = 44100;
     int32_t volume = 0, pan = 0;           // hundredths of a dB
@@ -38,10 +41,11 @@ float fl(uint32_t u) { float f; std::memcpy(&f, &u, 4); return f; }
 float gainOf(int32_t mB) { return mB <= -10000 ? 0.f : std::pow(10.f, (float)mB / 2000.f); }
 } // namespace
 
-void dsCreate(uint32_t buf, uint32_t data, uint32_t bytes, uint32_t flags, const uint8_t* wfx) {
+void dsCreate(uint32_t buf, uint32_t bytes, uint32_t flags, const uint8_t* wfx) {
     std::lock_guard<std::mutex> lk(gMu);
     Buf b;
-    b.data = data; b.bytes = bytes;
+    b.mem = std::make_shared<std::vector<uint8_t>>(bytes ? bytes : 64, 0);
+    b.bytes = bytes;
     b.primary = (flags & 1) != 0;
     b.is3d = (flags & 0x10) != 0;
     if (wfx) {
@@ -62,6 +66,19 @@ void dsDuplicate(uint32_t dup, uint32_t orig) {
     Buf b = it->second;
     b.playing = false; b.frame = 0;
     gBufs[dup] = b;
+}
+
+uint8_t* dsMemory(uint32_t buf, uint32_t* bytes) {
+    std::lock_guard<std::mutex> lk(gMu);
+    auto it = gBufs.find(buf);
+    if (it == gBufs.end() || !it->second.mem) return nullptr;
+    if (bytes) *bytes = it->second.bytes;
+    return it->second.mem->data();
+}
+
+void dsRelease(uint32_t buf) {
+    std::lock_guard<std::mutex> lk(gMu);
+    gBufs.erase(buf);
 }
 
 bool dsMethod(M& m, uint32_t buf, bool listener, const char* mn, const uint32_t* a) {
@@ -117,14 +134,14 @@ bool dsMethod(M& m, uint32_t buf, bool listener, const char* mn, const uint32_t*
 
 void dsMix(float* out, int frames, int outRate) {
     std::lock_guard<std::mutex> lk(gMu);
-    const uint8_t* mem = space().base;
+    // (buffer memory is the host's: Buf::mem)
     // the listener's right, DirectSound being left-handed: top x front
     const float rx = gLTop[1] * gLFront[2] - gLTop[2] * gLFront[1];
     const float ry = gLTop[2] * gLFront[0] - gLTop[0] * gLFront[2];
     const float rz = gLTop[0] * gLFront[1] - gLTop[1] * gLFront[0];
     for (auto& kv : gBufs) {
         Buf& b = kv.second;
-        if (!b.playing || b.primary || !b.data || !b.block || b.bytes < b.block) continue;
+        if (!b.playing || b.primary || !b.mem || !b.block || b.bytes < b.block) continue;
         const uint32_t nfr = b.bytes / b.block;
         float g = gainOf(b.volume);
         float gl = 1.f, gr = 1.f;
@@ -142,7 +159,7 @@ void dsMix(float* out, int frames, int outRate) {
             }
         }
         const double step = (double)b.freq / (double)outRate;
-        const uint8_t* src = mem + b.data;
+        const uint8_t* src = b.mem->data();
         for (int i = 0; i < frames; ++i) {
             if (b.frame >= nfr) {
                 if (b.looping) b.frame = std::fmod(b.frame, (double)nfr);

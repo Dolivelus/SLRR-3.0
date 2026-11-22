@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <vector>
 #include <string>
 
 namespace slrr { namespace x86 {
@@ -41,6 +42,10 @@ enum FlagOp : uint8_t { F_LOGIC, F_ADD, F_SUB, F_INC, F_DEC, F_SHL, F_SHR, F_SAR
 struct M;
 using Fn = void (*)(M&);
 
+// One store, for undoing it (x86verify.cpp: running a native rewrite and the
+// translation of the same function from the same state and comparing).
+struct WriteRec { uint32_t addr; uint32_t size; uint64_t old; };
+
 struct M {
     uint8_t* mem = nullptr;            // base of the 4 GB address space
     uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, edi = 0, ebp = 0, esp = 0;
@@ -60,9 +65,13 @@ struct M {
     uint64_t ring[64] = {0}; uint32_t ringi = 0;
     uint32_t site = 0;                 // last indirect call site (diagnostics)
     uint32_t fsbase = 0;               // the thread information block (fs:)
+    std::vector<WriteRec>* wlog = nullptr;   // set: every store is recorded (verification)
 
     // ---- memory ----
     uint8_t* p(uint32_t a) const { return mem + a; }
+    void logStore(uint32_t a, uint32_t n) {
+        if (__builtin_expect(wlog != nullptr, 0)) { WriteRec r{a, n, 0}; std::memcpy(&r.old, mem + a, n); wlog->push_back(r); }
+    }
     // Plain loads and stores, which the compiler may reorder. Engine threads
     // never run at the same time (the one-CPU lock in x86threads.cpp, whose
     // hand-overs are full barriers), so x86's ordering guarantees between
@@ -71,10 +80,10 @@ struct M {
     // running the threads truly in parallel.
 #if (defined(__x86_64__) || defined(__i386__)) && defined(X86_TSO)
     template <class T> T memLd(uint32_t a) const { return __atomic_load_n((const T*)(mem + a), __ATOMIC_ACQUIRE); }
-    template <class T> void memSt(uint32_t a, T v) { __atomic_store_n((T*)(mem + a), v, __ATOMIC_RELEASE); }
+    template <class T> void memSt(uint32_t a, T v) { logStore(a, sizeof v); __atomic_store_n((T*)(mem + a), v, __ATOMIC_RELEASE); }
 #else
     template <class T> T memLd(uint32_t a) const { T v; std::memcpy(&v, mem + a, sizeof v); return v; }
-    template <class T> void memSt(uint32_t a, T v) { std::memcpy(mem + a, &v, sizeof v); }
+    template <class T> void memSt(uint32_t a, T v) { logStore(a, sizeof v); std::memcpy(mem + a, &v, sizeof v); }
 #endif
     uint32_t r32(uint32_t a) const { return memLd<uint32_t>(a); }
     uint16_t r16(uint32_t a) const { return memLd<uint16_t>(a); }
@@ -243,6 +252,9 @@ struct M {
 
 // The translated functions, by address (gen/phys_lift.cpp).
 Fn lookup(uint32_t addr);
+// The translation of a function, also where a native rewrite replaces it
+// (lift.py --native); otherwise the same as lookup.
+Fn translated(uint32_t addr);
 const char* importByValue(uint32_t v, uint32_t& slot);
 const char* fnName(uint32_t addr);
 

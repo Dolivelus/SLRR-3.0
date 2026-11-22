@@ -337,7 +337,7 @@ GLuint textureFor(uint32_t obj, bool& cube) {
     const int faces = isCube ? 6 : 1;
     for (uint32_t lv = 0; lv < ci->levels && lv < 16; ++lv) {
         bool any = false;
-        for (int f = 0; f < faces; ++f) if (ci->levelData.count(f * 32 + lv)) any = true;
+        for (int f = 0; f < faces; ++f) if (ci->hostLevels.count(f * 32 + lv)) any = true;
         if (!any) break;
         levels = (int)lv + 1;
     }
@@ -354,7 +354,8 @@ GLuint textureFor(uint32_t obj, bool& cube) {
                 if (!w) w = 1;
                 if (!h) h = 1;
                 uint32_t pitch = 0;
-                const uint32_t mem = x86::comLevelMemory(obj, (uint32_t)(f * 32 + lv), &pitch);
+                const uint8_t* const src = x86::comLevelHost(obj, (uint32_t)(f * 32 + lv), &pitch);
+                if (!src) continue;
                 const GLenum face = isCube ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + f : GL_TEXTURE_2D;
                 // DXT straight to the card when it takes S3TC: no decode on
                 // the CPU (the bulk of the cost of a load) and a quarter to
@@ -362,11 +363,11 @@ GLuint textureFor(uint32_t obj, bool& cube) {
                 if (const GLenum cf = s3tcFormat(ci->format)) {
                     const uint32_t bs = cf == 0x83F1 ? 8 : 16, bw = (w + 3) / 4, bh = (h + 3) / 4;
                     if (pitch == bw * bs && !std::getenv("D3D9GL_TEXDUMP")) {
-                        glCompressedTexImage2D(face, lv, cf, (GLsizei)w, (GLsizei)h, 0, (GLsizei)(bw * bh * bs), x86::space().base + mem);
+                        glCompressedTexImage2D(face, lv, cf, (GLsizei)w, (GLsizei)h, 0, (GLsizei)(bw * bh * bs), src);
                         continue;
                     }
                 }
-                toRgba(ci->format, x86::space().base + mem, w, h, pitch, rgba);
+                toRgba(ci->format, src, w, h, pitch, rgba);
                 glTexImage2D(face, lv, GL_RGBA8, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
                 if (lv == 0 && f == 0) if (const char* d = std::getenv("D3D9GL_TEXDUMP")) {
                     Image im; im.width = w; im.height = h; im.rgba = rgba;
@@ -376,7 +377,7 @@ GLuint textureFor(uint32_t obj, bool& cube) {
             }
     }
     t.levels = levels;
-    if (std::getenv("D3D9GL_TEXLOG")) std::fprintf(stderr, "[tex] %08x %s %ux%u fmt %x levels %u written %zu -> %d uploaded\n", obj, ci->iface.c_str(), ci->width, ci->height, ci->format, ci->levels, ci->levelData.size(), levels);
+    if (std::getenv("D3D9GL_TEXLOG")) std::fprintf(stderr, "[tex] %08x %s %ux%u fmt %x levels %u written %zu -> %d uploaded\n", obj, ci->iface.c_str(), ci->width, ci->height, ci->format, ci->levels, ci->hostLevels.size(), levels);
     glTexParameteri(target, GL_TEXTURE_BASE_LEVEL, 0);
     glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, levels - 1);
     gStats.textureUploads++;

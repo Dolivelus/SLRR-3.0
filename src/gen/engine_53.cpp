@@ -5,6 +5,7 @@
 #include <cstring>
 namespace slrr {
 using namespace x86;
+void h_bodyLocalToWorld(x86::M& m);
 void f_401840(x86::M& m);
 void f_403e80(x86::M& m);
 void f_404500(x86::M& m);
@@ -93,7 +94,6 @@ void f_4a66b0(x86::M& m);
 void f_4a6e10(x86::M& m);
 void f_4a6ef0(x86::M& m);
 void f_4a6ff0(x86::M& m);
-void f_4a7190(x86::M& m);
 void f_4a76d0(x86::M& m);
 void f_4a7990(x86::M& m);
 void f_4a8800(x86::M& m);
@@ -3897,7 +3897,7 @@ L_456a80: X86_PC(0x456a80u);
     m.wf((uint32_t)(m.ebp + 0xffffffd4u), m.ST(0)); m.fpop();  // 456b1c fstp dword ptr [ebp - 0x2c]
     { double A = m.ST(0), B = (double)m.rf((uint32_t)(m.ebp + 0xffffffbcu)); m.ST(0) = A * B; }  // 456b1f fmul dword ptr [ebp - 0x44]
     m.wf((uint32_t)(m.ebp + 0xffffffd8u), m.ST(0)); m.fpop();  // 456b22 fstp dword ptr [ebp - 0x28]
-    m.esp -= 4; f_4a7190(m);  // 456b25 call 0x4a7190
+    m.esp -= 4; h_bodyLocalToWorld(m);  // 456b25 call 0x4a7190
     m.fpush((double)m.rf((uint32_t)(m.ebp + 0xffffff9cu)));  // 456b2a fld dword ptr [ebp - 0x64]
     m.eax = m.r32((uint32_t)(m.esi + 0x20cu));  // 456b2d mov eax, dword ptr [esi + 0x20c]
     { double A = m.ST(0), B = (double)m.rf((uint32_t)(m.ebp + 0xffffffbcu)); m.ST(0) = A * B; }  // 456b33 fmul dword ptr [ebp - 0x44]

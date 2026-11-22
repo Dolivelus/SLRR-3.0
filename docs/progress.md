@@ -54,6 +54,27 @@ in [host-vm-status.md](host-vm-status.md).
 | loading held to 60 fps | the loader finishes at most 20 resources per frame; while it is busy there is no frame cap and no vsync |
 | whole vertex buffers re-sent to the GPU on every small write | only the locked range is uploaded now |
 
+## Toward real x64 source
+
+The engine today is a 64-bit program running the original's code
+translated, with its data in a 4 GB space because its pointers are 32 bits.
+The way to a source port with real pointers (2026-11-22):
+
+1. **Move the big memory out of the 4 GB.** Done for texture levels and
+   sound buffers: they live in host memory and are mapped into the 4 GB only
+   while the engine has them locked. Vertex and index buffers have to stay:
+   the engine keeps the pointer Lock gave it and reads its meshes through it
+   later (moving them made Valo City vanish).
+2. **Rewrite the engine as native C++, function by function**, each checked
+   against its translation: `lift.py --native` routes calls to the rewrite
+   and still builds the translation; with `SLRR_VERIFY=1` every call runs
+   both from the same state and compares every store and register
+   (`src/x86verify.h`, `src/native/`). The engine is 6,430 functions and
+   603,000 instructions, part of it statically linked libraries (C runtime,
+   D3DX, libjpeg, an MP3 decoder) that are replaced rather than rewritten.
+3. **Widen the structures** to real pointers once nothing translated touches
+   them; when the last translated function goes, so does the 4 GB space.
+
 ## Open
 
 - **Loading times and frame rate**: the fixes above are new. The `[perf]`
