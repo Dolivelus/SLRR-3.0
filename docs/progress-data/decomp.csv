@@ -1,0 +1,6 @@
+stage,order,functions
+Decompiled by Ghidra,1,6721
+Tried so far (hottest engine functions),2,703
+Converted and compile,3,310
+Ran in the test drive,4,50
+Match the original exactly,5,13

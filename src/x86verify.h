@@ -23,16 +23,42 @@ bool verifyOn(const char* name);
 // Run `native` and the translation of `addr` from m's current state (entered
 // as a call: the return address on the stack), compare, and leave m as the
 // native version left it. Returns true when they agree.
-bool verifyCall(M& m, uint32_t addr, Fn native, const char* name);
+bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags = 0);
+// verifyCall flags: what a rewrite does not promise to match
+enum : unsigned {
+    kNoEax = 1,     // returns nothing: eax is whatever the original's last instruction left
+    kStack = 2,     // the stack just below esp must hold what the original leaves there too
+                    // (decompiled rewrites: some later code reads it uninitialised)
+};
 
 // A native rewrite called while another is being checked: during the
 // translation's run its stores and result are recorded; when the rewrite
 // makes the same call (same function, same first argument, in order) the
 // record is replayed instead of running it again. So callees that queue
 // loads or allocate are seen once, as in the game.
-void nestedCall(M& m, uint32_t addr, Fn native);
+// During the translation's run the callee's translation runs (the reference
+// never depends on a rewrite), unless `hasTranslation` is false (the
+// allocator hooks).
+void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation = true);
+
+// the check running on this thread, for crash reports ("" when none)
+const char* verifyCurrent();
+// from a crash signal: when a rewrite was being checked, abandon it (counted
+// as a difference, the translation's result kept) instead of dying
+void verifyRecover();
 
 // A native rewrite's entry: verified when asked, else called directly.
+inline void nativeEntryF(M& m, uint32_t addr, Fn native, const char* name, unsigned flags) {
+#ifdef X86_WLOG
+    // a build that checks: decompiled rewrites not being checked stay translated
+    if (!verifyOn(name)) { if (const Fn t = translated(addr)) { t(m); return; } }
+    if (m.wlog) { nestedCall(m, addr, native); return; }
+    if (verifyOn(name)) { verifyCall(m, addr, native, name, flags); return; }
+#else
+    (void)addr; (void)name; (void)flags;
+#endif
+    native(m);
+}
 // (only a build that records stores can check; any other calls the rewrite directly)
 inline void nativeEntry(M& m, uint32_t addr, Fn native, const char* name) {
 #ifdef X86_WLOG

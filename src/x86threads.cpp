@@ -39,6 +39,11 @@ thread_local std::chrono::steady_clock::time_point tCpuSince;
 bool cpuOn() { static const bool on = !std::getenv("SLRR_ENGINE_SMP"); return on; }
 }
 thread_local double tCpuWaitMs = 0;
+// while a native rewrite is checked against its translation (x86verify) the
+// thread keeps the CPU: another thread running between the two runs would
+// see, or change, state the check is about to undo
+thread_local int tNoYield = 0;
+void cpuNoYield(int d) { tNoYield += d; }
 thread_local bool tCpuMain = false;
 double cpuWaitedMs() { return tCpuWaitMs; }
 void cpuSetMain() { tCpuMain = true; }
@@ -66,8 +71,10 @@ void cpuRelease() {
     gCpuCv.notify_all();
 }
 // give it up entirely (however deeply held) for a blocking call; returns the depth to restore
+void verifyAbortBlocking();   // x86verify.cpp
 int cpuSuspend() {
     if (!cpuOn() || !tCpuHeld) return 0;
+    if (tNoYield) verifyAbortBlocking();   // a check cannot let other threads in: it gives up first
     const int d = tCpuHeld;
     tCpuHeld = 1;
     cpuRelease();
@@ -87,8 +94,7 @@ void cpuSetLoading(bool on) { gCpuLoading = on; }
 // while a native rewrite is checked against its translation (x86verify) the
 // thread keeps the CPU: another thread running between the two runs would
 // see, or change, state the check is about to undo
-thread_local int tNoYield = 0;
-void cpuNoYield(int d) { tNoYield += d; }
+
 void cpuMaybeYield() {
     if (!cpuOn() || !tCpuHeld || !gCpuWanted || tNoYield) return;
     const auto slice = tCpuMain ? std::chrono::microseconds(4000) : std::chrono::microseconds(gCpuLoading ? 8000 : 1000);

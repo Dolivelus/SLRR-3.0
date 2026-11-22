@@ -66,6 +66,7 @@ void setIcallObserver(IcallObserver f);
 // Instructions translated with lift.py --trace count here.
 void traceHit(M& m, uint32_t at);   // X86_TRACE_REGS=1 also prints the registers
 void traceDump();
+void callSitesDump();   // SLRR_CALLSITES (x86host.cpp)
 
 // The host jump buffer paired with an engine jmp_buf address (per thread).
 struct HostJmp { std::jmp_buf b; bool set = false; };

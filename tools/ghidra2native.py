@@ -1,0 +1,532 @@
+#!/usr/bin/env python3
+"""Turn Ghidra's decompilation of engine functions into native rewrites.
+
+usage: ghidra2native.py DECOMP.c OUTDIR ADDR...       (hex addresses)
+
+DECOMP.c is the output of tools/ghidra/DumpAll.java: per function a header
+"//==== ADDRESS NAME CONVENTION purge=N", "//@glob NAME ADDRESS TYPE SIZE"
+lines for the globals it uses, then its C. For each address asked for,
+OUTDIR/gh_ADDR.cpp is written: the function's C compiled against
+src/native/gh/gh.h (pointers into the engine's memory, stack variables at
+the original's stack addresses, calls through the engine's calling
+conventions), and an entry h_gh_ADDR for tools/natives.txt. A function
+that cannot be converted gets no file; the reasons go to stdout.
+
+Whether a converted function is right is not decided here: the build
+rejects what does not compile and the side-by-side check (SLRR_VERIFY)
+what does not behave exactly like the translation.
+"""
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lift
+from capstone import x86 as CX
+
+BASE = {
+    'void': 'void', 'bool': 'bool', 'char': 'char', 'code': 'code',
+    'int': 'int32_t', 'uint': 'uint32_t', 'long': 'int32_t', 'ulong': 'uint32_t',
+    'short': 'int16_t', 'ushort': 'uint16_t', 'byte': 'uint8_t', 'uchar': 'uint8_t',
+    'undefined': 'uint8_t', 'undefined1': 'uint8_t', 'undefined2': 'uint16_t', 'undefined3': 'U4',
+    'undefined4': 'U4', 'undefined8': 'U8', 'undefined6': 'U8', 'dword': 'U4', 'word': 'uint16_t', 'qword': 'U8',
+    'longlong': 'int64_t', 'ulonglong': 'uint64_t', 'float': 'gfloat', 'double': 'double', 'float10': 'double',
+    'wchar_t': 'uint16_t', 'size_t': 'uint32_t', 'BOOL': 'int32_t', 'DWORD': 'uint32_t', 'UINT': 'uint32_t',
+    'LONG': 'int32_t', 'ULONG': 'uint32_t', 'WORD': 'uint16_t', 'BYTE': 'uint8_t', 'SIZE_T': 'uint32_t',
+    'WCHAR': 'uint16_t', 'HRESULT': 'int32_t', 'LPARAM': 'int32_t', 'WPARAM': 'uint32_t', 'LRESULT': 'int32_t',
+    'HANDLE': 'P<void>', 'HWND': 'P<void>', 'HINSTANCE': 'P<void>', 'HMODULE': 'P<void>', 'LPVOID': 'P<void>',
+    'LPCVOID': 'P<void>', 'PVOID': 'P<void>', 'HDC': 'P<void>', 'LPCSTR': 'P<char>', 'LPSTR': 'P<char>',
+    'LPCCH': 'P<char>', 'LPDWORD': 'P<uint32_t>', 'LPCWSTR': 'P<uint16_t>', 'LPWSTR': 'P<uint16_t>', 'FARPROC': 'P<code>',
+    'string': 'char', 'unicode': 'uint16_t',
+}
+# Ghidra writes these as types inside expressions (casts) and declarations
+TYPE_WORDS = sorted(BASE, key=len, reverse=True)
+
+
+def ctype(t):
+    """Ghidra type text -> C++ type text, or None."""
+    t = t.strip().replace('const ', '').replace('unsigned int', 'uint')
+    stars = 0
+    while t.endswith('*'):
+        stars += 1
+        t = t[:-1].strip()
+    t = t.replace('_*', '').strip()
+    if t not in BASE:
+        return None
+    r = BASE[t]
+    for _ in range(stars):
+        r = 'P<%s>' % ('void' if r == 'void' else r)
+    return r
+
+
+def gtype(disp):
+    """//@glob type display (spaces as _) -> C++ type, array flag."""
+    d = disp.replace('_*', ' *')
+    m = re.match(r'(.+?)\[(\d+)\]$', d)
+    if m:
+        el = ctype(m.group(1))
+        return (el, True) if el else (None, False)
+    return ctype(d), False
+
+
+def split_args(s):
+    out, depth, cur = [], 0, ''
+    for ch in s:
+        if ch in '([': depth += 1
+        elif ch in ')]': depth -= 1
+        if ch == ',' and depth == 0:
+            out.append(cur.strip()); cur = ''
+        else:
+            cur += ch
+    if cur.strip(): out.append(cur.strip())
+    return out
+
+
+def match_paren(s, i):
+    """index of the bracket closing the one at s[i]"""
+    depth = 0
+    for j in range(i, len(s)):
+        if s[j] == '(': depth += 1
+        elif s[j] == ')':
+            depth -= 1
+            if depth == 0: return j
+    return -1
+
+
+class Func:
+    pass
+
+
+def parse(path):
+    txt = open(path, errors='replace').read()
+    parts = re.split(r'^//==== ([0-9a-f]{8}) (\S+) (\S+) purge=(-?\d+)\n', txt, flags=re.M)
+    funcs = {}
+    for i in range(1, len(parts), 5):
+        f = Func()
+        f.addr, f.name, f.conv, f.purge, body = int(parts[i], 16), parts[i + 1], parts[i + 2], int(parts[i + 3]), parts[i + 4]
+        f.globs = {}
+        lines = body.split('\n')
+        k = 0
+        while k < len(lines) and lines[k].startswith('//@glob'):
+            _, n, a, ty, sz = lines[k].split()[:5]
+            f.globs[n] = (int(a, 16), ty, int(sz))
+            k += 1
+        # signature: from the first line that is not blank or a comment up to the "{" line
+        sig = []
+        while k < len(lines) and (not lines[k].strip() or lines[k].strip().startswith('/*')):
+            k += 1
+        while k < len(lines) and lines[k].strip() != '{':
+            sig.append(lines[k].strip()); k += 1
+        f.sig = ' '.join(sig)
+        f.body = '\n'.join(lines[k:])
+        m = re.match(r'^(.+?)\s*\b(?:(__thiscall|__stdcall|__cdecl|__fastcall)\s+)?([A-Za-z_]\w*)\s*\((.*)\)\s*$', f.sig)
+        f.ok = bool(m)
+        if m:
+            f.ret, f.cc, f.fname, ps = m.group(1).strip(), m.group(2) or '', m.group(3), m.group(4).strip()
+            f.params = []
+            f.varargs = False
+            if ps and ps != 'void':
+                for p in split_args(ps):
+                    if p == '...': f.varargs = True; continue
+                    pm = re.match(r'^(.*?)([A-Za-z_]\w*)$', p)
+                    if not pm: f.ok = False; continue
+                    f.params.append((pm.group(1).strip(), pm.group(2)))
+        funcs[f.addr] = f
+    return funcs
+
+
+def wrapper(f):
+    """An inline function with the callee's name that calls it the engine's way.
+    Arguments are taken as given (Ghidra's call sites and the callee's own
+    prototype do not always agree on their number); the result is eax as
+    a CallR (whatever the caller makes of it), or the x87 top for a
+    function returning a float."""
+    if not f.ok: return None
+    x87 = X87_HELPERS.get(f.addr)
+    if x87:   # operands on the FPU stack, last one pushed first (ST0)
+        n, fp = x87
+        ps = ', '.join('double x%d' % i for i in range(n))
+        pushes = ' '.join('mm().fpush(x%d);' % i for i in reversed(range(n)))
+        if fp: return 'inline double %s(%s) {\n    %s\n    call(0x%xu);\n    return fpResult();\n}' % (f.fname, ps, pushes, f.addr)
+        return 'inline CallR %s(%s) {\n    %s\n    return call(0x%xu);\n}' % (f.fname, ps, pushes, f.addr)
+    rt = ctype(f.ret)
+    this = f.cc == '__thiscall' and f.params and f.params[0][1] == 'this'
+    fp = rt in ('double', 'gfloat')
+    if this:
+        head = 'template <class S, class... A> inline %s %s(const S& self, const A&... a)' % ('double' if fp else 'CallR', f.fname)
+        call = 'callThis(0x%xu, self, a...)' % f.addr
+    else:
+        head = 'template <class... A> inline %s %s(const A&... a)' % ('double' if fp else 'CallR', f.fname)
+        call = 'call(0x%xu, a...)' % f.addr
+    body = '    %s;\n    return fpResult();' % call if fp else '    return %s;' % call
+    return '%s {\n%s\n}' % (head, body)
+
+
+# the C runtime's x87 helpers: number of FPU operands, whether the result is on the FPU
+X87_HELPERS = {0x5d6750: (1, False), 0x5d7260: (1, True), 0x5d7330: (1, True), 0x5d7440: (2, True)}
+
+VTCALL = '(**(code **)'
+
+
+def rewrite_vcalls(s):
+    """(**(code **)(*X + off))(args) -> vcall(X, off)(args): a method of X, called
+    with X in ecx (a thiscall method's this; harmless for COM methods, whose
+    this Ghidra lists among the pushed arguments)"""
+    out, i = '', 0
+    while True:
+        j = s.find(VTCALL, i)
+        if j < 0: return out + s[i:]
+        site = ''
+        sm = re.search(r'/\*SITE(-?\d+)\*/$', s[i:j])
+        if sm:
+            site = ', Site{%s}' % sm.group(1)
+            out += s[i:i + sm.start()]
+            i = j
+        close = match_paren(s, j)
+        if close < 0 or close + 1 >= len(s) or s[close + 1] != '(':
+            out += s[i:j + 1]; i = j + 1; continue
+        inner = s[j + len(VTCALL):close].strip()      # what the vtable entry is read from
+        off, base = '0', None
+        if inner.startswith('(') and match_paren(inner, 0) == len(inner) - 1:
+            e = inner[1:-1].strip()
+            m = re.match(r'^(.*)\s\+\s(0x[0-9a-f]+|\d+)$', e)
+            if m: e, off = m.group(1).strip(), m.group(2)
+            if e.startswith('*'): base = e[1:].strip()
+        elif inner.startswith('*'):
+            base = inner[1:].strip()
+        if base is None:
+            out += s[i:j + 1]; i = j + 1; continue
+        aclose = match_paren(s, close + 1)
+        args = split_args(s[close + 2:aclose])     # the stack arguments (a COM method's this among them)
+        out += s[i:j] + 'vcall(%s, %s%s)(%s)' % (base, off, site, ', '.join(args))
+        i = aclose + 1
+
+
+CAST_RE = re.compile(r'\(\s*((?:const\s+)?(?:' + '|'.join(TYPE_WORDS) + r')\s*\**)\s*\)')
+TOKEN_RE = re.compile(r'\b(' + '|'.join(TYPE_WORDS) + r')\b')
+DECL_RE = re.compile(r'^\s*([A-Za-z_][\w ]*?)\s*(\*+)?\s*([A-Za-z_]\w*)\s*(\[\s*(0x[0-9a-f]+|\d+)\s*\])?\s*;\s*$')
+
+
+CALLEE_SAVED = {CX.X86_REG_EBX: 'ebx', CX.X86_REG_EBP: 'ebp', CX.X86_REG_ESI: 'esi', CX.X86_REG_EDI: 'edi'}
+
+
+def prologue(addr):
+    """The original's prologue: the stack depth it sets up, and the slots
+    (offset below entry esp) where it saves registers still holding their
+    entry values. The rewrite writes the same and runs at the same depth,
+    so the stack it leaves behind (which later code may read uninitialised)
+    and its callees' frames are the original's."""
+    depth, saves, written, a = 0, [], set(), addr
+    for _ in range(16):
+        i = lift.dis1(a)
+        if i is None: break
+        m = i.mnemonic
+        if m in ('call', 'ret', 'retn') or m.startswith('j'): break
+        if m == 'push':
+            op = i.operands[0]
+            depth += 4
+            if op.type == CX.X86_OP_REG and op.reg in CALLEE_SAVED and op.reg not in written:
+                saves.append((depth, CALLEE_SAVED[op.reg]))
+            elif op.type == CX.X86_OP_REG and op.reg == CX.X86_REG_ECX and op.reg not in written:
+                saves.append((depth, 'ecx'))
+            elif op.type != CX.X86_OP_REG:
+                break                       # push imm/mem (SEH frames): not a plain prologue
+        elif m == 'sub' and i.operands[0].type == CX.X86_OP_REG and i.operands[0].reg == CX.X86_REG_ESP:
+            if i.operands[1].type != CX.X86_OP_IMM: break
+            depth += i.operands[1].imm
+        elif m == 'mov' and i.operands[0].type == CX.X86_OP_REG and i.operands[0].reg == CX.X86_REG_EBP and \
+                i.operands[1].type == CX.X86_OP_REG and i.operands[1].reg == CX.X86_REG_ESP:
+            written.add(CX.X86_REG_EBP)
+        else:
+            try: _, wr = i.regs_access()
+            except Exception: wr = []
+            if CX.X86_REG_ESP in wr: break
+            for r in wr:
+                written.add(r)
+                if r == CX.X86_REG_CX or r == CX.X86_REG_CL: written.add(CX.X86_REG_ECX)
+        a += i.size
+    return depth, saves
+
+
+_PURGE = None
+
+
+def purges():
+    """bytes each callee pops besides its return address: direct calls from
+    tools/ghidra/protos.txt, calls through pointers (by call site) from
+    tools/ghidra/callsites_sig.txt"""
+    global _PURGE
+    if _PURGE is None:
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ghidra')
+        fn, site = {}, {}
+        for l in open(os.path.join(d, 'protos.txt')):
+            a, cv, b = l.split()
+            fn[int(a, 16)] = max(int(b), 0) if cv != '__cdecl' else 0
+        for l in open(os.path.join(d, 'callsites_sig.txt')):
+            a, cv, n, _ = l.split()
+            site[int(a, 16)] = 4 * int(n) if cv != '__cdecl' else 0
+        _PURGE = (fn, site)
+    return _PURGE
+
+
+def call_depths(entry):
+    """the stack depth (negative, below the entry stack pointer) at each call
+    instruction of the function, arguments pushed; None where it cannot be
+    followed"""
+    fn, site = purges()
+    out, seen = {}, {}
+    work = [(entry, 0, None)]
+    while work:
+        a, d, ebp = work.pop()
+        while True:
+            if a in seen: break
+            seen[a] = d
+            i = lift.dis1(a)
+            if i is None: break
+            m, ops = i.mnemonic, i.operands
+            nxt = a + i.size
+            if m in ('ret', 'retn'): break
+            if m == 'push': d -= 2 if i.op_str.startswith('word') else 4
+            elif m == 'pop': d += 4
+            elif m in ('pushal', 'pushad'): d -= 32
+            elif m in ('popal', 'popad'): d += 32
+            elif m in ('pushfd', 'pushf'): d -= 4
+            elif m in ('popfd', 'popf'): d += 4
+            elif m in ('sub', 'add') and ops[0].type == CX.X86_OP_REG and ops[0].reg == CX.X86_REG_ESP:
+                if ops[1].type != CX.X86_OP_IMM: break
+                d += -ops[1].imm if m == 'sub' else ops[1].imm
+            elif m == 'mov' and ops[0].type == CX.X86_OP_REG and ops[0].reg == CX.X86_REG_EBP and ops[1].type == CX.X86_OP_REG and ops[1].reg == CX.X86_REG_ESP:
+                ebp = d
+            elif m == 'mov' and ops[0].type == CX.X86_OP_REG and ops[0].reg == CX.X86_REG_ESP and ops[1].type == CX.X86_OP_REG and ops[1].reg == CX.X86_REG_EBP:
+                if ebp is None: break
+                d = ebp
+            elif m == 'leave':
+                if ebp is None: break
+                d = ebp + 4
+            elif m == 'call':
+                out[a] = d
+                t = ops[0].imm & 0xffffffff if ops[0].type == CX.X86_OP_IMM else None
+                p = fn.get(t) if t is not None else site.get(a)
+                if p is None: break                 # unknown callee: stop following
+                d += p
+            else:
+                try: _, wr = i.regs_access()
+                except Exception: wr = []
+                if CX.X86_REG_ESP in wr: break
+            if m == 'jmp':
+                if ops[0].type == CX.X86_OP_IMM: a = ops[0].imm & 0xffffffff; continue
+                break
+            if m.startswith('j') or m.startswith('loop'):
+                if ops[0].type == CX.X86_OP_IMM: work.append((ops[0].imm & 0xffffffff, d, ebp))
+            a = nxt
+    return out
+
+
+MARK_RE = re.compile(r'/\*@([0-9a-f]+):(-?\d+|\?)\*/')
+
+
+def place_sites(s, entry):
+    """Ghidra's /*@ADDRESS:DEPTH*/ call marks -> a Site{depth} first argument
+    for the call that follows (the depth Ghidra could not follow comes from
+    call_depths); marks with no usable depth are dropped."""
+    ours = None
+
+    def depth(a, d):
+        nonlocal ours
+        if d not in ('?', '2147483647'): return int(d)
+        if ours is None: ours = call_depths(entry)
+        return ours.get(int(a, 16))
+    # an indirect call's mark comes after its first "(": put it before
+    s = re.sub(r'\((/\*@[0-9a-f]+:(?:-?\d+|\?)\*/)(\*\*\(code \*\*\))', r'\1(\2', s)
+    out, i = '', 0
+    for mo in MARK_RE.finditer(s):
+        out += s[i:mo.start()]
+        i = mo.end()
+        d = depth(mo.group(1), mo.group(2))
+        rest = s[i:]
+        if d is None: continue
+        if rest.startswith('(**(code **)'):
+            out += '/*SITE%d*/' % d                 # picked up by rewrite_vcalls
+            continue
+        nm = re.match(r'([A-Za-z_]\w*)\s*\(', rest)
+        if nm and nm.group(1) not in ('__ftol', '_CIasin', '_CIacos', '_CIpow'):
+            close = match_paren(rest, nm.end() - 1)
+            inner = rest[nm.end():close].strip()
+            out += '%s(Site{%d}%s' % (nm.group(1), d, ', ' if inner else '')
+            i += nm.end()
+    return out + s[i:]
+
+
+def convert(f, funcs, natives_names):
+    """C++ source for f, or (None, reason)."""
+    if not f.ok: return None, 'signature'
+    rt = ctype(f.ret)
+    if rt is None: return None, 'return type ' + f.ret
+    body = f.body
+    for bad in ('int3', 'halt_baddata', 'in_ST0', 'in_ST1', 'unaff_retaddr', 'in_GS', 'CONCAT62', 'CONCAT71', 'ExceptionList', 'in_DF', 'in_CF', 'in_ZF'):
+        if bad in body: return None, bad
+    lines = body.split('\n')
+    # the declarations: from "{" to the first blank line
+    assert lines[0].strip() == '{'
+    k = 1
+    decls = []
+    while k < len(lines) and lines[k].strip():
+        decls.append(lines[k]); k += 1
+    stmts = '\n'.join(lines[k:])
+    pre = []          # C++ declarations
+    subst = {}        # names replaced in the statements
+    frame = 0          # deepest stack variable
+    # parameters on the stack, this in ecx
+    this = f.cc == '__thiscall' and f.params and f.params[0][1] == 'this'
+    off = 4
+    for idx, (t, n) in enumerate(f.params):
+        ct = ctype(t)
+        if ct is None: return None, 'param type ' + t
+        if idx == 0 and this:
+            pre.append('    %s this_ = reg<%s>(e.ecx);' % (ct, ct)); continue
+        pre.append('    Ref<%s> %s{esp0 + 0x%xu};' % (ct, n, off))
+        off += 8 if ct in ('double', 'U8', 'int64_t', 'uint64_t') else 4
+    for d in decls:
+        m = DECL_RE.match(d)
+        if not m: return None, 'declaration ' + d.strip()
+        t, stars, n, arr = m.group(1), m.group(2) or '', m.group(3), m.group(5)
+        ct = ctype(t + ' ' + stars)
+        if ct is None: return None, 'local type ' + t + stars
+        sm = re.match(r'^(?:local_|[a-z]*Stack_)([0-9a-f]+)$', n)
+        if sm:
+            o = int(sm.group(1), 16)
+            frame = max(frame, o)
+            if arr: pre.append('    P<%s> %s(esp0 - 0x%xu);' % (ct, n, o))
+            else: pre.append('    Ref<%s> %s{esp0 - 0x%xu};' % (ct, n, o))
+            continue
+        if arr: return None, 'register array ' + n
+        im = re.match(r'^in_stack_([0-9a-f]+)$', n)
+        if im:
+            pre.append('    Ref<%s> %s{esp0 + 0x%xu};' % (ct, n, int(im.group(1), 16))); continue
+        rm = re.match(r'^(unaff|in)_(E[A-Z]{2}|FS_OFFSET)$', n)
+        if rm:
+            r = rm.group(2).lower()
+            r = 'fs' if r == 'fs_offset' else r[1:] if r.startswith('e') and len(r) == 3 else r
+            pre.append('    %s %s = reg<%s>(e.%s);' % (ct, n, ct, 'e' + r if r != 'fs' else 'fs')); continue
+        xm = re.match(r'^extraout_(E[A-Z]{2})(_\d+)?$', n)
+        if xm:
+            subst[n] = 'reg<%s>(mm().%s)' % (ct, xm.group(1).lower()); continue
+        if n.startswith(('unaff_', 'in_', 'extraout_')): return None, 'register ' + n
+        pre.append('    %s %s{};' % (ct, n))
+    # globals as places in memory
+    for n, (a, ty, sz) in sorted(f.globs.items()):
+        gt, isarr = gtype(ty)
+        if gt is None: return None, 'global type %s %s' % (n, ty)
+        if gt == 'void': gt = 'uint8_t'
+        decl = 'P<%s>' % gt if isarr else 'Ref<%s>' % gt
+        init = '(0x%xu)' % a if isarr else '{0x%xu}' % a
+        pre.append('    %s %s%s;' % (decl, n, init))
+        if re.search(r'\b_%s\b' % n, stmts):          # Ghidra's _DAT_: the same place read as another type
+            pre.append('    %s _%s%s;' % (decl, n, init))
+    # labels Ghidra did not list as globals: strings, data, code
+    known = set(f.globs) | {'_' + n for n in f.globs}
+    for mo in sorted(set(re.findall(r'\b((?:s|u)_\w*?_([0-9a-f]{8})|_?DAT_([0-9a-f]{8})|PTR_\w*?_([0-9a-f]{8})|LAB_([0-9a-f]{8}))\b', stmts))):
+        n = mo[0]
+        if n in known: continue
+        known.add(n)
+        a = int(next(x for x in mo[1:] if x), 16)
+        if n.startswith(('s_', 'u_')): pre.append('    P<%s> %s(0x%xu);' % ('char' if n[0] == 's' else 'uint16_t', n, a))
+        elif n.startswith('PTR_'): pre.append('    Ref<P<uint8_t>> %s{0x%xu};' % (n, a))
+        elif n.startswith('LAB_'): pre.append('    Ref<code> %s{0x%xu};' % (n, a))
+        else: pre.append('    Ref<U4> %s{0x%xu};' % (n, a))
+    # the statements
+    s = place_sites(stmts, f.addr)
+    s = re.sub(r'/\*SITE-?\d+\*/(?!\(\*\*\(code)', '', s)
+    s = rewrite_vcalls(s)
+    for n, r in subst.items():
+        s = re.sub(r'\b%s\b' % n, r, s)
+    s = s.replace('::caseD_', '__caseD_').replace('::switchD', '__switchD')
+    s = re.sub(r'\bswitch\s*\(', 'switch ((uint32_t)', s)
+    s = re.sub(r'\bFUN_([0-9a-f]{8})\b(?!\s*\()', lambda mo: 'P<code>(0x%su)' % mo.group(1), s)   # a function's address as a value
+    s = re.sub(r'\bthis\b', 'this_', s)
+
+    def cast(mo):
+        ct = ctype(mo.group(1))
+        return '(%s)' % ct if ct else mo.group(0)
+    s = CAST_RE.sub(cast, s)
+    s = TOKEN_RE.sub(lambda mo: BASE[mo.group(1)] if not BASE[mo.group(1)].startswith('P<') else mo.group(0), s)
+    # calls to other functions: their wrappers
+    used = set()
+    for mo in re.finditer(r'\b([A-Za-z_]\w*)\s*\(', s):
+        used.add(mo.group(1))
+    by_name = {g.fname: g for g in funcs.values() if g.ok}
+    wraps = []
+    for n in sorted(used):
+        g = by_name.get(n)
+        if g is None:
+            fm = re.match(r'^FUN_([0-9a-f]{8})$', n)
+            if fm:   # not decompiled on its own: called as Ghidra's call site has it
+                wraps.append('template <class... A> inline CallR %s(const A&... a) {\n    return call(0x%su, a...);\n}' % (n, fm.group(1)))
+            continue
+        w = wrapper(g)
+        if w is None: return None, 'callee ' + n
+        wraps.append(w)
+    flags = 'x86::kStack | x86::kNoEax' if rt == 'void' else 'x86::kStack'
+    if rt == 'void': setres = '    body(esp0, e);'
+    elif rt in ('double', 'gfloat'): setres = '    m.fpush((double)body(esp0, e));'
+    elif rt in ('U8', 'int64_t', 'uint64_t'): setres = '    const uint64_t r = (uint64_t)body(esp0, e);\n    m.eax = (uint32_t)r; m.edx = (uint32_t)(r >> 32);'
+    elif rt == 'bool': setres = '    m.eax = (m.eax & ~0xffu) | (body(esp0, e) ? 1u : 0u);'
+    elif rt in ('char', 'uint8_t'): setres = '    m.eax = (m.eax & ~0xffu) | (uint8_t)body(esp0, e);'
+    elif rt in ('int16_t', 'uint16_t'): setres = '    m.eax = (m.eax & ~0xffffu) | (uint16_t)body(esp0, e);'
+    else: setres = '    m.eax = bits(body(esp0, e));'
+    purge = f.purge if f.purge > 0 else 0
+    name = 'gh_%x' % f.addr
+    pdepth, saves = prologue(f.addr)
+    frame = pdepth if pdepth >= frame and pdepth else max(frame + 0x10, 0x20)
+    saved = '\n'.join('        store<uint32_t>(esp0 - 0x%xu, e.%s);' % (o, r) for o, r in saves)
+    src = '''// Generated by tools/ghidra2native.py from Ghidra's decompilation of
+// 0x%(addr)X %(gname)s - do not edit; regenerate.
+#include "gh.h"
+
+namespace slrr {
+namespace gh {
+namespace {
+%(wraps)s
+
+%(rt)s body(uint32_t esp0, const Entry& e) {
+    (void)esp0; (void)e;
+%(pre)s
+%(stmts)s
+} // namespace
+} // namespace gh
+
+void h_%(name)s(x86::M& m) {
+    x86::nativeEntryF(m, 0x%(addr)xu, [](x86::M& m) {
+        using namespace gh;
+        const uint32_t esp0 = m.esp;
+        Frame frame(m, esp0);
+        const Entry e{m.eax, m.ecx, m.edx, m.ebx, m.esi, m.edi, m.ebp, m.fsbase};
+%(saved)s
+        m.esp = esp0 - 0x%(frame)xu;
+%(setres)s
+        m.esp = esp0 + 4 + %(purge)du;
+    }, "%(name)s", %(flags)s);
+}
+} // namespace slrr
+''' % dict(addr=f.addr, gname=f.name, wraps='\n'.join(wraps), rt=rt, pre='\n'.join(pre), stmts=s.rstrip()[:-1].rstrip() + '\n}',
+           name=name, frame=frame, saved=saved, setres='\n'.join('    ' + l for l in setres.split('\n')), purge=purge, flags=flags)
+    return src, name
+
+
+def main():
+    funcs = parse(sys.argv[1])
+    outdir = sys.argv[2]
+    os.makedirs(outdir, exist_ok=True)
+    made = []
+    for a in sys.argv[3:]:
+        f = funcs.get(int(a, 16))
+        if f is None:
+            print('%s: not decompiled' % a); continue
+        src, why = convert(f, funcs, None)
+        if src is None:
+            print('%x %s: %s' % (f.addr, f.name, why)); continue
+        open(os.path.join(outdir, '%s.cpp' % why), 'w').write(src)
+        made.append('%x=%s' % (f.addr, why))
+    print('converted %d' % len(made))
+    for m in made: print('MADE', m)
+
+
+if __name__ == '__main__':
+    main()

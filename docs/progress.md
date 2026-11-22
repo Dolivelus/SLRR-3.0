@@ -109,6 +109,45 @@ The way to a source port with real pointers (2026-11-22):
 3. **Widen the structures** to real pointers once nothing translated touches
    them; when the last translated function goes, so does the 4 GB space.
 
+## Decompiled rewrites (2026-11-22, in progress)
+
+To rewrite faster than by hand: Ghidra 11.4.2 (headless, not in the repo)
+decompiles every engine function, `tools/ghidra2native.py` turns its C
+into native C++ that compiles against `src/native/gh/gh.h`, and
+`tools/gh_batch.py` stages the hottest functions in bulk and keeps those
+the check finds exact. What it took to make Ghidra's C trustworthy:
+
+- **Prototypes from the machine code** (`tools/protos.py`): a function
+  that reads ecx before writing it (directly, or by passing it to a method)
+  is a method; `ret N` gives what it pops. 3,867 methods. Set in Ghidra
+  with `tools/ghidra/SetProtos.java`; the C runtime's x87 helpers (`__ftol`,
+  `_CIacos`...) get their FPU operands (`SetX87Protos.java`).
+- **Call sites through pointers** (`SLRR_CALLSITES=FILE`): the translated
+  game records, per indirect call site, what the callee popped and whether
+  it returned a float; `SetCallSites.java` gives Ghidra those signatures,
+  which keeps its stack tracking from drifting.
+- **Calls at the original's depth**: `DumpAll.java` marks each call with
+  its address and stack depth (`/*@ADDRESS:DEPTH*/`; where Ghidra does
+  not know it, the converter follows the stack itself), the rewrite copies
+  the original's prologue (saved registers in the same slots) and makes
+  each call where the original does. Some later code (a GI patch entered
+  from the script VM) reads stack it never initialised and depends on what
+  the original left there, so decompiled rewrites are also checked on the
+  stack below esp (`kStack`).
+- **The check**: during the translation's run nested rewrites run their
+  translations; a rewrite that crashes or differs is reverted to the
+  translation's result; a call that would block is not checked;
+  `SLRR_VERIFY=gh_*` checks them all; diagnostics `SLRR_VERIFY_STRICT`,
+  `SLRR_VERIFY_FULL`, `SLRR_VERIFY_DEADSTACK`.
+- **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
+  functions) are listed for the check.
+
+State: of the 703 hottest engine functions tried, 310 convert and compile,
+50 ran in the test drive and 13 match exactly; a run with all of them
+checked still crashes in the translation of 0x510FC0 (the combination is
+being bisected), so none are in the game yet. The script VM and the
+file/thread layer (below 0x426000, above 0x553000) are left out for now.
+
 ## The IDA database (2026-11-22)
 
 `tools/ida/` holds the function names (`names.txt`, 1,593) and comments

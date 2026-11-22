@@ -269,6 +269,7 @@ struct M : Flags {
 
     // ---- calls ----
     void icall(uint32_t target);       // indirect call through the dispatch table
+    void icallImpl(uint32_t target);
     void ijump(uint32_t target) { icall(target); }   // indirect tail jump (the return address is already pushed)
     [[noreturn]] void bad(const char* what, uint32_t at);
 };

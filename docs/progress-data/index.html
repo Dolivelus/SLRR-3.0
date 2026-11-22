@@ -12,6 +12,7 @@
   .pp-bar-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
   .pp-track { position: relative; height: 14px; border-radius: var(--cds-radius); background: var(--cds-chart-grid); overflow: hidden; }
   .pp-fill { position: absolute; inset: 0 auto 0 0; width: 0; min-width: 3px; border-radius: var(--cds-radius); }
+  .pp-funnel { display: grid; gap: 12px; margin-top: 12px; }
   .pp-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; max-width: 68ch; }
   .pp h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
   .pp-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-lg); }
@@ -60,6 +61,12 @@
       <span class="pp-bar-sub">Engine time those functions took in a Valo City frame before they were rewritten</span>
     </div>
     <p class="pp-note">The hot functions are rewritten first, so frame time covered grows much faster than the share of functions.</p>
+  </section>
+
+  <section id="decomp">
+    <h2>Decompiled rewrites (in progress)</h2>
+    <p class="pp-note">The next step for speed: Ghidra's C for every engine function, converted to native C++ in bulk and kept only where the side-by-side check finds it exact, including what it leaves on the stack. None are in the game yet.</p>
+    <div class="pp-funnel" data-draw="funnel" data-source="decomp"></div>
   </section>
 
   <section id="speed">
@@ -131,6 +138,25 @@
   ppFill('ffun', 'functions_pct', dash.colors[0]);
   ppFill('fins', 'instructions_pct', dash.colors[1] || dash.colors[0]);
   ppFill('fcity', 'city_time_pct', dash.colors[2] || dash.colors[0]);
+
+  dash.draw('funnel', (el) => {
+    const d = dash.data('decomp');
+    if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'These figures could not be loaded.' : '—'; return; }
+    const rows = d.data.map((r) => ({ stage: r.stage, order: +r.order, n: +r.functions })).sort((a, b) => a.order - b.order);
+    const max = Math.max(1, ...rows.map((r) => r.n));
+    el.replaceChildren();
+    for (const r of rows) {
+      const bar = document.createElement('div'); bar.className = 'pp-bar';
+      const top = document.createElement('div'); top.className = 'pp-bar-top';
+      const l = document.createElement('span'); l.className = 'pp-bar-label'; l.textContent = r.stage;
+      const f = document.createElement('span'); f.className = 'pp-bar-figure'; f.textContent = ppInt(r.n);
+      top.append(l, f);
+      const tr = document.createElement('div'); tr.className = 'pp-track';
+      const fill = document.createElement('div'); fill.className = 'pp-fill';
+      fill.style.width = (100 * r.n / max) + '%'; fill.style.background = dash.colors[3] || dash.colors[0];
+      tr.append(fill); bar.append(top, tr); el.append(bar);
+    }
+  });
 
   function ppStepChart(el, field, fmt, color) {
     const s = dash.data('speed');

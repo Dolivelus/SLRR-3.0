@@ -16,6 +16,7 @@ inline void pushArgs(M& m, std::initializer_list<uint32_t> args) {
 // a C function (the caller pops)
 inline void ccall(M& m, uint32_t fn, std::initializer_list<uint32_t> args) {
     pushArgs(m, args);
+    m.site = 0;
     m.esp -= 4; m.icall(fn);
     m.esp += 4u * (uint32_t)args.size();
 }
@@ -24,12 +25,14 @@ inline void vcall(M& m, uint32_t self, uint32_t off, uint32_t M::*reg, std::init
     pushArgs(m, args);
     const uint32_t vt = m.r32(self);
     m.*reg = vt; m.ecx = self;
+    m.site = 0;
     m.esp -= 4; m.icall(m.r32(vt + off));
 }
 // a direct thiscall/stdcall of an engine function (the callee pops)
 inline void call(M& m, uint32_t fn, uint32_t self, std::initializer_list<uint32_t> args = {}) {
     pushArgs(m, args);
     m.ecx = self;
+    m.site = 0;
     m.esp -= 4; m.icall(fn);
 }
 // a method of the Direct3D device ([0x6495E4])
@@ -38,6 +41,7 @@ inline void devCall(M& m, uint32_t off, std::initializer_list<uint32_t> args) {
     const uint32_t dev = m.r32(0x6495e4);
     m.push(dev);
     m.eax = dev; m.ecx = m.r32(dev);
+    m.site = 0;
     m.esp -= 4; m.icall(m.r32(m.ecx + off));
 }
 inline void setRS(M& m, uint32_t st, uint32_t v) { devCall(m, 0xe4, {st, v}); }                         // SetRenderState

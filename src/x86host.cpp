@@ -2,6 +2,7 @@
 #include "x86host.h"
 #include "x86verify.h"
 #include <algorithm>
+#include <unordered_map>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -320,7 +321,43 @@ void setIcallObserver(IcallObserver f) { gIcallObs = f; }
 // go to few places (virtual methods), so a small direct-mapped cache in front
 // of it answers nearly all of them. (Engine code runs on one CPU at a time.)
 namespace { struct IcallSlot { uint32_t addr; Fn fn; }; IcallSlot gIcallCache[4096]; }
+// SLRR_CALLSITES=FILE: per indirect call site, the bytes the callee popped
+// besides its return address (what Ghidra cannot see at a call through a
+// pointer; tools/ghidra uses it for call-site signatures). Native code
+// clears m.site before its calls, so only the translation's sites count.
+namespace {
+struct SiteRec { int lo = 1 << 30, hi = -(1 << 30); uint64_t n = 0; uint32_t target = 0; int fp = 0; };
+std::mutex gSiteMu;
+std::unordered_map<uint32_t, SiteRec>* gSites = nullptr;
+const bool gSiteOn = std::getenv("SLRR_CALLSITES") != nullptr;
+}
+void callSitesDump() {
+    const char* p = std::getenv("SLRR_CALLSITES");
+    if (!p || !gSites) return;
+    std::lock_guard<std::mutex> lk(gSiteMu);
+    if (FILE* f = std::fopen(p, "w")) {
+        for (const auto& kv : *gSites) std::fprintf(f, "%08x %d %d %llu %08x %d\n", kv.first, kv.second.lo, kv.second.hi, (unsigned long long)kv.second.n, kv.second.target, kv.second.fp);
+        std::fclose(f);
+    }
+}
 void M::icall(uint32_t target) {
+    if (gSiteOn && site) {
+        const uint32_t s = site, sp = esp;
+        const int top0 = top;
+        site = 0;
+        icallImpl(target);
+        const int popped = (int)(esp - sp) - 4;
+        const int pushed = (top0 - top) & 7;          // 1: the callee returned a float on the x87 stack
+        std::lock_guard<std::mutex> lk(gSiteMu);
+        if (!gSites) gSites = new std::unordered_map<uint32_t, SiteRec>;
+        SiteRec& r = (*gSites)[s];
+        r.lo = std::min(r.lo, popped); r.hi = std::max(r.hi, popped); r.n++; r.target = target;
+        r.fp = std::max(r.fp, pushed);
+        return;
+    }
+    icallImpl(target);
+}
+void M::icallImpl(uint32_t target) {
     if (gIcallObs) gIcallObs(*this, target);
     IcallSlot& slot_ = gIcallCache[(target >> 4) & 4095];
     if (slot_.addr == target && slot_.fn) { slot_.fn(*this); return; }
@@ -405,7 +442,7 @@ void reallocImpl(x86::M& m) {
 // the translation's run are replayed in the rewrite's, so both get the same
 // blocks and nothing is freed twice.
 #ifdef X86_WLOG
-#define X86_ALLOC_HOOK(name, key) void h_##name(x86::M& m) { if (m.wlog) x86::nestedCall(m, key, name##Impl); else name##Impl(m); }
+#define X86_ALLOC_HOOK(name, key) void h_##name(x86::M& m) { if (m.wlog) x86::nestedCall(m, key, name##Impl, false); else name##Impl(m); }
 #else
 #define X86_ALLOC_HOOK(name, key) void h_##name(x86::M& m) { name##Impl(m); }
 #endif

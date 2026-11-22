@@ -1,5 +1,8 @@
 // Checking a native rewrite against its translation. See x86verify.h.
 #include "x86verify.h"
+#include "x86host.h"
+#include <cmath>
+#include <csetjmp>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -11,12 +14,20 @@ namespace slrr {
 namespace x86 {
 
 namespace {
-struct Tally { uint64_t calls = 0, bad = 0, replayed = 0, missed = 0; };
+struct Tally { uint64_t calls = 0, bad = 0, replayed = 0, missed = 0, skipped = 0; };
 std::mutex gMu;
 std::map<std::string, Tally> gTally;
 
 bool listed(const char* list, const char* name) {
     if (!*list || !std::strcmp(list, "1") || !std::strcmp(list, "all")) return true;
+    // "prefix*" entries match every name starting with prefix (gh_* for the decompiled ones)
+    for (const char* p = list; *p;) {
+        const char* e = std::strchr(p, ',');
+        const size_t n = e ? (size_t)(e - p) : std::strlen(p);
+        if (n > 1 && p[n - 1] == '*' && !std::strncmp(name, p, n - 1)) return true;
+        if (!e) break;
+        p = e + 1;
+    }
     const size_t n = std::strlen(name);
     for (const char* p = list; (p = std::strstr(p, name)); p += n)
         if ((p == list || p[-1] == ',') && (p[n] == ',' || !p[n])) return true;
@@ -30,14 +41,22 @@ bool deadStack(uint32_t a, uint32_t esp) { return a < esp && esp - a <= 0x10000u
 struct NestRec {
     uint32_t addr, args[4], self, entryEsp, exitEsp, eax, ecx, edx;
     int pushed, exitTop; double st[8]; uint16_t fsw;
-    std::vector<std::pair<uint32_t, uint8_t>> bytes;   // what it left in memory (not its stack)
+    std::vector<std::pair<uint32_t, uint8_t>> bytes;   // what it left in memory
+    std::vector<std::pair<uint32_t, uint8_t>> stack;   // and below its stack pointer (garbage later code may read)
 };
 struct NestState { int phase = 0, depth = 0; std::vector<NestRec> recs; size_t next = 0; uint64_t replayed = 0, missed = 0; };
 thread_local NestState* gNest = nullptr;
+thread_local char tCurrent[96] = "";
+thread_local sigjmp_buf* tRecover = nullptr;
+thread_local sigjmp_buf* tAbort = nullptr;
 } // namespace
+// a checked call is about to block (and let other threads run): abandon the check
+void verifyAbortBlocking() { if (tAbort) { sigjmp_buf* j = tAbort; tAbort = nullptr; siglongjmp(*j, 1); } }
+void verifyRecover() { if (tRecover) { sigjmp_buf* j = tRecover; tRecover = nullptr; siglongjmp(*j, 1); } }
+const char* verifyCurrent() { return tCurrent; }
 void cpuNoYield(int d);   // x86threads.cpp
 
-void nestedCall(M& m, uint32_t addr, Fn native) {
+void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
     NestState* const s = gNest;
     if (!s || s->depth) { native(m); return; }
     if (s->phase == 1) {
@@ -46,13 +65,15 @@ void nestedCall(M& m, uint32_t addr, Fn native) {
         for (int k = 0; k < 4; ++k) r.args[k] = m.r32(m.esp + 4 + 4 * k);
         const size_t b = m.wlog->size();
         const int top0 = m.top;
-        s->depth++; native(m); s->depth--;
+        Fn run = native;
+        if (hasTranslation) { const Fn t = translated(addr); if (t) run = t; }
+        s->depth++; run(m); s->depth--;
         r.exitEsp = m.esp; r.eax = m.eax; r.ecx = m.ecx; r.edx = m.edx;
         r.pushed = (top0 - m.top) & 7; r.exitTop = m.top; std::memcpy(r.st, m.st, sizeof r.st); r.fsw = m.fsw;
         for (size_t i = b; i < m.wlog->size(); ++i) {
             const WriteRec& w = (*m.wlog)[i];
             for (uint32_t k = 0; k < w.size; ++k)
-                if (!deadStack(w.addr + k, r.exitEsp)) r.bytes.push_back({w.addr + k, m.mem[w.addr + k]});
+                (deadStack(w.addr + k, r.exitEsp) ? r.stack : r.bytes).push_back({w.addr + k, m.mem[w.addr + k]});
         }
         s->recs.push_back(std::move(r));
         return;
@@ -72,6 +93,7 @@ void nestedCall(M& m, uint32_t addr, Fn native) {
         s->next = hit + 1;
         const NestRec& r = s->recs[hit];
         for (const auto& kv : r.bytes) m.w8(kv.first, kv.second);
+        if (m.esp == r.entryEsp) for (const auto& kv : r.stack) m.w8(kv.first, kv.second);   // called at the same depth
         m.esp += r.exitEsp - r.entryEsp;
         m.eax = r.eax; m.ecx = r.ecx; m.edx = r.edx;
         if (r.pushed && r.pushed < 4) {          // values it returned on the x87 stack
@@ -99,36 +121,67 @@ bool verifyOn(const char* name) {
 #endif
 }
 
-bool verifyCall(M& m, uint32_t addr, Fn native, const char* name) {
+bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags) {
     Fn tr = translated(addr);
     if (!tr || tr == native) { native(m); return true; }
     std::vector<WriteRec>* const outer = m.wlog;   // (nested rewrites: not verified inside another)
     if (outer) { native(m); return true; }
 
     cpuNoYield(1);
+    std::snprintf(tCurrent, sizeof tCurrent, "%s (%08x), translation", name, addr);
     const M start = m;
     NestState nest;
     NestState* const nestOuter = gNest;
     gNest = &nest;
+    std::vector<WriteRec> logT, logN;
+    // a call that would block cannot be checked: undo what was done and run the translation
+    sigjmp_buf abortJb;
+    if (sigsetjmp(abortJb, 1) != 0) {
+        std::vector<WriteRec>& log = nest.phase == 1 ? logT : logN;
+        for (auto it = log.rbegin(); it != log.rend(); ++it) std::memcpy(m.mem + it->addr, &it->old, it->size);
+        m = start; m.wlog = nullptr;
+        gNest = nestOuter; tCurrent[0] = 0; tRecover = nullptr;
+        cpuNoYield(-1);
+        { std::lock_guard<std::mutex> lk(gMu); gTally[name].skipped++; }
+        tr(m);
+        return true;
+    }
+    tAbort = &abortJb;
     // 1. the translation
-    std::vector<WriteRec> logT;
     m.wlog = &logT;
     nest.phase = 1;
     tr(m);
     m.wlog = nullptr;
     const M afterT = m;
+    // SLRR_VERIFY_FULL (debugging): all of memory after the translation, to find what the store log misses
+    static const bool full = std::getenv("SLRR_VERIFY_FULL") != nullptr;
+    std::vector<uint8_t> fullT;
+    const uint32_t imgLo = 0x400000, imgHi = 0x700000, heapLo = 0x10000000, heapHi = space().heapNext, stLo = afterT.esp - 0x20000, stHi = afterT.esp + 0x20000;
+    if (full) {
+        fullT.insert(fullT.end(), m.mem + imgLo, m.mem + imgHi);
+        fullT.insert(fullT.end(), m.mem + heapLo, m.mem + heapHi);
+        fullT.insert(fullT.end(), m.mem + stLo, m.mem + stHi);
+    }
     std::unordered_map<uint32_t, uint8_t> postT;       // byte -> value the translation left
     for (const WriteRec& r : logT) for (uint32_t i = 0; i < r.size; ++i) postT[r.addr + i] = m.mem[r.addr + i];
     for (auto it = logT.rbegin(); it != logT.rend(); ++it) std::memcpy(m.mem + it->addr, &it->old, it->size);
 
     // 2. the rewrite, from the same state
     m = start;
-    std::vector<WriteRec> logN;
     m.wlog = &logN;
     nest.phase = 2;
-    native(m);
+    std::snprintf(tCurrent, sizeof tCurrent, "%s (%08x), rewrite", name, addr);
+    bool crashed = false;
+    {
+        sigjmp_buf jb;
+        if (sigsetjmp(jb, 1) == 0) { tRecover = &jb; native(m); }
+        else crashed = true;
+        tRecover = nullptr;
+    }
     m.wlog = nullptr;
     gNest = nestOuter;
+    tCurrent[0] = 0;
+    tAbort = nullptr;
     cpuNoYield(-1);
 
     // 3. compare
@@ -138,12 +191,27 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name) {
         if (shown++ < 8) { char b[96]; std::snprintf(b, sizeof b, " %s %08x want %08x got %08x;", what, a, want, got); diff += b; }
     };
     const uint32_t esp = afterT.esp;
+    if (crashed) note("crashed", 0, 0, 0);
     if (m.esp != afterT.esp) note("esp", 0, afterT.esp, m.esp);
-    if (m.eax != afterT.eax) note("eax", 0, afterT.eax, m.eax);
+    if (m.eax != afterT.eax && !(flags & kNoEax)) note("eax", 0, afterT.eax, m.eax);
     if (m.ebx != afterT.ebx) note("ebx", 0, afterT.ebx, m.ebx);
     if (m.esi != afterT.esi) note("esi", 0, afterT.esi, m.esi);
     if (m.edi != afterT.edi) note("edi", 0, afterT.edi, m.edi);
     if (m.ebp != afterT.ebp) note("ebp", 0, afterT.ebp, m.ebp);
+    static const bool strict = std::getenv("SLRR_VERIFY_STRICT") != nullptr;   // also ecx, edx and the x87 stack
+    if (strict) {
+        if (m.ecx != afterT.ecx) note("ecx", 0, afterT.ecx, m.ecx);
+        if (m.edx != afterT.edx) note("edx", 0, afterT.edx, m.edx);
+        if (m.df != afterT.df) note("df", 0, afterT.df, m.df);
+        if (m.fcw != afterT.fcw) note("fcw", 0, afterT.fcw, m.fcw);
+        if (m.fsw != afterT.fsw) note("fsw", 0, afterT.fsw, m.fsw);
+        if (m.fop != afterT.fop || m.fa != afterT.fa || m.fb != afterT.fb || m.fr != afterT.fr || m.fsz != afterT.fsz || m.cfk != afterT.cfk || m.rawf != afterT.rawf)
+            note("flags", m.fop | (afterT.fop << 8), afterT.fr, m.fr);
+        for (int k = 0; k < 8; ++k) if (m.st[k] != afterT.st[k] && !(std::isnan(m.st[k]) && std::isnan(afterT.st[k]))) {
+            float a = (float)afterT.st[k], b = (float)m.st[k]; uint32_t ua, ub; std::memcpy(&ua, &a, 4); std::memcpy(&ub, &b, 4);
+            note("st slot", (uint32_t)k, ua, ub);
+        }
+    }
     if (m.top != afterT.top) note("x87 top", 0, (uint32_t)afterT.top, (uint32_t)m.top);
     else if (m.top != start.top && m.st[m.top & 7] != afterT.st[afterT.top & 7]) {
         float a = (float)afterT.st[afterT.top & 7], b = (float)m.st[m.top & 7]; uint32_t ua, ub; std::memcpy(&ua, &a, 4); std::memcpy(&ub, &b, 4);
@@ -151,6 +219,8 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name) {
     }
     for (const auto& kv : postT)
         if (!deadStack(kv.first, esp) && m.mem[kv.first] != kv.second) note("byte", kv.first, kv.second, m.mem[kv.first]);
+        else if ((flags & kStack) && kv.first < esp && esp - kv.first <= 0x400 && m.mem[kv.first] != kv.second)
+            note("stack below esp", esp - kv.first, kv.second, m.mem[kv.first]);
     for (const WriteRec& r : logN)
         for (uint32_t i = 0; i < r.size; ++i) {
             const uint32_t a = r.addr + i;
@@ -161,6 +231,35 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name) {
             if (m.mem[a] != orig) note("stray", a, orig, m.mem[a]);
         }
 
+    static const bool keepRegs = std::getenv("SLRR_VERIFY_KEEPREGS") != nullptr;   // experiment: the translation's ecx/edx
+    if (keepRegs) { m.ecx = afterT.ecx; m.edx = afterT.edx; if (std::getenv("SLRR_VERIFY_KEEPFLAGS")) static_cast<Flags&>(m) = static_cast<const Flags&>(afterT); }
+    // a rewrite that differs: the game goes on with the translation's result
+    static const bool alwaysRevert = std::getenv("SLRR_VERIFY_REVERT") != nullptr;   // experiment
+    if (shown || alwaysRevert) {
+        for (auto it = logN.rbegin(); it != logN.rend(); ++it) std::memcpy(m.mem + it->addr, &it->old, it->size);
+        for (const auto& kv : postT) m.mem[kv.first] = kv.second;
+        std::vector<WriteRec>* const keep = m.wlog;
+        m = afterT;
+        m.wlog = keep;
+    }
+    static const bool deadDiag = std::getenv("SLRR_VERIFY_DEADSTACK") != nullptr;   // debugging: the garbage below esp
+    if (deadDiag) {
+        int k = 0;
+        for (const auto& kv : postT)
+            if (deadStack(kv.first, esp) && m.mem[kv.first] != kv.second && k++ < 24)
+                std::fprintf(stderr, "[verify-dead] %s: esp-%x translation %02x rewrite %02x\n", name, esp - kv.first, kv.second, m.mem[kv.first]);
+        if (k) std::fprintf(stderr, "[verify-dead] %s: %d bytes of dead stack differ\n", name, k);
+    }
+    if (full && !shown) {
+        int k = 0; size_t o = 0;
+        auto cmp = [&](uint32_t lo, uint32_t hi) {
+            for (uint32_t x = lo; x < hi; ++x, ++o)
+                if (m.mem[x] != fullT[o] && !(x < esp && esp - x <= 0x10000) && k++ < 12)
+                    std::fprintf(stderr, "[verify-full] %s: unlogged difference at %08x: translation %02x, rewrite %02x\n", name, x, fullT[o], m.mem[x]);
+        };
+        cmp(imgLo, imgHi); cmp(heapLo, heapHi < space().heapNext ? heapHi : space().heapNext); cmp(stLo, stHi);
+        if (k) std::fprintf(stderr, "[verify-full] %s: %d unlogged differences\n", name, k);
+    }
     std::lock_guard<std::mutex> lk(gMu);
     Tally& t = gTally[name];
     t.calls++;

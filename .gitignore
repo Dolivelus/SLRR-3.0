@@ -7,3 +7,5 @@ dist/
 *.o
 *.obj
 *.exe
+src/native/ghtest/
+__pycache__/

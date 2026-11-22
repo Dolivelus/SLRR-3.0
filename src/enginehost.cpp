@@ -10,6 +10,7 @@
 #include "x86com.h"
 #include "x86dsound.h"
 #include "x86host.h"
+#include "x86verify.h"
 #include <algorithm>
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -299,6 +300,7 @@ void hostProfDump() {}
 // (frame limit, window closed, the engine's ExitProcess).
 void engineExitDump() {
     static std::atomic<bool> done{false};
+    if (!done) x86::callSitesDump();
     if (done.exchange(true)) return;
     gProf.dump();
     hostProfDump();
@@ -559,6 +561,7 @@ void installCrashReport() { SetUnhandledExceptionFilter(crashReport); }
 void installCrashReport() {}
 #else
 void crashSignal(int sig, siginfo_t* si, void*) {
+    x86::verifyRecover();   // a rewrite under check crashed: back to the check
     void* fr[64];
     const int n = backtrace(fr, 64);
     char b[160];
@@ -567,6 +570,7 @@ void crashSignal(int sig, siginfo_t* si, void*) {
         ? std::snprintf(b, sizeof b, "\n[engine] CRASH: signal %d at engine address %08llx\n", sig, (unsigned long long)(a - base))
         : std::snprintf(b, sizeof b, "\n[engine] CRASH: signal %d at %p\n", sig, si->si_addr);
     if (l > 0) { ssize_t w = write(2, b, (size_t)l); (void)w; }
+    if (*x86::verifyCurrent()) { const int k = std::snprintf(b, sizeof b, "[engine] during the check of %s\n", x86::verifyCurrent()); if (k > 0) { ssize_t w = write(2, b, (size_t)k); (void)w; } }
     printMachine(2);
     backtrace_symbols_fd(fr, n, 2);
     std::_Exit(128 + sig);
