@@ -39,6 +39,7 @@
 
 namespace slrr {
 namespace x86 { void semStatsDump(); }
+void engineExitDump();
 
 namespace {
 

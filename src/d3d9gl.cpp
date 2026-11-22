@@ -369,7 +369,8 @@ GLuint textureFor(uint32_t obj, bool& cube) {
                 }
                 toRgba(ci->format, src, w, h, pitch, rgba);
                 glTexImage2D(face, lv, GL_RGBA8, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
-                if (lv == 0 && f == 0) if (const char* d = std::getenv("D3D9GL_TEXDUMP")) {
+                static const char* only = std::getenv("D3D9GL_TEXDUMP_ONLY");
+                if (lv == 0 && f == 0 && (!only || std::strtoul(only, nullptr, 16) == obj)) if (const char* d = std::getenv("D3D9GL_TEXDUMP")) {
                     Image im; im.width = w; im.height = h; im.rgba = rgba;
                     char path[512]; std::snprintf(path, sizeof path, "%s/tex_%08x_%u.png", d, obj, ci->gen);
                     writePng(path, im);
@@ -1242,6 +1243,12 @@ void traceDraw(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
     if (gTraceLeft < 0) { const char* e = std::getenv("D3D9GL_TRACE"); gTraceLeft = e ? std::atoi(e) : 0; }
     if (gTraceLeft <= 0) return;
     if (const char* o = std::getenv("D3D9GL_TRACE_ONLY")) if (std::strcmp(o, what)) return;
+    static const long fromFrame = std::getenv("D3D9GL_TRACE_FRAME") ? std::atol(std::getenv("D3D9GL_TRACE_FRAME")) : 0;
+    if ((long)gStats.frames < fromFrame) return;
+    static const bool onlyRhw = std::getenv("D3D9GL_TRACE_RHW") != nullptr;
+    if (onlyRhw && !layoutOf(S.fvf).rhw) return;
+    static const bool onlyNoZ = std::getenv("D3D9GL_TRACE_NOZ") != nullptr;
+    if (onlyNoZ && S.rs[RS_ZENABLE]) return;
     static int skip = std::getenv("D3D9GL_TRACE_SKIP") ? std::atoi(std::getenv("D3D9GL_TRACE_SKIP")) : 0;
     if (skip > 0) { --skip; return; }
     gTraceLeft--;
@@ -1264,6 +1271,20 @@ void traceDraw(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
         if (L.diffuse) std::fprintf(stderr, " col %08x", m.r32(b + (uint32_t)L.offDiffuse));
         if (L.ntex) std::fprintf(stderr, " uv %g %g", f32(m.r32(b + (uint32_t)L.offTex[0])), f32(m.r32(b + (uint32_t)L.offTex[0] + 4)));
         std::fprintf(stderr, "\n");
+    }
+    if (const char* dd = std::getenv("D3D9GL_TRACE_DUMPTEX")) if (S.textures[0]) {
+        // the stage 0 texture's top level as a PNG, with its format in the name
+        static std::set<uint32_t> done;
+        x86::ComInfo* ci = x86::comInfo(S.textures[0]);
+        uint32_t pitch = 0;
+        const uint8_t* src = ci ? x86::comLevelHost(S.textures[0], 0, &pitch) : nullptr;
+        if (src && done.insert(S.textures[0]).second) {
+            std::vector<uint8_t> rgba;
+            toRgba(ci->format, src, ci->width, ci->height, pitch, rgba);
+            Image im; im.width = ci->width; im.height = ci->height; im.rgba = rgba;
+            char path[512]; std::snprintf(path, sizeof path, "%s/tex_%08x_fmt%x.png", dd, S.textures[0], ci->format);
+            writePng(path, im);
+        }
     }
     if (!L.rhw) {
         auto pm = [&](const char* n, const Mat& M) { std::fprintf(stderr, "    %s", n); for (int i = 0; i < 16; ++i) std::fprintf(stderr, " %.3g", M.m[i]); std::fprintf(stderr, "\n"); };
@@ -1303,6 +1324,25 @@ bool prepare(Layout& L, Prog*& P) {
     return true;
 }
 
+
+// D3D9GL_PICK=X,Y,FRAME: in that frame, after every draw, read the pixel at
+// (X, Y) (top-left origin) and print the draw (as D3D9GL_TRACE would) each
+// time it changes: which draw made what is on screen there.
+void pickCheck(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint32_t data, uint32_t stride, uint32_t first) {
+    static int px = -1, py = -1; static long pf = -1;
+    if (pf < 0) { const char* e = std::getenv("D3D9GL_PICK"); if (!e || std::sscanf(e, "%d,%d,%ld", &px, &py, &pf) != 3) { pf = 0x7fffffff; return; } }
+    if ((long)gStats.frames != pf) return;
+    static uint32_t last = 0xdeadbeef;
+    uint8_t c[4] = {0, 0, 0, 0};
+    glReadPixels(px, py, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, c);
+    const uint32_t v = c[0] | c[1] << 8 | c[2] << 16 | (uint32_t)c[3] << 24;
+    if (v == last) return;
+    last = v;
+    std::fprintf(stderr, "[pick] (%d,%d) now %02x %02x %02x %02x after:\n", px, py, c[0], c[1], c[2], c[3]);
+    const int keep = gTraceLeft; gTraceLeft = 1;
+    traceDraw(m, what, type, prims, data, stride, first);
+    gTraceLeft = keep;
+}
 void drawIndexed(const uint32_t* a) {
     const uint32_t type = a[0]; const int32_t base = (int32_t)a[1]; const uint32_t start = a[4], prims = a[5];
     if (!prims || !S.vb || !S.ib) return;
@@ -1317,6 +1357,8 @@ void drawIndexed(const uint32_t* a) {
     const bool i32 = ib->format == FMT_INDEX32;
     glDrawElements(primMode(type), (GLsizei)vertsFor(type, prims), i32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT, (const void*)(uintptr_t)(start * (i32 ? 4 : 2)));
     gStats.draws++; gStats.prims += prims;
+    { x86::ComInfo* vb = x86::comInfo(S.vb); uint32_t first = ib->data ? (i32 ? x86::currentMachine()->r32(ib->data + 4 * start) : x86::currentMachine()->r16(ib->data + 2 * start)) : 0;
+      pickCheck(*x86::currentMachine(), "DIP", type, prims, vb ? vb->data + S.vbOffset : 0, S.vbStride, (uint32_t)(base + (int32_t)first)); }
     if (gActiveQuery) gActiveQuery->pixels += prims * 32;
 }
 
@@ -1326,8 +1368,10 @@ void drawPlain(const uint32_t* a) {
     Layout L; Prog* P;
     if (!prepare(L, P)) return;
     if (!streamAttribs(L, 0)) return;
+    if (gTraceLeft) { x86::ComInfo* vb = x86::comInfo(S.vb); traceDraw(*x86::currentMachine(), "DP", type, prims, vb ? vb->data + S.vbOffset : 0, S.vbStride, startV); }
     glDrawArrays(primMode(type), (GLint)startV, (GLsizei)vertsFor(type, prims));
     gStats.draws++; gStats.prims += prims;
+    { x86::ComInfo* vb = x86::comInfo(S.vb); pickCheck(*x86::currentMachine(), "DP", type, prims, vb ? vb->data + S.vbOffset : 0, S.vbStride, startV); }
 }
 
 void drawUP(x86::M& m, const uint32_t* a, bool indexed) {
@@ -1352,6 +1396,7 @@ void drawUP(x86::M& m, const uint32_t* a, bool indexed) {
         glDrawElements(primMode(type), (GLsizei)nidx, i32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT, nullptr);
     } else glDrawArrays(primMode(type), 0, (GLsizei)nidx);
     gStats.draws++; gStats.prims += prims;
+    pickCheck(m, indexed ? "DIPUP" : "DPUP", type, prims, data, stride, 0);
 }
 
 void clear(x86::M& m, const uint32_t* a) {
@@ -1364,7 +1409,15 @@ void clear(x86::M& m, const uint32_t* a) {
     glClearDepthf(z); glClearStencil((GLint)stencil);
     glColorMask(1, 1, 1, 0); glDepthMask(1); glStencilMask(0xff);
     GLbitfield bits = 0;
+    {
+        // (D3D9GL_PICK_MAGENTA: the pick frame's first full clear also paints the target magenta)
+        static long pf = std::getenv("D3D9GL_PICK_MAGENTA") ? std::atol(std::getenv("D3D9GL_PICK_MAGENTA")) : -1;
+        if (pf >= 0 && (long)gStats.frames == pf && gTargetW > 256) { bits |= GL_COLOR_BUFFER_BIT; glClearColor(1, 0, 1, 1); pf = -1; }
+    }
     if (flags & 1) bits |= GL_COLOR_BUFFER_BIT;
+    static const bool forceColor = std::getenv("D3D9GL_FORCE_COLOR_CLEAR") != nullptr;   // (debugging: what a frame leaves undrawn shows black)
+    static uint64_t forcedFrame = ~0ull;
+    if (forceColor && gTargetW > 256 && (flags & 2) && forcedFrame != gStats.frames) { forcedFrame = gStats.frames; bits |= GL_COLOR_BUFFER_BIT; glClearColor(0, 0, 0, 1); }
     if (flags & 2) bits |= GL_DEPTH_BUFFER_BIT;
     if (flags & 4) bits |= GL_STENCIL_BUFFER_BIT;
     glEnable(GL_SCISSOR_TEST);
@@ -1376,6 +1429,7 @@ void clear(x86::M& m, const uint32_t* a) {
         glScissor(x0, y0, x1 - x0, y1 - y0);
         glClear(bits);
     };
+    if (std::getenv("D3D9GL_CLEARLOG")) std::fprintf(stderr, "[clear] frame %llu count %u flags %x color %08x z %g vp %u %u %u %u target %dx%d\n", (unsigned long long)gStats.frames, count, flags, color, z, S.vp.x, S.vp.y, S.vp.w, S.vp.h, gTargetW, gTargetH);
     if (count && rects) for (uint32_t i = 0; i < count; ++i) rect((int)m.r32(rects + 16 * i), (int)m.r32(rects + 16 * i + 4), (int)m.r32(rects + 16 * i + 8), (int)m.r32(rects + 16 * i + 12));
     else rect(0, 0, gTargetW, gTargetH);
     glDisable(GL_SCISSOR_TEST);
