@@ -474,21 +474,29 @@ constants (`def`) in shaders.
 - **Host profiler.** `SLRR_HOSTPROF=FILE` (Linux) samples the host program
   counter by CPU time; `tools/hostprof.py FILE slrr_vm` maps it.
   `SLRR_HOSTPROF_FROM=N` starts at frame N.
-- **Native rewrites: 44** (2026-11-22), about 38% of a city frame's
-  engine time while they were translated, verified over the
-  career-to-Valo-City run (`SLRR_VERIFY` in a `-DSLRR_VERIFY_BUILD=ON`
-  build): besides the first batch, the renderer's LOD update and detail
+- **Native rewrites: 50** (2026-11-22), about half of a city frame's
+  engine time while they were translated, all at 0 differences over the
+  career-to-Valo-City run (`SLRR_VERIFY=all` in a `-DSLRR_VERIFY_BUILD=ON`
+  build, about 60 million calls): besides the first batch, the renderer's
+  scene walk into its draw queues, mesh draw setup, LOD update and detail
   offer, render list flush, world/target setters, material pass count,
-  node search, vertex unpacker, detail-pass and stage-reset state blocks,
-  scene bounds, volume-against-plane test, pass begin/end, stage binding,
-  quaternion math, physics body bounds and the resource nodes' LOD relink
-  (`src/native/render.cpp`, `objects.cpp`, `lists.cpp`; calling helpers in
-  `calls.h`). Natives call engine functions through `m.icall` and the
-  device through its COM thunks, pushing arguments as the original does.
-  The check cannot run twice what queues resource loads (0x419860,
-  0x526610: checked by playing), and callees that allocate memory show a
-  few differences. Natives that only access memory as `m.` calls are no
-  faster than the translation; the gain comes later, with real structures.
+  node search, vertex unpacker, state blocks, scene bounds, volume test,
+  pass begin/end and stage binding, quaternion math, physics body bounds,
+  the engine's timers, object placement and the resource tree's LOD
+  bookkeeping (`src/native/*.cpp`; calling helpers in `calls.h`). Natives
+  call engine functions through `m.icall` and the device through its COM
+  thunks, pushing arguments as the original does.
+- **The check replays nested calls.** A native called inside a check is
+  recorded during the translation's run (stores, result registers, x87
+  results) and replayed when the rewrite makes the same call, so callees
+  that queue loads or allocate run once. During a check the allocator
+  hooks fill blocks through logged stores and the thread keeps the CPU;
+  engine functions that hand work to another thread have pass-through
+  entries (`src/native/passthrough.cpp`) so they are replayed too.
+- **Adding a rewrite rebuilds three files.** Call sites always call
+  `f_<addr>`; a rewritten function's translation is `t_<addr>` and
+  `engine_natives.cpp` defines `f_<addr>` as a jump to the rewrite (before,
+  every generated file declared every rewrite, so each one rebuilt all 64).
 - **IDA names.** `tools/idb_names.py` reads names and comments out of an
   IDA 9 .i64 without IDA (B-tree v2 in the id0 section). `tools/ida/` holds
   those of Delo's database of StreetLegal_Redline.exe for code addresses
