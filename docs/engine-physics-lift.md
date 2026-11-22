@@ -427,6 +427,29 @@ Added since:
   code, D3D-on-GL (textures separately), waiting for the loader thread,
   presenting and the frame cap, and whether the engine was loading.
 
+### Toward real x64 source (2026-11-22)
+
+- **Lockable memory out of the 4 GB.** Texture levels (`ComInfo::hostLevels`)
+  and DirectSound buffers (`x86dsound` `Buf::mem`) live in host memory. A
+  lock copies the locked rows into a window from the engine heap and returns
+  that; the unlock copies them back and frees the window; d3d9gl and the
+  mixer read the host copy. Vertex and index buffers were moved the same way
+  and Valo City vanished: the engine keeps the pointer from a buffer Lock and
+  reads its meshes through it after the Unlock. They stay in the engine heap.
+- **Native rewrites.** `lift.py --native A=name` sends every call of A to
+  `h_name` (src/native/) and still translates A; `x86::translated(A)` returns
+  the translation. `x86verify.cpp`: with `SLRR_VERIFY=1` (or a list of
+  names) each call runs the translation with every store logged
+  (`M::wlog`, `WriteRec`), records the result, undoes the stores, runs the
+  rewrite from the same state, and compares the bytes either one wrote and
+  eax/esp/ebx/esi/edi/ebp and the x87 top (the stack below the final esp is
+  scratch). First batch - vector length, 2D dot, scale, 3x4 matrix times
+  vector, two list unlinks, a list push, three constructors - over a career
+  to Valo City run: 0 differences in 13 million calls.
+- **Scale**: 6,430 functions, 603,021 instructions (the lifter's count),
+  including the statically linked C runtime, D3DX, libjpeg and an MP3
+  decoder.
+
 Still to do: StretchRect/UpdateSurface, the D3D hardware cursor, and local
 constants (`def`) in shaders.
 
