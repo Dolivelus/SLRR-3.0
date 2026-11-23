@@ -18,6 +18,7 @@ GH = os.path.join(ROOT, 'src/native/gh')
 STAGE = os.path.join(ROOT, 'src/native/ghtest')
 NAT = os.path.join(ROOT, 'tools/natives.txt')
 REJ = os.path.join(GH, 'rejected.txt')
+UNCALLED = os.path.join(GH, 'uncalled.txt')   # converted and compiling, but the test run never called them
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import ghidra2native as g2n
 
@@ -73,6 +74,8 @@ def check(path):
 def stage(decomp, profile, n):
     funcs = g2n.parse(decomp)
     nat, rej, hk = natives(), rejected(), hooks()
+    if os.path.exists(UNCALLED):
+        rej.update({int(l.split()[0], 16): 'uncalled' for l in open(UNCALLED) if l.strip()})
     os.makedirs(STAGE, exist_ok=True)
     import shutil
     shutil.copy(os.path.join(GH, 'gh.h'), os.path.join(STAGE, 'gh.h'))   # what the staged files include
@@ -120,6 +123,9 @@ def keep(log):
         m = re.match(r'^([0-9a-f]+)=(gh_[0-9a-f]+)$', l.strip())
         if not m: out.append(l); continue
         n = m.group(2)
+        committed = subprocess.run(['git', 'cat-file', '-e', 'HEAD:src/native/gh/%s.cpp' % n], cwd=ROOT).returncode == 0
+        if calls.get(n, 0) == 0 and committed:   # checked in an earlier run, not called in this one: keep
+            out.append(l); kept += 1; continue
         if calls.get(n, 0) > 0 and diffs.get(n, 1) == 0:
             out.append(l); kept += 1
         else:
@@ -132,6 +138,9 @@ def keep(log):
     with open(REJ, 'a') as o:
         for e, why in sorted(dropped.items()):
             if not why.startswith('not called'): o.write('%x %s\n' % (e, why))
+    with open(UNCALLED, 'a') as o:
+        for e, why in sorted(dropped.items()):
+            if why.startswith('not called'): o.write('%x\n' % e)
     print('kept %d, dropped %d (%d not called, %d differ)' % (kept, len(dropped), uncalled, len(dropped) - uncalled))
 
 

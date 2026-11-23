@@ -72,7 +72,6 @@ void f_4723f0(x86::M& m);
 void f_477220(x86::M& m);
 void f_477320(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_47b220(x86::M& m);
 void f_47bb70(x86::M& m);
 void f_47eee0(x86::M& m);
 void f_481c40(x86::M& m);
@@ -2907,7 +2906,7 @@ L_477318: X86_PCL(0x477318u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47731b pop esi
     esp += 8u; { X86_SO; return; }  // 47731c ret 4
 }
-void f_47b220(x86::M& m) {  // IDA: Player_query
+void t_47b220(x86::M& m) {  // IDA: Player_query
     X86_LOCALS;
     X86_PCL(0x47b220u);
 L_47b220: X86_PCL(0x47b220u);

@@ -26,7 +26,6 @@ void f_428fc0(x86::M& m);
 void f_429010(x86::M& m);
 void f_429060(x86::M& m);
 void f_429390(x86::M& m);
-void f_429910(x86::M& m);
 void f_42a9e0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42c0f0(x86::M& m);
@@ -476,7 +475,7 @@ L_424c80: X86_PCL(0x424c80u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 424ca0 pop ecx
     esp += 4u; { X86_SO; return; }  // 424ca1 ret 
 }
-void f_429910(x86::M& m) {  // IDA: GameTypeCtor_ctor
+void t_429910(x86::M& m) {  // IDA: GameTypeCtor_ctor
     X86_LOCALS;
     X86_PCL(0x429910u);
 L_429910: X86_PCL(0x429910u);

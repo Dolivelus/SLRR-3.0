@@ -154,7 +154,6 @@ void f_551140(x86::M& m);
 void f_551220(x86::M& m);
 void f_551240(x86::M& m);
 void f_5513b0(x86::M& m);
-void f_551750(x86::M& m);
 void f_551c70(x86::M& m);
 void f_551fa0(x86::M& m);
 void f_551fb0(x86::M& m);
@@ -4188,7 +4187,7 @@ L_550de2: X86_PCL(0x550de2u);
     { uint32_t a_ = esp, b_ = 0x30cu, r_ = (a_ + b_);  esp = r_; }  // 550e15 add esp, 0x30c
     esp += 4u; { X86_SO; return; }  // 550e1b ret 
 }
-void f_551750(x86::M& m) {
+void t_551750(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x551750u);
 L_551750: X86_PCL(0x551750u);

@@ -142,8 +142,10 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-23): 55 decompiled rewrites are in the game (105 natives in
-all, 54.7% of a city frame's engine time). Of the 400 hottest engine
+State (2026-11-23): 73 decompiled rewrites are in the game (123 natives in
+all; see the progress page). Second batch: 351 compiled, 99 ran, 72 exact;
+Engine_MainLoop (never returns) and ResourceEngine_GCSweep (Windows-side
+effects before a blocking call) are left out. Of the 400 hottest engine
 functions not yet rewritten, 348 convert and compile, 126 ran in the test
 drive and 55 matched exactly (`tools/gh_batch.py keep`). What fixed most
 of the rest since the first try: call-site overrides for methods list

@@ -71,7 +71,6 @@ void f_4290f0(x86::M& m);
 void f_4291e0(x86::M& m);
 void f_429330(x86::M& m);
 void f_429930(x86::M& m);
-void f_42a010(x86::M& m);
 void f_42a430(x86::M& m);
 void f_42a690(x86::M& m);
 void f_42a9e0(x86::M& m);
@@ -1968,7 +1967,7 @@ L_429327: X86_PCL(0x429327u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 42932a add esp, 0x10
     esp += 12u; { X86_SO; return; }  // 42932d ret 8
 }
-void f_42a010(x86::M& m) {  // IDA: JVM_vm_get_ResourceRef_ptr_by_name
+void t_42a010(x86::M& m) {  // IDA: JVM_vm_get_ResourceRef_ptr_by_name
     X86_LOCALS;
     X86_PCL(0x42a010u);
 L_42a010: X86_PCL(0x42a010u);

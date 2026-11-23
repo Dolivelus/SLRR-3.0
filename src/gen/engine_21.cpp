@@ -122,7 +122,6 @@ void f_526cb0(x86::M& m);
 void f_532e50(x86::M& m);
 void f_539500(x86::M& m);
 void f_539880(x86::M& m);
-void f_53b940(x86::M& m);
 void f_5411b0(x86::M& m);
 void f_5413c0(x86::M& m);
 void f_541400(x86::M& m);
@@ -4642,7 +4641,7 @@ L_532e5f: X86_PCL(0x532e5fu);
     m.fpush((double)x86f(0x00000000u));  // 532e5f fld dword ptr [0x5e73cc]
     esp += 4u; { X86_SO; return; }  // 532e65 ret 
 }
-void f_53b940(x86::M& m) {
+void t_53b940(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x53b940u);
 L_53b940: X86_PCL(0x53b940u);

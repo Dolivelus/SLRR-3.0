@@ -1,56 +1,4 @@
 426800 passes the check but the check build crashes later (it hands events to the script thread)
-426170 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-4261f0 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-426270 compile: error: ‘s_java’ was not declared in this scope
-427980 compile: error: ‘s_system’ was not declared in this scope; did you mean ‘system’?
-427bf0 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-42ab50 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-438b60 convert: register extraout_ST0
-4518c0 convert: register extraout_ST0
-454500 convert: register extraout_ST1
-457d5b convert: in_CF
-45c510 compile: error: call to non-‘constexpr’ function ‘slrr::gh::P<T>::P(I) [with I = int; <template-parameter-2-2> = void; T = slrr::gh::gfloat]’
-45d910 compile: error: ‘s_CallInfo’ was not declared in this scope
-45f190 convert: signature
-460140 compile: error: invalid digit "8" in octal constant
-465bd0 compile: error: ‘s_’ was not declared in this scope
-4674f0 compile: error: ‘s_’ was not declared in this scope
-47a5f0 compile: error: ‘s_circle_1’ was not declared in this scope
-482d30 compile: error: ‘s_java’ was not declared in this scope
-48af20 compile: error: wrong type argument to unary minus
-4ba230 convert: local type CHAR
-4baa60 compile: error: ‘OutputDebugStringA’ was not declared in this scope
-4bb050 compile: error: ‘stack0xffffffb4’ was not declared in this scope
-4bd340 convert: local type CHAR
-4bd500 convert: local type CHAR
-4bd8f0 convert: int3
-4be5d0 compile: error: ‘stack0xffffffa8’ was not declared in this scope
-4ccb00 compile: error: ‘switchD_004ccb1f’ has not been declared
-4e78c0 convert: int3
-4ea350 compile: error: ‘stack0xfffffee8’ was not declared in this scope
-4ed510 convert: register extraout_ST0
-4f14c0 compile: error: wrong type argument to unary minus
-4f3190 compile: error: stray ‘@’ in program
-4f3410 compile: error: ‘stack0xffffff2c’ was not declared in this scope
-4f4de0 convert: register extraout_ST0
-5100b0 convert: register extraout_ST0
-518bf0 convert: int3
-525930 compile: error: ‘s_’ was not declared in this scope
-536a10 compile: error: invalid digit "8" in octal constant
-539880 compile: error: ‘s_bone’ was not declared in this scope
-53e620 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-53e860 compile: error: ‘s_THRD’ was not declared in this scope
-53ec20 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-540120 convert: register extraout_ST0
-541fe0 convert: register extraout_ST0
-544170 compile: error: ‘struct slrr::gh::P<unsigned char>’ has no member named ‘_2_2_’
-544e45 convert: unaff_retaddr
-550980 compile: error: ‘Sfx_VoiceSortByPriority’ was not declared in this scope
-5516c0 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
-551fc0 compile: error: ‘stack0x0000000c’ was not declared in this scope
-5522a0 compile: error: ‘PeekMessageA’ was not declared in this scope
-552310 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
-552330 convert: local type LARGE_INTEGER
 426100 check: 1 of 1 calls differ
 426470 check: 1024 of 1024 calls differ
 426fd0 check: 1024 of 1024 calls differ
@@ -122,3 +70,81 @@
 551120 check: 65536 of 65536 calls differ
 551c90 check: 1 of 1 calls differ
 552010 check: 1 of 1 calls differ
+429930 compile: error: invalid digit "8" in octal constant
+4299e0 compile: error: invalid digit "8" in octal constant
+429f90 compile: error: invalid digit "8" in octal constant
+42a690 compile: error: missing terminating ' character
+42b1e0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
+42bd20 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
+42c880 compile: error: ‘s_’ was not declared in this scope
+42d440 compile: error: ‘s_’ was not declared in this scope
+42d6a0 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
+42df70 compile: error: conversion from ‘double’ to ‘unsigned int’ in a converted constant expression
+432070 compile: error: ‘s_’ was not declared in this scope
+433be0 convert: register extraout_ST0
+436370 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
+436590 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
+436ab0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
+436bb0 compile: error: ‘s_’ was not declared in this scope
+438b60 convert: register extraout_ST0
+4518c0 convert: register extraout_ST0
+454500 convert: register extraout_ST1
+457d5b convert: in_CF
+45c510 compile: error: call to non-‘constexpr’ function ‘slrr::gh::P<T>::P(I) [with I = int; <template-parameter-2-2> = void; T = slrr::gh::gfloat]’
+45f190 convert: signature
+460140 compile: error: invalid digit "8" in octal constant
+465bd0 compile: error: ‘s_’ was not declared in this scope
+4674f0 compile: error: ‘s_’ was not declared in this scope
+48af20 compile: error: wrong type argument to unary minus
+4ba230 convert: local type CHAR
+4baa60 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4bd340 convert: local type CHAR
+4bd500 convert: local type CHAR
+4bd8f0 convert: int3
+4ccb00 compile: error: ‘switchD_004ccb1f’ has not been declared
+4e78c0 convert: int3
+4ed510 convert: register extraout_ST0
+4f14c0 compile: error: wrong type argument to unary minus
+4f3190 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4f4de0 convert: register extraout_ST0
+5100b0 convert: register extraout_ST0
+518bf0 convert: int3
+536a10 compile: error: invalid digit "8" in octal constant
+540120 convert: register extraout_ST0
+541fe0 convert: register extraout_ST0
+544170 compile: error: ‘struct slrr::gh::P<unsigned char>’ has no member named ‘_2_2_’
+544e45 convert: unaff_retaddr
+550980 compile: error: ‘Sfx_VoiceSortByPriority’ was not declared in this scope
+5516c0 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+5522a0 compile: error: ‘PeekMessageA’ was not declared in this scope
+552310 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+552330 convert: local type LARGE_INTEGER
+537ed0 checking it breaks the check build (ResourceEngine_GCSweep: Windows-side effects before a blocking call)
+428960 Engine_MainLoop: never returns while the game runs, cannot be checked
+4261f0 check: 256 of 256 calls differ
+426270 check: 1 of 1 calls differ
+427370 check: 1 of 1 calls differ
+427980 check: 1 of 1 calls differ
+4283f0 check: 1 of 1 calls differ
+428450 check: 1024 of 1024 calls differ
+42a170 check: 8192 of 8192 calls differ
+42a430 check: 1 of 1 calls differ
+42a560 check: 8192 of 8192 calls differ
+42a800 check: 1 of 1 calls differ
+42ab50 check: 4096 of 4096 calls differ
+4368f0 check: 1 of 1 calls differ
+45d910 check: 8166 of 8192 calls differ
+48bc40 check: 1072 of 2048 calls differ
+48cfb0 check: 1 of 1 calls differ
+48d450 check: 1024 of 1024 calls differ
+4be5d0 check: 59 of 1024 calls differ
+52e440 check: 1024 of 1024 calls differ
+52ea50 check: 59042 of 65536 calls differ
+52eff0 check: 4096 of 4096 calls differ
+539880 check: 1 of 1 calls differ
+53ec20 check: 1 of 1 calls differ
+543230 check: 1024 of 1024 calls differ
+5433e0 check: 256 of 256 calls differ
+54d830 check: 8192 of 8192 calls differ
+54e3b0 check: 512 of 512 calls differ
+54ee80 check: 1 of 1 calls differ

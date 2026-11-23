@@ -156,7 +156,6 @@ void f_5511c0(x86::M& m);
 void f_551220(x86::M& m);
 void f_551240(x86::M& m);
 void f_5512d0(x86::M& m);
-void f_5517f0(x86::M& m);
 void f_5529c0(x86::M& m);
 void f_554480(x86::M& m);
 void f_5544f0(x86::M& m);
@@ -6070,7 +6069,7 @@ L_550550: X86_PCL(0x550550u);
     eax = 0u;   // 550550 xor eax, eax
     esp += 4u; { X86_SO; return; }  // 550552 ret 
 }
-void f_5517f0(x86::M& m) {
+void t_5517f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5517f0u);
 L_5517f0: X86_PCL(0x5517f0u);

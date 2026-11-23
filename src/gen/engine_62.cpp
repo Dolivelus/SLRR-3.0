@@ -51,7 +51,6 @@ void f_425c60(x86::M& m);
 void f_426470(x86::M& m);
 void f_427720(x86::M& m);
 void f_428fc0(x86::M& m);
-void f_428fd0(x86::M& m);
 void f_429010(x86::M& m);
 void f_429060(x86::M& m);
 void f_4290f0(x86::M& m);
@@ -1441,7 +1440,7 @@ L_426054: X86_PCL(0x426054u);
     { uint32_t a_ = esp, b_ = 0x124u, r_ = (a_ + b_);  esp = r_; }  // 426058 add esp, 0x124
     esp += 4u; { X86_SO; return; }  // 42605e ret 
 }
-void f_428fd0(x86::M& m) {  // IDA: Engine_CircList_ctor
+void t_428fd0(x86::M& m) {  // IDA: Engine_CircList_ctor
     X86_LOCALS;
     X86_PCL(0x428fd0u);
 L_428fd0: X86_PCL(0x428fd0u);

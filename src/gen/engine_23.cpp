@@ -214,7 +214,6 @@ void f_54fa70(x86::M& m);
 void f_54faf0(x86::M& m);
 void f_54fb50(x86::M& m);
 void f_54ff20(x86::M& m);
-void f_550560(x86::M& m);
 void f_550e50(x86::M& m);
 void f_551050(x86::M& m);
 void f_551120(x86::M& m);
@@ -10631,7 +10630,7 @@ L_54fa70: X86_PCL(0x54fa70u);
     x86::wrf(m, MEM, (uint32_t)(ecx + 0xcu), m.ST(0)); m.fpop();  // 54fae4 fstp dword ptr [ecx + 0xc]
     esp += 8u; { X86_SO; return; }  // 54fae7 ret 4
 }
-void f_550560(x86::M& m) {  // IDA: Sfx_3DListenerCull
+void t_550560(x86::M& m) {  // IDA: Sfx_3DListenerCull
     X86_LOCALS;
     X86_PCL(0x550560u);
 L_550560: X86_PCL(0x550560u);

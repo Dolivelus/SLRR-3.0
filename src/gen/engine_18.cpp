@@ -48,7 +48,6 @@ void f_423e90(x86::M& m);
 void f_425a90(x86::M& m);
 void f_429010(x86::M& m);
 void f_4290f0(x86::M& m);
-void f_429130(x86::M& m);
 void f_429390(x86::M& m);
 void f_4293a0(x86::M& m);
 void f_4293b0(x86::M& m);
@@ -1730,7 +1729,7 @@ L_423b78: X86_PCL(0x423b78u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 423b7a pop esi
     esp += 8u; { X86_SO; return; }  // 423b7b ret 4
 }
-void f_429130(x86::M& m) {  // IDA: Engine_SimCallbackNode_ctor
+void t_429130(x86::M& m) {  // IDA: Engine_SimCallbackNode_ctor
     X86_LOCALS;
     X86_PCL(0x429130u);
 L_429130: X86_PCL(0x429130u);

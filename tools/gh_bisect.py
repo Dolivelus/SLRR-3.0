@@ -19,7 +19,7 @@ def crashes(ns):
                            env=env, capture_output=True, text=True, timeout=900)
     except subprocess.TimeoutExpired:
         return False
-    return 'CRASH' in r.stderr
+    return 'CRASH' in r.stderr or 'MessageBox' in r.stderr
 
 
 if not crashes(names):

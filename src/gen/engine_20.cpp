@@ -125,7 +125,6 @@ void f_533400(x86::M& m);
 void f_537d10(x86::M& m);
 void f_538440(x86::M& m);
 void f_53f530(x86::M& m);
-void f_53fc80(x86::M& m);
 void f_53fe20(x86::M& m);
 void f_541400(x86::M& m);
 void f_541e90(x86::M& m);
@@ -6672,7 +6671,7 @@ L_53f034: X86_PCL(0x53f034u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x78u), edx);  // 53f036 mov dword ptr [ecx + 0x78], edx
     esp += 8u; { X86_SO; return; }  // 53f039 ret 4
 }
-void f_53fc80(x86::M& m) {
+void t_53fc80(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x53fc80u);
 L_53fc80: X86_PCL(0x53fc80u);

@@ -403,6 +403,8 @@ def convert(f, funcs, natives_names):
     while k < len(lines) and lines[k].strip() and DECL_RE.match(lines[k]) and not lines[k].strip().startswith('return'):
         decls.append(lines[k]); k += 1
     stmts = '\n'.join(lines[k:])
+    # string labels carry the text (dots, backslashes, %...): name them by address
+    stmts = re.sub(r'\b([su])_[^\s,;()\[\]{}]*?_([0-9a-f]{8})\b', lambda mo: '%s_%s' % (mo.group(1), mo.group(2)), stmts)
     pre = []          # C++ declarations
     subst = {}        # names replaced in the statements
     frame = 0          # deepest stack variable
@@ -445,7 +447,11 @@ def convert(f, funcs, natives_names):
         if n.startswith(('unaff_', 'in_', 'extraout_')): return None, 'register ' + n
         pre.append('    %s %s{};' % (ct, n))
     # globals as places in memory
-    for n, (a, ty, sz) in sorted(f.globs.items()):
+    globs = {}
+    for n, v in f.globs.items():
+        sm = re.match(r'^([su])_.*_([0-9a-f]{8})$', n)
+        globs['%s_%s' % sm.groups() if sm else n] = v
+    for n, (a, ty, sz) in sorted(globs.items()):
         gt, isarr = gtype(ty)
         if gt is None: return None, 'global type %s %s' % (n, ty)
         if gt == 'void': gt = 'uint8_t'
@@ -455,13 +461,15 @@ def convert(f, funcs, natives_names):
         if re.search(r'\b_%s\b' % n, stmts):          # Ghidra's _DAT_: the same place read as another type
             pre.append('    %s _%s%s;' % (decl, n, init))
     # labels Ghidra did not list as globals: strings, data, code
-    known = set(f.globs) | {'_' + n for n in f.globs}
+    known = set(globs) | {'_' + n for n in globs}
     RAM = {'u': 'U4', 'i': 'int32_t', 'p': 'P<U4>', 'f': 'gfloat', 'c': 'char', 'b': 'uint8_t', 'd': 'double', 'pu': 'P<U4>', 'pi': 'P<int32_t>', 's': 'int16_t', 'us': 'uint16_t', 'uc': 'uint8_t'}
+    for mo in sorted(set(re.findall(r'\bstack0x([0-9a-f]{8})\b', stmts))):   # a stack slot by its offset from entry esp
+        pre.append('    Ref<U4> stack0x%s{esp0 + 0x%su};' % (mo, mo))
     for mo in sorted(set(re.findall(r'\b([a-z]{1,2})Ram([0-9a-f]{8})\b', stmts))):
         t = RAM.get(mo[0])
         if t is None: return None, 'absolute variable %sRam%s' % mo
         pre.append('    Ref<%s> %sRam%s{0x%su};' % (t, mo[0], mo[1], mo[1]))
-    for mo in sorted(set(re.findall(r'\b((?:s|u)_\w*?_([0-9a-f]{8})|_?DAT_([0-9a-f]{8})|PTR_\w*?_([0-9a-f]{8})|LAB_([0-9a-f]{8}))\b', stmts))):
+    for mo in sorted(set(re.findall(r'\b((?:s|u)_(?:\w*?_)?([0-9a-f]{8})|_?DAT_([0-9a-f]{8})|PTR_\w*?_([0-9a-f]{8})|LAB_([0-9a-f]{8}))\b', stmts))):
         n = mo[0]
         if n in known: continue
         known.add(n)

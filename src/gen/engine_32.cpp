@@ -111,7 +111,6 @@ void f_502000(x86::M& m);
 void f_504070(x86::M& m);
 void f_50434f(x86::M& m);
 void f_5043f0(x86::M& m);
-void f_5051d0(x86::M& m);
 void f_509510(x86::M& m);
 void f_50d060(x86::M& m);
 void f_511e60(x86::M& m);
@@ -4293,7 +4292,7 @@ L_5043dc: X86_PCL(0x5043dcu);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 5043e0 add esp, 8
     esp += 4u; { X86_SO; return; }  // 5043e3 ret 
 }
-void f_5051d0(x86::M& m) {
+void t_5051d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5051d0u);
 L_5051d0: X86_PCL(0x5051d0u);

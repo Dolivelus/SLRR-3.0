@@ -1687,7 +1687,7 @@ L_48a852: X86_PCL(0x48a852u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48a852 pop esi
     esp += 4u; { X86_SO; return; }  // 48a853 ret 
 }
-void t_48bc40(x86::M& m) {  // IDA: RenderRef_bindBone
+void f_48bc40(x86::M& m) {  // IDA: RenderRef_bindBone
     X86_LOCALS;
     X86_PCL(0x48bc40u);
 L_48bc40: X86_PCL(0x48bc40u);

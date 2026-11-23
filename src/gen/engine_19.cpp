@@ -43,7 +43,6 @@ void f_42ab50(x86::M& m);
 void f_42c000(x86::M& m);
 void f_433460(x86::M& m);
 void f_433670(x86::M& m);
-void f_4369e0(x86::M& m);
 void f_436a90(x86::M& m);
 void f_442090(x86::M& m);
 void f_445ef0(x86::M& m);
@@ -689,7 +688,7 @@ void f_4274d0(x86::M& m) {  // IDA: Engine_unregisterAllGameInstanceCallbacks
 L_4274d0: X86_PCL(0x4274d0u);
     esp += 8u; { X86_SO; return; }  // 4274d0 ret 4
 }
-void f_42a9e0(x86::M& m) {  // IDA: JVM_vm_set_int_field
+void t_42a9e0(x86::M& m) {  // IDA: JVM_vm_set_int_field
     X86_LOCALS;
     X86_PCL(0x42a9e0u);
 L_42a9e0: X86_PCL(0x42a9e0u);
@@ -898,7 +897,7 @@ L_4337c4: X86_PCL(0x4337c4u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 4337d7 add esp, 0xc
     esp += 12u; { X86_SO; return; }  // 4337da ret 8
 }
-void f_4369e0(x86::M& m) {  // IDA: PhysBlob_baseZero7
+void t_4369e0(x86::M& m) {  // IDA: PhysBlob_baseZero7
     X86_LOCALS;
     X86_PCL(0x4369e0u);
 L_4369e0: X86_PCL(0x4369e0u);

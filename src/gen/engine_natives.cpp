@@ -10,25 +10,37 @@ using namespace x86;
 void h_objectPlace(x86::M& m);
 void h_ctor41a650(x86::M& m);
 void h_ctor41a680(x86::M& m);
+void h_gh_426170(x86::M& m);
 void h_passQueueEvent(x86::M& m);
 void h_engineTickTimers(x86::M& m);
-void h_gh_427370(x86::M& m);
 void h_gh_4274e0(x86::M& m);
+void h_gh_428fc0(x86::M& m);
+void h_gh_428fd0(x86::M& m);
 void h_listPush(x86::M& m);
+void h_gh_429130(x86::M& m);
 void h_gh_429190(x86::M& m);
 void h_gh_429330(x86::M& m);
 void h_gh_429350(x86::M& m);
 void h_linkIsLast(x86::M& m);
 void h_gh_4293a0(x86::M& m);
 void h_multiNodeUnlink(x86::M& m);
+void h_gh_429910(x86::M& m);
+void h_gh_429f80(x86::M& m);
+void h_gh_42a010(x86::M& m);
+void h_gh_42a9e0(x86::M& m);
+void h_gh_42bcb0(x86::M& m);
+void h_gh_42bcf0(x86::M& m);
+void h_gh_42cec0(x86::M& m);
+void h_gh_42d280(x86::M& m);
 void h_vecSetScaled(x86::M& m);
 void h_vecSetTransformed(x86::M& m);
 void h_safeAcos(x86::M& m);
 void h_vecDotXY(x86::M& m);
 void h_vecLength(x86::M& m);
+void h_gh_4369e0(x86::M& m);
 void h_gh_436a90(x86::M& m);
 void h_gh_45f8b0(x86::M& m);
-void h_gh_48bc40(x86::M& m);
+void h_gh_47b220(x86::M& m);
 void h_gh_48d1f0(x86::M& m);
 void h_gh_48d210(x86::M& m);
 void h_bodyUpdateBounds(x86::M& m);
@@ -68,6 +80,7 @@ void h_gh_4fd220(x86::M& m);
 void h_gh_4fe640(x86::M& m);
 void h_vertexFetch(x86::M& m);
 void h_gh_501680(x86::M& m);
+void h_gh_5051d0(x86::M& m);
 void h_gh_507df0(x86::M& m);
 void h_sceneUpdateBounds(x86::M& m);
 void h_arrayPushSlot(x86::M& m);
@@ -82,6 +95,7 @@ void h_meshPrepare(x86::M& m);
 void h_passEnqueueLodLoad(x86::M& m);
 void h_resourceRequest(x86::M& m);
 void h_passTouchResNode(x86::M& m);
+void h_gh_53b940(x86::M& m);
 void h_gh_53b950(x86::M& m);
 void h_gh_53b960(x86::M& m);
 void h_gh_53d3b0(x86::M& m);
@@ -91,6 +105,7 @@ void h_gh_53efb0(x86::M& m);
 void h_offerDetailA(x86::M& m);
 void h_offerDetailB(x86::M& m);
 void h_objectShow(x86::M& m);
+void h_gh_53fc80(x86::M& m);
 void h_gh_53fcb0(x86::M& m);
 void h_gh_53fce0(x86::M& m);
 void h_objectVolume2(x86::M& m);
@@ -111,32 +126,47 @@ void h_gh_54e4a0(x86::M& m);
 void h_mat34FromQuat(x86::M& m);
 void h_pointsGet(x86::M& m);
 void h_quatSetProduct(x86::M& m);
+void h_gh_550560(x86::M& m);
 void h_gh_550b30(x86::M& m);
 void h_gh_551140(x86::M& m);
+void h_gh_551750(x86::M& m);
+void h_gh_5517f0(x86::M& m);
 void h_gh_551c70(x86::M& m);
 void h_gh_551fa0(x86::M& m);
 void f_419860(x86::M& m) { h_objectPlace(m); }
 void f_41a650(x86::M& m) { h_ctor41a650(m); }
 void f_41a680(x86::M& m) { h_ctor41a680(m); }
+void f_426170(x86::M& m) { h_gh_426170(m); }
 void f_4265c0(x86::M& m) { h_passQueueEvent(m); }
 void f_427160(x86::M& m) { h_engineTickTimers(m); }
-void f_427370(x86::M& m) { h_gh_427370(m); }
 void f_4274e0(x86::M& m) { h_gh_4274e0(m); }
+void f_428fc0(x86::M& m) { h_gh_428fc0(m); }
+void f_428fd0(x86::M& m) { h_gh_428fd0(m); }
 void f_4290f0(x86::M& m) { h_listPush(m); }
+void f_429130(x86::M& m) { h_gh_429130(m); }
 void f_429190(x86::M& m) { h_gh_429190(m); }
 void f_429330(x86::M& m) { h_gh_429330(m); }
 void f_429350(x86::M& m) { h_gh_429350(m); }
 void f_429390(x86::M& m) { h_linkIsLast(m); }
 void f_4293a0(x86::M& m) { h_gh_4293a0(m); }
 void f_4293b0(x86::M& m) { h_multiNodeUnlink(m); }
+void f_429910(x86::M& m) { h_gh_429910(m); }
+void f_429f80(x86::M& m) { h_gh_429f80(m); }
+void f_42a010(x86::M& m) { h_gh_42a010(m); }
+void f_42a9e0(x86::M& m) { h_gh_42a9e0(m); }
+void f_42bcb0(x86::M& m) { h_gh_42bcb0(m); }
+void f_42bcf0(x86::M& m) { h_gh_42bcf0(m); }
+void f_42cec0(x86::M& m) { h_gh_42cec0(m); }
+void f_42d280(x86::M& m) { h_gh_42d280(m); }
 void f_4367a0(x86::M& m) { h_vecSetScaled(m); }
 void f_436880(x86::M& m) { h_vecSetTransformed(m); }
 void f_436910(x86::M& m) { h_safeAcos(m); }
 void f_436950(x86::M& m) { h_vecDotXY(m); }
 void f_4369b0(x86::M& m) { h_vecLength(m); }
+void f_4369e0(x86::M& m) { h_gh_4369e0(m); }
 void f_436a90(x86::M& m) { h_gh_436a90(m); }
 void f_45f8b0(x86::M& m) { h_gh_45f8b0(m); }
-void f_48bc40(x86::M& m) { h_gh_48bc40(m); }
+void f_47b220(x86::M& m) { h_gh_47b220(m); }
 void f_48d1f0(x86::M& m) { h_gh_48d1f0(m); }
 void f_48d210(x86::M& m) { h_gh_48d210(m); }
 void f_4986f0(x86::M& m) { h_bodyUpdateBounds(m); }
@@ -176,6 +206,7 @@ void f_4fd220(x86::M& m) { h_gh_4fd220(m); }
 void f_4fe640(x86::M& m) { h_gh_4fe640(m); }
 void f_4ff590(x86::M& m) { h_vertexFetch(m); }
 void f_501680(x86::M& m) { h_gh_501680(m); }
+void f_5051d0(x86::M& m) { h_gh_5051d0(m); }
 void f_507df0(x86::M& m) { h_gh_507df0(m); }
 void f_50a370(x86::M& m) { h_sceneUpdateBounds(m); }
 void f_50d5d0(x86::M& m) { h_arrayPushSlot(m); }
@@ -190,6 +221,7 @@ void f_529940(x86::M& m) { h_meshPrepare(m); }
 void f_537240(x86::M& m) { h_passEnqueueLodLoad(m); }
 void f_537790(x86::M& m) { h_resourceRequest(m); }
 void f_537d10(x86::M& m) { h_passTouchResNode(m); }
+void f_53b940(x86::M& m) { h_gh_53b940(m); }
 void f_53b950(x86::M& m) { h_gh_53b950(m); }
 void f_53b960(x86::M& m) { h_gh_53b960(m); }
 void f_53d3b0(x86::M& m) { h_gh_53d3b0(m); }
@@ -199,6 +231,7 @@ void f_53efb0(x86::M& m) { h_gh_53efb0(m); }
 void f_53eff0(x86::M& m) { h_offerDetailA(m); }
 void f_53f040(x86::M& m) { h_offerDetailB(m); }
 void f_53f090(x86::M& m) { h_objectShow(m); }
+void f_53fc80(x86::M& m) { h_gh_53fc80(m); }
 void f_53fcb0(x86::M& m) { h_gh_53fcb0(m); }
 void f_53fce0(x86::M& m) { h_gh_53fce0(m); }
 void f_5433d0(x86::M& m) { h_objectVolume2(m); }
@@ -219,8 +252,11 @@ void f_54e4a0(x86::M& m) { h_gh_54e4a0(m); }
 void f_54eda0(x86::M& m) { h_mat34FromQuat(m); }
 void f_54f0d0(x86::M& m) { h_pointsGet(m); }
 void f_54fb50(x86::M& m) { h_quatSetProduct(m); }
+void f_550560(x86::M& m) { h_gh_550560(m); }
 void f_550b30(x86::M& m) { h_gh_550b30(m); }
 void f_551140(x86::M& m) { h_gh_551140(m); }
+void f_551750(x86::M& m) { h_gh_551750(m); }
+void f_5517f0(x86::M& m) { h_gh_5517f0(m); }
 void f_551c70(x86::M& m) { h_gh_551c70(m); }
 void f_551fa0(x86::M& m) { h_gh_551fa0(m); }
 } // namespace slrr

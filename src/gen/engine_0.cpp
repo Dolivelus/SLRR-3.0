@@ -26,6 +26,7 @@ void f_4247b0(x86::M& m);
 void f_424810(x86::M& m);
 void f_426470(x86::M& m);
 void f_426800(x86::M& m);
+void f_427370(x86::M& m);
 void f_428fc0(x86::M& m);
 void f_429010(x86::M& m);
 void f_429060(x86::M& m);
@@ -566,7 +567,7 @@ L_4247ff: X86_PCL(0x4247ffu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 424802 pop esi
     esp += 8u; { X86_SO; return; }  // 424803 ret 4
 }
-void t_427370(x86::M& m) {  // IDA: Engine_registerGameInstanceCallback
+void f_427370(x86::M& m) {  // IDA: Engine_registerGameInstanceCallback
     X86_LOCALS;
     X86_PCL(0x427370u);
 L_427370: X86_PCL(0x427370u);

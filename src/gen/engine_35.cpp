@@ -593,7 +593,7 @@ L_42483c: X86_PCL(0x42483cu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42483e pop esi
     esp += 8u; { X86_SO; return; }  // 42483f ret 4
 }
-void f_428fc0(x86::M& m) {  // IDA: Engine_ResHandleSlot_clear
+void t_428fc0(x86::M& m) {  // IDA: Engine_ResHandleSlot_clear
     X86_LOCALS;
     X86_PCL(0x428fc0u);
 L_428fc0: X86_PCL(0x428fc0u);
