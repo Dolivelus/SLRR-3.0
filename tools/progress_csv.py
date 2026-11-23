@@ -38,7 +38,7 @@ for log in sys.argv[2:]:          # a later log replaces what an earlier one sai
 
 areas = {'vec': 'Math', 'body': 'Physics', 'node': 'Lists', 'multiNode': 'Lists', 'list': 'Lists', 'link': 'Lists',
          'array': 'Lists', 'container': 'Lists', 'ctor': 'Objects', 'object': 'Objects', 'offer': 'Objects',
-         'holder': 'Objects', 'res': 'Objects', 'engine': 'Engine', 'scene': 'Renderer', 'mat34': 'Math', 'quat': 'Math', 'points': 'Math', 'safe': 'Math', 'volume': 'Renderer'}
+         'holder': 'Objects', 'res': 'Objects', 'engine': 'Engine', 'scene': 'Renderer', 'gh_': 'Decompiled', 'mat34': 'Math', 'quat': 'Math', 'points': 'Math', 'safe': 'Math', 'volume': 'Renderer'}
 def area(name):
     for k, v in areas.items():
         if name.startswith(k): return v

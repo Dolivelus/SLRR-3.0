@@ -1,470 +1,124 @@
-4037a0 convert: declaration return *(undefined4 *)(*(int *)((int)this + 0xc) + 8);
-403820 convert: declaration if ((-1 < param_1) && (param_1 < **(int **)((int)this + 0xc))) {
-403e80 compile: error: no matching function for call to ‘Class_ensureInitialized()’
-404d40 compile: error: no matching function for call to ‘Class_ensureInitialized()’
-405000 compile: error: no matching function for call to ‘Value_dtor()’
-405030 convert: declaration return 2;
-405040 compile: error: no matching function for call to ‘Value_dtor()’
-407da0 compile: error: ‘s_’ was not declared in this scope
-408560 compile: error: ‘stack0xffffffb8’ was not declared in this scope
-418d10 compile: error: no matching function for call to ‘Jvm_GcSlice()’
-41e2f0 compile: error: no matching function for call to ‘NativeSigDesc_buildCache()’
-41e320 convert: declaration if (*(int *)((int)this + 8) == 0) {
-41e610 compile: error: ‘s_StringBuffer__Cannot_add_’ was not declared in this scope
-41fbc0 convert: declaration FUN_00457d2f();
-420ff0 compile: error: ‘uRam00000008’ was not declared in this scope; did you mean ‘UNK_00000008’?
-423b90 convert: declaration return (*(uint *)((int)this + 0x2c) & 0x82) == 0;
-423e30 convert: declaration *(undefined ***)this = &PTR_Value_getType_005e734c;
-4255e0 convert: unaff_retaddr
-426470 convert: unaff_retaddr
-429010 convert: declaration if (*param_1 == 0) {
-429060 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-429190 convert: unaff_retaddr
-4293a0 convert: declaration return -(uint)(*(int *)(*(uint *)((int)this + 8) + 4) != 0) & *(uint *)((int)this + 8);
-4368f0 convert: declaration *(undefined4 *)this = param_1;
-436970 convert: declaration /* WARNING: Load size is inaccurate */
+426800 passes the check but the check build crashes later (it hands events to the script thread)
+426170 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
+4261f0 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
+426270 compile: error: ‘s_java’ was not declared in this scope
+427980 compile: error: ‘s_system’ was not declared in this scope; did you mean ‘system’?
+427bf0 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
+42ab50 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
 438b60 convert: register extraout_ST0
-43c0a0 compile: error: no matching function for call to ‘ResHandle_UnlinkList()’
-44c460 compile: error: ‘fsin’ was not declared in this scope; did you mean ‘sin’?
-44d330 convert: declaration if (0.0 < *(float *)(param_2 + 0x1e04)) {
-44e690 compile: error: ‘fpatan’ was not declared in this scope; did you mean ‘atan’?
-44f4e0 compile: error: ‘fsin’ was not declared in this scope; did you mean ‘sin’?
 4518c0 convert: register extraout_ST0
 454500 convert: register extraout_ST1
-45c510 compile: error: call to non-‘constexpr’ function ‘slrr::gh::P<T>::P(I) [with I = int; <template-parameter-2-2> = void; T = slrr::gh::gfloat]’
-45de50 convert: local type r
-463ac0 compile: error: no matching function for call to ‘Pedestrian_moverBuf_clear()’
-4674f0 compile: error: no matching function for call to ‘Phys_wakeBodyChain()’
-477560 convert: declaration /* WARNING: Load size is inaccurate */
-47cd40 compile: error: expected unqualified-id before ‘this’
-482d30 compile: error: expected unqualified-id before ‘this’
-48af20 compile: error: wrong type argument to unary minus
-48c270 convert: unaff_retaddr
-4ba920 convert: declaration return (int)this + 0x23c;
-4ba980 convert: declaration (**(code **)(*DAT_006495e4 + 0xac))
-4bb180 convert: unaff_retaddr
-4bb410 convert: declaration (**(code **)(*DAT_006495e4 + 0x44))(*DAT_006495e4,DAT_006495e4,0,0,0);
-4bb5f0 compile: error: ‘stack0xffffff90’ was not declared in this scope
-4bd490 convert: declaration (**(code **)(*DAT_006495e4 + 0xe4))(*DAT_006495e4,DAT_006495e4,0x1b);
-4be5d0 compile: error: ‘stack0xffffffa8’ was not declared in this scope
-4ccb00 compile: error: ‘switchD_004ccb1f’ has not been declared
-4e0120 compile: error: no matching function for call to ‘FUN_004e78c0()’
-4e72c0 convert: declaration _DAT_00649ff8 = param_2;
-4e7380 convert: declaration _DAT_00649ff4 = *(undefined4 *)(param_2 + 0x14);
-4e7440 convert: declaration _DAT_00649ff8 = param_2;
-4e75d0 convert: declaration _DAT_0064a008 = param_1;
-4e7660 compile: error: ‘fpatan’ was not declared in this scope; did you mean ‘atan’?
-4e8290 compile: error: ‘fcos’ was not declared in this scope; did you mean ‘cos’?
-4ea350 compile: error: ‘stack0xfffffee8’ was not declared in this scope
-4eac70 convert: declaration if (*(int *)((int)this + 0x314) == 1) {
-4ed080 convert: declaration (**(code **)(*DAT_006495e4 + 400))(param_1[6],DAT_006495e4,0,param_1[6],0);
-4f2fe0 compile: error: ‘stack0xffffff90’ was not declared in this scope
-4f3190 compile: error: ‘OutputDebugStringA’ was not declared in this scope
-4f4de0 convert: register extraout_ST0
-50b250 convert: declaration (**(code **)(**(int **)(PTR_DAT_006187b0 + 0x204) + 0x114))
-50b280 convert: local type r
-5100b0 convert: register extraout_ST0
-5106a0 compile: error: ‘stack0xffffffc0’ was not declared in this scope
-511180 convert: unaff_retaddr
-514c00 convert: declaration (**(code **)(**(int **)(PTR_DAT_006187b0 + 0x204) + 0xe8))(*(int **)(PTR_DAT_006187b0 + 0x204));
-514e60 convert: declaration (**(code **)(**(int **)(PTR_DAT_006187b0 + 0x204) + 0xe8))(*(int **)(PTR_DAT_006187b0 + 0x204));
-515420 convert: declaration return 1;
-518bf0 convert: int3
-518e40 convert: declaration if (param_2 <= param_1) {
-518ed0 convert: declaration if (param_1 <= param_2) {
-525930 compile: error: ‘stack0xffffff94’ was not declared in this scope
-5264e0 compile: error: ‘stack0xffffffd0’ was not declared in this scope
-529720 convert: declaration if ((*param_1 & 0x40) != 0) {
-52bff0 convert: declaration FUN_005042b0(*(undefined4 *)(*(int *)((int)this + 0x30) + 0x50));
-52c010 convert: declaration return *(undefined4 *)(*(int *)(*(int *)(*(int *)((int)this + 0x30) + 0x50) + 0x1c) + param_1 * 4)
-52d0d0 compile: error: ‘uRam00000028’ was not declared in this scope; did you mean ‘UNK_00000028’?
-537b40 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
-537ed0 convert: unaff_retaddr
-53b950 convert: declaration return (int)this + 0x80;
-53b960 convert: unaff_retaddr
-53d3b0 convert: declaration return (int)this + 0x80;
-53efb0 convert: declaration if (*(int *)((int)this + 0x78) == DAT_006200a4) {
-53fcb0 convert: declaration return (int)this + 0xd8;
-53fcc0 convert: declaration *(undefined4 *)((int)this + 0x70) = param_1;
-541fe0 convert: register extraout_ST0
-544780 convert: declaration if ((*(uint *)((int)this + 0x7c) < DAT_006200a4) || (*(float *)((int)this + 0x6c) < param_1)) {
-546ce0 convert: declaration return (int)this + 0x80;
-548080 convert: declaration return (int)this + 0x80;
-54a820 convert: declaration return (int)this + 0x80;
-54e2d0 convert: local type r
-54e9c0 convert: declaration *(float *)this = param_1[2] * param_2[8] + param_1[1] * param_2[4] + *param_1 * *param_2;
-54ecd0 compile: error: ‘fsin’ was not declared in this scope; did you mean ‘sin’?
-550b30 convert: declaration if (0.0 < (float)(&DAT_00768a7c)[*param_1 * 0x17] - (float)(&DAT_00768a7c)[*param_2 * 0x17]) {
-5516c0 convert: declaration QueryPerformanceFrequency((LARGE_INTEGER *)&DAT_0076a280);
-551c70 convert: declaration *(undefined4 *)this = param_1;
-551c90 compile: error: ‘fpatan’ was not declared in this scope; did you mean ‘atan’?
-552310 convert: declaration QueryPerformanceFrequency((LARGE_INTEGER *)&DAT_0076a298);
-552330 convert: local type LARGE_INTEGER
-553d70 convert: register extraout_ST0
-559150 compile: error: ‘SetFilePointer’ was not declared in this scope
-559500 convert: declaration _malloc(param_1);
-559530 convert: declaration FUN_005d6bb2(param_1);
-559880 compile: error: ‘LPLONG’ was not declared in this scope
-55bb20 compile: error: ‘fpatan’ was not declared in this scope; did you mean ‘atan’?
-576350 convert: register extraout_ST0
-577fa0 compile: error: ‘fpatan’ was not declared in this scope; did you mean ‘atan’?
-57aa50 convert: declaration return (float10)*(float *)((int)this + 0x98);
-57acb0 convert: register extraout_ST0
-57ea00 convert: register extraout_ST0
-57f910 convert: int3
-57fbb0 compile: error: no matching function for call to ‘Traffic_list90_tick()’
-580e70 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
-586cd0 convert: register extraout_ST0
-587820 compile: error: no matching function for call to ‘FUN_00587680()’
-589cb0 convert: register extraout_ST0
-58eadb compile: error: ‘fcos’ was not declared in this scope; did you mean ‘cos’?
-5a9278 compile: error: ‘ffree’ was not declared in this scope; did you mean ‘free’?
-5d1a00 convert: declaration return 0;
-5d7190 compile: error: ‘LOCK’ was not declared in this scope
-7c0403 convert: in_ST0
-4038c0 convert: int3
-407d10 compile: error: no matching function for call to ‘CallFrame_cleanup()’
-4087e0 convert: declaration Instance_getFieldAt(*(void **)((int)this + 0x10),param_1);
-408d60 convert: declaration *(undefined ***)this = &PTR_Value_getType_005e734c;
-411600 convert: declaration JVM_findLoadedClass(this,param_1);
-41786f convert: declaration *(undefined4 *)((int)this + 8) = 1;
-4178f0 compile: error: ‘s_JVM__assignmentConversion__’ was not declared in this scope; did you mean ‘s_JVM__assignmentConversion__typec_0060b92c’?
-41c790 convert: declaration /* WARNING: Load size is inaccurate */
-41e2d0 convert: declaration if (*(int *)((int)this + 8) == 0) {
-4277f0 compile: error: ‘iRam000000d4’ was not declared in this scope; did you mean ‘UNK_000000d4’?
-4291e0 convert: unaff_retaddr
 457d5b convert: in_CF
-45e520 convert: declaration if (*(int *)((int)this + 0xc) != 0) {
-460140 compile: error: ‘stack0x00000000’ was not declared in this scope
-465bd0 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-4ba370 convert: declaration *(undefined4 *)((int)this + 0x234) = param_1;
+45c510 compile: error: call to non-‘constexpr’ function ‘slrr::gh::P<T>::P(I) [with I = int; <template-parameter-2-2> = void; T = slrr::gh::gfloat]’
+45d910 compile: error: ‘s_CallInfo’ was not declared in this scope
+45f190 convert: signature
+460140 compile: error: invalid digit "8" in octal constant
+465bd0 compile: error: ‘s_’ was not declared in this scope
+4674f0 compile: error: ‘s_’ was not declared in this scope
+47a5f0 compile: error: ‘s_circle_1’ was not declared in this scope
+482d30 compile: error: ‘s_java’ was not declared in this scope
+48af20 compile: error: wrong type argument to unary minus
+4ba230 convert: local type CHAR
 4baa60 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4bb050 compile: error: ‘stack0xffffffb4’ was not declared in this scope
-4bd500 convert: local type CHAR
-4be7b0 convert: declaration if ((*(int *)((int)this + 0x4a4) != 0) && (DAT_00617840 != '\0')) {
-4e7950 convert: declaration if (*(char *)(DAT_006495dc + 0x34c) != '\0') {
-4f1430 compile: error: no matching function for call to ‘GfxLensFlare_DrawIndexed()’
-4f4d80 convert: declaration /* WARNING: Load size is inaccurate */
-4fd600 convert: declaration (**(code **)(**(int **)((int)this + 0x204) + 0x78))
-50cea0 convert: declaration if (*(int *)((int)this + 0x30) == 0) {
-50fcc0 compile: error: ‘fsin’ was not declared in this scope; did you mean ‘sin’?
-514300 convert: declaration if (*(int *)((int)this + 0x34) == 0) {
-515210 convert: declaration /* WARNING: Could not recover jumptable at 0x0051521d. Too many branches */
-532e50 convert: declaration if (*(int *)((int)this + 4) != 0) {
-536a10 compile: error: no matching function for call to ‘ResourcePack_GetSlotState()’
-538b40 convert: declaration return (int)this + 0x80;
-53d460 convert: declaration return *(undefined4 *)((int)this + 0x98);
-53e860 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-53fc80 convert: declaration FUN_0053f530((void *)((int)this + 0xd8),param_2);
-544170 compile: error: ‘struct slrr::gh::P<unsigned char>’ has no member named ‘_2_2_’
-544fe0 compile: error: ‘uRam00000088’ was not declared in this scope; did you mean ‘UNK_00000088’?
-54e270 convert: declaration *param_2 = *(undefined4 *)((int)this + param_1 * 4);
-54ee80 compile: error: ‘fcos’ was not declared in this scope; did you mean ‘cos’?
-54f580 convert: declaration if (param_1 != 0) {
-550980 compile: error: ‘Sfx_VoiceSortByPriority’ was not declared in this scope
-551120 convert: declaration CRT_strncpy_n(param_2,param_1,param_2,param_3);
-551fa0 convert: declaration *(undefined4 *)this = 0;
-556bc0 convert: local type LARGE_INTEGER
-556e00 convert: register array aBStack_108
-559510 convert: declaration FUN_005d6c9b(param_1,param_2);
-559830 compile: error: ‘WaitForSingleObject’ was not declared in this scope
-5786f0 convert: int3
-579b00 compile: error: ‘struct slrr::gh::Ref<slrr::gh::gfloat>’ has no member named ‘_0_1_’
-57ab00 compile: error: no matching function for call to ‘FUN_00576350()’
-57e960 convert: register extraout_ST0
-5d68d8 convert: return type undefined4 __cdecl switchD_005d67b5::
-5d8766 convert: declaration return (param_2._2_2_ & 0x7ff0) != 0x7ff0;
-426100 convert: unaff_retaddr
-426170 convert: unaff_retaddr
-4261f0 convert: unaff_retaddr
-426270 convert: unaff_retaddr
-426800 convert: declaration Engine_queueEvent_dispatch(param_1,param_2,param_3,param_4,param_5);
-4274d0 convert: local type r
-427980 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-428960 compile: error: expected unqualified-id before ‘this’
-428fc0 convert: declaration *(undefined4 *)this = 0;
-428fd0 convert: declaration *(undefined ***)((int)this + 4) = &PTR_Engine_ResListNode_dtor_005f09ac;
-429130 convert: declaration *(undefined4 *)((int)this + 8) = 0;
-429330 convert: declaration *(undefined ***)this = &PTR_Engine_ResListNode_dtor_005f09ac;
-429350 convert: declaration *(undefined ***)((int)this + 4) = &PTR_Engine_ResListNode_dtor_005f09ac;
-429910 convert: declaration *(undefined4 *)((int)this + 4) = 0;
-429930 convert: declaration *(undefined ***)this = &PTR_FUN_005f09e0;
-4299d0 convert: local type r
-4299e0 convert: declaration if (*(int *)((int)this + 0x14) != 0) {
-429bc0 compile: error: expected unqualified-id before ‘this’
-429c20 compile: error: expected unqualified-id before ‘this’
-429c80 compile: error: expected unqualified-id before ‘this’
-429d10 compile: error: expected unqualified-id before ‘this’
-429d80 compile: error: expected unqualified-id before ‘this’
-429df0 compile: error: expected unqualified-id before ‘this’
-429e60 compile: error: expected unqualified-id before ‘this’
-429ee0 compile: error: expected unqualified-id before ‘this’
-429f60 convert: declaration return 0;
-429f70 convert: local type r
-429f80 convert: local type r
-429f90 convert: declaration *(undefined ***)this = &PTR_FUN_005f09e0;
-42a690 compile: error: expected unqualified-id before ‘this’
-42a800 compile: error: expected unqualified-id before ‘this’
-42b0a0 compile: error: expected unqualified-id before ‘this’
-42b1e0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
-42b2e0 compile: error: expected unqualified-id before ‘this’
-42b3a0 compile: error: no matching function for call to ‘FUN_00465900()’
-42b440 convert: declaration if (*(int *)((int)this + 0xbd4) != 0) {
-42ba00 convert: local type r
-42ba10 convert: local type r
-42ba20 convert: local type r
-42ba30 compile: error: no matching function for call to ‘FUN_00588060()’
-42bbc0 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-42bcb0 convert: declaration *(undefined4 *)this = 0;
-42bcf0 convert: declaration *(undefined4 *)((int)this + 0x40) = 0;
-42bd20 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
-42be20 compile: error: ‘iRam00000004’ was not declared in this scope; did you mean ‘UNK_00000004’?
-42bf10 compile: error: no matching function for call to ‘FUN_00465aa0()’
-42c000 convert: declaration if (*(int *)((int)this + 0x3c) == 0) {
-42c200 convert: declaration DAT_00617654 = *(undefined4 *)((int)this + 0xc);
-42c210 convert: declaration *(undefined4 *)((int)this + 0x18) = 0;
-42c4f0 convert: declaration return 0;
-42c500 convert: declaration *(undefined ***)this = &PTR_FUN_005f0ac4;
-42c810 compile: error: no matching function for call to ‘FUN_00465900()’
-42ccd0 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-42cdc0 compile: error: no matching function for call to ‘GameTypeCtor_ctor()’
-42cec0 convert: declaration *(undefined4 *)this = 0;
-42cf00 convert: declaration *(int *)((int)this + 0x18) = *(int *)((int)this + 0x18) + 1;
-42cf10 convert: declaration *(undefined4 *)((int)this + 0x18) = 0;
-42d070 compile: error: expected unqualified-id before ‘this’
-42d240 convert: declaration return 0;
-42d250 convert: declaration *(undefined ***)this = &PTR_FUN_005f0b64;
-42d280 convert: declaration DAT_0063c628 = 0;
-42d2b0 convert: declaration if (DAT_0063c634 != 0) {
-42d310 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-42d420 convert: declaration *(int *)((int)this + 0x18) = *(int *)((int)this + 0x18) + 1;
-42d430 convert: declaration *(undefined4 *)((int)this + 0x18) = 0;
-42d440 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-42d6a0 compile: error: expected unqualified-id before ‘this’
-42df70 compile: error: conversion from ‘double’ to ‘unsigned int’ in a converted constant expression
-42f3f0 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-433670 compile: error: no matching function for call to ‘FUN_00433460()’
-4337e0 compile: error: no matching function for call to ‘FUN_00433460()’
-433be0 convert: register extraout_ST0
-435070 compile: error: ‘stack0xffffffc4’ was not declared in this scope
-436370 compile: error: no matching function for call to ‘PhysBlob_baseZero7()’
-436590 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
-436990 convert: declaration *(undefined4 *)this = *param_1;
-436a90 convert: declaration *(int *)((int)this + 8) = (int)this + 0x10;
-44c150 convert: declaration if (*(int *)(param_1 + 0x1fc0) != 0) {
-45f190 convert: signature
-45f6e0 convert: declaration return *(undefined4 *)((int)this + 8);
-467b90 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-47a5f0 compile: error: expected unqualified-id before ‘this’
-47b220 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-48a1e0 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-48bf50 convert: unaff_retaddr
-4a63e0 convert: declaration *(undefined4 *)((int)this + 0x34) = 0;
-4ba230 convert: local type CHAR
-4ba970 convert: declaration return (int)this + 0x1e4;
 4bd340 convert: local type CHAR
-4bd660 convert: declaration *(undefined4 *)((int)this + 0x60c) = param_1;
+4bd500 convert: local type CHAR
 4bd8f0 convert: int3
-4be780 convert: declaration if ((*(int *)((int)this + 0x4a4) != 0) && (DAT_00617840 != '\0')) {
-4cf100 convert: declaration *(int *)((int)this + 0x28) = param_1;
+4be5d0 compile: error: ‘stack0xffffffa8’ was not declared in this scope
+4ccb00 compile: error: ‘switchD_004ccb1f’ has not been declared
 4e78c0 convert: int3
-4ead40 convert: declaration return ((param_1 | 0xfffffe00) << 8 | param_2) <= *(uint *)(DAT_006495dc + 0x104);
+4ea350 compile: error: ‘stack0xfffffee8’ was not declared in this scope
+4ed510 convert: register extraout_ST0
 4f14c0 compile: error: wrong type argument to unary minus
+4f3190 compile: error: stray ‘@’ in program
 4f3410 compile: error: ‘stack0xffffff2c’ was not declared in this scope
-4fd5a0 convert: declaration (**(code **)(**(int **)((int)this + 0x204) + 0x88))(*(int **)((int)this + 0x204),param_1);
-4fdb40 convert: declaration if (param_1 != (void *)0x0) {
-504d40 convert: declaration return param_1 * 0x58 + DAT_0065bd38 * 0x18 + 0x10 + *(int *)((int)this + 0x34);
-50e9e0 compile: error: ‘fcos’ was not declared in this scope; did you mean ‘cos’?
-5144e0 convert: declaration if (*(int *)((int)this + 0x3c) == 0) {
-515060 convert: declaration (**(code **)(**(int **)(PTR_DAT_006187b0 + 0x204) + 0x10c))(*(int **)(PTR_DAT_006187b0 + 0x204),0)
-5150a0 convert: declaration (**(code **)(**(int **)(PTR_DAT_006187b0 + 0x204) + 0x38))();
-5150f0 convert: declaration (**(code **)(**(int **)(PTR_DAT_006187b0 + 0x204) + 0x10c))(*(int **)(PTR_DAT_006187b0 + 0x204),1)
-5151e0 convert: declaration (**(code **)(**(int **)(PTR_DAT_006187b0 + 0x204) + 0x10c))(*(int **)(PTR_DAT_006187b0 + 0x204),0)
-515610 convert: declaration return 1;
-516a90 compile: error: no matching function for call to ‘GfxCamera_ApplyViewport()’
-52b230 convert: declaration return *(uint *)(param_1 + 4) < *(uint *)((int)this + 4);
-52bfe0 convert: declaration return *(undefined4 *)((int)this + 0x38);
-539880 compile: error: expected unqualified-id before ‘this’
-53b940 convert: declaration return 1;
-53d470 convert: declaration return *(undefined4 *)((int)this + 0x98);
-53ec20 compile: error: no matching function for call to ‘ResNode_clearPathToWorld()’
+4f4de0 convert: register extraout_ST0
+5100b0 convert: register extraout_ST0
+518bf0 convert: int3
+525930 compile: error: ‘s_’ was not declared in this scope
+536a10 compile: error: invalid digit "8" in octal constant
+539880 compile: error: ‘s_bone’ was not declared in this scope
+53e620 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
+53e860 compile: error: ‘s_THRD’ was not declared in this scope
+53ec20 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
 540120 convert: register extraout_ST0
-5406a0 compile: error: no matching function for call to ‘FUN_00540e70()’
-543d30 convert: declaration *(undefined ***)this = &PTR_FUN_005f37f4;
-543dc0 convert: declaration return *(int *)(*(int *)((int)this + param_1 * 8 + 8) + 4 + param_1 * 8) == 0;
-544620 compile: error: no matching function for call to ‘FUN_00551750()’
+541fe0 convert: register extraout_ST0
+544170 compile: error: ‘struct slrr::gh::P<unsigned char>’ has no member named ‘_2_2_’
 544e45 convert: unaff_retaddr
-54afe0 convert: declaration *(undefined4 *)((int)this + 0x68) = *param_1;
-54e1b0 convert: declaration *(undefined4 *)this = 0;
-54e220 convert: declaration *(undefined4 *)((int)this + param_1 * 4) = *param_2;
-550810 convert: declaration *param_2 = *param_1;
-551140 convert: declaration FUN_00554900(param_1,param_2,param_3);
+550980 compile: error: ‘Sfx_VoiceSortByPriority’ was not declared in this scope
+5516c0 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
 551fc0 compile: error: ‘stack0x0000000c’ was not declared in this scope
 5522a0 compile: error: ‘PeekMessageA’ was not declared in this scope
-427bf0 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-42a010 compile: error: ‘s_java’ was not declared in this scope
-42a040 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-42a170 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-42a430 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-42a560 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-42a9e0 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-42ab50 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-42c570 compile: error: ‘s_’ was not declared in this scope
-42c680 compile: error: ‘s_’ was not declared in this scope
-42c7c0 compile: error: ‘s_’ was not declared in this scope
-42c880 compile: error: ‘s_’ was not declared in this scope
-431800 compile: error: ‘s_ai_cheat_’ was not declared in this scope
-431990 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-432070 compile: error: ‘s_’ was not declared in this scope
-435c70 compile: error: ‘s_ai_info_entertraffic_0x’ was not declared in this scope
-4369e0 convert: declaration *(undefined4 *)this = 0;
-436ab0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
-436bb0 compile: error: ‘s_’ was not declared in this scope
-436f30 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-437070 compile: error: ‘s_’ was not declared in this scope
-437250 compile: error: ‘s_’ was not declared in this scope
-437390 convert: declaration if (*(int *)((int)this + 0x118) != 0) {
-4373e0 compile: error: ‘s_’ was not declared in this scope
-4375d0 convert: declaration /*@004375dd:-16*/ResHandle_UnlinkList(param_1 + 0x1c);
-437690 compile: error: ‘s_’ was not declared in this scope
-4379d0 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-437bc0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
-437da0 compile: error: ‘iRam00000004’ was not declared in this scope; did you mean ‘UNK_00000004’?
-437e80 convert: declaration if (*(int *)((int)this + 0x1c) != 0) {
-437ea0 compile: error: ‘s_’ was not declared in this scope
-4384a0 convert: declaration /*@004384ad:-16*/ResHandle_UnlinkList(param_1 + 0x40);
-438590 convert: declaration /*@0043859c:-16*/GameRef_handleAttachUnderParent(param_1,param_2);
-4385b0 compile: error: expected unqualified-id before ‘this’
-43a4b0 compile: error: expected unqualified-id before ‘this’
-43b540 convert: declaration _DAT_0063c6b0 = 0;
-43b640 convert: declaration _DAT_0063c740 = 0;
-43b660 convert: declaration /*@0043b66b:-12*/Vec3_store(&DAT_0063c750,0,0,0);
-43b680 convert: declaration _DAT_0063c690 = 0x3f800000;
-43b6a0 convert: declaration _DAT_0063c720 = 0;
-43b6c0 convert: declaration _DAT_0063c730 = 0;
-43b6e0 convert: declaration _DAT_0063c770 = _DAT_0060e04c * 0.00027777778;
-43b700 convert: declaration _DAT_0063c73c = 10.0 / _DAT_0060e04c;
-43b720 convert: declaration DAT_0063c680 = 0;
-43b750 convert: declaration if (DAT_0063c68c != 0) {
-43b7b0 convert: declaration DAT_0063c6a0 = 0;
-43b7e0 convert: declaration if (DAT_0063c6ac != 0) {
-43b840 convert: declaration DAT_0063c760 = 0;
-43b870 convert: declaration if (DAT_0063c76c != 0) {
-43b8d0 convert: declaration DAT_0063c778 = 0;
-43b900 convert: declaration if (DAT_0063c784 != 0) {
-43b960 convert: declaration DAT_0063c710 = 0;
-43b990 convert: declaration if (DAT_0063c71c != 0) {
-43b9f0 convert: declaration DAT_0063c788 = 0;
-43ba20 convert: declaration if (DAT_0063c794 != 0) {
-43ba80 convert: declaration /*@0043ba8e:0*/FUN_007c026b();
-43bb30 compile: error: ‘f2xm1’ was not declared in this scope
-43bbd0 compile: error: ‘fpatan’ was not declared in this scope; did you mean ‘atan’?
-43c520 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-43c615 convert: return type void __cdecl switchD_0043c541::
-43c635 convert: return type void __cdecl switchD_0043c541::
-43c692 convert: return type void __cdecl switchD_0043c541::
-43c71b convert: return type void __cdecl switchD_0043c541::
-43cb80 compile: error: expected unqualified-id before ‘this’
-43ce30 compile: error: expected unqualified-id before ‘this’
-43d080 compile: error: ‘s_’ was not declared in this scope
-43d280 compile: error: ‘s_’ was not declared in this scope
-43d600 compile: error: expected unqualified-id before ‘this’
-43d8b0 compile: error: expected unqualified-id before ‘this’
-43db60 compile: error: expected unqualified-id before ‘this’
-43dc00 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-43dd70 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-43deb0 compile: error: expected unqualified-id before ‘this’
-43dff0 compile: error: expected unqualified-id before ‘this’
-43e080 compile: error: expected unqualified-id before ‘this’
-43e3e0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
-43f850 compile: error: ‘fcos’ was not declared in this scope; did you mean ‘cos’?
-4409d0 compile: error: expected unqualified-id before ‘this’
-440a50 compile: error: expected unqualified-id before ‘this’
-440af0 compile: error: expected unqualified-id before ‘this’
-440b70 compile: error: expected unqualified-id before ‘this’
-440bf0 compile: error: expected unqualified-id before ‘this’
-440c80 compile: error: ‘s_java’ was not declared in this scope
-441700 compile: error: ‘fsin’ was not declared in this scope; did you mean ‘sin’?
-441b60 convert: unaff_retaddr
-441fd0 compile: error: expected unqualified-id before ‘this’
-442090 compile: error: expected unqualified-id before ‘this’
-442210 compile: error: expected unqualified-id before ‘this’
-45d910 compile: error: ‘s_CallInfo’ was not declared in this scope
-53e620 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
-4423e0 compile: error: ‘iRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
-442500 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
-4427e0 convert: declaration /*@004427fa:-16*/JVM_RegisterNative(DAT_0063641c,s_java.game.parts.bodypart.Chassis_0060e6e0,s_getTorque_0060e6d4,
-442f90 compile: error: ‘s_’ was not declared in this scope
-4431c0 compile: error: ‘s_’ was not declared in this scope
-4432b0 compile: error: ‘s_’ was not declared in this scope
-443310 compile: error: ‘s_’ was not declared in this scope
-443390 compile: error: ‘s_’ was not declared in this scope
-4433e0 compile: error: ‘s_’ was not declared in this scope
-4435b0 compile: error: ‘s_’ was not declared in this scope
-443690 compile: error: ‘s_’ was not declared in this scope
-4437a0 compile: error: ‘s_’ was not declared in this scope
-4438d0 compile: error: ‘iRam00000004’ was not declared in this scope; did you mean ‘UNK_00000004’?
-443a00 compile: error: ‘s_’ was not declared in this scope
-443a60 compile: error: ‘s_’ was not declared in this scope
-443b00 compile: error: ‘s_’ was not declared in this scope
-443d40 compile: error: ‘s_’ was not declared in this scope
-443ea0 convert: declaration if (*(int *)(param_2 + 0x120) == 0) {
-443ef0 compile: error: ‘s_’ was not declared in this scope
-443f90 compile: error: ‘s_’ was not declared in this scope
-444080 compile: error: ‘s_’ was not declared in this scope
-4440e0 compile: error: stray ‘#’ in program
-444190 compile: error: ‘s_’ was not declared in this scope
-444260 compile: error: ‘s_’ was not declared in this scope
-444310 compile: error: ‘s_’ was not declared in this scope
-4443c0 compile: error: ‘s_’ was not declared in this scope
-444570 compile: error: ‘s_’ was not declared in this scope
-4445f0 compile: error: ‘s_’ was not declared in this scope
-444710 convert: declaration if (*(int *)(param_2 + 0x120) == 0) {
-444730 convert: local type r
-444740 compile: error: ‘s_’ was not declared in this scope
-444810 compile: error: ‘s_’ was not declared in this scope
-444990 compile: error: ‘s_’ was not declared in this scope
-444a60 compile: error: ‘s_’ was not declared in this scope
-444ae0 compile: error: ‘s_’ was not declared in this scope
-444b60 compile: error: ‘s_’ was not declared in this scope
-444cb0 compile: error: ‘s_’ was not declared in this scope
-444e00 compile: error: ‘s_’ was not declared in this scope
-444e80 compile: error: ‘s_’ was not declared in this scope
-444f20 compile: error: ‘s_’ was not declared in this scope
-444fc0 compile: error: ‘s_’ was not declared in this scope
-445060 compile: error: ‘s_’ was not declared in this scope
-445120 compile: error: ‘s_’ was not declared in this scope
-4451b0 compile: error: ‘s_’ was not declared in this scope
-445260 compile: error: ‘s_’ was not declared in this scope
-445310 compile: error: ‘s_’ was not declared in this scope
-4453c0 compile: error: ‘s_’ was not declared in this scope
-445470 compile: error: ‘s_’ was not declared in this scope
-445520 compile: error: ‘s_’ was not declared in this scope
-4455b0 compile: error: ‘s_’ was not declared in this scope
-445640 compile: error: ‘s_’ was not declared in this scope
-4456d0 compile: error: ‘s_’ was not declared in this scope
-445760 compile: error: expected unqualified-id before ‘this’
-445890 compile: error: expected unqualified-id before ‘this’
-4459c0 compile: error: expected unqualified-id before ‘this’
-445af0 compile: error: ‘s_’ was not declared in this scope
-445b80 compile: error: ‘s_’ was not declared in this scope
-445c80 compile: error: ‘s_’ was not declared in this scope
-445d50 compile: error: ‘s_’ was not declared in this scope
-445e00 compile: error: expected unqualified-id before ‘this’
-445ef0 convert: local type r
-445f00 compile: error: ‘s_’ was not declared in this scope
-445fc0 compile: error: ‘s_’ was not declared in this scope
-446000 compile: error: ‘s_’ was not declared in this scope
-446050 compile: error: ‘s_’ was not declared in this scope
-4460a0 compile: error: ‘s_’ was not declared in this scope
-446100 compile: error: ‘s_’ was not declared in this scope
-446160 convert: declaration if (*(int *)(param_2 + 0x120) == 0) {
-446180 compile: error: ‘s_frontend’ was not declared in this scope
-447530 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
-447830 compile: error: expected unqualified-id before ‘this’
-447b30 compile: error: ‘s_java’ was not declared in this scope
-448030 compile: error: ‘s_java’ was not declared in this scope
-448430 convert: unaff_retaddr
-448f20 compile: error: ‘fsin’ was not declared in this scope; did you mean ‘sin’?
-449570 compile: error: expected unqualified-id before ‘this’
-449680 compile: error: ‘uRam0000000c’ was not declared in this scope; did you mean ‘UNK_0000000c’?
+552310 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+552330 convert: local type LARGE_INTEGER
+426100 check: 1 of 1 calls differ
+426470 check: 1024 of 1024 calls differ
+426fd0 check: 1024 of 1024 calls differ
+427210 check: 1 of 1 calls differ
+427620 check: 1 of 1 calls differ
+4277f0 check: 2048 of 2048 calls differ
+429010 check: 1024 of 1024 calls differ
+429060 check: 2040 of 2048 calls differ
+4291e0 check: 16384 of 16384 calls differ
+44f4e0 check: 1 of 1 calls differ
+44fa70 check: 1 of 1 calls differ
+45dbc0 check: 1 of 1 calls differ
+45e520 check: 736 of 2048 calls differ
+477560 check: 1 of 1 calls differ
+47cd40 check: 512 of 512 calls differ
+48a1e0 check: 256 of 256 calls differ
+48aea0 check: 512 of 512 calls differ
+48b440 check: 1 of 1 calls differ
+48b750 check: 1 of 1 calls differ
+48bf50 check: 512 of 512 calls differ
+492030 check: 1 of 1 calls differ
+49a050 check: 1 of 1 calls differ
+4a3a20 check: 1 of 1 calls differ
+4a5190 check: 2048 of 2048 calls differ
+4a6470 check: 1 of 1 calls differ
+4a6f30 check: 1 of 1 calls differ
+4a7880 check: 1 of 1 calls differ
+4bb4b0 check: 476 of 512 calls differ
+4bb5f0 check: 978 of 1024 calls differ
+4bbe80 check: 1 of 1 calls differ
+4c4330 check: 1 of 1 calls differ
+4c6a30 check: 1 of 1 calls differ
+4cca60 check: 1 of 1 calls differ
+4d12b0 check: 1 of 1 calls differ
+4d5430 check: 1 of 1 calls differ
+4d74b0 check: 1 of 1 calls differ
+4d7e60 check: 1 of 1 calls differ
+4d9b40 check: 1 of 1 calls differ
+4db520 check: 1 of 1 calls differ
+4e0120 check: 1 of 1 calls differ
+4fca30 check: 1 of 1 calls differ
+501420 check: 6 of 1024 calls differ
+50cbd0 check: 1 of 1 calls differ
+516b70 check: 3 of 2048 calls differ
+52cd40 check: 843 of 1024 calls differ
+536ed0 check: 1024 of 1024 calls differ
+537000 check: 8192 of 8192 calls differ
+5378d0 check: 1024 of 1024 calls differ
+537b40 check: 1024 of 1024 calls differ
+53d460 check: 512 of 512 calls differ
+53d470 check: 512 of 512 calls differ
+53f7e0 check: 1 of 1 calls differ
+5411b0 check: 512 of 512 calls differ
+5413c0 check: 512 of 512 calls differ
+5443d0 check: 1 of 1 calls differ
+544620 check: 8192 of 8192 calls differ
+544b90 check: 9 of 8192 calls differ
+544fe0 check: 1024 of 1024 calls differ
+545120 check: 1 of 1 calls differ
+54dbe0 check: 1024 of 1024 calls differ
+54e2d0 check: 1 of 1 calls differ
+54e510 check: 1024 of 1024 calls differ
+54e9c0 check: 2040 of 2048 calls differ
+54eab0 check: 2048 of 2048 calls differ
+54ebc0 check: 256 of 256 calls differ
+54ecd0 check: 2048 of 2048 calls differ
+54f580 check: 13319 of 131072 calls differ
+54ff20 check: 1024 of 1024 calls differ
+551120 check: 65536 of 65536 calls differ
+551c90 check: 1 of 1 calls differ
+552010 check: 1 of 1 calls differ

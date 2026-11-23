@@ -142,13 +142,23 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State: of the 793 hottest engine functions tried, 323 convert and compile,
-81 ran in the test drive and 20 match exactly. Nested rewrites inside the
-translation's run now run their translation at every depth (a deeper one
-ran its rewrite and could spoil the reference); with that a run with all
-of them checked completes. None are in the game yet: the 20 go in after a
-normal run with them. The script VM and the file/thread layer (below
-0x426000, above 0x553000) are left out for now.
+State (2026-11-23): 55 decompiled rewrites are in the game (105 natives in
+all, 54.7% of a city frame's engine time). Of the 400 hottest engine
+functions not yet rewritten, 348 convert and compile, 126 ran in the test
+drive and 55 matched exactly (`tools/gh_batch.py keep`). What fixed most
+of the rest since the first try: call-site overrides for methods list
+`this` explicitly (a function definition's __thiscall takes its first
+parameter as this, so one argument was lost at every call through a
+vtable); the converter drops Ghidra's listed ecx only when it lists one
+argument more than the recorded call pops (COM calls list the object on
+the stack); calls marked at the statement start are found; x87 intrinsics
+(`fsin`, `fpatan`...) and absolute variables (`uRam0000000c`); callers that
+read ecx/edx afterwards (`tools/retlive.py`) make the check compare them
+(`kEcx`, `kEdx`). `tools/gh_bisect.py` finds the rewrite behind a crash in
+the check build. 0x426800 (Engine_queueEvent, hands events to the script
+thread) passes but crashes the check build later and is left out. The
+script VM and the file/thread layer (below 0x426000, above 0x553000) are
+left out for now.
 
 ## The IDA database (2026-11-22)
 

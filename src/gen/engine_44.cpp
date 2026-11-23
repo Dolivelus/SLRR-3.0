@@ -73,6 +73,9 @@ void f_437ea0(x86::M& m);
 void f_43be70(x86::M& m);
 void f_43bee0(x86::M& m);
 void f_43c71b(x86::M& m);
+void f_43c7f0(x86::M& m);
+void f_43e110(x86::M& m);
+void f_4412e0(x86::M& m);
 void f_443ea0(x86::M& m);
 void f_444990(x86::M& m);
 void f_44d040(x86::M& m);
@@ -170,6 +173,7 @@ void f_525480(x86::M& m);
 void f_525620(x86::M& m);
 void f_52fea0(x86::M& m);
 void f_530aa0(x86::M& m);
+void f_532a60(x86::M& m);
 void f_537d10(x86::M& m);
 void f_537ea0(x86::M& m);
 void f_5383f0(x86::M& m);
@@ -198,7 +202,6 @@ void f_54eab0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54f550(x86::M& m);
 void f_54f580(x86::M& m);
-void f_550b30(x86::M& m);
 void f_551140(x86::M& m);
 void f_551220(x86::M& m);
 void f_551240(x86::M& m);
@@ -3894,7 +3897,7 @@ L_43c7c3: X86_PCL(0x43c7c3u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 43c7c5 pop ebx
     esp += 4u; { X86_SO; return; }  // 43c7c6 ret 
 }
-void t_43c7f0(x86::M& m) {  // IDA: Chassis_getTorque
+void f_43c7f0(x86::M& m) {  // IDA: Chassis_getTorque
     X86_LOCALS;
     X86_PCL(0x43c7f0u);
 L_43c7f0: X86_PCL(0x43c7f0u);
@@ -3998,7 +4001,7 @@ L_43c91e: X86_PCL(0x43c91eu);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 43c924 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 43c927 ret 
 }
-void t_43e110(x86::M& m) {  // IDA: Chassis_setBuck
+void f_43e110(x86::M& m) {  // IDA: Chassis_setBuck
     X86_LOCALS;
     X86_PCL(0x43e110u);
 L_43e110: X86_PCL(0x43e110u);
@@ -4188,7 +4191,7 @@ L_43e312: X86_PCL(0x43e312u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 43e314 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 43e317 ret 
 }
-void t_4412e0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setDamping__F_V
+void f_4412e0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setDamping__F_V
     X86_LOCALS;
     X86_PCL(0x4412e0u);
 L_4412e0: X86_PCL(0x4412e0u);
@@ -9422,7 +9425,7 @@ L_5300f8: X86_PCL(0x5300f8u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 5300fd add esp, 0xc
     esp += 8u; { X86_SO; return; }  // 530100 ret 4
 }
-void t_532a60(x86::M& m) {
+void f_532a60(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x532a60u);
 L_532a60: X86_PCL(0x532a60u);
@@ -9619,7 +9622,7 @@ void f_54f550(x86::M& m) {
 L_54f550: X86_PCL(0x54f550u);
     esp += 4u; { X86_SO; return; }  // 54f550 ret 
 }
-void f_550b30(x86::M& m) {  // IDA: Sfx_VoiceSortByPriority
+void t_550b30(x86::M& m) {  // IDA: Sfx_VoiceSortByPriority
     X86_LOCALS;
     X86_PCL(0x550b30u);
 L_550b30: X86_PCL(0x550b30u);

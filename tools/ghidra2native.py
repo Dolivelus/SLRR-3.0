@@ -150,8 +150,16 @@ def wrapper(f):
     this = f.cc == '__thiscall' and f.params and f.params[0][1] == 'this'
     fp = rt in ('double', 'gfloat')
     if this:
-        head = 'template <class S, class... A> inline %s %s(const S& self, const A&... a)' % ('double' if fp else 'CallR', f.fname)
+        rt_ = 'double' if fp else 'CallR'
+        head = 'template <class S, class... A> inline %s %s(const S& self, const A&... a)' % (rt_, f.fname)
         call = 'callThis(0x%xu, self, a...)' % f.addr
+        # with the call site's depth first (and, when Ghidra lost it, no object)
+        site = ('template <class... A> inline %s %s(const Site& st, const A&... a) {\n'
+                '    if constexpr (sizeof...(A) == 0) %s call(0x%xu, st);\n'
+                '    else %s callThis(0x%xu, st, a...);\n%s}\n') % (
+            rt_, f.fname, '' if fp else 'return', f.addr, '' if fp else 'return', f.addr, '    return fpResult();\n' if fp else '')
+        body = '    %s;\n    return fpResult();' % call if fp else '    return %s;' % call
+        return site + '%s {\n%s\n}' % (head, body)
     else:
         head = 'template <class... A> inline %s %s(const A&... a)' % ('double' if fp else 'CallR', f.fname)
         call = 'call(0x%xu, a...)' % f.addr
@@ -173,10 +181,11 @@ def rewrite_vcalls(s):
     while True:
         j = s.find(VTCALL, i)
         if j < 0: return out + s[i:]
-        site = ''
-        sm = re.search(r'/\*SITE(-?\d+)\*/$', s[i:j])
+        site, nstack = '', None
+        sm = re.search(r'/\*SITE(-?\d+)(?::T(\d+))?\*/$', s[i:j])
         if sm:
             site = ', Site{%s}' % sm.group(1)
+            nstack = int(sm.group(2)) if sm.group(2) else None
             out += s[i:i + sm.start()]
             i = j
         close = match_paren(s, j)
@@ -195,6 +204,7 @@ def rewrite_vcalls(s):
             out += s[i:j + 1]; i = j + 1; continue
         aclose = match_paren(s, close + 1)
         args = split_args(s[close + 2:aclose])     # the stack arguments (a COM method's this among them)
+        if nstack is not None and len(args) == nstack + 1: args = args[1:]   # Ghidra listed ecx first (set to X)
         out += s[i:j] + 'vcall(%s, %s%s)(%s)' % (base, off, site, ', '.join(args))
         i = aclose + 1
 
@@ -246,6 +256,21 @@ def prologue(addr):
 
 
 _PURGE = None
+_RETLIVE = None
+
+
+def retlive():
+    """functions whose callers read ecx/edx after the call (tools/ghidra/retlive.txt)"""
+    global _RETLIVE
+    if _RETLIVE is None:
+        _RETLIVE = {}
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ghidra', 'retlive.txt')
+        if os.path.exists(p):
+            for l in open(p):
+                a, r = l.split()
+                _RETLIVE[int(a, 16)] = r
+    return _RETLIVE
+THIS_SITES = {}      # indirect call site -> recorded stack arguments (__thiscall: Ghidra may list ecx first)
 
 
 def purges():
@@ -262,6 +287,7 @@ def purges():
         for l in open(os.path.join(d, 'callsites_sig.txt')):
             a, cv, n, _ = l.split()
             site[int(a, 16)] = 4 * int(n) if cv != '__cdecl' else 0
+            if cv == '__thiscall': THIS_SITES[int(a, 16)] = int(n)
         _PURGE = (fn, site)
     return _PURGE
 
@@ -335,6 +361,7 @@ def place_sites(s, entry):
         return ours.get(int(a, 16))
     # an indirect call's mark comes after its first "(": put it before
     s = re.sub(r'\((/\*@[0-9a-f]+:(?:-?\d+|\?)\*/)(\*\*\(code \*\*\))', r'\1(\2', s)
+    purges()
     out, i = '', 0
     for mo in MARK_RE.finditer(s):
         out += s[i:mo.start()]
@@ -342,8 +369,14 @@ def place_sites(s, entry):
         d = depth(mo.group(1), mo.group(2))
         rest = s[i:]
         if d is None: continue
+        # Ghidra may mark the statement: skip "x = ", "return " and casts to the call
+        skip = re.match(r'^(?:\s*(?:return\s+|[A-Za-z_][\w\.\[\]]*\s*=(?!=)\s*|\((?:[A-Za-z_]\w*\s*\**\s*)\)\s*))*', rest).end()
+        out += rest[:skip]
+        i += skip
+        rest = rest[skip:]
         if rest.startswith('(**(code **)'):
-            out += '/*SITE%d*/' % d                 # picked up by rewrite_vcalls
+            ns = THIS_SITES.get(int(mo.group(1), 16))
+            out += '/*SITE%d%s*/' % (d, ':T%d' % ns if ns is not None else '')   # picked up by rewrite_vcalls
             continue
         nm = re.match(r'([A-Za-z_]\w*)\s*\(', rest)
         if nm and nm.group(1) not in ('__ftol', '_CIasin', '_CIacos', '_CIpow'):
@@ -367,7 +400,7 @@ def convert(f, funcs, natives_names):
     assert lines[0].strip() == '{'
     k = 1
     decls = []
-    while k < len(lines) and lines[k].strip():
+    while k < len(lines) and lines[k].strip() and DECL_RE.match(lines[k]) and not lines[k].strip().startswith('return'):
         decls.append(lines[k]); k += 1
     stmts = '\n'.join(lines[k:])
     pre = []          # C++ declarations
@@ -387,6 +420,7 @@ def convert(f, funcs, natives_names):
         m = DECL_RE.match(d)
         if not m: return None, 'declaration ' + d.strip()
         t, stars, n, arr = m.group(1), m.group(2) or '', m.group(3), m.group(5)
+        if n == 'this': n = 'this_'                  # a local Ghidra calls this (an object it passes on)
         ct = ctype(t + ' ' + stars)
         if ct is None: return None, 'local type ' + t + stars
         sm = re.match(r'^(?:local_|[a-z]*Stack_)([0-9a-f]+)$', n)
@@ -422,6 +456,11 @@ def convert(f, funcs, natives_names):
             pre.append('    %s _%s%s;' % (decl, n, init))
     # labels Ghidra did not list as globals: strings, data, code
     known = set(f.globs) | {'_' + n for n in f.globs}
+    RAM = {'u': 'U4', 'i': 'int32_t', 'p': 'P<U4>', 'f': 'gfloat', 'c': 'char', 'b': 'uint8_t', 'd': 'double', 'pu': 'P<U4>', 'pi': 'P<int32_t>', 's': 'int16_t', 'us': 'uint16_t', 'uc': 'uint8_t'}
+    for mo in sorted(set(re.findall(r'\b([a-z]{1,2})Ram([0-9a-f]{8})\b', stmts))):
+        t = RAM.get(mo[0])
+        if t is None: return None, 'absolute variable %sRam%s' % mo
+        pre.append('    Ref<%s> %sRam%s{0x%su};' % (t, mo[0], mo[1], mo[1]))
     for mo in sorted(set(re.findall(r'\b((?:s|u)_\w*?_([0-9a-f]{8})|_?DAT_([0-9a-f]{8})|PTR_\w*?_([0-9a-f]{8})|LAB_([0-9a-f]{8}))\b', stmts))):
         n = mo[0]
         if n in known: continue
@@ -433,7 +472,7 @@ def convert(f, funcs, natives_names):
         else: pre.append('    Ref<U4> %s{0x%xu};' % (n, a))
     # the statements
     s = place_sites(stmts, f.addr)
-    s = re.sub(r'/\*SITE-?\d+\*/(?!\(\*\*\(code)', '', s)
+    s = re.sub(r'/\*SITE-?\d+(?::T\d+)?\*/(?!\(\*\*\(code)', '', s)
     s = rewrite_vcalls(s)
     for n, r in subst.items():
         s = re.sub(r'\b%s\b' % n, r, s)
@@ -464,6 +503,9 @@ def convert(f, funcs, natives_names):
         if w is None: return None, 'callee ' + n
         wraps.append(w)
     flags = 'x86::kStack | x86::kNoEax' if rt == 'void' else 'x86::kStack'
+    regs = retlive().get(f.addr, '')
+    if 'ecx' in regs: flags += ' | x86::kEcx'
+    if 'edx' in regs: flags += ' | x86::kEdx'
     if rt == 'void': setres = '    body(esp0, e);'
     elif rt in ('double', 'gfloat'): setres = '    m.fpush((double)body(esp0, e));'
     elif rt in ('U8', 'int64_t', 'uint64_t'): setres = '    const uint64_t r = (uint64_t)body(esp0, e);\n    m.eax = (uint32_t)r; m.edx = (uint32_t)(r >> 32);'
@@ -474,7 +516,7 @@ def convert(f, funcs, natives_names):
     purge = f.purge if f.purge > 0 else 0
     name = 'gh_%x' % f.addr
     pdepth, saves = prologue(f.addr)
-    frame = pdepth if pdepth >= frame and pdepth else max(frame + 0x10, 0x20)
+    frame = pdepth if pdepth >= frame else max(frame + 0x10, 0x20)   # the original's depth unless Ghidra's variables go deeper
     saved = '\n'.join('        store<uint32_t>(esp0 - 0x%xu, e.%s);' % (o, r) for o, r in saves)
     src = '''// Generated by tools/ghidra2native.py from Ghidra's decompilation of
 // 0x%(addr)X %(gname)s - do not edit; regenerate.

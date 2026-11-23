@@ -46,6 +46,7 @@ void f_42bcb0(x86::M& m);
 void f_42bcf0(x86::M& m);
 void f_42c140(x86::M& m);
 void f_42cec0(x86::M& m);
+void f_42ced0(x86::M& m);
 void f_42d070(x86::M& m);
 void f_431990(x86::M& m);
 void f_433be0(x86::M& m);
@@ -55,11 +56,14 @@ void f_436990(x86::M& m);
 void f_4369b0(x86::M& m);
 void f_43a4b0(x86::M& m);
 void f_43db60(x86::M& m);
+void f_440ed0(x86::M& m);
+void f_441210(x86::M& m);
 void f_441b60(x86::M& m);
 void f_4459c0(x86::M& m);
 void f_448e60(x86::M& m);
 void f_449570(x86::M& m);
 void f_449680(x86::M& m);
+void f_449d00(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dc70(x86::M& m);
 void f_462fa0(x86::M& m);
@@ -77,6 +81,7 @@ void f_48bf50(x86::M& m);
 void f_491070(x86::M& m);
 void f_491f80(x86::M& m);
 void f_4944a0(x86::M& m);
+void f_498580(x86::M& m);
 void f_49b670(x86::M& m);
 void f_4a2720(x86::M& m);
 void f_4a4ed0(x86::M& m);
@@ -125,6 +130,7 @@ void f_50e4b0(x86::M& m);
 void f_5143e0(x86::M& m);
 void f_515210(x86::M& m);
 void f_518ed0(x86::M& m);
+void f_519070(x86::M& m);
 void f_51afa0(x86::M& m);
 void f_51bf70(x86::M& m);
 void f_520580(x86::M& m);
@@ -135,6 +141,7 @@ void f_525070(x86::M& m);
 void f_525210(x86::M& m);
 void f_526c70(x86::M& m);
 void f_52c720(x86::M& m);
+void f_52ced0(x86::M& m);
 void f_52d0d0(x86::M& m);
 void f_52d9c0(x86::M& m);
 void f_530550(x86::M& m);
@@ -156,6 +163,7 @@ void f_54d1c0(x86::M& m);
 void f_54d240(x86::M& m);
 void f_54e4a0(x86::M& m);
 void f_54e9c0(x86::M& m);
+void f_54f140(x86::M& m);
 void f_54f580(x86::M& m);
 void f_54f620(x86::M& m);
 void f_54f680(x86::M& m);
@@ -1331,7 +1339,7 @@ L_41db96: X86_PCL(0x41db96u);
     { uint32_t a_ = esp, b_ = 0x30cu, r_ = (a_ + b_);  esp = r_; }  // 41dbc8 add esp, 0x30c
     esp += 8u; { X86_SO; return; }  // 41dbce ret 4
 }
-void t_42ced0(x86::M& m) {  // IDA: GameTypeCtor_factory_walk
+void f_42ced0(x86::M& m) {  // IDA: GameTypeCtor_factory_walk
     X86_LOCALS;
     X86_PCL(0x42ced0u);
 L_42ced0: X86_PCL(0x42ced0u);
@@ -2936,7 +2944,7 @@ L_43dbee: X86_PCL(0x43dbeeu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 43dbf1 pop esi
     esp += 4u; { X86_SO; return; }  // 43dbf2 ret 
 }
-void t_440ed0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setRadius
+void f_440ed0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setRadius
     X86_LOCALS;
     X86_PCL(0x440ed0u);
 L_440ed0: X86_PCL(0x440ed0u);
@@ -2986,7 +2994,7 @@ L_440f43: X86_PCL(0x440f43u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 440f43 add esp, 8
     esp += 4u; { X86_SO; return; }  // 440f46 ret 
 }
-void t_441210(x86::M& m) {  // IDA: java_game_parts_WheelRef_setPacejka
+void f_441210(x86::M& m) {  // IDA: java_game_parts_WheelRef_setPacejka
     X86_LOCALS;
     X86_PCL(0x441210u);
 L_441210: X86_PCL(0x441210u);
@@ -3266,7 +3274,7 @@ L_445ae2: X86_PCL(0x445ae2u);
     { uint32_t a_ = esp, b_ = 0x24u, r_ = (a_ + b_);  esp = r_; }  // 445ae4 add esp, 0x24
     esp += 4u; { X86_SO; return; }  // 445ae7 ret 
 }
-void t_449d00(x86::M& m) {  // IDA: Chassis_camClearSlotThenApply
+void f_449d00(x86::M& m) {  // IDA: Chassis_camClearSlotThenApply
     X86_LOCALS;
     X86_PCL(0x449d00u);
 L_449d00: X86_PCL(0x449d00u);
@@ -3863,7 +3871,7 @@ L_491086: X86_PCL(0x491086u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 491097 pop esi
     esp += 4u; { X86_SO; return; }  // 491098 ret 
 }
-void t_498580(x86::M& m) {
+void f_498580(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x498580u);
 L_498580: X86_PCL(0x498580u);
@@ -7888,7 +7896,7 @@ L_518f4d: X86_PCL(0x518f4du);
     m.fpush((double)x86::rdf(MEM, (uint32_t)(esp + 0x10u)));  // 518f4d fld dword ptr [esp + 0x10]
     esp += 4u; { X86_SO; return; }  // 518f51 ret 
 }
-void t_519070(x86::M& m) {
+void f_519070(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x519070u);
 L_519070: X86_PCL(0x519070u);
@@ -8750,7 +8758,7 @@ L_52c982: X86_PCL(0x52c982u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 52c997 pop ebx
     esp += 12u; { X86_SO; return; }  // 52c998 ret 8
 }
-void t_52ced0(x86::M& m) {  // IDA: GfxRenderableCache_GetOrCreate
+void f_52ced0(x86::M& m) {  // IDA: GfxRenderableCache_GetOrCreate
     X86_LOCALS;
     X86_PCL(0x52ced0u);
 L_52ced0: X86_PCL(0x52ced0u);
@@ -9274,7 +9282,7 @@ L_5492f5: X86_PCL(0x5492f5u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 5492f8 pop ebp
     esp += 8u; { X86_SO; return; }  // 5492f9 ret 4
 }
-void t_54f140(x86::M& m) {
+void f_54f140(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x54f140u);
 L_54f140: X86_PCL(0x54f140u);

@@ -37,11 +37,13 @@ void f_42a170(x86::M& m);
 void f_42a430(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
+void f_42c9f0(x86::M& m);
 void f_436950(x86::M& m);
 void f_436970(x86::M& m);
 void f_43b750(x86::M& m);
 void f_43c0a0(x86::M& m);
 void f_441fd0(x86::M& m);
+void f_442310(x86::M& m);
 void f_4435b0(x86::M& m);
 void f_448f20(x86::M& m);
 void f_449680(x86::M& m);
@@ -64,6 +66,7 @@ void f_486170(x86::M& m);
 void f_48a3b0(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48ab80(x86::M& m);
+void f_48b750(x86::M& m);
 void f_48bc40(x86::M& m);
 void f_48bf50(x86::M& m);
 void f_48c0f0(x86::M& m);
@@ -76,6 +79,7 @@ void f_492c60(x86::M& m);
 void f_495fd0(x86::M& m);
 void f_497500(x86::M& m);
 void f_497750(x86::M& m);
+void f_498240(x86::M& m);
 void f_4a5d00(x86::M& m);
 void f_4b2e00(x86::M& m);
 void f_4b2f60(x86::M& m);
@@ -119,6 +123,7 @@ void f_5109d0(x86::M& m);
 void f_512010(x86::M& m);
 void f_5121b0(x86::M& m);
 void f_512c60(x86::M& m);
+void f_512e00(x86::M& m);
 void f_513cc0(x86::M& m);
 void f_513fb0(x86::M& m);
 void f_5140a0(x86::M& m);
@@ -917,7 +922,7 @@ L_42a284: X86_PCL(0x42a284u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42a299 pop esi
     esp += 4u; { X86_SO; return; }  // 42a29a ret 
 }
-void t_42c9f0(x86::M& m) {
+void f_42c9f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42c9f0u);
 L_42c9f0: X86_PCL(0x42c9f0u);
@@ -1318,7 +1323,7 @@ L_442088: X86_PCL(0x442088u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 44208b add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 44208e ret 
 }
-void t_442310(x86::M& m) {  // IDA: java_game_parts_SfxTable_getItems
+void f_442310(x86::M& m) {  // IDA: java_game_parts_SfxTable_getItems
     X86_LOCALS;
     X86_PCL(0x442310u);
 L_442310: X86_PCL(0x442310u);
@@ -3032,7 +3037,7 @@ L_486170: X86_PCL(0x486170u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 48618b add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 48618e ret 
 }
-void t_48b750(x86::M& m) {  // IDA: Engine_addTimer
+void f_48b750(x86::M& m) {  // IDA: Engine_addTimer
     X86_LOCALS;
     X86_PCL(0x48b750u);
 L_48b750: X86_PCL(0x48b750u);
@@ -3310,7 +3315,7 @@ L_4978e4: X86_PCL(0x4978e4u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 497909 pop esi
     esp += 4u; { X86_SO; return; }  // 49790a ret 
 }
-void t_498240(x86::M& m) {
+void f_498240(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x498240u);
 L_498240: X86_PCL(0x498240u);
@@ -6020,7 +6025,7 @@ L_512ded: X86_PCL(0x512dedu);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 512df7 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 512dfa ret 
 }
-void t_512e00(x86::M& m) {
+void f_512e00(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x512e00u);
 L_512e00: X86_PCL(0x512e00u);
@@ -7242,7 +7247,7 @@ L_53c0a0: X86_PCL(0x53c0a0u);
     eax = (uint32_t)(ecx + 0x80u);  // 53c0a0 lea eax, [ecx + 0x80]
     esp += 8u; { X86_SO; return; }  // 53c0a6 ret 4
 }
-void t_544b90(x86::M& m) {  // IDA: ResNode_setLodReadyBit
+void f_544b90(x86::M& m) {  // IDA: ResNode_setLodReadyBit
     X86_LOCALS;
     X86_PCL(0x544b90u);
 L_544b90: X86_PCL(0x544b90u);

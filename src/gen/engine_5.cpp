@@ -39,6 +39,7 @@ void f_436910(x86::M& m);
 void f_436950(x86::M& m);
 void f_436970(x86::M& m);
 void f_436990(x86::M& m);
+void f_441360(x86::M& m);
 void f_45d8d8(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45de50(x86::M& m);
@@ -100,6 +101,7 @@ void f_549500(x86::M& m);
 void f_54d1c0(x86::M& m);
 void f_54f620(x86::M& m);
 void f_54f680(x86::M& m);
+void f_54ff20(x86::M& m);
 void f_550870(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
@@ -2331,7 +2333,7 @@ L_4367a0: X86_PCL(0x4367a0u);
     x86::wrf(m, MEM, (uint32_t)(ecx + 0x8u), m.ST(0)); m.fpop();  // 4367bd fstp dword ptr [ecx + 8]
     esp += 12u; { X86_SO; return; }  // 4367c0 ret 8
 }
-void t_441360(x86::M& m) {  // IDA: java_game_parts_WheelRef_setDamping__FF_V
+void f_441360(x86::M& m) {  // IDA: java_game_parts_WheelRef_setDamping__FF_V
     X86_LOCALS;
     X86_PCL(0x441360u);
 L_441360: X86_PCL(0x441360u);
@@ -5826,7 +5828,7 @@ L_54d1ff: X86_PCL(0x54d1ffu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 54d237 pop esi
     esp += 4u; { X86_SO; return; }  // 54d238 ret 
 }
-void t_54ff20(x86::M& m) {  // IDA: Mat3_toQuat
+void f_54ff20(x86::M& m) {  // IDA: Mat3_toQuat
     X86_LOCALS;
     X86_PCL(0x54ff20u);
 L_54ff20: X86_PCL(0x54ff20u);

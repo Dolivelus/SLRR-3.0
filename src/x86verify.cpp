@@ -203,6 +203,8 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
     if (m.esi != afterT.esi) note("esi", 0, afterT.esi, m.esi);
     if (m.edi != afterT.edi) note("edi", 0, afterT.edi, m.edi);
     if (m.ebp != afterT.ebp) note("ebp", 0, afterT.ebp, m.ebp);
+    if ((flags & kEcx) && m.ecx != afterT.ecx) note("ecx", 0, afterT.ecx, m.ecx);
+    if ((flags & kEdx) && m.edx != afterT.edx) note("edx", 0, afterT.edx, m.edx);
     static const bool strict = std::getenv("SLRR_VERIFY_STRICT") != nullptr;   // also ecx, edx and the x87 stack
     if (strict) {
         if (m.ecx != afterT.ecx) note("ecx", 0, afterT.ecx, m.ecx);

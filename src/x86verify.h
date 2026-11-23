@@ -27,6 +27,8 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
 // verifyCall flags: what a rewrite does not promise to match
 enum : unsigned {
     kNoEax = 1,     // returns nothing: eax is whatever the original's last instruction left
+    kEcx = 4,       // callers read ecx after the call (tools/retlive.py): it must match
+    kEdx = 8,       // the same for edx
     kStack = 2,     // the stack just below esp must hold what the original leaves there too
                     // (decompiled rewrites: some later code reads it uninitialised)
 };

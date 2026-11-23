@@ -22,8 +22,12 @@ public class SetCallSites extends GhidraScript {
             int np = Integer.parseInt(p[2]);
             FunctionDefinitionDataType sig = new FunctionDefinitionDataType("site_" + p[0], dtm);
             sig.setReturnType(p[3].equals("1") ? new Float10DataType() : new Undefined4DataType());
-            ParameterDefinition[] ps = new ParameterDefinition[np];
-            for (int i = 0; i < np; i++) ps[i] = new ParameterDefinitionImpl("a" + (i + 1), new Undefined4DataType(), null);
+            // in a function definition a __thiscall's first parameter is this itself
+            boolean th = p[1].equals("__thiscall");
+            ParameterDefinition[] ps = new ParameterDefinition[np + (th ? 1 : 0)];
+            int k = 0;
+            if (th) ps[k++] = new ParameterDefinitionImpl("this", new PointerDataType(), null);
+            for (int i = 0; i < np; i++) ps[k++] = new ParameterDefinitionImpl("a" + (i + 1), new Undefined4DataType(), null);
             sig.setArguments(ps);
             try {
                 sig.setCallingConvention(p[1]);

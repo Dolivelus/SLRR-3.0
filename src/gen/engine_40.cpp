@@ -28,6 +28,7 @@ void f_425a90(x86::M& m);
 void f_426470(x86::M& m);
 void f_4265c0(x86::M& m);
 void f_426800(x86::M& m);
+void f_4283f0(x86::M& m);
 void f_428fc0(x86::M& m);
 void f_428fd0(x86::M& m);
 void f_429060(x86::M& m);
@@ -48,6 +49,7 @@ void f_4368f0(x86::M& m);
 void f_4369b0(x86::M& m);
 void f_438590(x86::M& m);
 void f_43d080(x86::M& m);
+void f_441d10(x86::M& m);
 void f_444730(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45db90(x86::M& m);
@@ -145,7 +147,6 @@ void f_539080(x86::M& m);
 void f_539880(x86::M& m);
 void f_53c730(x86::M& m);
 void f_53e620(x86::M& m);
-void f_53efb0(x86::M& m);
 void f_5411b0(x86::M& m);
 void f_544170(x86::M& m);
 void f_544590(x86::M& m);
@@ -393,7 +394,7 @@ L_426800: X86_PCL(0x426800u);
     esp -= 4; X86_SO; f_4265c0(m); X86_SI;  // 426819 call 0x4265c0
     esp += 24u; { X86_SO; return; }  // 42681e ret 0x14
 }
-void t_4283f0(x86::M& m) {  // IDA: Engine_setTimeWarp
+void f_4283f0(x86::M& m) {  // IDA: Engine_setTimeWarp
     X86_LOCALS;
     X86_PCL(0x4283f0u);
 L_4283f0: X86_PCL(0x4283f0u);
@@ -715,7 +716,7 @@ L_43d25d: X86_PCL(0x43d25du);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 43d270 pop ebp
     esp += 4u; { X86_SO; return; }  // 43d271 ret 
 }
-void t_441d10(x86::M& m) {  // IDA: java_game_parts_WheelRef_setPos
+void f_441d10(x86::M& m) {  // IDA: java_game_parts_WheelRef_setPos
     X86_LOCALS;
     X86_PCL(0x441d10u);
 L_441d10: X86_PCL(0x441d10u);
@@ -6877,7 +6878,7 @@ L_53c749: X86_PCL(0x53c749u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x8u), ecx);  // 53c74c mov dword ptr [eax + 8], ecx
     esp += 4u; { X86_SO; return; }  // 53c74f ret 
 }
-void f_53efb0(x86::M& m) {  // IDA: ResNode_wantUnloadFrame
+void t_53efb0(x86::M& m) {  // IDA: ResNode_wantUnloadFrame
     X86_LOCALS;
     X86_PCL(0x53efb0u);
 L_53efb0: X86_PCL(0x53efb0u);

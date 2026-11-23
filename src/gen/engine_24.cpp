@@ -42,15 +42,18 @@ void f_429390(x86::M& m);
 void f_429860(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
+void f_42c220(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_42f3f0(x86::M& m);
 void f_42fcb0(x86::M& m);
 void f_431800(x86::M& m);
 void f_4367a0(x86::M& m);
 void f_4369b0(x86::M& m);
+void f_43bee0(x86::M& m);
 void f_4409d0(x86::M& m);
 void f_440b70(x86::M& m);
 void f_444080(x86::M& m);
+void f_448d10(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_45f590(x86::M& m);
@@ -59,6 +62,7 @@ void f_47c080(x86::M& m);
 void f_47c220(x86::M& m);
 void f_47fee0(x86::M& m);
 void f_480220(x86::M& m);
+void f_482c40(x86::M& m);
 void f_486150(x86::M& m);
 void f_48a860(x86::M& m);
 void f_48a8d0(x86::M& m);
@@ -76,6 +80,7 @@ void f_498220(x86::M& m);
 void f_4a6ff0(x86::M& m);
 void f_4b3120(x86::M& m);
 void f_4b36b0(x86::M& m);
+void f_4b3ee0(x86::M& m);
 void f_4b5b20(x86::M& m);
 void f_4bd660(x86::M& m);
 void f_4be8b0(x86::M& m);
@@ -115,6 +120,7 @@ void f_505660(x86::M& m);
 void f_506420(x86::M& m);
 void f_506440(x86::M& m);
 void f_508220(x86::M& m);
+void f_50b3f0(x86::M& m);
 void f_50d350(x86::M& m);
 void f_50d5d0(x86::M& m);
 void f_50dfb0(x86::M& m);
@@ -134,7 +140,6 @@ void f_538b70(x86::M& m);
 void f_543690(x86::M& m);
 void f_543ee0(x86::M& m);
 void f_5447d0(x86::M& m);
-void f_548080(x86::M& m);
 void f_54c7c0(x86::M& m);
 void f_54caf0(x86::M& m);
 void f_54cca0(x86::M& m);
@@ -584,7 +589,7 @@ L_424d10: X86_PCL(0x424d10u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 424d30 pop ecx
     esp += 4u; { X86_SO; return; }  // 424d31 ret 
 }
-void t_42c220(x86::M& m) {
+void f_42c220(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42c220u);
 L_42c220: X86_PCL(0x42c220u);
@@ -962,7 +967,7 @@ L_431981: X86_PCL(0x431981u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 431986 pop ebp
     esp += 12u; { X86_SO; return; }  // 431987 ret 8
 }
-void t_43bee0(x86::M& m) {  // IDA: Chassis_hdr_lerp_xy_table1
+void f_43bee0(x86::M& m) {  // IDA: Chassis_hdr_lerp_xy_table1
     X86_LOCALS;
     X86_PCL(0x43bee0u);
 L_43bee0: X86_PCL(0x43bee0u);
@@ -1165,7 +1170,7 @@ L_444080: X86_PCL(0x444080u);
 L_4440d8: X86_PCL(0x4440d8u);
     esp += 4u; { X86_SO; return; }  // 4440d8 ret 
 }
-void t_448d10(x86::M& m) {  // IDA: GameRef_findCamIndexByMatchId
+void f_448d10(x86::M& m) {  // IDA: GameRef_findCamIndexByMatchId
     X86_LOCALS;
     X86_PCL(0x448d10u);
 L_448d10: X86_PCL(0x448d10u);
@@ -2008,7 +2013,7 @@ L_4802b6: X86_PCL(0x4802b6u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4802b7 add esp, 8
     esp += 4u; { X86_SO; return; }  // 4802ba ret 
 }
-void t_482c40(x86::M& m) {  // IDA: Navigator_MapProjectPos
+void f_482c40(x86::M& m) {  // IDA: Navigator_MapProjectPos
     X86_LOCALS;
     X86_PCL(0x482c40u);
 L_482c40: X86_PCL(0x482c40u);
@@ -2293,7 +2298,7 @@ void f_498220(x86::M& m) {
 L_498220: X86_PCL(0x498220u);
     esp += 4u; { X86_SO; return; }  // 498220 ret 
 }
-void t_4b3ee0(x86::M& m) {  // IDA: Type53_ensureHandleSlot
+void f_4b3ee0(x86::M& m) {  // IDA: Type53_ensureHandleSlot
     X86_LOCALS;
     X86_PCL(0x4b3ee0u);
 L_4b3ee0: X86_PCL(0x4b3ee0u);
@@ -4019,7 +4024,7 @@ L_508776: X86_PCL(0x508776u);
     { uint32_t a_ = esp, b_ = 0xb8u, r_ = (a_ + b_);  esp = r_; }  // 508796 add esp, 0xb8
     esp += 20u; { X86_SO; return; }  // 50879c ret 0x10
 }
-void t_50b3f0(x86::M& m) {
+void f_50b3f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x50b3f0u);
 L_50b3f0: X86_PCL(0x50b3f0u);
@@ -6113,7 +6118,7 @@ L_543fcb: X86_PCL(0x543fcbu);
     { uint32_t a_ = esp, b_ = 0x100u, r_ = (a_ + b_);  esp = r_; }  // 543fce add esp, 0x100
     esp += 4u; { X86_SO; return; }  // 543fd4 ret 
 }
-void f_548080(x86::M& m) {
+void t_548080(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x548080u);
 L_548080: X86_PCL(0x548080u);

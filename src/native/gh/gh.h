@@ -251,6 +251,16 @@ inline bool NAN(double x) { return std::isnan(x); }
 inline double ROUND(double x) { return std::nearbyint(x); }   // fistp: round to nearest, the FPU's mode
 inline double ABS(double x) { return std::fabs(x); }
 inline double SQRT(double x) { return std::sqrt(x); }
+// x87 instructions Ghidra writes as functions
+inline double fsin(double x) { return std::sin(x); }
+inline double fcos(double x) { return std::cos(x); }
+inline double fsqrt(double x) { return std::sqrt(x); }
+inline double fabs_(double x) { return std::fabs(x); }
+inline double fpatan(double y, double x) { return std::atan2(y, x); }   // atan(ST1 / ST0), quadrant from the signs
+inline double fprem(double a, double b) { return std::fmod(a, b); }
+inline double fscale(double a, double b) { return std::ldexp(a, (int)std::trunc(b)); }
+inline double f2xm1(double x) { return std::exp2(x) - 1.0; }
+inline double fyl2x(double x, double y) { return y * std::log2(x); }
 
 // ---- calls ------------------------------------------------------------------
 // The result of a call: eax (edx), or the x87 top for functions returning

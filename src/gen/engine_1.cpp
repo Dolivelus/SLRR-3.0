@@ -81,6 +81,7 @@ void f_436990(x86::M& m);
 void f_43b520(x86::M& m);
 void f_43b7e0(x86::M& m);
 void f_43d8b0(x86::M& m);
+void f_440dc0(x86::M& m);
 void f_4427e0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45db6c(x86::M& m);
@@ -156,6 +157,7 @@ void f_5042d0(x86::M& m);
 void f_5043f0(x86::M& m);
 void f_505100(x86::M& m);
 void f_507b20(x86::M& m);
+void f_518f60(x86::M& m);
 void f_51bf70(x86::M& m);
 void f_521100(x86::M& m);
 void f_522e90(x86::M& m);
@@ -170,6 +172,7 @@ void f_538440(x86::M& m);
 void f_53a5e0(x86::M& m);
 void f_53acf0(x86::M& m);
 void f_53cf60(x86::M& m);
+void f_53f7e0(x86::M& m);
 void f_544700(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
@@ -6639,7 +6642,7 @@ L_43db1d: X86_PCL(0x43db1du);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 43db55 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 43db58 ret 
 }
-void t_440dc0(x86::M& m) {  // IDA: java_game_parts_WheelRef_getDrive
+void f_440dc0(x86::M& m) {  // IDA: java_game_parts_WheelRef_getDrive
     X86_LOCALS;
     X86_PCL(0x440dc0u);
 L_440dc0: X86_PCL(0x440dc0u);
@@ -12262,7 +12265,7 @@ L_507b29: X86_PCL(0x507b29u);
 L_507b39: X86_PCL(0x507b39u);
     esp += 4u; { X86_SO; return; }  // 507b39 ret 
 }
-void t_518f60(x86::M& m) {
+void f_518f60(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x518f60u);
 L_518f60: X86_PCL(0x518f60u);
@@ -12966,7 +12969,7 @@ L_53cf90: X86_PCL(0x53cf90u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53cf95 pop esi
     esp += 8u; { X86_SO; return; }  // 53cf96 ret 4
 }
-void t_53f7e0(x86::M& m) {  // IDA: ResPayload_createBoneParentHook
+void f_53f7e0(x86::M& m) {  // IDA: ResPayload_createBoneParentHook
     X86_LOCALS;
     X86_PCL(0x53f7e0u);
 L_53f7e0: X86_PCL(0x53f7e0u);
