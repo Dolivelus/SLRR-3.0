@@ -138,7 +138,6 @@ void f_53a2a0(x86::M& m);
 void f_53bcc0(x86::M& m);
 void f_53dd80(x86::M& m);
 void f_53e6e0(x86::M& m);
-void f_53fcc0(x86::M& m);
 void f_543ea0(x86::M& m);
 void f_544000(x86::M& m);
 void f_5447b0(x86::M& m);
@@ -8115,7 +8114,7 @@ L_53e6e0: X86_PCL(0x53e6e0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53e715 pop esi
     esp += 16u; { X86_SO; return; }  // 53e716 ret 0xc
 }
-void f_53fcc0(x86::M& m) {
+void t_53fcc0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x53fcc0u);
 L_53fcc0: X86_PCL(0x53fcc0u);

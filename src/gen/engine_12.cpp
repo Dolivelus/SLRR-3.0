@@ -70,7 +70,6 @@ void f_45f780(x86::M& m);
 void f_45f7a0(x86::M& m);
 void f_45f880(x86::M& m);
 void f_45fb80(x86::M& m);
-void f_45fdd0(x86::M& m);
 void f_4627f0(x86::M& m);
 void f_464340(x86::M& m);
 void f_467d30(x86::M& m);
@@ -901,7 +900,7 @@ L_43c7c3: X86_PCL(0x43c7c3u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 43c7c5 pop ebx
     esp += 4u; { X86_SO; return; }  // 43c7c6 ret 
 }
-void f_43f2e0(x86::M& m) {  // IDA: Chassis_attachPartSlot
+void t_43f2e0(x86::M& m) {  // IDA: Chassis_attachPartSlot
     X86_LOCALS;
     X86_PCL(0x43f2e0u);
 L_43f2e0: X86_PCL(0x43f2e0u);
@@ -6236,7 +6235,7 @@ L_45c4f0: X86_PCL(0x45c4f0u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 45c4fa pop ebp
     esp += 20u; { X86_SO; return; }  // 45c4fb ret 0x10
 }
-void f_45fdd0(x86::M& m) {
+void t_45fdd0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x45fdd0u);
 L_45fdd0: X86_PCL(0x45fdd0u);

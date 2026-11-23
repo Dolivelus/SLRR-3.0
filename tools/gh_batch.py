@@ -123,7 +123,7 @@ def keep(log):
         m = re.match(r'^([0-9a-f]+)=(gh_[0-9a-f]+)$', l.strip())
         if not m: out.append(l); continue
         n = m.group(2)
-        committed = subprocess.run(['git', 'cat-file', '-e', 'HEAD:src/native/gh/%s.cpp' % n], cwd=ROOT).returncode == 0
+        committed = subprocess.run(['git', 'cat-file', '-e', 'HEAD:src/native/gh/%s.cpp' % n], cwd=ROOT, capture_output=True).returncode == 0
         if calls.get(n, 0) == 0 and committed:   # checked in an earlier run, not called in this one: keep
             out.append(l); kept += 1; continue
         if calls.get(n, 0) > 0 and diffs.get(n, 1) == 0:

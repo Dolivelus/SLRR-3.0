@@ -75,7 +75,6 @@ void f_443390(x86::M& m);
 void f_447530(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
-void f_45ea40(x86::M& m);
 void f_4631f0(x86::M& m);
 void f_46b530(x86::M& m);
 void f_46e610(x86::M& m);
@@ -2410,7 +2409,7 @@ L_447732: X86_PCL(0x447732u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 44773b pop ebx
     esp += 4u; { X86_SO; return; }  // 44773c ret 
 }
-void f_45ea40(x86::M& m) {  // IDA: Chassis_camBlob_listCtor_2078
+void t_45ea40(x86::M& m) {  // IDA: Chassis_camBlob_listCtor_2078
     X86_LOCALS;
     X86_PCL(0x45ea40u);
 L_45ea40: X86_PCL(0x45ea40u);

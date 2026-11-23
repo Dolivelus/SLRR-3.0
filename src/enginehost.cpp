@@ -79,7 +79,7 @@ struct Host : x86::InputProvider {
     uint64_t scriptFrame = 0;            // frames in which the engine was not loading (the script's clock)
     bool scriptedKey(int dik) const {
         const int64_t frame = (int64_t)scriptFrame;
-        for (const auto& k : opt.keys) if (k.dik == dik && frame >= k.frame && frame < k.frame + 6) return true;
+        for (const auto& k : opt.keys) if (k.dik == dik && frame >= k.frame && frame < k.frame + k.len) return true;
         return false;
     }
 

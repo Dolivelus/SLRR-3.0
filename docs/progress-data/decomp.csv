@@ -1,6 +1,6 @@
 stage,order,functions
 Decompiled by Ghidra,1,6721
-Tried so far (hottest engine functions),2,800
-Converted and compile,3,699
-Ran in the test drive,4,225
-Match the original exactly (now in the game),5,73
+Tried so far (hottest engine functions),2,1100
+Converted and compile,3,1040
+Ran in the test drives,4,330
+Match the original exactly (now in the game),5,130

@@ -63,7 +63,6 @@ void f_437250(x86::M& m);
 void f_437ba0(x86::M& m);
 void f_443d40(x86::M& m);
 void f_45d910(x86::M& m);
-void f_45dc70(x86::M& m);
 void f_45e520(x86::M& m);
 void f_4625c0(x86::M& m);
 void f_4627c0(x86::M& m);
@@ -2138,7 +2137,7 @@ L_443ddc: X86_PCL(0x443ddcu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 443ddc pop esi
     esp += 4u; { X86_SO; return; }  // 443ddd ret 
 }
-void f_45dc70(x86::M& m) {  // IDA: Chassis_hdr_pod_noop
+void t_45dc70(x86::M& m) {  // IDA: Chassis_hdr_pod_noop
     X86_LOCALS;
     X86_PCL(0x45dc70u);
 L_45dc70: X86_PCL(0x45dc70u);

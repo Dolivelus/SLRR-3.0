@@ -38,9 +38,6 @@ void f_43f280(x86::M& m);
 void f_4451b0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
-void f_45e5f0(x86::M& m);
-void f_45fbd0(x86::M& m);
-void f_4625f0(x86::M& m);
 void f_4642e8(x86::M& m);
 void f_465aa0(x86::M& m);
 void f_46e930(x86::M& m);
@@ -921,7 +918,7 @@ L_445257: X86_PCL(0x445257u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 445257 pop esi
     esp += 4u; { X86_SO; return; }  // 445258 ret 
 }
-void f_45e5f0(x86::M& m) {  // IDA: Phys_constraintCtor
+void t_45e5f0(x86::M& m) {  // IDA: Phys_constraintCtor
     X86_LOCALS;
     X86_PCL(0x45e5f0u);
 L_45e5f0: X86_PCL(0x45e5f0u);
@@ -940,7 +937,7 @@ L_45e5f0: X86_PCL(0x45e5f0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x18u), ecx);  // 45e615 mov dword ptr [eax + 0x18], ecx
     esp += 4u; { X86_SO; return; }  // 45e618 ret 
 }
-void f_45fbd0(x86::M& m) {
+void t_45fbd0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x45fbd0u);
 L_45fbd0: X86_PCL(0x45fbd0u);
@@ -963,7 +960,7 @@ L_45fbd0: X86_PCL(0x45fbd0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 45fc40 pop ecx
     esp += 4u; { X86_SO; return; }  // 45fc41 ret 
 }
-void f_4625f0(x86::M& m) {  // IDA: Cursor_getInfo
+void t_4625f0(x86::M& m) {  // IDA: Cursor_getInfo
     X86_LOCALS;
     X86_PCL(0x4625f0u);
 L_4625f0: X86_PCL(0x4625f0u);

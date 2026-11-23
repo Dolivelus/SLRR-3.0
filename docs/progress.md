@@ -142,10 +142,13 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-23): 73 decompiled rewrites are in the game (123 natives in
+State (2026-11-23): 130 decompiled rewrites are in the game (180 natives in
 all; see the progress page). Second batch: 351 compiled, 99 ran, 72 exact;
 Engine_MainLoop (never returns) and ResourceEngine_GCSweep (Windows-side
-effects before a blocking call) are left out. Of the 400 hottest engine
+effects before a blocking call) are left out. Third batch, checked on the
+new drive script (`tools/drive_script.args`: driving, a crash into a fence,
+reversing): 179 ran, 128 exact; 0x442F90 took the engine's fatal path and is
+left out. Of the 400 hottest engine
 functions not yet rewritten, 348 convert and compile, 126 ran in the test
 drive and 55 matched exactly (`tools/gh_batch.py keep`). What fixed most
 of the rest since the first try: call-site overrides for methods list

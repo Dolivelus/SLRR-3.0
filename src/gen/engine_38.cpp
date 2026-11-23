@@ -60,7 +60,6 @@ void f_45e5f0(x86::M& m);
 void f_45ece0(x86::M& m);
 void f_45f5a0(x86::M& m);
 void f_45faf0(x86::M& m);
-void f_45fb10(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_4627c0(x86::M& m);
 void f_463020(x86::M& m);
@@ -1867,7 +1866,7 @@ L_45ee8b: X86_PCL(0x45ee8bu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 45ee90 pop ebx
     esp += 4u; { X86_SO; return; }  // 45ee91 ret 
 }
-void f_45fb10(x86::M& m) {  // IDA: IntrusiveList_relink
+void t_45fb10(x86::M& m) {  // IDA: IntrusiveList_relink
     X86_LOCALS;
     X86_PCL(0x45fb10u);
 L_45fb10: X86_PCL(0x45fb10u);

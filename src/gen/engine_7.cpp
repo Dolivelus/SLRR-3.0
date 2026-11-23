@@ -34,7 +34,6 @@ void f_429060(x86::M& m);
 void f_4290f0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_4367a0(x86::M& m);
-void f_43b700(x86::M& m);
 void f_44e120(x86::M& m);
 void f_45d910(x86::M& m);
 void f_462a70(x86::M& m);
@@ -1071,7 +1070,7 @@ void t_429f80(x86::M& m) {  // IDA: GameTypeCtor_bindInstance
 L_429f80: X86_PCL(0x429f80u);
     esp += 8u; { X86_SO; return; }  // 429f80 ret 4
 }
-void f_43b700(x86::M& m) {
+void t_43b700(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x43b700u);
 L_43b700: X86_PCL(0x43b700u);

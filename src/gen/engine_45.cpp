@@ -2377,7 +2377,7 @@ L_44dd66: X86_PCL(0x44dd66u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 44dd69 pop ecx
     esp += 16u; { X86_SO; return; }  // 44dd6a ret 0xc
 }
-void f_45dc30(x86::M& m) {  // IDA: Chassis_SfxTable_ctor
+void t_45dc30(x86::M& m) {  // IDA: Chassis_SfxTable_ctor
     X86_LOCALS;
     X86_PCL(0x45dc30u);
 L_45dc30: X86_PCL(0x45dc30u);

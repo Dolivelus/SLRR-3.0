@@ -49,7 +49,6 @@ void f_436970(x86::M& m);
 void f_4385b0(x86::M& m);
 void f_443310(x86::M& m);
 void f_45d910(x86::M& m);
-void f_45db90(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_45e5f0(x86::M& m);
 void f_45fb80(x86::M& m);
@@ -1032,7 +1031,7 @@ L_443310: X86_PCL(0x443310u);
 L_443380: X86_PCL(0x443380u);
     esp += 4u; { X86_SO; return; }  // 443380 ret 
 }
-void f_45db90(x86::M& m) {  // IDA: Vec3_sub
+void t_45db90(x86::M& m) {  // IDA: Vec3_sub
     X86_LOCALS;
     X86_PCL(0x45db90u);
 L_45db90: X86_PCL(0x45db90u);

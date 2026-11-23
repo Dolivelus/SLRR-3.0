@@ -143,7 +143,6 @@ void f_551220(x86::M& m);
 void f_551240(x86::M& m);
 void f_5513b0(x86::M& m);
 void f_551c70(x86::M& m);
-void f_551fc0(x86::M& m);
 void f_552010(x86::M& m);
 void f_5575a0(x86::M& m);
 void f_5594d0(x86::M& m);
@@ -5449,7 +5448,7 @@ L_54eab0: X86_PCL(0x54eab0u);
     { uint32_t a_ = esp, b_ = 0x30u, r_ = (a_ + b_);  esp = r_; }  // 54ebac add esp, 0x30
     esp += 8u; { X86_SO; return; }  // 54ebaf ret 4
 }
-void f_551fc0(x86::M& m) {  // IDA: GameRef_xformArg_printf
+void t_551fc0(x86::M& m) {  // IDA: GameRef_xformArg_printf
     X86_LOCALS;
     X86_PCL(0x551fc0u);
 L_551fc0: X86_PCL(0x551fc0u);

@@ -46,7 +46,6 @@ void f_42ab50(x86::M& m);
 void f_42b3a0(x86::M& m);
 void f_4367a0(x86::M& m);
 void f_4369b0(x86::M& m);
-void f_43b540(x86::M& m);
 void f_445470(x86::M& m);
 void f_446100(x86::M& m);
 void f_448030(x86::M& m);
@@ -948,7 +947,7 @@ L_42bcf0: X86_PCL(0x42bcf0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x70u), ecx);  // 42bd18 mov dword ptr [eax + 0x70], ecx
     esp += 4u; { X86_SO; return; }  // 42bd1b ret 
 }
-void f_43b540(x86::M& m) {
+void t_43b540(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x43b540u);
 L_43b540: X86_PCL(0x43b540u);

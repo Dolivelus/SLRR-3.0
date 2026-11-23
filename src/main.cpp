@@ -16353,7 +16353,7 @@ int main(int argc, char** argv) {
     // is only its platform (enginehost.cpp). Needs nothing from the host VM.
     //   slrr_vm <install> --engine [size W H] [fullscreen] [fps N] [frames N]
     //                              [record DIR every K] [headless]
-    //                              [key FRAME DIK] [click FRAME X01 Y01] [wav PATH]
+    //                              [key FRAME DIK] [hold FRAME DIK FRAMES] [click FRAME X01 Y01] [wav PATH]
     if (argc > 2 && !std::strcmp(argv[2], "--engine")) {
         EngineOptions eo;
         for (int k = 3; k < argc; k++) {
@@ -16368,6 +16368,7 @@ int main(int argc, char** argv) {
             else if (!std::strcmp(argv[k], "record") && k + 1 < argc) { eo.recordDir = argv[++k]; if (eo.recordEvery <= 0) eo.recordEvery = 60; }
             else if (!std::strcmp(argv[k], "every") && k + 1 < argc) eo.recordEvery = atoi(argv[++k]);
             else if (!std::strcmp(argv[k], "key") && k + 2 < argc) { eo.keys.push_back({atoi(argv[k + 1]), (int)std::strtol(argv[k + 2], nullptr, 0)}); k += 2; }
+            else if (!std::strcmp(argv[k], "hold") && k + 3 < argc) { eo.keys.push_back({atoi(argv[k + 1]), (int)std::strtol(argv[k + 2], nullptr, 0), atoi(argv[k + 3])}); k += 3; }
             else if (!std::strcmp(argv[k], "click") && k + 3 < argc) { eo.clicks.push_back({atoi(argv[k + 1]), (float)atof(argv[k + 2]), (float)atof(argv[k + 3])}); k += 3; }
             else { std::printf("--engine: unknown option %s\n", argv[k]); return 2; }
         }

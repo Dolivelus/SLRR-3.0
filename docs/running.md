@@ -37,11 +37,13 @@ of them are worth knowing:
 | `record DIR` / `every K` | write every K-th frame to DIR as PNG |
 | `wav PATH` | record the sound to a WAV file instead of playing it |
 | `key FRAME DIK` | press a key (DirectInput scan code) at a frame, for scripted runs |
+| `hold FRAME DIK N` | hold a key for N script frames (driving) |
 | `click FRAME X Y` | left click at a point given as fractions of the screen |
 | `nodraw` | skip the drawing on the card (scripted runs that only need the frames that are recorded) |
 
 Script frames (`key`, `click`) count only frames that are not loading, so a
 script lands on the same screens however long loading takes.
+`tools/drive_script.args` continues it: the welcome dialog closed, then driving with the arrow keys (forward into a fence, reverse, steer, forward again) for damage, collisions, effects and more of the city; run it for 4,800 frames.
 `tools/city_script.args` is a new career from the main menu to Valo City
 (name, character, buying the Duhen at Joe's, the track selector, Valo City):
 

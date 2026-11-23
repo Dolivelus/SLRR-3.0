@@ -148,3 +148,86 @@
 54d830 check: 8192 of 8192 calls differ
 54e3b0 check: 512 of 512 calls differ
 54ee80 check: 1 of 1 calls differ
+4373e0 compile: error: ‘s_’ was not declared in this scope
+437bc0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
+437ea0 compile: error: ‘s_’ was not declared in this scope
+43a4b0 compile: error: wrong type argument to unary minus
+43c615 convert: return type void __cdecl switchD_0043c541::
+43c635 convert: return type void __cdecl switchD_0043c541::
+43c692 convert: return type void __cdecl switchD_0043c541::
+43c71b convert: return type void __cdecl switchD_0043c541::
+43d080 compile: error: ‘s_’ was not declared in this scope
+43d280 compile: error: ‘s_’ was not declared in this scope
+43e3e0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
+442500 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
+4427e0 compile: error: ‘FF’ was not declared in this scope
+4431c0 compile: error: ‘parame_0060f470’ was not declared in this scope
+443d40 compile: error: ‘s_’ was not declared in this scope
+446180 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
+447530 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
+44a250 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
+44d260 convert: unaff_retaddr
+457e1a compile: error: ‘GetModuleHandleA’ was not declared in this scope
+458c00 convert: param type IMAGE_DOS_HEADER *
+45e230 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
+45fdf0 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
+461d20 compile: error: ‘s_’ was not declared in this scope
+463220 compile: error: ‘s_’ was not declared in this scope
+463e20 compile: error: ‘s_’ was not declared in this scope
+4666c0 compile: error: ‘s_’ was not declared in this scope
+468ab0 compile: error: ‘s_’ was not declared in this scope
+468c50 compile: error: ‘s_’ was not declared in this scope
+46b530 compile: error: ‘Part_getSlots’ was not declared in this scope
+46b950 compile: error: invalid digit "8" in octal constant
+442f90 its rewrite takes the engine's fatal path (Missing mesh file) during the check
+426170 check: 1 of 1 calls differ
+426f60 check: 4096 of 4096 calls differ
+427bf0 check: 1 of 1 calls differ
+429c80 check: 1 of 1 calls differ
+4433e0 check: 1 of 1 calls differ
+4438d0 check: 1 of 1 calls differ
+443a00 check: 1 of 1 calls differ
+443b00 check: 1 of 1 calls differ
+443f90 check: 1 of 1 calls differ
+444080 check: 1 of 1 calls differ
+444150 check: 1 of 1 calls differ
+444190 check: 1 of 1 calls differ
+444260 check: 1 of 1 calls differ
+4443c0 check: 1 of 1 calls differ
+4445f0 check: 1 of 1 calls differ
+444740 check: 1 of 1 calls differ
+444810 check: 1 of 1 calls differ
+444b60 check: 1 of 1 calls differ
+444cb0 check: 1 of 1 calls differ
+445e00 check: 1 of 1 calls differ
+4460a0 check: 1 of 1 calls differ
+447b30 check: 1 of 1 calls differ
+44c1f0 check: 1 of 1 calls differ
+44c460 check: 1 of 1 calls differ
+44e690 check: 32768 of 32768 calls differ
+44f6a0 check: 1 of 1 calls differ
+45e7d0 check: 1 of 1 calls differ
+45f880 check: 1 of 1 calls differ
+45fd00 check: 1 of 1 calls differ
+461c40 check: 2048 of 2048 calls differ
+468570 check: 2048 of 2048 calls differ
+468df0 check: 1 of 1 calls differ
+4690a0 check: 1 of 1 calls differ
+4691f0 check: 1 of 1 calls differ
+469340 check: 1 of 1 calls differ
+469420 check: 1 of 1 calls differ
+469500 check: 1 of 1 calls differ
+4696a0 check: 1 of 1 calls differ
+46a250 check: 1 of 1 calls differ
+46b330 check: 1 of 1 calls differ
+46bb80 check: 256 of 256 calls differ
+46bfa0 check: 1 of 1 calls differ
+46c3a0 check: 1024 of 1024 calls differ
+46c6a0 check: 1024 of 1024 calls differ
+46c770 check: 256 of 256 calls differ
+46c840 check: 256 of 256 calls differ
+46c8a0 check: 1 of 1 calls differ
+47a5f0 check: 2048 of 2048 calls differ
+53e860 check: 1 of 1 calls differ
+543d30 check: 1 of 1 calls differ
+543dc0 check: 2048 of 2048 calls differ

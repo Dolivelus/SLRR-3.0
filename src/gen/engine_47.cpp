@@ -35,7 +35,6 @@ void f_445f00(x86::M& m);
 void f_44d410(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
-void f_45faf0(x86::M& m);
 void f_4650d0(x86::M& m);
 void f_465410(x86::M& m);
 void f_4771a0(x86::M& m);
@@ -108,7 +107,6 @@ void f_54ecd0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_54faf0(x86::M& m);
 void f_54ff20(x86::M& m);
-void f_5505e0(x86::M& m);
 void f_550810(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
@@ -998,7 +996,7 @@ L_45dbc0: X86_PCL(0x45dbc0u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 45dc29 add esp, 0xc
     esp += 12u; { X86_SO; return; }  // 45dc2c ret 8
 }
-void f_45faf0(x86::M& m) {  // IDA: GameRef_physDcList_insertTail
+void t_45faf0(x86::M& m) {  // IDA: GameRef_physDcList_insertTail
     X86_LOCALS;
     X86_PCL(0x45faf0u);
 L_45faf0: X86_PCL(0x45faf0u);
@@ -3189,7 +3187,7 @@ L_54faf0: X86_PCL(0x54faf0u);
     x86::wrf(m, MEM, (uint32_t)(ecx + 0xcu), m.ST(0)); m.fpop();  // 54fb16 fstp dword ptr [ecx + 0xc]
     esp += 12u; { X86_SO; return; }  // 54fb19 ret 8
 }
-void f_5505e0(x86::M& m) {  // IDA: Sfx_AllocOrUpdateVoice
+void t_5505e0(x86::M& m) {  // IDA: Sfx_AllocOrUpdateVoice
     X86_LOCALS;
     X86_PCL(0x5505e0u);
 L_5505e0: X86_PCL(0x5505e0u);

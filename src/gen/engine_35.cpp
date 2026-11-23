@@ -895,7 +895,7 @@ L_445055: X86_PCL(0x445055u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 445055 pop esi
     esp += 4u; { X86_SO; return; }  // 445056 ret 
 }
-void f_45fb80(x86::M& m) {  // IDA: IntrusiveList_unlink
+void t_45fb80(x86::M& m) {  // IDA: IntrusiveList_unlink
     X86_LOCALS;
     X86_PCL(0x45fb80u);
 L_45fb80: X86_PCL(0x45fb80u);

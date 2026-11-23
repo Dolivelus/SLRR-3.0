@@ -48,7 +48,6 @@ void f_45dbc0(x86::M& m);
 void f_45dc80(x86::M& m);
 void f_45dce0(x86::M& m);
 void f_45e520(x86::M& m);
-void f_45e840(x86::M& m);
 void f_45eff0(x86::M& m);
 void f_45f190(x86::M& m);
 void f_45fb80(x86::M& m);
@@ -1321,7 +1320,7 @@ L_44d321: X86_PCL(0x44d321u);
     eax = 0x6103f0u;  // 44d323 mov eax, 0x6103f0
     goto L_44d2e7;  // 44d328 jmp 0x44d2e7
 }
-void f_45e840(x86::M& m) {  // IDA: Chassis_wheelEntry_ctor
+void t_45e840(x86::M& m) {  // IDA: Chassis_wheelEntry_ctor
     X86_LOCALS;
     X86_PCL(0x45e840u);
 L_45e840: X86_PCL(0x45e840u);

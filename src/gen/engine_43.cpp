@@ -41,11 +41,9 @@ void f_436950(x86::M& m);
 void f_436970(x86::M& m);
 void f_43c520(x86::M& m);
 void f_45d910(x86::M& m);
-void f_45e450(x86::M& m);
 void f_45f6f0(x86::M& m);
 void f_46ccd0(x86::M& m);
 void f_46f890(x86::M& m);
-void f_4776f0(x86::M& m);
 void f_47c380(x86::M& m);
 void f_482450(x86::M& m);
 void f_486da0(x86::M& m);
@@ -1364,7 +1362,7 @@ L_43c7c3: X86_PCL(0x43c7c3u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 43c7c5 pop ebx
     esp += 4u; { X86_SO; return; }  // 43c7c6 ret 
 }
-void f_45e450(x86::M& m) {
+void t_45e450(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x45e450u);
 L_45e450: X86_PCL(0x45e450u);
@@ -1554,7 +1552,7 @@ L_46f8f4: X86_PCL(0x46f8f4u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 46f8f6 pop ecx
     esp += 8u; { X86_SO; return; }  // 46f8f7 ret 4
 }
-void f_4776f0(x86::M& m) {  // IDA: IntrusiveList_unlinkOwner0C
+void t_4776f0(x86::M& m) {  // IDA: IntrusiveList_unlinkOwner0C
     X86_LOCALS;
     X86_PCL(0x4776f0u);
 L_4776f0: X86_PCL(0x4776f0u);

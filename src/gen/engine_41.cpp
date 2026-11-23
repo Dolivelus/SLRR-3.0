@@ -63,7 +63,6 @@ void f_43b900(x86::M& m);
 void f_43be70(x86::M& m);
 void f_43bee0(x86::M& m);
 void f_43c7c8(x86::M& m);
-void f_43e320(x86::M& m);
 void f_446180(x86::M& m);
 void f_448430(x86::M& m);
 void f_44d040(x86::M& m);
@@ -2619,7 +2618,7 @@ L_43c91e: X86_PCL(0x43c91eu);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 43c924 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 43c927 ret 
 }
-void f_43e320(x86::M& m) {  // IDA: Chassis_forceUpdate
+void t_43e320(x86::M& m) {  // IDA: Chassis_forceUpdate
     X86_LOCALS;
     X86_PCL(0x43e320u);
 L_43e320: X86_PCL(0x43e320u);

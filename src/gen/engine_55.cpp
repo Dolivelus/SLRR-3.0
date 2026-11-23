@@ -43,7 +43,6 @@ void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_45e560(x86::M& m);
 void f_45fb80(x86::M& m);
-void f_469120(x86::M& m);
 void f_479a70(x86::M& m);
 void f_47b428(x86::M& m);
 void f_47cf80(x86::M& m);
@@ -787,7 +786,7 @@ L_45e5df: X86_PCL(0x45e5dfu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 45e5e2 pop esi
     esp += 8u; { X86_SO; return; }  // 45e5e3 ret 4
 }
-void f_469120(x86::M& m) {  // IDA: Part_getCarRef
+void t_469120(x86::M& m) {  // IDA: Part_getCarRef
     X86_LOCALS;
     X86_PCL(0x469120u);
 L_469120: X86_PCL(0x469120u);

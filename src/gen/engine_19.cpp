@@ -28,7 +28,6 @@ void f_41f4d0(x86::M& m);
 void f_41f6f0(x86::M& m);
 void f_426470(x86::M& m);
 void f_426800(x86::M& m);
-void f_4274d0(x86::M& m);
 void f_429010(x86::M& m);
 void f_429060(x86::M& m);
 void f_4290f0(x86::M& m);
@@ -45,13 +44,11 @@ void f_433460(x86::M& m);
 void f_433670(x86::M& m);
 void f_436a90(x86::M& m);
 void f_442090(x86::M& m);
-void f_445ef0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_45dfa0(x86::M& m);
 void f_45e230(x86::M& m);
 void f_45e520(x86::M& m);
-void f_45e9e0(x86::M& m);
 void f_45f670(x86::M& m);
 void f_45f880(x86::M& m);
 void f_45fa70(x86::M& m);
@@ -682,7 +679,7 @@ L_41f55e: X86_PCL(0x41f55eu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41f565 pop esi
     esp += 4u; { X86_SO; return; }  // 41f566 ret 
 }
-void f_4274d0(x86::M& m) {  // IDA: Engine_unregisterAllGameInstanceCallbacks
+void t_4274d0(x86::M& m) {  // IDA: Engine_unregisterAllGameInstanceCallbacks
     X86_LOCALS;
     X86_PCL(0x4274d0u);
 L_4274d0: X86_PCL(0x4274d0u);
@@ -1044,7 +1041,7 @@ L_44220a: X86_PCL(0x44220au);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 44220c add esp, 0x20
     esp += 4u; { X86_SO; return; }  // 44220f ret 
 }
-void f_445ef0(x86::M& m) {
+void t_445ef0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x445ef0u);
 L_445ef0: X86_PCL(0x445ef0u);
@@ -1232,7 +1229,7 @@ L_45e40d: X86_PCL(0x45e40du);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 45e440 pop ebx
     esp += 4u; { X86_SO; return; }  // 45e441 ret 
 }
-void f_45e9e0(x86::M& m) {  // IDA: Chassis_camAuxRow_zero4
+void t_45e9e0(x86::M& m) {  // IDA: Chassis_camAuxRow_zero4
     X86_LOCALS;
     X86_PCL(0x45e9e0u);
 L_45e9e0: X86_PCL(0x45e9e0u);

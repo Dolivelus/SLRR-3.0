@@ -60,7 +60,6 @@ void f_44dd70(x86::M& m);
 void f_451280(x86::M& m);
 void f_455355(x86::M& m);
 void f_45d910(x86::M& m);
-void f_45ea00(x86::M& m);
 void f_45f1b0(x86::M& m);
 void f_465bd0(x86::M& m);
 void f_4661b0(x86::M& m);
@@ -4686,7 +4685,7 @@ L_7c036d: X86_PCL(0x7c036du);
     { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(0x618010u)); m.ST(0) = A * B; }  // 7c0373 fmul dword ptr [0x618010]
     goto L_7c0347;  // 7c0379 jmp 0x7c0347
 }
-void f_45ea00(x86::M& m) {  // IDA: Chassis_camBlob_listCtor_205C
+void t_45ea00(x86::M& m) {  // IDA: Chassis_camBlob_listCtor_205C
     X86_LOCALS;
     X86_PCL(0x45ea00u);
 L_45ea00: X86_PCL(0x45ea00u);

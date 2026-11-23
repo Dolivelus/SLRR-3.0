@@ -48,7 +48,6 @@ void f_4431c0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_45e5f0(x86::M& m);
-void f_45e6d0(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_469290(x86::M& m);
 void f_46d290(x86::M& m);
@@ -1053,7 +1052,7 @@ L_4432a3: X86_PCL(0x4432a3u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4432a3 pop ebp
     esp += 4u; { X86_SO; return; }  // 4432a4 ret 
 }
-void f_45e6d0(x86::M& m) {
+void t_45e6d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x45e6d0u);
 L_45e6d0: X86_PCL(0x45e6d0u);

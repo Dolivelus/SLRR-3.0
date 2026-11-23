@@ -22,6 +22,7 @@ void f_419860(x86::M& m);
 void f_41a570(x86::M& m);
 void f_41dfd0(x86::M& m);
 void f_423e10(x86::M& m);
+void f_426170(x86::M& m);
 void f_426470(x86::M& m);
 void f_428fc0(x86::M& m);
 void f_429010(x86::M& m);
@@ -48,7 +49,6 @@ void f_448f20(x86::M& m);
 void f_449680(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
-void f_45eac0(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_462c60(x86::M& m);
 void f_462e00(x86::M& m);
@@ -785,7 +785,7 @@ L_41e275: X86_PCL(0x41e275u);
     { uint32_t a_ = esp, b_ = 0x108u, r_ = (a_ + b_);  esp = r_; }  // 41e279 add esp, 0x108
     esp += 4u; { X86_SO; return; }  // 41e27f ret 
 }
-void t_426170(x86::M& m) {  // IDA: Config_getInt
+void f_426170(x86::M& m) {  // IDA: Config_getInt
     X86_LOCALS;
     X86_PCL(0x426170u);
 L_426170: X86_PCL(0x426170u);
@@ -1964,7 +1964,7 @@ L_449ce9: X86_PCL(0x449ce9u);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 449ced add esp, 0x1c
     esp += 12u; { X86_SO; return; }  // 449cf0 ret 8
 }
-void f_45eac0(x86::M& m) {  // IDA: Chassis_camBlob_listCtor_20B0
+void t_45eac0(x86::M& m) {  // IDA: Chassis_camBlob_listCtor_20B0
     X86_LOCALS;
     X86_PCL(0x45eac0u);
 L_45eac0: X86_PCL(0x45eac0u);

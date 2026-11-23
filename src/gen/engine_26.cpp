@@ -26,7 +26,6 @@ void f_42a040(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42ba00(x86::M& m);
-void f_43b6c0(x86::M& m);
 void f_443a00(x86::M& m);
 void f_45d910(x86::M& m);
 void f_46a0e0(x86::M& m);
@@ -613,7 +612,7 @@ void f_42ba00(x86::M& m) {
 L_42ba00: X86_PCL(0x42ba00u);
     esp += 12u; { X86_SO; return; }  // 42ba00 ret 8
 }
-void f_43b6c0(x86::M& m) {
+void t_43b6c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x43b6c0u);
 L_43b6c0: X86_PCL(0x43b6c0u);

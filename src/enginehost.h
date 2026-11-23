@@ -27,7 +27,7 @@ struct EngineOptions {
     // fractions of the screen. Their frame numbers count only frames in
     // which the engine was not loading, so a script does not depend on how
     // long a load takes.
-    struct Key { int frame, dik; };
+    struct Key { int frame, dik, len = 6; };   // held for len script frames
     struct Click { int frame; float x, y; };
     std::vector<Key> keys;
     std::vector<Click> clicks;

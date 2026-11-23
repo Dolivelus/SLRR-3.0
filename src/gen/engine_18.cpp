@@ -65,7 +65,6 @@ void f_45dbc0(x86::M& m);
 void f_45e520(x86::M& m);
 void f_460140(x86::M& m);
 void f_461c20(x86::M& m);
-void f_4684a0(x86::M& m);
 void f_468df0(x86::M& m);
 void f_46cdf0(x86::M& m);
 void f_46d130(x86::M& m);
@@ -2075,7 +2074,7 @@ L_461c20: X86_PCL(0x461c20u);
 L_461c35: X86_PCL(0x461c35u);
     esp += 12u; { X86_SO; return; }  // 461c35 ret 8
 }
-void f_4684a0(x86::M& m) {  // IDA: Part_getSlots
+void t_4684a0(x86::M& m) {  // IDA: Part_getSlots
     X86_LOCALS;
     X86_PCL(0x4684a0u);
 L_4684a0: X86_PCL(0x4684a0u);
