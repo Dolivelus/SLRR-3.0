@@ -3,6 +3,11 @@
 #include "x86host.h"
 #include <cmath>
 #include <csetjmp>
+#ifdef _WIN32   // no sigsetjmp there (the check's crash recovery is for the Linux check build)
+using sigjmp_buf = jmp_buf;
+#define sigsetjmp(b, s) setjmp(b)
+#define siglongjmp longjmp
+#endif
 #include <cstdio>
 #include <cstdlib>
 #include <map>
