@@ -85,10 +85,13 @@ struct Host : x86::InputProvider {
 
     // after each frame: read the window, update what the engine will see
     void poll(int bw, int bh) {
+        // a scripted run (click/key/hold options) takes no input from the real mouse and keyboard:
+        // the pointer over the window would move the scripted clicks, a stray key would add to them
+        const bool scripted = !opt.clicks.empty() || !opt.keys.empty();
         if (windowed) {
             if (!win.pump()) { std::fprintf(stderr, "[engine] window closed\n"); std::fflush(stdout); engineExitDump(); std::_Exit(0); }
             float x01, y01;
-            if (win.pointer(x01, y01)) {
+            if (!scripted && win.pointer(x01, y01)) {
                 // fractions of the window; the frame may sit between bars in it
                 int lx, ly, lw, lh;
                 d3d9gl::fitRect(winW, winH, lx, ly, lw, lh);
@@ -98,8 +101,7 @@ struct Host : x86::InputProvider {
             const bool ae = (win.heldDik(0x38) || win.heldDik(0xB8)) && win.heldDik(0x1C);
             if (ae && !altEnter) fsOverride = win.fullscreen() ? 0 : 1;
             altEnter = ae;
-            for (int b = 0; b < 3; ++b) btn[b] = win.button(b);
-            wheel += win.takeWheel();
+            if (!scripted) { for (int b = 0; b < 3; ++b) btn[b] = win.button(b); wheel += win.takeWheel(); }
         }
         for (const auto& c : opt.clicks) {
             const int64_t sf = (int64_t)scriptFrame;
@@ -116,10 +118,10 @@ struct Host : x86::InputProvider {
         if ((int)px != msgX || (int)py != msgY) { x86::postEngineMessage(0x200, mk, lp); msgX = (int)px; msgY = (int)py; }
         static const uint32_t kDown[3] = {0x201, 0x204, 0x207};
         for (int b = 0; b < 3; ++b) if (btn[b] != msgBtn[b]) { x86::postEngineMessage(kDown[b] + (btn[b] ? 0 : 1), mk, lp); msgBtn[b] = btn[b]; }
-        if (windowed) for (int ch : win.takeChars()) x86::postEngineMessage(0x102, (uint32_t)ch, 1);
+        if (windowed && !scripted) for (int ch : win.takeChars()) x86::postEngineMessage(0x102, (uint32_t)ch, 1);
         const uint32_t ms = (uint32_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
         for (int k = 1; k < 256; ++k) {
-            const bool h = (windowed && win.heldDik(k)) || scriptedKey(k);
+            const bool h = (windowed && !scripted && win.heldDik(k)) || scriptedKey(k);
             if (h != held[k]) {
                 held[k] = h; x86::setEngineKey(k, h); if (queue.size() < 256) queue.push_back({(uint8_t)k, h, ms});
                 static const bool trace = std::getenv("SLRR_ENGINE_KEY_TRACE") != nullptr;
@@ -353,6 +355,7 @@ bool engineLoading() {
 void onPresent(uint64_t frame, void*) {
     Host& h = *gHost;
     h.frame = frame;
+    x86::setEngineFrame(frame);
     const auto tIn = Perf::clk::now();
     gPerf.engineMs += std::chrono::duration<double, std::milli>(tIn - gPerf.leftPresent).count();
     // While the engine loads, every frame is a step of the loader (each
@@ -376,7 +379,16 @@ void onPresent(uint64_t frame, void*) {
             if (cm->r32(0x618d6c) != want) cm->w32(0x618d6c, want);
         }
     }
-    if (!loading) h.scriptFrame++;
+    // SLRR_SCRIPT_IDLE: the script's clock also waits while the loader thread still works (up to 300
+    // frames at a time), so a click does not come before what it clicks has finished loading on a
+    // machine that draws faster than it loads
+    // (SLRR_SCRIPT_IDLE=N: only for the script's first N frames, the career's start, where the menu
+    // and its dialogs still load in the background)
+    static const long idleUntil = std::getenv("SLRR_SCRIPT_IDLE") ? std::atol(std::getenv("SLRR_SCRIPT_IDLE")) : 0;
+    static int busyFrames = 0;
+    if (!loading) {
+        if ((long)h.scriptFrame >= idleUntil || x86::engineThreadsIdle() || ++busyFrames > 300) { h.scriptFrame++; busyFrames = 0; }
+    }
     static int swapInterval = -1;
     if (h.direct && swapInterval != (loading ? 0 : 1)) { swapInterval = loading ? 0 : 1; gHostGl->setSwapInterval(swapInterval); }
     int bw, bh;

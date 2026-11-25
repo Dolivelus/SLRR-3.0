@@ -16,12 +16,19 @@ if not exist bin\slrr_vm_check.exe (
   exit /b 1
 )
 del /q checks\*.done 2>nul
+rem The engine's clock runs at a fixed 120 ms a frame (SLRR_FRAME_MS): the scripts play the same as
+rem on the machine they were timed on, whatever the frame rate here.
+set SLRR_FRAME_MS=120
 rem A fourth field "native" runs the list natively, unchecked (SLRR_NATIVE): to find a rewrite
-rem that passes the check but breaks the game.
-for /f "usebackq tokens=1,2,3,4" %%a in ("checks\jobs.txt") do (
+rem that passes the check but breaks the game. "record" runs no check and saves a screenshot every
+rem N frames (the fifth field) in checks\NAME\shots (to see where a script goes).
+for /f "usebackq tokens=1,2,3,4,5" %%a in ("checks\jobs.txt") do (
   if exist "checks\%%a" rmdir /s /q "checks\%%a"
   xcopy /e /i /q /y "checks\save-template" "checks\%%a" >nul
-  if "%%d"=="native" (
+  if "%%d"=="record" (
+    mkdir "checks\%%a\shots"
+    start "SLRR record %%a" /min cmd /c "set SLRR_WRITE_ROOT=checks\%%a&& bin\slrr_vm.exe SLRR --engine frames %%c record checks\%%a\shots every %%e @checks\%%b > checks\%%a.log 2>&1 & echo done> checks\%%a.done"
+  ) else if "%%d"=="native" (
     start "SLRR native %%a" /min cmd /c "set SLRR_NATIVE=@checks\%%a.list&& set SLRR_VERIFY=nothing&& set SLRR_WRITE_ROOT=checks\%%a&& bin\slrr_vm_check.exe SLRR --engine frames %%c @checks\%%b > checks\%%a.log 2>&1 & echo done> checks\%%a.done"
   ) else (
     start "SLRR check %%a" /min cmd /c "set SLRR_VERIFY=@checks\%%a.list&& set SLRR_WRITE_ROOT=checks\%%a&& bin\slrr_vm_check.exe SLRR --engine frames %%c @checks\%%b > checks\%%a.log 2>&1 & echo done> checks\%%a.done"

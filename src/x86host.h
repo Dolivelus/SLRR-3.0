@@ -94,6 +94,8 @@ void setGameRoot(const std::string& root);
 // pointer (GetCursorPos, in client pixels) and the keys GetAsyncKeyState
 // reports held, by virtual-key code (1 left button, 2 right, 4 middle).
 void setEngineWindowSize(uint32_t w, uint32_t h);
+void setEngineFrame(uint64_t f);
+bool engineThreadsIdle();   // every engine thread but the main one is blocked (x86threads.cpp)   // the frame count, for SLRR_FRAME_MS (x86win.cpp)
 void setEngineCursor(int x, int y);
 void setEngineAsyncKey(int vk, bool down);
 // A key by DirectInput scan code, for GetKeyboardState/GetAsyncKeyState and

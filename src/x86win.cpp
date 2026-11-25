@@ -2,6 +2,8 @@
 // code. The engine believes it has a window; the host owns the real one and
 // feeds input through setHostInput. Time is real.
 #include "x86host.h"
+#include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -60,8 +62,24 @@ uint32_t gWndProc = 0;
 struct Msg { uint32_t msg, wp, lp; };
 std::mutex gMsgMu;
 std::deque<Msg> gMsgs;
-uint64_t usNow() { return (uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - kStart).count(); }
+// SLRR_FRAME_MS=N: the engine's clock is the frame count times N milliseconds (plus 20 us each time
+// it is read, so a wait for time to pass still ends), not the real clock. A scripted run then plays
+// the same on a slow machine and a fast one: the menus open, the physics steps and the clicks land
+// at the same frames (tools/*_script.args were timed on the cloud machine's ~8 frames a second).
+std::atomic<uint64_t> gFrameNo{0}, gVirtUs{0};
+double frameMs() { static const double v = std::getenv("SLRR_FRAME_MS") ? std::atof(std::getenv("SLRR_FRAME_MS")) : 0.0; return v; }
+uint64_t usNow() {
+    if (frameMs() <= 0) return (uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - kStart).count();
+    const uint64_t base = (uint64_t)((double)gFrameNo.load() * frameMs() * 1000.0);
+    uint64_t v = gVirtUs.load();
+    for (;;) {
+        const uint64_t n = std::max(v + 20, base);
+        if (gVirtUs.compare_exchange_weak(v, n)) return n;
+    }
 }
+}
+
+void setEngineFrame(uint64_t f) { gFrameNo = f; }
 
 void setEngineWindowSize(uint32_t w, uint32_t h) {
     if (w == gWinW && h == gWinH) return;

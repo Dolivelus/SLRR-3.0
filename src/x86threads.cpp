@@ -181,6 +181,11 @@ void take(Obj& o) {
     }
 }
 
+// Engine threads other than the main one, and how many of them are blocked (in a wait or a Sleep):
+// a scripted run can hold its clock while the loader thread still works (SLRR_SCRIPT_IDLE).
+std::atomic<int> gEngineThreads{0}, gBlockedThreads{0};
+struct Blocked { Blocked() { if (!tCpuMain) gBlockedThreads++; } ~Blocked() { if (!tCpuMain) gBlockedThreads--; } };
+
 uint32_t wait(const std::vector<uint32_t>& hs, bool all, uint32_t ms) {
     std::unique_lock<std::mutex> lk(gMu);
     auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
@@ -217,14 +222,19 @@ uint32_t wait(const std::vector<uint32_t>& hs, bool all, uint32_t ms) {
             lk.unlock(); d = cpuSuspend(); lk.lock();
             continue;
         }
+        Blocked b;
         if (ms == 0xffffffffu) gCv.wait(lk);
         else if (gCv.wait_until(lk, deadline) == std::cv_status::timeout) lastLook = true;   // a timeout only if still not signalled
     }
 }
 
 struct ThreadStart { uint32_t fn, param, handle; };
+} // namespace
+bool engineThreadsIdle() { return gBlockedThreads.load() >= gEngineThreads.load(); }
+namespace {
 void threadBody(ThreadStart st) {
     tTid = gNextTid++;
+    gEngineThreads++;
     M m;
     const uint32_t stack = space().alloc(1u << 20, 4096);
     initMachine(m, stack + (1u << 20) - 64);
@@ -238,6 +248,7 @@ void threadBody(ThreadStart st) {
         std::fprintf(stderr, "[x86] thread function %08x was not translated\n", st.fn);
         if (std::getenv("X86_ICALL_FATAL")) { std::fprintf(stderr, "[x86] ICALL %08x from thread\n", st.fn); std::exit(3); }
     }
+    gEngineThreads--;
     while (tCpuHeld) cpuRelease();
     std::lock_guard<std::mutex> lk(gMu);
     auto it = gObjs.find(st.handle);
@@ -340,7 +351,7 @@ bool threadImport(M& m, const char* name) {
     if (!std::strcmp(name, "Sleep")) {
         const uint32_t ms = arg(0);
         const int d = cpuSuspend();
-        if (ms) std::this_thread::sleep_for(std::chrono::milliseconds(ms)); else std::this_thread::yield();
+        { Blocked b; if (ms) std::this_thread::sleep_for(std::chrono::milliseconds(ms)); else std::this_thread::yield(); }
         cpuResume(d);
         return done(0, 1);
     }

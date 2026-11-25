@@ -20,6 +20,9 @@ import os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = [('drive', 'drive_script.args', 4800), ('garage', 'garage_script.args', 3300)]
+# the other tracks (tools/tracks/*.args: the career, then that map from the track selector, then
+# the drive): GH_TRACKS=1 runs every share on them too
+TRACKS = sorted(f[:-5] for f in os.listdir(os.path.join(ROOT, 'tools', 'tracks')) if f.endswith('.args'))
 
 
 def staged():
@@ -34,8 +37,12 @@ def jobs(out, n, names):
     n = max(1, min(n, len(names)))
     shares = [names[i::n] for i in range(n)]   # interleaved: neighbours (often callers and callees) spread out
     lines = []
+    scripts = list(SCRIPTS)
+    if os.environ.get('GH_TRACKS'):
+        scripts += [(t, t + '.args', 4800) for t in TRACKS]
+        for t in TRACKS: shutil.copy(os.path.join(ROOT, 'tools', 'tracks', t + '.args'), out)
     for k, share in enumerate(shares):
-        for tag, script, frames in SCRIPTS:
+        for tag, script, frames in scripts:
             job = '%s%02d' % (tag, k)
             open(os.path.join(out, job + '.list'), 'w').write('\n'.join(share) + '\n')
             lines.append('%s %s %d' % (job, script, frames))
