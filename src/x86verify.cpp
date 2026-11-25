@@ -91,9 +91,17 @@ std::map<uint32_t, uint64_t> gUnchecked;
 void countUnchecked(uint32_t addr) { std::lock_guard<std::mutex> lk(gMu); gUnchecked[addr]++; }
 CheckedLock::CheckedLock(std::mutex& m) : mu(m) { mu.lock(); tHeld.push_back(&mu); }
 CheckedLock::~CheckedLock() { tHeld.pop_back(); mu.unlock(); }
-// The rewrite's run (crash recovery armed) storing past 64M stores: it is not stopping. Handled as
+// The rewrite's run (crash recovery armed) storing past 8M stores: it is not stopping. Handled as
 // a crash (a difference); the translation's run is left alone.
-void verifyRunaway() { if (tRecover) verifyRecover(); }
+void verifyRunaway() {
+    if (tRecover) { verifyRecover(); return; }
+    // the translation's run: the check stops being one (as for an effect) and the store log goes,
+    // or a function clearing a big buffer would take the memory of the machine
+    if (tAbort && gNest && gNest->phase == 1 && !tSkip) {
+        tSkip = true; cpuNoYield(-1);
+        if (M* m = currentMachine()) { if (m->wlog) { m->wlog->clear(); m->wlog->shrink_to_fit(); } m->wlog = nullptr; }
+    }
+}
 void verifyRecover() { if (tRecover) { sigjmp_buf* j = tRecover; tRecover = nullptr; siglongjmp(*j, 1); } }
 const char* verifyCurrent() { return tCurrent; }
 
@@ -114,14 +122,14 @@ void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
         NestRec r;
         r.addr = addr; r.self = m.ecx; r.entryEsp = m.esp;
         for (int k = 0; k < 4; ++k) r.args[k] = m.r32(m.esp + 4 + 4 * k);
-        const size_t b = m.wlog->size();
+        const size_t b = m.wlog ? m.wlog->size() : 0;
         const int top0 = m.top;
         Fn run = native;
         if (hasTranslation) { const Fn t = translated(addr); if (t) run = t; }
         s->depth++; run(m); s->depth--;
         r.exitEsp = m.esp; r.eax = m.eax; r.ecx = m.ecx; r.edx = m.edx;
         r.pushed = (top0 - m.top) & 7; r.exitTop = m.top; std::memcpy(r.st, m.st, sizeof r.st); r.fsw = m.fsw;
-        for (size_t i = b; i < m.wlog->size(); ++i) {
+        for (size_t i = b; m.wlog && i < m.wlog->size(); ++i) {
             const WriteRec& w = (*m.wlog)[i];
             for (uint32_t k = 0; k < w.size; ++k)
                 (deadStack(w.addr + k, r.exitEsp) ? r.stack : r.bytes).push_back({w.addr + k, m.mem[w.addr + k]});

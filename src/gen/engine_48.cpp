@@ -34,7 +34,6 @@ void f_429390(x86::M& m);
 void f_4293b0(x86::M& m);
 void f_42a690(x86::M& m);
 void f_42ab50(x86::M& m);
-void f_42b000(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_436370(x86::M& m);
 void f_4367a0(x86::M& m);
@@ -539,7 +538,7 @@ L_424bf0: X86_PCL(0x424bf0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 424c10 pop ecx
     esp += 4u; { X86_SO; return; }  // 424c11 ret 
 }
-void f_42b000(x86::M& m) {  // IDA: JVM_Array_getElement
+void t_42b000(x86::M& m) {  // IDA: JVM_Array_getElement
     X86_LOCALS;
     X86_PCL(0x42b000u);
 L_42b000: X86_PCL(0x42b000u);

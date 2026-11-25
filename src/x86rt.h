@@ -146,7 +146,7 @@ struct M : Flags {
     // (the recording is out of line so that every store stays a plain move)
     __attribute__((noinline, cold)) void logStoreSlow(uint32_t a, uint32_t n) {
         WriteRec r{a, n, 0}; std::memcpy(&r.old, base() + a, n); wlog->push_back(r);
-        if (wlog->size() > (64u << 20)) verifyRunaway();   // a rewrite under check storing without end
+        if (wlog->size() > (8u << 20)) verifyRunaway();   // a rewrite under check storing without end, or a big buffer cleared
     }
 #ifdef X86_WLOG
     X86_INL void logStore(uint32_t a, uint32_t n) { if (__builtin_expect(wlog != nullptr, 0)) logStoreSlow(a, n); }

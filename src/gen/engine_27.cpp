@@ -60,7 +60,6 @@ void f_43ee70(x86::M& m);
 void f_43f280(x86::M& m);
 void f_43f2b0(x86::M& m);
 void f_45d910(x86::M& m);
-void f_45e6f0(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_4652b0(x86::M& m);
 void f_473230(x86::M& m);
@@ -1309,7 +1308,7 @@ L_43bedd: X86_PCL(0x43beddu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 43bede pop esi
     esp += 4u; { X86_SO; return; }  // 43bedf ret 
 }
-void f_45e6f0(x86::M& m) {
+void t_45e6f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x45e6f0u);
 L_45e6f0: X86_PCL(0x45e6f0u);

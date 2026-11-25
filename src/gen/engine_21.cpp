@@ -112,7 +112,6 @@ void f_4f6450(x86::M& m);
 void f_4f6500(x86::M& m);
 void f_4f9870(x86::M& m);
 void f_508100(x86::M& m);
-void f_5161c0(x86::M& m);
 void f_520430(x86::M& m);
 void f_526cb0(x86::M& m);
 void f_532e50(x86::M& m);
@@ -4513,7 +4512,7 @@ L_5080f0: X86_PCL(0x5080f0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5080fa pop esi
     esp += 4u; { X86_SO; return; }  // 5080fb ret 
 }
-void f_5161c0(x86::M& m) {  // IDA: ViewportNode_orFlags1
+void t_5161c0(x86::M& m) {  // IDA: ViewportNode_orFlags1
     X86_LOCALS;
     X86_PCL(0x5161c0u);
 L_5161c0: X86_PCL(0x5161c0u);

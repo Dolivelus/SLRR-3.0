@@ -70,7 +70,6 @@ void f_48e3b0(x86::M& m);
 void f_48f3f0(x86::M& m);
 void f_491d50(x86::M& m);
 void f_497500(x86::M& m);
-void f_497ae0(x86::M& m);
 void f_49a840(x86::M& m);
 void f_4a2720(x86::M& m);
 void f_4a5d00(x86::M& m);
@@ -3012,7 +3011,7 @@ L_7c03e6: X86_PCL(0x7c03e6u);
     x86::M::setlo16(eax, m.fstsw());  // 7c03fb fnstsw ax
     goto L_491e05;  // 7c03fd jmp 0x491e05
 }
-void f_497ae0(x86::M& m) {
+void t_497ae0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x497ae0u);
 L_497ae0: X86_PCL(0x497ae0u);

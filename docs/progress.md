@@ -142,8 +142,21 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-25, late): 567 decompiled rewrites are in the game (617 natives
+State (2026-11-25, night): 612 decompiled rewrites are in the game (662 natives
 in all; see the progress page).
+
+Seventh batch: the 1,016 converted functions no run had called yet, checked on
+the PC in 12 windows (drive, garage and the ten track scripts, each window
+checking all of them) under the fixed 120 ms frame clock. 126 were reached;
+45 matched and were kept, 81 differed or drew. 890 are still not called by any
+script. The kept 612 then ran natively, unchecked, through all twelve scripts
+with no crash.
+
+- **A check that runs out of memory.** The first round of 24 windows all died
+  with `std::bad_alloc`: a translated function clearing a big buffer logs every
+  store for the rewrite's replay. The store log is now capped at 8M entries in
+  the translation's run too; past that the call is not checked (as for an
+  effect) and the log is dropped. Twelve windows at a time on 32 GB.
 
 Sixth batch and the first rounds on a 28-core Windows PC (`tools/run_checks.bat`,
 `tools/gh_parallel.py`): the last 967 functions of the engine range, then the

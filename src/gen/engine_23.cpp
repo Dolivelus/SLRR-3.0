@@ -161,7 +161,6 @@ void f_51f8d0(x86::M& m);
 void f_520700(x86::M& m);
 void f_521050(x86::M& m);
 void f_521430(x86::M& m);
-void f_52c700(x86::M& m);
 void f_535e70(x86::M& m);
 void f_5360d0(x86::M& m);
 void f_536370(x86::M& m);
@@ -10037,7 +10036,7 @@ L_5210ea: X86_PCL(0x5210eau);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5210ed pop esi
     esp += 8u; { X86_SO; return; }  // 5210ee ret 4
 }
-void f_52c700(x86::M& m) {
+void t_52c700(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52c700u);
 L_52c700: X86_PCL(0x52c700u);

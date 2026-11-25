@@ -111,7 +111,6 @@ void f_4eb730(x86::M& m);
 void f_4ec4e0(x86::M& m);
 void f_4ef6d0(x86::M& m);
 void f_4f4500(x86::M& m);
-void f_4fe0f0(x86::M& m);
 void f_4fe980(x86::M& m);
 void f_4febe0(x86::M& m);
 void f_4ff910(x86::M& m);
@@ -7199,7 +7198,7 @@ L_4f47ce: X86_PCL(0x4f47ceu);
     { uint32_t a_ = esp, b_ = 0xd0u, r_ = (a_ + b_);  esp = r_; }  // 4f4806 add esp, 0xd0
     esp += 16u; { X86_SO; return; }  // 4f480c ret 0xc
 }
-void f_4fe0f0(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatObj_AddTexId
+void t_4fe0f0(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatObj_AddTexId
     X86_LOCALS;
     X86_PCL(0x4fe0f0u);
 L_4fe0f0: X86_PCL(0x4fe0f0u);

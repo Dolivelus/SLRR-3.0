@@ -6697,7 +6697,7 @@ L_52ae41: X86_PCL(0x52ae41u);
     { uint32_t a_ = esp, b_ = 0x84u, r_ = (a_ + b_);  esp = r_; }  // 52ae59 add esp, 0x84
     esp += 16u; { X86_SO; return; }  // 52ae5f ret 0xc
 }
-void f_52b5f0(x86::M& m) {
+void t_52b5f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52b5f0u);
 L_52b5f0: X86_PCL(0x52b5f0u);

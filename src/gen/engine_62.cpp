@@ -93,7 +93,6 @@ void f_48d860(x86::M& m);
 void f_497b20(x86::M& m);
 void f_498580(x86::M& m);
 void f_49a750(x86::M& m);
-void f_49dc60(x86::M& m);
 void f_49de00(x86::M& m);
 void f_4a5c60(x86::M& m);
 void f_4a7b90(x86::M& m);
@@ -3694,7 +3693,7 @@ void f_49a750(x86::M& m) {
 L_49a750: X86_PCL(0x49a750u);
     esp += 4u; { X86_SO; return; }  // 49a750 ret 
 }
-void f_49dc60(x86::M& m) {
+void t_49dc60(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x49dc60u);
 L_49dc60: X86_PCL(0x49dc60u);
