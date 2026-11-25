@@ -48,11 +48,9 @@ void f_42ba20(x86::M& m);
 void f_42bcf0(x86::M& m);
 void f_436f30(x86::M& m);
 void f_43ba20(x86::M& m);
-void f_448e60(x86::M& m);
 void f_45c510(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
-void f_45f6e0(x86::M& m);
 void f_45f880(x86::M& m);
 void f_462bf0(x86::M& m);
 void f_466d90(x86::M& m);
@@ -143,7 +141,6 @@ void f_4fca30(x86::M& m);
 void f_4fe070(x86::M& m);
 void f_501000(x86::M& m);
 void f_501920(x86::M& m);
-void f_504510(x86::M& m);
 void f_5052a0(x86::M& m);
 void f_5057b0(x86::M& m);
 void f_5058a0(x86::M& m);
@@ -156,13 +153,11 @@ void f_50d350(x86::M& m);
 void f_50d5d0(x86::M& m);
 void f_510cc0(x86::M& m);
 void f_514e60(x86::M& m);
-void f_515000(x86::M& m);
 void f_515800(x86::M& m);
 void f_515bf0(x86::M& m);
 void f_520370(x86::M& m);
 void f_520e60(x86::M& m);
 void f_525070(x86::M& m);
-void f_52ccc0(x86::M& m);
 void f_52e440(x86::M& m);
 void f_531950(x86::M& m);
 void f_536890(x86::M& m);
@@ -174,7 +169,6 @@ void f_5383f0(x86::M& m);
 void f_53a2a0(x86::M& m);
 void f_53a5e0(x86::M& m);
 void f_53d000(x86::M& m);
-void f_544370(x86::M& m);
 void f_544590(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
@@ -182,7 +176,6 @@ void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
 void f_548370(x86::M& m);
 void f_54ba20(x86::M& m);
-void f_54d7b0(x86::M& m);
 void f_54e1d0(x86::M& m);
 void f_54e220(x86::M& m);
 void f_54e270(x86::M& m);
@@ -191,7 +184,6 @@ void f_54eab0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54eda0(x86::M& m);
 void f_54f580(x86::M& m);
-void f_54f6e0(x86::M& m);
 void f_54f880(x86::M& m);
 void f_54f9e0(x86::M& m);
 void f_54faf0(x86::M& m);
@@ -905,7 +897,7 @@ L_43ba72: X86_PCL(0x43ba72u);
     x86::wr32(m, MEM, (uint32_t)(0x63c790u), edx);  // 43ba72 mov dword ptr [0x63c790], edx
     esp += 4u; { X86_SO; return; }  // 43ba78 ret 
 }
-void f_448e60(x86::M& m) {  // IDA: Chassis_camCountHelper
+void t_448e60(x86::M& m) {  // IDA: Chassis_camCountHelper
     X86_LOCALS;
     X86_PCL(0x448e60u);
 L_448e60: X86_PCL(0x448e60u);
@@ -2670,7 +2662,7 @@ L_45d7d0: X86_PCL(0x45d7d0u);
     { uint32_t a_ = esp, b_ = 0x60u, r_ = (a_ + b_);  esp = r_; }  // 45d7d4 add esp, 0x60
     esp += 16u; { X86_SO; return; }  // 45d7d7 ret 0xc
 }
-void f_45f6e0(x86::M& m) {  // IDA: ResHandle_getKey
+void t_45f6e0(x86::M& m) {  // IDA: ResHandle_getKey
     X86_LOCALS;
     X86_PCL(0x45f6e0u);
 L_45f6e0: X86_PCL(0x45f6e0u);
@@ -7762,7 +7754,7 @@ void f_501000(x86::M& m) {
 L_501000: X86_PCL(0x501000u);
     esp += 20u; { X86_SO; return; }  // 501000 ret 0x10
 }
-void f_504510(x86::M& m) {
+void t_504510(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x504510u);
 L_504510: X86_PCL(0x504510u);
@@ -8179,7 +8171,7 @@ L_514e60: X86_PCL(0x514e60u);
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0xe8u)); esp -= 4; m.site = 0x514e73u; X86_SO; m.icall(t_); X86_SI; }  // 514e73 call dword ptr [edx + 0xe8]
     esp += 4u; { X86_SO; return; }  // 514e79 ret 
 }
-void f_515000(x86::M& m) {
+void t_515000(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x515000u);
 L_515000: X86_PCL(0x515000u);
@@ -8288,7 +8280,7 @@ L_520ebe: X86_PCL(0x520ebeu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 520ebf pop esi
     esp += 4u; { X86_SO; return; }  // 520ec0 ret 
 }
-void f_52ccc0(x86::M& m) {
+void t_52ccc0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52ccc0u);
 L_52ccc0: X86_PCL(0x52ccc0u);
@@ -9033,7 +9025,7 @@ L_53d056: X86_PCL(0x53d056u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53d05b pop esi
     esp += 8u; { X86_SO; return; }  // 53d05c ret 4
 }
-void f_544370(x86::M& m) {  // IDA: ResNode_PrefetchExtPackSlot
+void t_544370(x86::M& m) {  // IDA: ResNode_PrefetchExtPackSlot
     X86_LOCALS;
     X86_PCL(0x544370u);
 L_544370: X86_PCL(0x544370u);
@@ -10095,7 +10087,7 @@ L_54bc5c: X86_PCL(0x54bc5cu);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 54bc61 add esp, 0xc
     esp += 12u; { X86_SO; return; }  // 54bc64 ret 8
 }
-void f_54d7b0(x86::M& m) {  // IDA: Input_setLogicalAxisSmooth
+void t_54d7b0(x86::M& m) {  // IDA: Input_setLogicalAxisSmooth
     X86_LOCALS;
     X86_PCL(0x54d7b0u);
 L_54d7b0: X86_PCL(0x54d7b0u);
@@ -10115,7 +10107,7 @@ L_54d7b0: X86_PCL(0x54d7b0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x20u), ecx);  // 54d7de mov dword ptr [eax + 0x20], ecx
     esp += 28u; { X86_SO; return; }  // 54d7e1 ret 0x18
 }
-void f_54f6e0(x86::M& m) {  // IDA: FileAsync_Malloc
+void t_54f6e0(x86::M& m) {  // IDA: FileAsync_Malloc
     X86_LOCALS;
     X86_PCL(0x54f6e0u);
 L_54f6e0: X86_PCL(0x54f6e0u);

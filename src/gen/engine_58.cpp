@@ -105,14 +105,12 @@ void f_4ef790(x86::M& m);
 void f_4f3930(x86::M& m);
 void f_4f56c0(x86::M& m);
 void f_4fb790(x86::M& m);
-void f_4fcf10(x86::M& m);
 void f_4fd050(x86::M& m);
 void f_4fe540(x86::M& m);
 void f_4fe6b0(x86::M& m);
 void f_4fe8c0(x86::M& m);
 void f_504d70(x86::M& m);
 void f_5051d0(x86::M& m);
-void f_505860(x86::M& m);
 void f_5061b0(x86::M& m);
 void f_509a00(x86::M& m);
 void f_50cbd0(x86::M& m);
@@ -123,7 +121,6 @@ void f_50d6c0(x86::M& m);
 void f_5121b0(x86::M& m);
 void f_513fb0(x86::M& m);
 void f_515bf0(x86::M& m);
-void f_5161b0(x86::M& m);
 void f_516760(x86::M& m);
 void f_516ca0(x86::M& m);
 void f_516d60(x86::M& m);
@@ -135,7 +132,6 @@ void f_518bf0(x86::M& m);
 void f_52aca0(x86::M& m);
 void f_52b250(x86::M& m);
 void f_52b5f0(x86::M& m);
-void f_52cbd0(x86::M& m);
 void f_52d6c0(x86::M& m);
 void f_536f90(x86::M& m);
 void f_539880(x86::M& m);
@@ -147,7 +143,6 @@ void f_5447d0(x86::M& m);
 void f_544e45(x86::M& m);
 void f_545230(x86::M& m);
 void f_545f70(x86::M& m);
-void f_5480e0(x86::M& m);
 void f_54e1b0(x86::M& m);
 void f_54e4a0(x86::M& m);
 void f_54e510(x86::M& m);
@@ -3088,7 +3083,7 @@ L_48da1b: X86_PCL(0x48da1bu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 48da22 pop ebx
     esp += 8u; { X86_SO; return; }  // 48da23 ret 4
 }
-void f_498d70(x86::M& m) {  // IDA: ResNode_unionDrainRecursive
+void t_498d70(x86::M& m) {  // IDA: ResNode_unionDrainRecursive
     X86_LOCALS;
     X86_PCL(0x498d70u);
 L_498d70: X86_PCL(0x498d70u);
@@ -4923,7 +4918,7 @@ L_4fbcb7: X86_PCL(0x4fbcb7u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4fbcd4 pop esi
     esp += 4u; { X86_SO; return; }  // 4fbcd5 ret 
 }
-void f_4fcf10(x86::M& m) {  // IDA: GfxEngine_hookCameraViewport
+void t_4fcf10(x86::M& m) {  // IDA: GfxEngine_hookCameraViewport
     X86_LOCALS;
     X86_PCL(0x4fcf10u);
 L_4fcf10: X86_PCL(0x4fcf10u);
@@ -5198,7 +5193,7 @@ L_504fc1: X86_PCL(0x504fc1u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 504fdb pop ebp
     esp += 4u; { X86_SO; return; }  // 504fdc ret 
 }
-void f_505860(x86::M& m) {  // IDA: AsyncLoad_JobBase_ctor
+void t_505860(x86::M& m) {  // IDA: AsyncLoad_JobBase_ctor
     X86_LOCALS;
     X86_PCL(0x505860u);
 L_505860: X86_PCL(0x505860u);
@@ -6541,7 +6536,7 @@ L_512c48: X86_PCL(0x512c48u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 512c4e pop ebp
     esp += 4u; { X86_SO; return; }  // 512c4f ret 
 }
-void f_5161b0(x86::M& m) {  // IDA: ViewportNode_getPriority
+void t_5161b0(x86::M& m) {  // IDA: ViewportNode_getPriority
     X86_LOCALS;
     X86_PCL(0x5161b0u);
 L_5161b0: X86_PCL(0x5161b0u);
@@ -6717,7 +6712,7 @@ L_52b5f0: X86_PCL(0x52b5f0u);
     x86::wr32(m, MEM, (uint32_t)(eax), 0x2u);  // 52b606 mov dword ptr [eax], 2
     esp += 4u; { X86_SO; return; }  // 52b60c ret 
 }
-void f_52cbd0(x86::M& m) {
+void t_52cbd0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52cbd0u);
 L_52cbd0: X86_PCL(0x52cbd0u);
@@ -7221,7 +7216,7 @@ L_544f1c: X86_PCL(0x544f1cu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 544f30 pop ebx
     esp += 4u; { X86_SO; return; }  // 544f31 ret 
 }
-void f_5480e0(x86::M& m) {
+void t_5480e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5480e0u);
 L_5480e0: X86_PCL(0x5480e0u);

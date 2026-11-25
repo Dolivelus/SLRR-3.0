@@ -42,7 +42,6 @@ void f_436950(x86::M& m);
 void f_436970(x86::M& m);
 void f_43deb0(x86::M& m);
 void f_43f490(x86::M& m);
-void f_441700(x86::M& m);
 void f_443374(x86::M& m);
 void f_443de0(x86::M& m);
 void f_4453c0(x86::M& m);
@@ -103,7 +102,6 @@ void f_4f8a70(x86::M& m);
 void f_4fd560(x86::M& m);
 void f_505560(x86::M& m);
 void f_5092a4(x86::M& m);
-void f_50eb40(x86::M& m);
 void f_514a70(x86::M& m);
 void f_5153c0(x86::M& m);
 void f_516050(x86::M& m);
@@ -2396,7 +2394,7 @@ L_43f62c: X86_PCL(0x43f62cu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 43f67c pop ebx
     esp += 8u; { X86_SO; return; }  // 43f67d ret 4
 }
-void f_441700(x86::M& m) {  // IDA: WheelRef_setCPatch
+void t_441700(x86::M& m) {  // IDA: WheelRef_setCPatch
     X86_LOCALS;
     X86_PCL(0x441700u);
 L_441700: X86_PCL(0x441700u);
@@ -7520,7 +7518,7 @@ L_5092a4: X86_PCL(0x5092a4u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 5092db pop ecx
     esp += 4u; { X86_SO; return; }  // 5092dc ret 
 }
-void f_50eb40(x86::M& m) {
+void t_50eb40(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x50eb40u);
 L_50eb40: X86_PCL(0x50eb40u);

@@ -486,6 +486,9 @@ def convert(f, funcs, natives_names):
     s = place_sites(stmts, f.addr)
     s = re.sub(r'/\*SITE-?\d+(?::T\d+)?\*/(?!\(\*\*\(code)', '', s)
     s = rewrite_vcalls(s)
+    # a call through a pointer rewrite_vcalls did not turn into vcall() would go out as a plain
+    # cdecl call, the object pushed and ecx left as it was: wrong for every method
+    if re.search(r'\(\*\*\(code\s*\*\*\)', s): return None, 'call through a pointer left untranslated'
     for n, r in subst.items():
         s = re.sub(r'\b%s\b' % n, r, s)
     s = s.replace('::caseD_', '__caseD_').replace('::switchD', '__switchD')

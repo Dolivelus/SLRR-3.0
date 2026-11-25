@@ -134,7 +134,6 @@ void f_4bc5f0(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4c02c0(x86::M& m);
-void f_4c42c0(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e7760(x86::M& m);
 void f_4e7800(x86::M& m);
@@ -147,12 +146,10 @@ void f_4f5ab0(x86::M& m);
 void f_4f8db0(x86::M& m);
 void f_4f9320(x86::M& m);
 void f_4f98a0(x86::M& m);
-void f_5058a0(x86::M& m);
 void f_514460(x86::M& m);
 void f_52c2c0(x86::M& m);
 void f_52ced0(x86::M& m);
 void f_52fb10(x86::M& m);
-void f_535a40(x86::M& m);
 void f_535a70(x86::M& m);
 void f_537d10(x86::M& m);
 void f_538440(x86::M& m);
@@ -8808,7 +8805,7 @@ L_4c0d10: X86_PCL(0x4c0d10u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4c0d13 pop ebx
     esp += 8u; { X86_SO; return; }  // 4c0d14 ret 4
 }
-void f_4c42c0(x86::M& m) {
+void t_4c42c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4c42c0u);
 L_4c42c0: X86_PCL(0x4c42c0u);
@@ -9107,7 +9104,7 @@ L_4f98a0: X86_PCL(0x4f98a0u);
 L_4f98af: X86_PCL(0x4f98afu);
     esp += 4u; { X86_SO; return; }  // 4f98af ret 
 }
-void f_5058a0(x86::M& m) {  // IDA: AsyncLoad_JobBase_dtor
+void t_5058a0(x86::M& m) {  // IDA: AsyncLoad_JobBase_dtor
     X86_LOCALS;
     X86_PCL(0x5058a0u);
 L_5058a0: X86_PCL(0x5058a0u);
@@ -9241,7 +9238,7 @@ L_52fb72: X86_PCL(0x52fb72u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 52fb73 pop ebx
     esp += 4u; { X86_SO; return; }  // 52fb74 ret 
 }
-void f_535a40(x86::M& m) {
+void t_535a40(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x535a40u);
 L_535a40: X86_PCL(0x535a40u);

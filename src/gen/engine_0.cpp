@@ -45,7 +45,6 @@ void f_42a9e0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42b080(x86::M& m);
 void f_42b0a0(x86::M& m);
-void f_42c000(x86::M& m);
 void f_42d440(x86::M& m);
 void f_436370(x86::M& m);
 void f_436880(x86::M& m);
@@ -81,7 +80,6 @@ void f_4a6ff0(x86::M& m);
 void f_4a7a80(x86::M& m);
 void f_4aa6e0(x86::M& m);
 void f_4ac6e0(x86::M& m);
-void f_4b5bf0(x86::M& m);
 void f_4b6600(x86::M& m);
 void f_4b6630(x86::M& m);
 void f_4b6670(x86::M& m);
@@ -128,7 +126,6 @@ void f_51f510(x86::M& m);
 void f_52b370(x86::M& m);
 void f_52c000(x86::M& m);
 void f_52d2a0(x86::M& m);
-void f_52f370(x86::M& m);
 void f_530000(x86::M& m);
 void f_535bf0(x86::M& m);
 void f_538380(x86::M& m);
@@ -139,8 +136,6 @@ void f_53bcc0(x86::M& m);
 void f_53dd80(x86::M& m);
 void f_53e6e0(x86::M& m);
 void f_543ea0(x86::M& m);
-void f_544000(x86::M& m);
-void f_5447b0(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544d40(x86::M& m);
 void f_545fa0(x86::M& m);
@@ -690,7 +685,7 @@ L_4274c3: X86_PCL(0x4274c3u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4274c5 pop ebx
     esp += 12u; { X86_SO; return; }  // 4274c6 ret 8
 }
-void f_42c000(x86::M& m) {
+void t_42c000(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42c000u);
 L_42c000: X86_PCL(0x42c000u);
@@ -3792,7 +3787,7 @@ L_4aa6e0: X86_PCL(0x4aa6e0u);
     ecx = 0x6442c8u;  // 4aa6e0 mov ecx, 0x6442c8
     X86_SOF; f_4ac6e0(m); X86_SIF; { X86_SO; return; }  // 4aa6e5 jmp 0x4ac6e0
 }
-void f_4b5bf0(x86::M& m) {
+void t_4b5bf0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4b5bf0u);
 L_4b5bf0: X86_PCL(0x4b5bf0u);
@@ -7397,7 +7392,7 @@ L_52d2fb: X86_PCL(0x52d2fbu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 52d302 pop esi
     esp += 4u; { X86_SO; return; }  // 52d303 ret 
 }
-void f_52f370(x86::M& m) {
+void t_52f370(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52f370u);
 L_52f370: X86_PCL(0x52f370u);
@@ -8162,14 +8157,14 @@ L_543d1d: X86_PCL(0x543d1du);
     m.ST(0) = m.ST(0); m.fpop();  // 543d1d fstp st(0)
     esp += 8u; { X86_SO; return; }  // 543d1f ret 4
 }
-void f_544000(x86::M& m) {  // IDA: ResourcePack_GetSlotState
+void t_544000(x86::M& m) {  // IDA: ResourcePack_GetSlotState
     X86_LOCALS;
     X86_PCL(0x544000u);
 L_544000: X86_PCL(0x544000u);
     eax = x86::rd32(MEM, (uint32_t)(ecx + 0x50u));  // 544000 mov eax, dword ptr [ecx + 0x50]  ; ResourcePack_GetSlotState ??? returns *(pack_slot+0x50)
     esp += 4u; { X86_SO; return; }  // 544003 ret 
 }
-void f_5447b0(x86::M& m) {
+void t_5447b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5447b0u);
 L_5447b0: X86_PCL(0x5447b0u);

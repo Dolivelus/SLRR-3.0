@@ -10,7 +10,9 @@
         the logs a finished round left (for tools/gh_batch.py keep)
 
 Each share's names are checked side by side (SLRR_VERIFY=@list); the rest of
-the decompiled rewrites stay translated in that run. A run writes its log to
+the decompiled rewrites stay translated in that run. GH_NATIVE_GROUPS=FILE adds
+runs with those names native and unchecked (SLRR_NATIVE), ten at a time and all
+together, on the first 1,200 frames of the drive: what crashes the normal build. A run writes its log to
 checks\\<job>.log and its saves to checks\\<job>\\ (SLRR_WRITE_ROOT), started
 from checks\\save-template, so the runs do not share a profile.
 """
@@ -37,6 +39,15 @@ def jobs(out, n, names):
             job = '%s%02d' % (tag, k)
             open(os.path.join(out, job + '.list'), 'w').write('\n'.join(share) + '\n')
             lines.append('%s %s %d' % (job, script, frames))
+    natv = os.environ.get('GH_NATIVE_GROUPS')   # FILE of names: also run them natively, in groups of 10
+    if natv:
+        nn = [l.strip() for l in open(natv) if l.strip()]
+        for k in range(0, len(nn), 10):
+            job = 'native%02d' % (k // 10)
+            open(os.path.join(out, job + '.list'), 'w').write('\n'.join(nn[k:k + 10]) + '\n')
+            lines.append('%s drive_script.args 1200 native' % job)
+        open(os.path.join(out, 'nativeall.list'), 'w').write('\n'.join(nn) + '\n')
+        lines.append('nativeall drive_script.args 1200 native')
     open(os.path.join(out, 'jobs.txt'), 'w').write('\n'.join(lines) + '\n')
     for _, script, _ in SCRIPTS: shutil.copy(os.path.join(ROOT, 'tools', script), out)
     tpl = os.path.join(out, 'save-template', 'save')

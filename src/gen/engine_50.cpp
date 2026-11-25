@@ -61,20 +61,17 @@ void f_4b6480(x86::M& m);
 void f_4b6520(x86::M& m);
 void f_4bd9b0(x86::M& m);
 void f_4cf130(x86::M& m);
-void f_4e6df0(x86::M& m);
 void f_4e7060(x86::M& m);
 void f_4e7130(x86::M& m);
 void f_4e7500(x86::M& m);
 void f_4f24a0(x86::M& m);
 void f_4f6f90(x86::M& m);
-void f_5038e0(x86::M& m);
 void f_505160(x86::M& m);
 void f_5051d0(x86::M& m);
 void f_50cbd0(x86::M& m);
 void f_50d060(x86::M& m);
 void f_50d330(x86::M& m);
 void f_50d350(x86::M& m);
-void f_50db50(x86::M& m);
 void f_514710(x86::M& m);
 void f_515060(x86::M& m);
 void f_5203d0(x86::M& m);
@@ -86,7 +83,6 @@ void f_5356a0(x86::M& m);
 void f_535720(x86::M& m);
 void f_5364a0(x86::M& m);
 void f_536e74(x86::M& m);
-void f_536f90(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_538440(x86::M& m);
 void f_53adf0(x86::M& m);
@@ -95,7 +91,6 @@ void f_53c570(x86::M& m);
 void f_53d060(x86::M& m);
 void f_5413c0(x86::M& m);
 void f_5443d0(x86::M& m);
-void f_544570(x86::M& m);
 void f_544590(x86::M& m);
 void f_544620(x86::M& m);
 void f_5447d0(x86::M& m);
@@ -103,12 +98,12 @@ void f_544b90(x86::M& m);
 void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
 void f_547a80(x86::M& m);
-void f_549200(x86::M& m);
 void f_54c880(x86::M& m);
 void f_54cca0(x86::M& m);
 void f_54ce40(x86::M& m);
 void f_54cec0(x86::M& m);
 void f_54d830(x86::M& m);
+void f_54e4a0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_551140(x86::M& m);
 void f_5511c0(x86::M& m);
@@ -2086,7 +2081,7 @@ L_4cf297: X86_PCL(0x4cf297u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4cf2af pop esi
     esp += 8u; { X86_SO; return; }  // 4cf2b0 ret 4
 }
-void f_4e6df0(x86::M& m) {
+void t_4e6df0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e6df0u);
 L_4e6df0: X86_PCL(0x4e6df0u);
@@ -2589,7 +2584,7 @@ L_4fe68d: X86_PCL(0x4fe68du);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4fe6a0 pop ebx
     esp += 4u; { X86_SO; return; }  // 4fe6a1 ret 
 }
-void f_5038e0(x86::M& m) {  // IDA: AsyncLoad_Mesh_UploadIbTris
+void t_5038e0(x86::M& m) {  // IDA: AsyncLoad_Mesh_UploadIbTris
     X86_LOCALS;
     X86_PCL(0x5038e0u);
 L_5038e0: X86_PCL(0x5038e0u);
@@ -2721,7 +2716,7 @@ L_5039eb: X86_PCL(0x5039ebu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 5039ee pop ebx
     esp += 16u; { X86_SO; return; }  // 5039ef ret 0xc
 }
-void f_50d060(x86::M& m) {
+void t_50d060(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x50d060u);
 L_50d060: X86_PCL(0x50d060u);
@@ -2760,7 +2755,7 @@ L_50d0a1: X86_PCL(0x50d0a1u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 50d0a2 pop esi
     esp += 8u; { X86_SO; return; }  // 50d0a3 ret 4
 }
-void f_50db50(x86::M& m) {
+void t_50db50(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x50db50u);
 L_50db50: X86_PCL(0x50db50u);
@@ -3483,7 +3478,7 @@ L_536f78: X86_PCL(0x536f78u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 536f85 pop esi
     esp += 4u; { X86_SO; return; }  // 536f86 ret 
 }
-void f_536f90(x86::M& m) {
+void t_536f90(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x536f90u);
 L_536f90: X86_PCL(0x536f90u);
@@ -3775,7 +3770,7 @@ L_544486: X86_PCL(0x544486u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 54448b pop ebp
     esp += 8u; { X86_SO; return; }  // 54448c ret 4
 }
-void f_544570(x86::M& m) {  // IDA: Engine_FreeAndNull
+void t_544570(x86::M& m) {  // IDA: Engine_FreeAndNull
     X86_LOCALS;
     X86_PCL(0x544570u);
 L_544570: X86_PCL(0x544570u);
@@ -3799,7 +3794,7 @@ L_547a80: X86_PCL(0x547a80u);
     eax = (uint32_t)(ecx + 0x80u);  // 547a80 lea eax, [ecx + 0x80]
     esp += 8u; { X86_SO; return; }  // 547a86 ret 4
 }
-void f_549200(x86::M& m) {
+void t_549200(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x549200u);
 L_549200: X86_PCL(0x549200u);
@@ -3832,7 +3827,7 @@ L_54cef2: X86_PCL(0x54cef2u);
     { uint32_t r_ = eax | 0xffffffffu;  eax = r_; }  // 54cef2 or eax, 0xffffffff
     esp += 4u; { X86_SO; return; }  // 54cef5 ret 
 }
-void t_54e4a0(x86::M& m) {
+void f_54e4a0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x54e4a0u);
 L_54e4a0: X86_PCL(0x54e4a0u);

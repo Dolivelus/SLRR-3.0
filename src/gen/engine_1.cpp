@@ -71,7 +71,6 @@ void f_429910(x86::M& m);
 void f_42a040(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42bcf0(x86::M& m);
-void f_42cdc0(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_433460(x86::M& m);
 void f_4337e0(x86::M& m);
@@ -147,13 +146,11 @@ void f_4ec770(x86::M& m);
 void f_4efb20(x86::M& m);
 void f_4f82d0(x86::M& m);
 void f_4fca30(x86::M& m);
-void f_4fe540(x86::M& m);
 void f_4ff980(x86::M& m);
 void f_5018b0(x86::M& m);
 void f_504070(x86::M& m);
 void f_5042d0(x86::M& m);
 void f_5043f0(x86::M& m);
-void f_505100(x86::M& m);
 void f_507b20(x86::M& m);
 void f_518f60(x86::M& m);
 void f_51bf70(x86::M& m);
@@ -189,7 +186,6 @@ void f_54f680(x86::M& m);
 void f_54f6c4(x86::M& m);
 void f_54f6e0(x86::M& m);
 void f_54f7e0(x86::M& m);
-void f_551100(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
 void f_5511c0(x86::M& m);
@@ -6116,7 +6112,7 @@ L_427bdb: X86_PCL(0x427bdbu);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 427be3 add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 427be6 ret 
 }
-void f_42cdc0(x86::M& m) {
+void t_42cdc0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42cdc0u);
 L_42cdc0: X86_PCL(0x42cdc0u);
@@ -12023,7 +12019,7 @@ L_4f98b0: X86_PCL(0x4f98b0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4f98c4 pop ecx
     esp += 4u; { X86_SO; return; }  // 4f98c5 ret 
 }
-void f_4fe540(x86::M& m) {
+void t_4fe540(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4fe540u);
 L_4fe540: X86_PCL(0x4fe540u);
@@ -12233,7 +12229,7 @@ L_5043dc: X86_PCL(0x5043dcu);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 5043e0 add esp, 8
     esp += 4u; { X86_SO; return; }  // 5043e3 ret 
 }
-void f_505100(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatObj_BaseInit
+void t_505100(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatObj_BaseInit
     X86_LOCALS;
     X86_PCL(0x505100u);
 L_505100: X86_PCL(0x505100u);
@@ -13287,7 +13283,7 @@ L_54f7e0: X86_PCL(0x54f7e0u);
     x86::wrf(m, MEM, (uint32_t)(ecx + 0xcu), m.ST(0)); m.fpop();  // 54f803 fstp dword ptr [ecx + 0xc]
     esp += 8u; { X86_SO; return; }  // 54f806 ret 4
 }
-void f_551100(x86::M& m) {
+void t_551100(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x551100u);
 L_551100: X86_PCL(0x551100u);

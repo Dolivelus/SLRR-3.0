@@ -59,7 +59,6 @@ void f_43cb80(x86::M& m);
 void f_4414d0(x86::M& m);
 void f_443ef0(x86::M& m);
 void f_445fc0(x86::M& m);
-void f_446160(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45db90(x86::M& m);
 void f_45dbc0(x86::M& m);
@@ -83,12 +82,10 @@ void f_4b9810(x86::M& m);
 void f_4bd670(x86::M& m);
 void f_4be160(x86::M& m);
 void f_4c0d20(x86::M& m);
-void f_4c49e0(x86::M& m);
 void f_4ca300(x86::M& m);
+void f_4d09e0(x86::M& m);
 void f_4d0d20(x86::M& m);
-void f_4e5810(x86::M& m);
 void f_4e6890(x86::M& m);
-void f_4e6ab0(x86::M& m);
 void f_4e6c50(x86::M& m);
 void f_4e7440(x86::M& m);
 void f_4e8d20(x86::M& m);
@@ -112,7 +109,6 @@ void f_50e030(x86::M& m);
 void f_5106a0(x86::M& m);
 void f_512c50(x86::M& m);
 void f_5149e0(x86::M& m);
-void f_515670(x86::M& m);
 void f_524ca0(x86::M& m);
 void f_524d20(x86::M& m);
 void f_52c9e0(x86::M& m);
@@ -122,7 +118,6 @@ void f_5389e0(x86::M& m);
 void f_53fef0(x86::M& m);
 void f_540120(x86::M& m);
 void f_541810(x86::M& m);
-void f_541fc0(x86::M& m);
 void f_544590(x86::M& m);
 void f_544620(x86::M& m);
 void f_544700(x86::M& m);
@@ -130,10 +125,8 @@ void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
 void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
-void f_548090(x86::M& m);
 void f_54ac50(x86::M& m);
 void f_54d650(x86::M& m);
-void f_54d810(x86::M& m);
 void f_54eab0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_551120(x86::M& m);
@@ -1360,7 +1353,7 @@ L_445fc0: X86_PCL(0x445fc0u);
 L_445fff: X86_PCL(0x445fffu);
     esp += 4u; { X86_SO; return; }  // 445fff ret 
 }
-void f_446160(x86::M& m) {
+void t_446160(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x446160u);
 L_446160: X86_PCL(0x446160u);
@@ -3024,7 +3017,7 @@ L_4c1145: X86_PCL(0x4c1145u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4c1147 pop ebx
     esp += 8u; { X86_SO; return; }  // 4c1148 ret 4
 }
-void f_4c49e0(x86::M& m) {
+void t_4c49e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4c49e0u);
 L_4c49e0: X86_PCL(0x4c49e0u);
@@ -3131,7 +3124,7 @@ L_4ca389: X86_PCL(0x4ca389u);
     { uint32_t a_ = eax, b_ = 0x2u, r_ = (a_ + b_);  eax = r_; }  // 4ca398 add eax, 2
     esp += 8u; { X86_SO; return; }  // 4ca39b ret 4
 }
-void t_4d09e0(x86::M& m) {
+void f_4d09e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d09e0u);
 L_4d09e0: X86_PCL(0x4d09e0u);
@@ -3390,7 +3383,7 @@ L_4d0f10: X86_PCL(0x4d0f10u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4d0f77 pop edi
     esp += 8u; { X86_SO; return; }  // 4d0f78 ret 4
 }
-void f_4e5810(x86::M& m) {
+void t_4e5810(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e5810u);
 L_4e5810: X86_PCL(0x4e5810u);
@@ -3406,7 +3399,7 @@ L_4e5810: X86_PCL(0x4e5810u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x24u), ecx);  // 4e582c mov dword ptr [eax + 0x24], ecx
     esp += 4u; { X86_SO; return; }  // 4e582f ret 
 }
-void f_4e6ab0(x86::M& m) {
+void t_4e6ab0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e6ab0u);
 L_4e6ab0: X86_PCL(0x4e6ab0u);
@@ -4789,7 +4782,7 @@ L_514a16: X86_PCL(0x514a16u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 514a18 pop esi
     esp += 8u; { X86_SO; return; }  // 514a19 ret 4
 }
-void f_515670(x86::M& m) {
+void t_515670(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x515670u);
 L_515670: X86_PCL(0x515670u);
@@ -5093,7 +5086,7 @@ L_541855: X86_PCL(0x541855u);
     eax = 0x1u;  // 541855 mov eax, 1
     esp += 16u; { X86_SO; return; }  // 54185a ret 0xc
 }
-void f_541fc0(x86::M& m) {
+void t_541fc0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x541fc0u);
 L_541fc0: X86_PCL(0x541fc0u);
@@ -5184,7 +5177,7 @@ L_54605e: X86_PCL(0x54605eu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 54605f pop esi
     esp += 8u; { X86_SO; return; }  // 546060 ret 4
 }
-void f_548090(x86::M& m) {
+void t_548090(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x548090u);
 L_548090: X86_PCL(0x548090u);
@@ -5338,7 +5331,7 @@ L_54ad82: X86_PCL(0x54ad82u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 54ad83 pop ebp
     esp += 4u; { X86_SO; return; }  // 54ad84 ret 
 }
-void f_54d810(x86::M& m) {  // IDA: Input_setLogicalAxisSpeed
+void t_54d810(x86::M& m) {  // IDA: Input_setLogicalAxisSpeed
     X86_LOCALS;
     X86_PCL(0x54d810u);
 L_54d810: X86_PCL(0x54d810u);

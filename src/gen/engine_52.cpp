@@ -125,7 +125,6 @@ void f_471f10(x86::M& m);
 void f_47bd50(x86::M& m);
 void f_481c80(x86::M& m);
 void f_483400(x86::M& m);
-void f_485190(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48b260(x86::M& m);
 void f_48bc40(x86::M& m);
@@ -151,6 +150,7 @@ void f_4a73c0(x86::M& m);
 void f_4a9850(x86::M& m);
 void f_4a9c80(x86::M& m);
 void f_4be5d0(x86::M& m);
+void f_4c1330(x86::M& m);
 void f_4cc840(x86::M& m);
 void f_4d000c(x86::M& m);
 void f_4ddae0(x86::M& m);
@@ -176,10 +176,8 @@ void f_4f6700(x86::M& m);
 void f_4f7d50(x86::M& m);
 void f_4fdc80(x86::M& m);
 void f_4fe8c0(x86::M& m);
-void f_4fe910(x86::M& m);
 void f_4fe980(x86::M& m);
 void f_4ff710(x86::M& m);
-void f_501330(x86::M& m);
 void f_503400(x86::M& m);
 void f_5052a0(x86::M& m);
 void f_505310(x86::M& m);
@@ -197,7 +195,6 @@ void f_509e80(x86::M& m);
 void f_50a370(x86::M& m);
 void f_50a5d0(x86::M& m);
 void f_50ade0(x86::M& m);
-void f_50d330(x86::M& m);
 void f_50d350(x86::M& m);
 void f_50d5d0(x86::M& m);
 void f_50e770(x86::M& m);
@@ -4482,7 +4479,7 @@ L_423936: X86_PCL(0x423936u);
     { uint32_t a_ = esp, b_ = 0x44cu, r_ = (a_ + b_);  esp = r_; }  // 423960 add esp, 0x44c
     esp += 8u; { X86_SO; return; }  // 423966 ret 4
 }
-void t_429190(x86::M& m) {  // IDA: ResHandle_Slot_getPayload
+void f_429190(x86::M& m) {  // IDA: ResHandle_Slot_getPayload
     X86_LOCALS;
     X86_PCL(0x429190u);
 L_429190: X86_PCL(0x429190u);
@@ -4519,7 +4516,7 @@ L_4291d7: X86_PCL(0x4291d7u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4291d9 pop esi
     esp += 20u; { X86_SO; return; }  // 4291da ret 0x10
 }
-void t_429330(x86::M& m) {  // IDA: IntrusiveListNode_ctor
+void f_429330(x86::M& m) {  // IDA: IntrusiveListNode_ctor
     X86_LOCALS;
     X86_PCL(0x429330u);
 L_429330: X86_PCL(0x429330u);
@@ -6470,7 +6467,7 @@ L_4835cd: X86_PCL(0x4835cdu);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 4835d1 add esp, 0x20
     esp += 4u; { X86_SO; return; }  // 4835d4 ret 
 }
-void f_485190(x86::M& m) {  // IDA: File_SdatType2_RemountTextures
+void t_485190(x86::M& m) {  // IDA: File_SdatType2_RemountTextures
     X86_LOCALS;
     X86_PCL(0x485190u);
 L_485190: X86_PCL(0x485190u);
@@ -7689,7 +7686,7 @@ L_4be778: X86_PCL(0x4be778u);
     { uint32_t a_ = esp, b_ = 0x44u, r_ = (a_ + b_);  esp = r_; }  // 4be77b add esp, 0x44
     esp += 4u; { X86_SO; return; }  // 4be77e ret 
 }
-void t_4c1330(x86::M& m) {
+void f_4c1330(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4c1330u);
 L_4c1330: X86_PCL(0x4c1330u);
@@ -9604,7 +9601,7 @@ L_4fdc80: X86_PCL(0x4fdc80u);
 L_4fdc90: X86_PCL(0x4fdc90u);
     esp += 8u; { X86_SO; return; }  // 4fdc90 ret 4
 }
-void f_4fe910(x86::M& m) {
+void t_4fe910(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4fe910u);
 L_4fe910: X86_PCL(0x4fe910u);
@@ -9624,7 +9621,7 @@ L_4fe91f: X86_PCL(0x4fe91fu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4fe938 pop esi
     esp += 4u; { X86_SO; return; }  // 4fe939 ret 
 }
-void f_501330(x86::M& m) {
+void t_501330(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x501330u);
 L_501330: X86_PCL(0x501330u);
@@ -10899,7 +10896,7 @@ L_50add3: X86_PCL(0x50add3u);
     { uint32_t a_ = esp, b_ = 0x44u, r_ = (a_ + b_);  esp = r_; }  // 50add6 add esp, 0x44
     esp += 8u; { X86_SO; return; }  // 50add9 ret 4
 }
-void f_50d330(x86::M& m) {  // IDA: IntVec_eraseSwap
+void t_50d330(x86::M& m) {  // IDA: IntVec_eraseSwap
     X86_LOCALS;
     X86_PCL(0x50d330u);
 L_50d330: X86_PCL(0x50d330u);

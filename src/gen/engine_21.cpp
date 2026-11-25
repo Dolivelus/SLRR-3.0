@@ -111,7 +111,6 @@ void f_4f6360(x86::M& m);
 void f_4f6450(x86::M& m);
 void f_4f6500(x86::M& m);
 void f_4f9870(x86::M& m);
-void f_5080f0(x86::M& m);
 void f_508100(x86::M& m);
 void f_5161c0(x86::M& m);
 void f_520430(x86::M& m);
@@ -128,7 +127,6 @@ void f_541fc0(x86::M& m);
 void f_544590(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
-void f_544be0(x86::M& m);
 void f_546070(x86::M& m);
 void f_5477a0(x86::M& m);
 void f_54c300(x86::M& m);
@@ -4504,7 +4502,7 @@ L_4f9870: X86_PCL(0x4f9870u);
 L_4f987f: X86_PCL(0x4f987fu);
     esp += 4u; { X86_SO; return; }  // 4f987f ret 
 }
-void f_5080f0(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatHdr_Init
+void t_5080f0(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatHdr_Init
     X86_LOCALS;
     X86_PCL(0x5080f0u);
 L_5080f0: X86_PCL(0x5080f0u);
@@ -4645,7 +4643,7 @@ L_53b940: X86_PCL(0x53b940u);
     eax = 0x1u;  // 53b940 mov eax, 1
     esp += 12u; { X86_SO; return; }  // 53b945 ret 8
 }
-void f_544be0(x86::M& m) {
+void t_544be0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x544be0u);
 L_544be0: X86_PCL(0x544be0u);

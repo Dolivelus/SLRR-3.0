@@ -16,9 +16,15 @@ if not exist bin\slrr_vm_check.exe (
   exit /b 1
 )
 del /q checks\*.done 2>nul
-for /f "usebackq tokens=1,2,3" %%a in ("checks\jobs.txt") do (
+rem A fourth field "native" runs the list natively, unchecked (SLRR_NATIVE): to find a rewrite
+rem that passes the check but breaks the game.
+for /f "usebackq tokens=1,2,3,4" %%a in ("checks\jobs.txt") do (
   if exist "checks\%%a" rmdir /s /q "checks\%%a"
   xcopy /e /i /q /y "checks\save-template" "checks\%%a" >nul
-  start "SLRR check %%a" /min cmd /c "set SLRR_VERIFY=@checks\%%a.list&& set SLRR_WRITE_ROOT=checks\%%a&& bin\slrr_vm_check.exe SLRR --engine frames %%c @checks\%%b > checks\%%a.log 2>&1 & echo done> checks\%%a.done"
+  if "%%d"=="native" (
+    start "SLRR native %%a" /min cmd /c "set SLRR_NATIVE=@checks\%%a.list&& set SLRR_VERIFY=nothing&& set SLRR_WRITE_ROOT=checks\%%a&& bin\slrr_vm_check.exe SLRR --engine frames %%c @checks\%%b > checks\%%a.log 2>&1 & echo done> checks\%%a.done"
+  ) else (
+    start "SLRR check %%a" /min cmd /c "set SLRR_VERIFY=@checks\%%a.list&& set SLRR_WRITE_ROOT=checks\%%a&& bin\slrr_vm_check.exe SLRR --engine frames %%c @checks\%%b > checks\%%a.log 2>&1 & echo done> checks\%%a.done"
+  )
 )
 echo Started. The windows close when their runs end; Claude reads the logs from checks\.

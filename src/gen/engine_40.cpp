@@ -114,7 +114,6 @@ void f_4f1ea0(x86::M& m);
 void f_4f20d0(x86::M& m);
 void f_4f2800(x86::M& m);
 void f_4f5f50(x86::M& m);
-void f_4fc590(x86::M& m);
 void f_4fd560(x86::M& m);
 void f_4fd580(x86::M& m);
 void f_4fdb70(x86::M& m);
@@ -131,7 +130,6 @@ void f_527c40(x86::M& m);
 void f_52a800(x86::M& m);
 void f_52aa40(x86::M& m);
 void f_52b250(x86::M& m);
-void f_52c590(x86::M& m);
 void f_536800(x86::M& m);
 void f_536890(x86::M& m);
 void f_536900(x86::M& m);
@@ -144,7 +142,6 @@ void f_53e620(x86::M& m);
 void f_53efb0(x86::M& m);
 void f_5411b0(x86::M& m);
 void f_544170(x86::M& m);
-void f_544590(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_545220(x86::M& m);
 void f_54cec0(x86::M& m);
@@ -6044,7 +6041,7 @@ L_4f2f33: X86_PCL(0x4f2f33u);
     { uint32_t a_ = esp, b_ = 0x5cu, r_ = (a_ + b_);  esp = r_; }  // 4f2f37 add esp, 0x5c
     esp += 28u; { X86_SO; return; }  // 4f2f3a ret 0x18
 }
-void f_4fc590(x86::M& m) {
+void t_4fc590(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4fc590u);
 L_4fc590: X86_PCL(0x4fc590u);
@@ -6707,7 +6704,7 @@ L_52a93c: X86_PCL(0x52a93cu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 52a94e pop ebx
     esp += 16u; { X86_SO; return; }  // 52a94f ret 0xc
 }
-void f_52c590(x86::M& m) {
+void t_52c590(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52c590u);
 L_52c590: X86_PCL(0x52c590u);
@@ -6896,7 +6893,7 @@ L_53efc4: X86_PCL(0x53efc4u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53efe1 pop esi
     esp += 12u; { X86_SO; return; }  // 53efe2 ret 8
 }
-void f_544590(x86::M& m) {  // IDA: ResPack_RemapLocalId
+void t_544590(x86::M& m) {  // IDA: ResPack_RemapLocalId
     X86_LOCALS;
     X86_PCL(0x544590u);
 L_544590: X86_PCL(0x544590u);
@@ -6969,7 +6966,7 @@ void f_545220(x86::M& m) {  // IDA: ResNode_vtbl30_null
 L_545220: X86_PCL(0x545220u);
     esp += 4u; { X86_SO; return; }  // 545220 ret   ; ResNode_vtbl+0x30. PumpUnload SimList drain @537BCD ??? nullsub (base never pushes via wantUnloadFrame).
 }
-void f_551220(x86::M& m) {  // IDA: Util_Sprintf
+void t_551220(x86::M& m) {  // IDA: Util_Sprintf
     X86_LOCALS;
     X86_PCL(0x551220u);
 L_551220: X86_PCL(0x551220u);

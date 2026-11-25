@@ -1069,3 +1069,450 @@
 5513f0 draws or touches files: the check cannot see it
 551730 draws or touches files: the check cannot see it
 53dca0 passes its checked calls but crashes the game run natively
+42c190 convert: returns nothing, but callers read eax
+430ba0 convert: returns nothing, but callers read eax
+431800 convert: returns nothing, but callers read eax
+431990 convert: returns nothing, but callers read eax
+433460 convert: global DAT_0060d6e4 of unknown type, indexed
+433670 convert: global DAT_0060d6e4 of unknown type, indexed
+435070 convert: global DAT_0060d6e4 of unknown type, indexed
+43b520 convert: returns nothing, but callers read eax
+43ee70 convert: returns nothing, but callers read eax
+45f760 convert: returns nothing, but callers read eax
+470720 convert: returns nothing, but callers read eax
+49a840 convert: returns nothing, but callers read eax
+4a58e0 convert: returns nothing, but callers read eax
+4ad600 convert: global DAT_006443e4 of unknown type, indexed
+4ad6c0 convert: global DAT_006443b4 of unknown type, indexed
+4ad840 convert: global DAT_006443b4 of unknown type, indexed
+4adbb0 convert: global DAT_006443b4 of unknown type, indexed
+4adec0 convert: global DAT_006443b4 of unknown type, indexed
+4ae300 convert: global DAT_006443b4 of unknown type, indexed
+4af3a0 convert: global DAT_006443b4 of unknown type, indexed
+4af4f0 convert: global DAT_006443b4 of unknown type, indexed
+4af630 convert: global DAT_006443b4 of unknown type, indexed
+4b6600 convert: returns nothing, but callers read eax
+4bc510 convert: returns nothing, but callers read eax
+4e00d0 convert: returns nothing, but callers read eax
+4e0b10 convert: returns nothing, but callers read eax
+4eafa0 convert: global DAT_0064a044 of unknown type, indexed
+4ec6e0 convert: returns nothing, but callers read eax
+4f6700 convert: returns nothing, but callers read eax
+515b80 convert: returns nothing, but callers read eax
+524c60 convert: returns nothing, but callers read eax
+527ba0 passes its checked calls but crashes the game run natively
+429860 check: 3306 of 3306 calls differ
+42b2e0 draws or touches files: the check cannot see it
+42b790 check: 17357 of 17357 calls differ
+42c410 draws or touches files: the check cannot see it
+42c7c0 check: 1 of 1 calls differ
+42c9f0 check: 352 of 63816 calls differ
+42d150 check: 410460 of 415598 calls differ
+436970 check: 11289682 of 11289682 calls differ
+43ba80 check: 37876 of 37876 calls differ
+43bbd0 check: 82046 of 82046 calls differ
+43c260 check: 665812 of 665812 calls differ
+43cb80 check: 8 of 8 calls differ
+43cd70 check: 8 of 8 calls differ
+43ce30 check: 52 of 52 calls differ
+43dc00 check: 16 of 16 calls differ
+43f850 check: 19529 of 21237 calls differ
+4409d0 check: 11 of 11 calls differ
+440e00 check: 74 of 74 calls differ
+440f90 check: 29 of 29 calls differ
+441050 check: 52 of 52 calls differ
+441090 check: 21 of 21 calls differ
+4410d0 check: 56 of 56 calls differ
+441110 check: 21 of 21 calls differ
+441150 check: 48 of 48 calls differ
+441190 check: 29 of 29 calls differ
+4411d0 check: 52 of 52 calls differ
+441270 check: 54 of 54 calls differ
+4413e0 check: 28 of 28 calls differ
+441460 check: 50 of 50 calls differ
+4414d0 check: 20 of 20 calls differ
+441580 check: 21 of 21 calls differ
+441640 check: 15 of 15 calls differ
+4416c0 check: 52 of 52 calls differ
+441770 check: 56 of 56 calls differ
+441880 check: 21 of 21 calls differ
+441a80 check: 57 of 57 calls differ
+441b60 check: 100 of 100 calls differ
+441d10 check: 21 of 21 calls differ
+442090 check: 21 of 21 calls differ
+442210 draws or touches files: the check cannot see it
+442350 check: 33 of 33 calls differ
+4423e0 check: 21 of 21 calls differ
+445c80 check: 1 of 1 calls differ
+447830 check: 12635 of 12635 calls differ
+448f20 draws or touches files: the check cannot see it
+449680 draws or touches files: the check cannot see it
+44d040 check: 9 of 9 calls differ
+44d4f0 check: 131 of 144 calls differ
+44d620 check: 8 of 17 calls differ
+457850 draws or touches files: the check cannot see it
+45eb00 check: 8 of 8 calls differ
+45ece0 check: 5 of 5 calls differ
+45f1b0 check: 434 of 434 calls differ
+45f5a0 check: 49 of 49 calls differ
+45f7c0 check: 13 of 13 calls differ
+45f9d0 check: 80 of 80 calls differ
+4627c0 check: 22 of 22 calls differ
+4627f0 check: 2 of 2 calls differ
+4629c0 check: 183 of 183 calls differ
+464500 draws or touches files: the check cannot see it
+464d20 draws or touches files: the check cannot see it
+4650d0 check: 1 of 1 calls differ
+465150 check: 33 of 33 calls differ
+465340 draws or touches files: the check cannot see it
+465410 check: 1 of 1 calls differ
+465520 check: 109 of 111 calls differ
+4656d0 check: 96 of 96 calls differ
+4657a0 check: 161 of 163 calls differ
+465970 check: 7 of 7 calls differ
+466b80 draws or touches files: the check cannot see it
+467170 draws or touches files: the check cannot see it
+467d30 check: 10 of 10 calls differ
+4682a0 draws or touches files: the check cannot see it
+469fa0 draws or touches files: the check cannot see it
+46aa20 check: 6 of 6 calls differ
+46cb30 check: 1308 of 1308 calls differ
+46d470 check: 332 of 332 calls differ
+4702c0 draws or touches files: the check cannot see it
+470910 check: 85616 of 85632 calls differ
+470b60 check: 1 of 1 calls differ
+470cc0 check: 237 of 237 calls differ
+470ff0 check: 605 of 605 calls differ
+471620 check: 2260 of 2260 calls differ
+4720a0 check: 1251 of 1251 calls differ
+4723f0 check: 5 of 5 calls differ
+474000 check: 2023 of 2023 calls differ
+475dd0 draws or touches files: the check cannot see it
+482c40 check: 28930 of 28930 calls differ
+48c4b0 draws or touches files: the check cannot see it
+48dbb0 draws or touches files: the check cannot see it
+48e040 check: 2500 of 2500 calls differ
+48e7f0 check: 479 of 479 calls differ
+48f440 check: 5 of 5 calls differ
+498240 check: 136538 of 136538 calls differ
+49a990 draws or touches files: the check cannot see it
+49b0b0 check: 25942 of 25942 calls differ
+49b5c0 check: 1445 of 1445 calls differ
+49deb0 check: 18854 of 18854 calls differ
+49e710 draws or touches files: the check cannot see it
+49f7b0 check: 5463060 of 5463060 calls differ
+49fa60 check: 337195 of 337195 calls differ
+4a05f0 check: 456683 of 464742 calls differ
+4a0850 check: 4606040 of 4606040 calls differ
+4a0aa0 check: 353748 of 353839 calls differ
+4a1560 check: 2392 of 2392 calls differ
+4a1920 check: 2042265 of 2042265 calls differ
+4a1da0 check: 59039 of 59082 calls differ
+4a1f70 check: 16790 of 16790 calls differ
+4a2010 draws or touches files: the check cannot see it
+4a5910 check: 996 of 996 calls differ
+4a5930 check: 12354 of 13135 calls differ
+4a5950 check: 24496 of 24496 calls differ
+4a5b00 check: 743 of 743 calls differ
+4a5b80 check: 127062 of 127062 calls differ
+4a5c60 check: 11808 of 11808 calls differ
+4a6010 check: 292 of 1100 calls differ
+4a6350 check: 2173 of 2173 calls differ
+4a6600 check: 106624 of 106629 calls differ
+4a66b0 check: 222403 of 222410 calls differ
+4a6e10 check: 1522 of 1522 calls differ
+4a6eb0 check: 2100 of 2100 calls differ
+4a72f0 check: 1306812 of 1306812 calls differ
+4a73c0 check: 4735812 of 5822743 calls differ
+4a7c10 check: 113026 of 113026 calls differ
+4a8f00 check: 3000 of 3000 calls differ
+4a9000 check: 352128 of 352128 calls differ
+4a9180 check: 3471 of 3471 calls differ
+4a9850 check: 19038 of 19038 calls differ
+4a9c80 check: 22360 of 22360 calls differ
+4a9fe0 check: 883 of 883 calls differ
+4aa330 check: 1074 of 1074 calls differ
+4aa740 check: 776 of 776 calls differ
+4ab8d0 check: 144 of 144 calls differ
+4ac150 check: 46 of 46 calls differ
+4ac2b0 check: 13906 of 13906 calls differ
+4ac370 check: 1075 of 1075 calls differ
+4ac440 check: 4 of 4 calls differ
+4ac6e0 check: 1 of 20479 calls differ
+4ace20 check: 20526 of 20526 calls differ
+4ad220 check: 48320 of 48320 calls differ
+4ad4a0 check: 2091465 of 2105535 calls differ
+4af970 check: 514176 of 514176 calls differ
+4b1210 check: 18181 of 18181 calls differ
+4b1380 check: 484 of 484 calls differ
+4b13d0 check: 13540 of 13540 calls differ
+4b14f0 check: 2 of 2 calls differ
+4b2be0 check: 2744 of 3817 calls differ
+4b2e00 check: 4 of 4 calls differ
+4b2f60 check: 8 of 8 calls differ
+4b3120 check: 567 of 567 calls differ
+4b33a0 check: 23 of 23 calls differ
+4b36b0 draws or touches files: the check cannot see it
+4b3850 check: 10949 of 10949 calls differ
+4b3c40 check: 12 of 46541 calls differ
+4b4250 draws or touches files: the check cannot see it
+4b5a20 check: 5653 of 5969 calls differ
+4b5b80 draws or touches files: the check cannot see it
+4b5c30 draws or touches files: the check cannot see it
+4b6340 draws or touches files: the check cannot see it
+4b6670 check: 11 of 11 calls differ
+4b68c0 check: 12 of 12 calls differ
+4b69a0 check: 5 of 5 calls differ
+4b6a80 check: 9 of 9 calls differ
+4b7020 check: 315036 of 315036 calls differ
+4b7740 check: 750 of 750 calls differ
+4b77f0 check: 12 of 12 calls differ
+4ba350 check: 1393 of 43001 calls differ
+4be8b0 draws or touches files: the check cannot see it
+4be8e0 draws or touches files: the check cannot see it
+4d0ab0 check: 15 of 15 calls differ
+4d0d00 check: 901 of 901 calls differ
+4d1010 check: 39 of 39 calls differ
+4d5130 check: 55 of 55 calls differ
+4d5400 check: 60238 of 60238 calls differ
+4d6470 check: 90 of 90 calls differ
+4d6a50 check: 52 of 52 calls differ
+4d71f0 check: 203 of 203 calls differ
+4d7e20 check: 51709 of 51709 calls differ
+4d9800 check: 29 of 29 calls differ
+4d9b00 check: 61458 of 61458 calls differ
+4db4f0 check: 7266 of 7266 calls differ
+4dfd20 check: 2 of 2 calls differ
+4e18e0 check: 72 of 72 calls differ
+4e5890 check: 249 of 455 calls differ
+4e5940 check: 125426 of 125426 calls differ
+4e5990 check: 20337 of 20337 calls differ
+4e5b00 check: 207939 of 224910 calls differ
+4e5c50 check: 2157 of 3778 calls differ
+4e6a00 check: 1144 of 1144 calls differ
+4e8290 check: 158 of 158 calls differ
+4ead70 check: 6 of 6 calls differ
+4ec950 draws or touches files: the check cannot see it
+4ed440 check: 33611 of 33611 calls differ
+4ef4c0 check: 911526 of 911526 calls differ
+4f3410 check: 11307 of 11307 calls differ
+4f4d80 draws or touches files: the check cannot see it
+4f5720 draws or touches files: the check cannot see it
+4f7740 draws or touches files: the check cannot see it
+4fb8c0 check: 2 of 2 calls differ
+4fd280 check: 87 of 89 calls differ
+4fd560 draws or touches files: the check cannot see it
+4fd580 check: 36651 of 36651 calls differ
+4fd5a0 draws or touches files: the check cannot see it
+4fd600 draws or touches files: the check cannot see it
+4fdb40 check: 30562 of 30562 calls differ
+4fe480 draws or touches files: the check cannot see it
+4febe0 check: 4342 of 4342 calls differ
+4fec30 check: 3257 of 3257 calls differ
+4ff9b0 check: 38667 of 38667 calls differ
+4ffd30 draws or touches files: the check cannot see it
+4ffe90 draws or touches files: the check cannot see it
+500180 draws or touches files: the check cannot see it
+500260 check: 271 of 271 calls differ
+5007c0 draws or touches files: the check cannot see it
+500ad0 draws or touches files: the check cannot see it
+500e90 draws or touches files: the check cannot see it
+501920 draws or touches files: the check cannot see it
+501970 check: 9879 of 9879 calls differ
+5019f0 check: 5818 of 5818 calls differ
+501a70 draws or touches files: the check cannot see it
+502de0 draws or touches files: the check cannot see it
+503a00 check: 5 of 5 calls differ
+503b00 check: 9 of 9 calls differ
+504070 draws or touches files: the check cannot see it
+5043f0 draws or touches files: the check cannot see it
+5045a0 check: 509 of 509 calls differ
+504d10 draws or touches files: the check cannot see it
+505070 draws or touches files: the check cannot see it
+5050a0 check: 25 of 25 calls differ
+5050c0 check: 58 of 58 calls differ
+5050e0 check: 59 of 59 calls differ
+505f60 check: 256 of 256 calls differ
+506070 check: 5 of 5 calls differ
+5062a0 draws or touches files: the check cannot see it
+506650 draws or touches files: the check cannot see it
+506ad0 draws or touches files: the check cannot see it
+506c70 draws or touches files: the check cannot see it
+507110 draws or touches files: the check cannot see it
+507840 draws or touches files: the check cannot see it
+507e50 draws or touches files: the check cannot see it
+507fa0 draws or touches files: the check cannot see it
+508040 draws or touches files: the check cannot see it
+5080c0 draws or touches files: the check cannot see it
+508160 check: 142 of 142 calls differ
+508220 draws or touches files: the check cannot see it
+508890 draws or touches files: the check cannot see it
+508f40 draws or touches files: the check cannot see it
+509110 check: 167178 of 167335 calls differ
+509730 check: 13376 of 13376 calls differ
+509a00 check: 1078 of 1078 calls differ
+50ade0 check: 34807 of 34807 calls differ
+50b250 draws or touches files: the check cannot see it
+50b2d0 check: 2468 of 6664 calls differ
+50b450 draws or touches files: the check cannot see it
+50b4d0 draws or touches files: the check cannot see it
+50b610 draws or touches files: the check cannot see it
+50b7c0 draws or touches files: the check cannot see it
+50bac0 draws or touches files: the check cannot see it
+50c9b0 draws or touches files: the check cannot see it
+50cad0 draws or touches files: the check cannot see it
+50d040 check: 7137 of 7137 calls differ
+50e030 check: 57 of 57 calls differ
+50e770 draws or touches files: the check cannot see it
+50fcc0 check: 26424 of 26424 calls differ
+510fc0 draws or touches files: the check cannot see it
+511180 draws or touches files: the check cannot see it
+511e60 draws or touches files: the check cannot see it
+512010 check: 2376393 of 2385112 calls differ
+5121b0 check: 26424 of 26424 calls differ
+512e00 draws or touches files: the check cannot see it
+513840 check: 18540 of 18540 calls differ
+5141f0 draws or touches files: the check cannot see it
+514300 check: 29822 of 29822 calls differ
+514360 draws or touches files: the check cannot see it
+5144e0 draws or touches files: the check cannot see it
+5145b0 draws or touches files: the check cannot see it
+514780 check: 1906 of 1906 calls differ
+514860 check: 841837 of 841837 calls differ
+514910 check: 363828 of 363828 calls differ
+514a70 check: 11067 of 11067 calls differ
+514b50 check: 52966 of 52966 calls differ
+514c00 draws or touches files: the check cannot see it
+514e10 draws or touches files: the check cannot see it
+514e60 draws or touches files: the check cannot see it
+514e80 check: 1803637 of 1803637 calls differ
+514ea0 draws or touches files: the check cannot see it
+515060 draws or touches files: the check cannot see it
+5150a0 draws or touches files: the check cannot see it
+5150f0 draws or touches files: the check cannot see it
+5151e0 draws or touches files: the check cannot see it
+515210 draws or touches files: the check cannot see it
+5152d0 check: 3201 of 3201 calls differ
+5156f0 check: 52 of 52 calls differ
+515720 check: 107 of 107 calls differ
+515750 check: 125 of 154 calls differ
+515bf0 check: 15 of 57 calls differ
+516050 check: 52 of 66 calls differ
+5161d0 draws or touches files: the check cannot see it
+516760 check: 136 of 136 calls differ
+516900 check: 70 of 70 calls differ
+516d60 check: 2623 of 30306 calls differ
+5189c0 check: 108533 of 108555 calls differ
+518dd0 check: 12210141 of 12210141 calls differ
+518e40 check: 2684215 of 2684397 calls differ
+519110 check: 20 of 20 calls differ
+5195e0 check: 20 of 20 calls differ
+51a140 check: 11 of 11 calls differ
+51bbc0 check: 1 of 1 calls differ
+51c860 check: 1089 of 1096 calls differ
+520370 check: 1044 of 1044 calls differ
+520af0 check: 135 of 135 calls differ
+520c00 check: 434 of 434 calls differ
+520d60 check: 3897 of 3897 calls differ
+520dd0 check: 5362 of 5362 calls differ
+520fa0 check: 234 of 234 calls differ
+521620 check: 672 of 672 calls differ
+521e10 draws or touches files: the check cannot see it
+5256f0 draws or touches files: the check cannot see it
+525930 draws or touches files: the check cannot see it
+525e90 draws or touches files: the check cannot see it
+526060 draws or touches files: the check cannot see it
+5264e0 draws or touches files: the check cannot see it
+526760 check: 226 of 226 calls differ
+526a50 check: 125241 of 143810 calls differ
+526c70 check: 11543 of 11543 calls differ
+526da0 check: 618 of 618 calls differ
+527d40 check: 4886 of 4886 calls differ
+529800 check: 12750 of 12750 calls differ
+5298b0 check: 28318 of 28318 calls differ
+529c10 draws or touches files: the check cannot see it
+52a2b0 check: 434 of 434 calls differ
+52b230 check: 343287 of 343287 calls differ
+52b390 check: 186 of 186 calls differ
+52b480 check: 1737 of 1737 calls differ
+52b660 check: 39 of 39 calls differ
+52ba80 check: 910 of 910 calls differ
+52bff0 check: 61033 of 1891117 calls differ
+52c030 check: 1652 of 1652 calls differ
+52c3d0 check: 485 of 485 calls differ
+52c4b0 check: 202 of 202 calls differ
+52cad0 check: 14 of 2379 calls differ
+52d0d0 draws or touches files: the check cannot see it
+52d5f0 check: 70 of 70 calls differ
+52d6c0 check: 53 of 2205 calls differ
+52da20 check: 304 of 304 calls differ
+52de20 draws or touches files: the check cannot see it
+52df50 draws or touches files: the check cannot see it
+530270 check: 5 of 5 calls differ
+530aa0 check: 315140 of 315140 calls differ
+530cd0 check: 9 of 9 calls differ
+535560 check: 2375 of 2375 calls differ
+535600 check: 2 of 2 calls differ
+5358f0 check: 2 of 2 calls differ
+535a70 check: 2 of 2 calls differ
+536890 check: 161 of 161 calls differ
+538520 check: 23 of 23 calls differ
+538720 check: 15 of 65202 calls differ
+538840 draws or touches files: the check cannot see it
+5389e0 check: 19 of 19 calls differ
+53af40 draws or touches files: the check cannot see it
+53b380 check: 545 of 545 calls differ
+53b520 check: 4529 of 4529 calls differ
+53bab0 draws or touches files: the check cannot see it
+53bb90 draws or touches files: the check cannot see it
+53bcc0 draws or touches files: the check cannot see it
+53bf40 check: 188 of 188 calls differ
+53c0b0 draws or touches files: the check cannot see it
+53d060 check: 2732 of 2732 calls differ
+53d990 check: 161 of 161 calls differ
+53dd80 check: 2400 of 2400 calls differ
+53e6e0 check: 38661 of 38661 calls differ
+53f8b0 check: 22702 of 22702 calls differ
+5404d0 check: 21452 of 21452 calls differ
+541310 check: 93 of 93 calls differ
+541600 check: 59 of 59 calls differ
+543000 check: 27344 of 27344 calls differ
+543690 check: 753123 of 753123 calls differ
+543fe0 check: 61084 of 61084 calls differ
+544010 draws or touches files: the check cannot see it
+544700 check: 864 of 864 calls differ
+544d40 check: 39444 of 39444 calls differ
+5461a0 draws or touches files: the check cannot see it
+546ae0 check: 4477 of 4477 calls differ
+546e10 draws or touches files: the check cannot see it
+5473d0 check: 2996 of 2996 calls differ
+547460 draws or touches files: the check cannot see it
+547650 check: 2 of 2 calls differ
+547f60 check: 786 of 786 calls differ
+548370 check: 24 of 24 calls differ
+548e10 check: 4 of 4 calls differ
+549010 check: 8 of 8 calls differ
+549430 check: 2 of 2 calls differ
+549580 check: 6707 of 6707 calls differ
+54a020 check: 924 of 924 calls differ
+54a190 check: 585 of 585 calls differ
+54a5b0 check: 6254 of 6254 calls differ
+54b100 check: 26288 of 26288 calls differ
+54b250 check: 480398 of 558021 calls differ
+54b850 check: 232909 of 232909 calls differ
+54bf00 draws or touches files: the check cannot see it
+54f140 check: 993704 of 993704 calls differ
+550070 check: 4750 of 4750 calls differ
+550c60 draws or touches files: the check cannot see it
+5511a0 check: 1889 of 1889 calls differ
+551d20 check: 1 of 1 calls differ
+4fd730 calls through a pointer the converter left as a plain call (no this in ecx)
+4fd990 calls through a pointer the converter left as a plain call (no this in ecx)
+526c20 calls through a pointer the converter left as a plain call (no this in ecx)
+4fda60 calls through a pointer the converter left as a plain call (no this in ecx)
+4274e0 one of six that together crash the game run natively (each passes alone)
+429330 one of six that together crash the game run natively (each passes alone)
+4293a0 one of six that together crash the game run natively (each passes alone)
+45eff0 one of six that together crash the game run natively (each passes alone)
+464340 one of six that together crash the game run natively (each passes alone)
+465900 one of six that together crash the game run natively (each passes alone)

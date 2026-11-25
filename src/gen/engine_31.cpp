@@ -107,9 +107,6 @@ void f_505160(x86::M& m);
 void f_5051d0(x86::M& m);
 void f_5056b0(x86::M& m);
 void f_50d350(x86::M& m);
-void f_50d850(x86::M& m);
-void f_515850(x86::M& m);
-void f_5161a0(x86::M& m);
 void f_520d60(x86::M& m);
 void f_526c20(x86::M& m);
 void f_5275e0(x86::M& m);
@@ -4631,7 +4628,7 @@ L_505752: X86_PCL(0x505752u);
 L_50575f: X86_PCL(0x50575fu);
     esp += 4u; { X86_SO; return; }  // 50575f ret 
 }
-void f_50d850(x86::M& m) {
+void t_50d850(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x50d850u);
 L_50d850: X86_PCL(0x50d850u);
@@ -4646,7 +4643,7 @@ L_50d850: X86_PCL(0x50d850u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 50d875 pop ecx
     esp += 4u; { X86_SO; return; }  // 50d876 ret 
 }
-void f_515850(x86::M& m) {
+void t_515850(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x515850u);
 L_515850: X86_PCL(0x515850u);
@@ -4738,7 +4735,7 @@ L_515901: X86_PCL(0x515901u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 51590c pop ebx
     esp += 12u; { X86_SO; return; }  // 51590d ret 8
 }
-void f_5161a0(x86::M& m) {  // IDA: ViewportNode_setPriority
+void t_5161a0(x86::M& m) {  // IDA: ViewportNode_setPriority
     X86_LOCALS;
     X86_PCL(0x5161a0u);
 L_5161a0: X86_PCL(0x5161a0u);

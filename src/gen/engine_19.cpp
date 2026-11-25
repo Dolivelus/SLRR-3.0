@@ -67,9 +67,8 @@ void f_473b10(x86::M& m);
 void f_4769e0(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_477810(x86::M& m);
-void f_48ab80(x86::M& m);
+void f_47cc50(x86::M& m);
 void f_48aea0(x86::M& m);
-void f_48b670(x86::M& m);
 void f_48c8c0(x86::M& m);
 void f_497ae0(x86::M& m);
 void f_49b5c0(x86::M& m);
@@ -118,17 +117,13 @@ void f_50b7c0(x86::M& m);
 void f_50bac0(x86::M& m);
 void f_50cbd0(x86::M& m);
 void f_50d5a0(x86::M& m);
-void f_50d740(x86::M& m);
 void f_50e9e0(x86::M& m);
 void f_5100b0(x86::M& m);
 void f_510fc0(x86::M& m);
 void f_514300(x86::M& m);
-void f_5155a0(x86::M& m);
-void f_522230(x86::M& m);
 void f_526b80(x86::M& m);
 void f_52c160(x86::M& m);
 void f_52ced0(x86::M& m);
-void f_530300(x86::M& m);
 void f_532b80(x86::M& m);
 void f_544590(x86::M& m);
 void f_5447d0(x86::M& m);
@@ -137,7 +132,6 @@ void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
 void f_54b250(x86::M& m);
 void f_54b510(x86::M& m);
-void f_54b810(x86::M& m);
 void f_54c300(x86::M& m);
 void f_54d700(x86::M& m);
 void f_54e220(x86::M& m);
@@ -2828,7 +2822,7 @@ L_4778a4: X86_PCL(0x4778a4u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 4778a7 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 4778aa ret 
 }
-void t_47cc50(x86::M& m) {  // IDA: java_io_Input_createHotkey
+void f_47cc50(x86::M& m) {  // IDA: java_io_Input_createHotkey
     X86_LOCALS;
     X86_PCL(0x47cc50u);
 L_47cc50: X86_PCL(0x47cc50u);
@@ -2880,7 +2874,7 @@ L_47cc9c: X86_PCL(0x47cc9cu);
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 47ccef add esp, 0x14
     esp += 4u; { X86_SO; return; }  // 47ccf2 ret 
 }
-void f_48ab80(x86::M& m) {  // IDA: ResourceRef_getParentID_inner
+void t_48ab80(x86::M& m) {  // IDA: ResourceRef_getParentID_inner
     X86_LOCALS;
     X86_PCL(0x48ab80u);
 L_48ab80: X86_PCL(0x48ab80u);
@@ -2894,7 +2888,7 @@ L_48ab8e: X86_PCL(0x48ab8eu);
     eax = 0u;   // 48ab8e xor eax, eax
     esp += 4u; { X86_SO; return; }  // 48ab90 ret 
 }
-void f_48b670(x86::M& m) {  // IDA: GameType_remNotificationWatch
+void t_48b670(x86::M& m) {  // IDA: GameType_remNotificationWatch
     X86_LOCALS;
     X86_PCL(0x48b670u);
 L_48b670: X86_PCL(0x48b670u);
@@ -6425,7 +6419,7 @@ L_50d5c0: X86_PCL(0x50d5c0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 50d5c9 pop esi
     esp += 4u; { X86_SO; return; }  // 50d5ca ret 
 }
-void f_50d740(x86::M& m) {
+void t_50d740(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x50d740u);
 L_50d740: X86_PCL(0x50d740u);
@@ -6537,7 +6531,7 @@ L_51430a: X86_PCL(0x51430au);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 514331 pop esi
     esp += 4u; { X86_SO; return; }  // 514332 ret 
 }
-void f_5155a0(x86::M& m) {
+void t_5155a0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5155a0u);
 L_5155a0: X86_PCL(0x5155a0u);
@@ -6547,7 +6541,7 @@ L_5155a0: X86_PCL(0x5155a0u);
     x86::M::setlo8(eax, (F.c_e()) ? 1u : 0u);  // 5155a7 sete al
     esp += 4u; { X86_SO; return; }  // 5155aa ret 
 }
-void f_522230(x86::M& m) {
+void t_522230(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x522230u);
 L_522230: X86_PCL(0x522230u);
@@ -6743,7 +6737,7 @@ L_52c252: X86_PCL(0x52c252u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 52c256 pop ebx
     esp += 8u; { X86_SO; return; }  // 52c257 ret 4
 }
-void f_530300(x86::M& m) {
+void t_530300(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x530300u);
 L_530300: X86_PCL(0x530300u);
@@ -6772,7 +6766,7 @@ L_544ab0: X86_PCL(0x544ab0u);
     eax = 0u;   // 544ab0 xor eax, eax
     esp += 8u; { X86_SO; return; }  // 544ab2 ret 4
 }
-void f_54b810(x86::M& m) {
+void t_54b810(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x54b810u);
 L_54b810: X86_PCL(0x54b810u);

@@ -142,8 +142,35 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-25, evening): 299 decompiled rewrites are in the game (349
-natives in all; see the progress page).
+State (2026-11-25, late): 567 decompiled rewrites are in the game (617 natives
+in all; see the progress page).
+
+Sixth batch and the first rounds on a 28-core Windows PC (`tools/run_checks.bat`,
+`tools/gh_parallel.py`): the last 967 functions of the engine range, then the
+1,630 no test had reached, run in 24 game windows at once on the GPU (60 fps
+against 5 here; the same scripts reach more of the game). 191 more kept there.
+What the batch turned up:
+
+- **Sync calls are effects.** Waits, locks, events and handles live outside
+  engine memory; a semaphore taken in both runs of a check was taken twice and
+  the game hung (Engine_OwnedSemaphoreWait). The check now gives up on them in
+  the translation's run and does not make them in the rewrite's.
+- **A function Ghidra says returns nothing whose callers read eax** is refused
+  (`tools/retlive.py` now finds eax too): DynArray_PushGrow returns the new
+  element's index; the check had not compared eax for a "void" function.
+- **A global Ghidra gave no type, indexed from its address**, is refused: the
+  element size was a guess (File_SlotClose read the wrong file slot).
+- **A call through a pointer the converter left as a plain call** went out
+  without `this` in ecx (a destructor loop over virtual calls): refused.
+- **Rewrites that only break together.** Run natively, unchecked (as in the
+  normal build), the kept set crashed at startup, intermittently and from
+  different places. Runs with one group left out at a time (`native` jobs in
+  `run_checks.bat`, 24 at once, two minutes a round) narrowed it to six list
+  and registration functions (IntrusiveListNode_ctor, Engine_SimObjectListHead
+  and four more) that crash only together; they are out. Each batch now ends
+  with the kept set run natively 20 times over on the PC.
+- The Windows check build is linked statically (the first one wanted MinGW's
+  DLLs).
 
 Fifth batch: 1,500 more staged (the next hottest, and the ones no test reached
 before, tried again now that the garage script exists), 1,421 compile; 129 that

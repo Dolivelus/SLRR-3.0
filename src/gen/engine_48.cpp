@@ -89,7 +89,6 @@ void f_4b1210(x86::M& m);
 void f_4b1280(x86::M& m);
 void f_4b2be0(x86::M& m);
 void f_4b5a20(x86::M& m);
-void f_4ba370(x86::M& m);
 void f_4bd340(x86::M& m);
 void f_4bd6e0(x86::M& m);
 void f_4e7950(x86::M& m);
@@ -148,7 +147,6 @@ void f_546070(x86::M& m);
 void f_54b810(x86::M& m);
 void f_54c2a0(x86::M& m);
 void f_54d580(x86::M& m);
-void f_54e1d0(x86::M& m);
 void f_54e220(x86::M& m);
 void f_54e2d0(x86::M& m);
 void f_54e3b0(x86::M& m);
@@ -158,7 +156,6 @@ void f_54eab0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54ee80(x86::M& m);
 void f_54f580(x86::M& m);
-void f_550f30(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
 void f_5511c0(x86::M& m);
@@ -5517,7 +5514,7 @@ L_4b5a38: X86_PCL(0x4b5a38u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4b5a3a pop esi
     esp += 8u; { X86_SO; return; }  // 4b5a3b ret 4
 }
-void f_4ba370(x86::M& m) {
+void t_4ba370(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4ba370u);
 L_4ba370: X86_PCL(0x4ba370u);
@@ -8588,7 +8585,7 @@ L_54c2d5: X86_PCL(0x54c2d5u);
     { uint32_t a_ = esp, b_ = 0x100u, r_ = (a_ + b_);  esp = r_; }  // 54c2eb add esp, 0x100
     esp += 4u; { X86_SO; return; }  // 54c2f1 ret 
 }
-void f_54e1d0(x86::M& m) {  // IDA: Mat3x4_setIdentity
+void t_54e1d0(x86::M& m) {  // IDA: Mat3x4_setIdentity
     X86_LOCALS;
     X86_PCL(0x54e1d0u);
 L_54e1d0: X86_PCL(0x54e1d0u);
@@ -8670,7 +8667,7 @@ L_54e510: X86_PCL(0x54e510u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 54e5af pop esi
     esp += 8u; { X86_SO; return; }  // 54e5b0 ret 4
 }
-void f_550f30(x86::M& m) {  // IDA: MusicSet_stop
+void t_550f30(x86::M& m) {  // IDA: MusicSet_stop
     X86_LOCALS;
     X86_PCL(0x550f30u);
 L_550f30: X86_PCL(0x550f30u);

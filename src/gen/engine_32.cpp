@@ -68,6 +68,7 @@ void f_4776f0(x86::M& m);
 void f_479ba0(x86::M& m);
 void f_479e60(x86::M& m);
 void f_47c6e0(x86::M& m);
+void f_47e950(x86::M& m);
 void f_48a920(x86::M& m);
 void f_48aa70(x86::M& m);
 void f_48b440(x86::M& m);
@@ -83,7 +84,6 @@ void f_4b8a20(x86::M& m);
 void f_4ba230(x86::M& m);
 void f_4be7b0(x86::M& m);
 void f_4be950(x86::M& m);
-void f_4c11d0(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e6a00(x86::M& m);
 void f_4e6ad0(x86::M& m);
@@ -100,7 +100,6 @@ void f_4f8a20(x86::M& m);
 void f_4f9ee0(x86::M& m);
 void f_4fa000(x86::M& m);
 void f_4fc590(x86::M& m);
-void f_502000(x86::M& m);
 void f_504070(x86::M& m);
 void f_50434f(x86::M& m);
 void f_5043f0(x86::M& m);
@@ -110,7 +109,6 @@ void f_511e60(x86::M& m);
 void f_513cc0(x86::M& m);
 void f_513fb0(x86::M& m);
 void f_514a20(x86::M& m);
-void f_515370(x86::M& m);
 void f_520880(x86::M& m);
 void f_5232a0(x86::M& m);
 void f_525e60(x86::M& m);
@@ -119,7 +117,6 @@ void f_52c140(x86::M& m);
 void f_52d370(x86::M& m);
 void f_5306e0(x86::M& m);
 void f_5311d0(x86::M& m);
-void f_5386e0(x86::M& m);
 void f_53bbf0(x86::M& m);
 void f_541370(x86::M& m);
 void f_5447d0(x86::M& m);
@@ -2039,7 +2036,7 @@ L_47e047: X86_PCL(0x47e047u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 47e047 add esp, 8
     esp += 4u; { X86_SO; return; }  // 47e04a ret 
 }
-void t_47e950(x86::M& m) {  // IDA: java_util_resource_ResourceRef_precache
+void f_47e950(x86::M& m) {  // IDA: java_util_resource_ResourceRef_precache
     X86_LOCALS;
     X86_PCL(0x47e950u);
 L_47e950: X86_PCL(0x47e950u);
@@ -3742,7 +3739,7 @@ L_4beed3: X86_PCL(0x4beed3u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4beeeb pop ecx
     esp += 12u; { X86_SO; return; }  // 4beeec ret 8
 }
-void f_4c11d0(x86::M& m) {
+void t_4c11d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4c11d0u);
 L_4c11d0: X86_PCL(0x4c11d0u);
@@ -4126,7 +4123,7 @@ L_4fa000: X86_PCL(0x4fa000u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esp + 0x4u)), b_ = 0xd8u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); x86::wr32(m, MEM, (uint32_t)(esp + 0x4u), r_); }  // 4fa000 sub dword ptr [esp + 4], 0xd8
     X86_SOF; f_4f9ee0(m); X86_SIF; { X86_SO; return; }  // 4fa008 jmp 0x4f9ee0
 }
-void f_502000(x86::M& m) {  // IDA: AsyncLoad_Type3_BonOnFileCb
+void t_502000(x86::M& m) {  // IDA: AsyncLoad_Type3_BonOnFileCb
     X86_LOCALS;
     X86_PCL(0x502000u);
 L_502000: X86_PCL(0x502000u);
@@ -4662,7 +4659,7 @@ L_514a20: X86_PCL(0x514a20u);
     eax = 0x1u;  // 514a37 mov eax, 1
     esp += 4u; { X86_SO; return; }  // 514a3c ret 
 }
-void f_515370(x86::M& m) {
+void t_515370(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x515370u);
 L_515370: X86_PCL(0x515370u);
@@ -5377,7 +5374,7 @@ L_531507: X86_PCL(0x531507u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 53150c add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 53150f ret 
 }
-void f_5386e0(x86::M& m) {  // IDA: ResourceEngine_RidCache_PushFront
+void t_5386e0(x86::M& m) {  // IDA: ResourceEngine_RidCache_PushFront
     X86_LOCALS;
     X86_PCL(0x5386e0u);
 L_5386e0: X86_PCL(0x5386e0u);
