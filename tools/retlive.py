@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Which functions' callers read ecx or edx after the call returns.
+"""Which functions' callers read eax, ecx or edx after the call returns.
 
 usage: retlive.py ENTRIES OUT
 
@@ -8,14 +8,16 @@ whole-program optimisation (and hand-written patches) can rely on what a
 callee leaves there. A rewrite of such a function has to leave the same
 values, so the check compares them (x86verify, kNeedEcx/kNeedEdx). OUT gets
 "ADDRESS ecx|edx|ecx,edx" for each function some direct call site of which
-reads one of them before writing it.
+reads one of them before writing it. eax: a function Ghidra says returns
+nothing but whose callers read eax (ghidra2native.py refuses it).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lift
 from capstone import x86 as X
 
-FAM = {'ecx': ({X.X86_REG_ECX, X.X86_REG_CX}, {X.X86_REG_CL, X.X86_REG_CH}),
+FAM = {'eax': ({X.X86_REG_EAX, X.X86_REG_AX}, {X.X86_REG_AL, X.X86_REG_AH}),
+       'ecx': ({X.X86_REG_ECX, X.X86_REG_CX}, {X.X86_REG_CL, X.X86_REG_CH}),
        'edx': ({X.X86_REG_EDX, X.X86_REG_DX}, {X.X86_REG_DL, X.X86_REG_DH})}
 
 
@@ -83,13 +85,13 @@ def main():
         graphs[e] = cfg(funcs[e])
     # at_ret[F][reg]: some caller of F reads reg after F returns (through
     # returns and tail jumps too): iterate over the call graph
-    at_ret = {e: {'ecx': False, 'edx': False} for e in funcs}
+    at_ret = {e: {'eax': False, 'ecx': False, 'edx': False} for e in funcs}
     changed = True
     while changed:
         changed = False
         for e, f in funcs.items():
             order, succ, tails = graphs[e]
-            for reg in ('ecx', 'edx'):
+            for reg in ('eax', 'ecx', 'edx'):
                 live = liveness(f, graphs[e], reg, at_ret[e][reg])
                 for a in order:
                     i = f.ins[a]
@@ -101,11 +103,11 @@ def main():
                         t, v = tails[a], at_ret[e][reg]
                     if t in at_ret and v and not at_ret[t][reg]:
                         at_ret[t][reg] = True; changed = True
-    need = {e: [r for r in ('ecx', 'edx') if at_ret[e][r]] for e in funcs}
+    need = {e: [r for r in ('eax', 'ecx', 'edx') if at_ret[e][r]] for e in funcs}
     with open(sys.argv[2], 'w') as o:
         for t in sorted(need):
             if need[t]: o.write('%08x %s\n' % (t, ','.join(need[t])))
-    print('%d functions have callers that read ecx or edx after they return' % sum(1 for v in need.values() if v))
+    print('%d functions have callers that read eax, ecx or edx after they return' % sum(1 for v in need.values() if v))
 
 
 if __name__ == '__main__':

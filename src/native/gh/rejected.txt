@@ -793,3 +793,279 @@
 550810 check: 17341 of 17341 calls differ
 552180 check: 2700 of 2700 calls differ
 42c810 passed its one checked call but crashes the game run natively (most calls nested in other checks)
+4fc1b0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_1_3_’
+4fde50 convert: register extraout_ST0
+4fef70 convert: register extraout_ST0
+4ffa90 convert: register extraout_ST0
+501b90 compile: error: ‘AsyncLoad_Type3_BonOnFileCb’ was not declared in this scope
+502070 convert: register extraout_ST0
+503400 compile: error: wrong type argument to unary minus
+505360 compile: error: ‘AsyncLoad_OverflowList_Atexit’ was not declared in this scope
+505460 compile: error: ‘AsyncLoad_InFlightList_Atexit’ was not declared in this scope
+505560 compile: error: ‘AsyncLoad_ReadyList_Atexit’ was not declared in this scope
+505660 compile: error: ‘AsyncLoad_WorkList_Atexit’ was not declared in this scope
+505760 compile: error: ‘AsyncLoad_FailList_Atexit’ was not declared in this scope
+505960 compile: error: ‘AsyncLoad_OnFileCb’ was not declared in this scope
+505cd0 compile: error: ‘AsyncLoad_OnFileCb’ was not declared in this scope
+506160 compile: error: ‘AsyncLoad_Type0_List_atexit’ was not declared in this scope
+50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+50dbe0 convert: register extraout_ST0
+5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+515520 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+51ac20 compile: error: ‘s_’ was not declared in this scope
+51c050 convert: register extraout_ST0
+51cea0 compile: error: no matching function for call to ‘FUN_0054f810()’
+51d6e0 convert: register extraout_ST0
+51e480 compile: error: no matching function for call to ‘FUN_0054f810()’
+51ec70 convert: register extraout_ST0
+51ef40 convert: register extraout_ST0
+51f200 convert: register extraout_ST0
+520ed0 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521050 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521100 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+5211e0 compile: error: ‘Skidmark_List_atexit’ was not declared in this scope
+5226a0 convert: register extraout_ST0
+522e90 compile: error: ‘s_’ was not declared in this scope
+531e90 compile: error: ‘s_’ was not declared in this scope
+5363d0 compile: error: invalid digit "8" in octal constant
+53cc70 convert: int3
+5444a0 compile: error: ‘LodSlot_OnAsyncReadDone’ was not declared in this scope
+5458e0 compile: error: invalid digit "8" in octal constant
+545990 compile: error: invalid digit "8" in octal constant
+549720 convert: unaff_retaddr
+54a970 compile: error: conversion from ‘double’ to ‘unsigned int’ in a converted constant expression
+54aa70 compile: error: conversion from ‘double’ to ‘unsigned int’ in a converted constant expression
+54ac50 compile: error: conversion from ‘double’ to ‘unsigned int’ in a converted constant expression
+54ada0 compile: error: conversion from ‘double’ to ‘unsigned int’ in a converted constant expression
+54aeaf convert: return type void __thiscall switchD_0054ade5::
+54cf50 compile: error: ‘File_FindNameCompareCi’ was not declared in this scope
+551076 convert: return type void __thiscall switchD_00551061::
+55108b convert: return type void __thiscall switchD_00551061::
+5510a0 convert: return type void __thiscall switchD_00551061::
+551520 compile: error: ‘CoInitialize’ was not declared in this scope
+551590 compile: error: ‘CoUninitialize’ was not declared in this scope
+551690 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+504a00 indexes a global Ghidra gave no type: the element size is a guess
+504c70 indexes a global Ghidra gave no type: the element size is a guess
+504d70 indexes a global Ghidra gave no type: the element size is a guess
+504fe0 indexes a global Ghidra gave no type: the element size is a guess
+52bd10 indexes a global Ghidra gave no type: the element size is a guess
+52d2a0 indexes a global Ghidra gave no type: the element size is a guess
+54c8d0 indexes a global Ghidra gave no type: the element size is a guess
+54cca0 indexes a global Ghidra gave no type: the element size is a guess
+54cdd0 indexes a global Ghidra gave no type: the element size is a guess
+54ce40 indexes a global Ghidra gave no type: the element size is a guess
+54cec0 indexes a global Ghidra gave no type: the element size is a guess
+54cf00 indexes a global Ghidra gave no type: the element size is a guess
+54d1c0 indexes a global Ghidra gave no type: the element size is a guess
+54d240 indexes a global Ghidra gave no type: the element size is a guess
+550870 indexes a global Ghidra gave no type: the element size is a guess
+550b30 indexes a global Ghidra gave no type: the element size is a guess
+47cc50 indexes a global Ghidra gave no type: the element size is a guess
+47cd00 indexes a global Ghidra gave no type: the element size is a guess
+54e220 returns nothing in Ghidra's view, but callers read eax
+54e4a0 returns nothing in Ghidra's view, but callers read eax
+551140 returns nothing in Ghidra's view, but callers read eax
+49a810 returns nothing in Ghidra's view, but callers read eax
+4fdc80 returns nothing in Ghidra's view, but callers read eax
+4ff290 returns nothing in Ghidra's view, but callers read eax
+505270 returns nothing in Ghidra's view, but callers read eax
+5052a0 returns nothing in Ghidra's view, but callers read eax
+5052d0 returns nothing in Ghidra's view, but callers read eax
+50d5a0 returns nothing in Ghidra's view, but callers read eax
+515930 returns nothing in Ghidra's view, but callers read eax
+515bb0 returns nothing in Ghidra's view, but callers read eax
+516ca0 returns nothing in Ghidra's view, but callers read eax
+518df0 returns nothing in Ghidra's view, but callers read eax
+5211b0 returns nothing in Ghidra's view, but callers read eax
+522d70 returns nothing in Ghidra's view, but callers read eax
+5232a0 returns nothing in Ghidra's view, but callers read eax
+524c20 returns nothing in Ghidra's view, but callers read eax
+52ca70 returns nothing in Ghidra's view, but callers read eax
+52caa0 returns nothing in Ghidra's view, but callers read eax
+530520 returns nothing in Ghidra's view, but callers read eax
+5310b0 returns nothing in Ghidra's view, but callers read eax
+532770 returns nothing in Ghidra's view, but callers read eax
+532b80 returns nothing in Ghidra's view, but callers read eax
+540ff0 returns nothing in Ghidra's view, but callers read eax
+541050 returns nothing in Ghidra's view, but callers read eax
+544f40 returns nothing in Ghidra's view, but callers read eax
+545fc0 returns nothing in Ghidra's view, but callers read eax
+546070 returns nothing in Ghidra's view, but callers read eax
+54c250 returns nothing in Ghidra's view, but callers read eax
+54c880 returns nothing in Ghidra's view, but callers read eax
+54caf0 returns nothing in Ghidra's view, but callers read eax
+54d290 returns nothing in Ghidra's view, but callers read eax
+54d300 returns nothing in Ghidra's view, but callers read eax
+54de20 returns nothing in Ghidra's view, but callers read eax
+54e8a0 returns nothing in Ghidra's view, but callers read eax
+54f680 returns nothing in Ghidra's view, but callers read eax
+54f690 returns nothing in Ghidra's view, but callers read eax
+551160 returns nothing in Ghidra's view, but callers read eax
+551180 returns nothing in Ghidra's view, but callers read eax
+5511c0 returns nothing in Ghidra's view, but callers read eax
+5511e0 returns nothing in Ghidra's view, but callers read eax
+551200 returns nothing in Ghidra's view, but callers read eax
+551240 returns nothing in Ghidra's view, but callers read eax
+5513b0 returns nothing in Ghidra's view, but callers read eax
+551fb0 returns nothing in Ghidra's view, but callers read eax
+429190 draws or touches files: the check cannot see it
+43b2c0 check: 2689 of 5378 calls differ
+47b220 check: 3 of 61826 calls differ
+47e950 draws or touches files: the check cannot see it
+487050 draws or touches files: the check cannot see it
+49a760 check: 1401 of 5655 calls differ
+49b230 check: 3250 of 3250 calls differ
+49b300 check: 14993 of 14993 calls differ
+49db30 check: 300 of 300 calls differ
+4befc0 check: 2 of 2 calls differ
+4c1330 check: 2 of 2 calls differ
+4c41c0 check: 4 of 24 calls differ
+4c68e0 check: 36 of 36 calls differ
+4ca020 check: 12 of 12 calls differ
+4ca140 check: 2 of 2 calls differ
+4cc780 check: 12 of 12 calls differ
+4cc8c0 check: 2 of 2 calls differ
+4cef70 check: 2 of 2 calls differ
+4cf320 check: 2 of 2 calls differ
+4d09e0 check: 2 of 2 calls differ
+4d0f80 check: 4 of 4 calls differ
+4d5020 check: 12 of 12 calls differ
+4d6430 check: 6 of 6 calls differ
+4d6520 check: 2 of 2 calls differ
+4dbcd0 check: 6 of 6 calls differ
+4e1400 check: 2 of 2 calls differ
+4e1570 check: 2 of 2 calls differ
+4e4310 check: 2 of 2 calls differ
+4fd050 draws or touches files: the check cannot see it
+4fd5c0 check: 43124 of 43124 calls differ
+4fd5e0 check: 43124 of 43124 calls differ
+4fdb70 check: 11757 of 53510 calls differ
+4fe940 draws or touches files: the check cannot see it
+4ff710 check: 8557 of 8576 calls differ
+4fffe0 draws or touches files: the check cannot see it
+5011b0 draws or touches files: the check cannot see it
+5018b0 check: 2 of 2 calls differ
+5042d0 draws or touches files: the check cannot see it
+504d00 draws or touches files: the check cannot see it
+505c00 draws or touches files: the check cannot see it
+505da0 draws or touches files: the check cannot see it
+505db0 draws or touches files: the check cannot see it
+509510 check: 13350 of 13350 calls differ
+509940 check: 8 of 8 calls differ
+509e80 check: 8 of 8 calls differ
+50ced0 draws or touches files: the check cannot see it
+50fb00 draws or touches files: the check cannot see it
+5109d0 check: 92 of 2331 calls differ
+510cc0 draws or touches files: the check cannot see it
+513720 check: 29996 of 29996 calls differ
+513fb0 draws or touches files: the check cannot see it
+5141c0 draws or touches files: the check cannot see it
+5141e0 draws or touches files: the check cannot see it
+514340 draws or touches files: the check cannot see it
+5146f0 draws or touches files: the check cannot see it
+514710 draws or touches files: the check cannot see it
+514a20 draws or touches files: the check cannot see it
+514a40 draws or touches files: the check cannot see it
+515320 draws or touches files: the check cannot see it
+515800 check: 43581 of 43581 calls differ
+515910 check: 2035 of 5270 calls differ
+5159f0 check: 131 of 112898 calls differ
+516660 draws or touches files: the check cannot see it
+51afa0 check: 671 of 671 calls differ
+51b3b0 check: 2748 of 18223 calls differ
+521430 check: 256 of 256 calls differ
+521d70 check: 3266 of 91678 calls differ
+526d10 draws or touches files: the check cannot see it
+527c40 check: 2239 of 2239 calls differ
+52a4e0 check: 95616 of 95616 calls differ
+52a5d0 draws or touches files: the check cannot see it
+52aa40 check: 104467 of 104467 calls differ
+52ab40 draws or touches files: the check cannot see it
+52c160 check: 2 of 2 calls differ
+52c260 check: 11431 of 11431 calls differ
+52d370 draws or touches files: the check cannot see it
+52e5c0 check: 24963 of 24963 calls differ
+52eb60 check: 2713 of 2713 calls differ
+52ed50 draws or touches files: the check cannot see it
+52eee0 check: 866 of 866 calls differ
+52f0f0 check: 10 of 10 calls differ
+52f5b0 check: 3655 of 3655 calls differ
+52f650 check: 1 of 1 calls differ
+52fb10 check: 1874 of 1874 calls differ
+5301c0 check: 162 of 162 calls differ
+530310 check: 19905 of 19905 calls differ
+530330 check: 8 of 8 calls differ
+530550 check: 20462 of 20462 calls differ
+5306e0 check: 93 of 93 calls differ
+531550 check: 111 of 222 calls differ
+532790 check: 111 of 111 calls differ
+532c40 check: 93 of 93 calls differ
+533130 check: 6 of 93 calls differ
+533450 check: 70928 of 70928 calls differ
+535e70 draws or touches files: the check cannot see it
+536820 check: 11706 of 11706 calls differ
+536900 check: 23296 of 23296 calls differ
+537d80 check: 23297 of 23297 calls differ
+537de0 check: 34316 of 34316 calls differ
+5383f0 check: 2792 of 2792 calls differ
+538440 draws or touches files: the check cannot see it
+538aa0 draws or touches files: the check cannot see it
+538d60 check: 149 of 149 calls differ
+539500 check: 120 of 120 calls differ
+539fe0 check: 14477 of 16157 calls differ
+53a1a0 check: 26 of 26 calls differ
+53a2a0 draws or touches files: the check cannot see it
+53a5e0 draws or touches files: the check cannot see it
+53b710 draws or touches files: the check cannot see it
+53b8b0 draws or touches files: the check cannot see it
+53bff0 draws or touches files: the check cannot see it
+53c060 draws or touches files: the check cannot see it
+53d1a0 draws or touches files: the check cannot see it
+53d310 draws or touches files: the check cannot see it
+53dc50 check: 119 of 119 calls differ
+53dee0 draws or touches files: the check cannot see it
+53f140 check: 66885 of 66885 calls differ
+53fbd0 check: 3220 of 3220 calls differ
+540270 check: 29209 of 29209 calls differ
+5431b0 draws or touches files: the check cannot see it
+5439e0 check: 23900 of 24217 calls differ
+544490 check: 3726 of 3726 calls differ
+544e20 check: 11597 of 11597 calls differ
+545230 draws or touches files: the check cannot see it
+545d20 draws or touches files: the check cannot see it
+546c10 draws or touches files: the check cannot see it
+549180 check: 20 of 20 calls differ
+5491d0 check: 6 of 6 calls differ
+54a450 check: 1908 of 1936 calls differ
+54a790 draws or touches files: the check cannot see it
+54a7f0 check: 454 of 454 calls differ
+54be80 draws or touches files: the check cannot see it
+54c0a0 draws or touches files: the check cannot see it
+54c0d0 check: 2 of 2 calls differ
+54c170 draws or touches files: the check cannot see it
+54c300 draws or touches files: the check cannot see it
+54c550 draws or touches files: the check cannot see it
+54c7c0 draws or touches files: the check cannot see it
+54d1a0 check: 3592 of 3592 calls differ
+54d650 check: 932 of 962 calls differ
+54dd50 draws or touches files: the check cannot see it
+54dda0 draws or touches files: the check cannot see it
+54e5c0 check: 473 of 475 calls differ
+54f4c0 check: 89366 of 89544 calls differ
+54f7e0 check: 468988 of 472308 calls differ
+54f810 check: 118073 of 118077 calls differ
+54f9e0 check: 703434 of 708462 calls differ
+54fa70 check: 2091 of 2091 calls differ
+54faf0 check: 826539 of 826539 calls differ
+550270 check: 11030 of 11030 calls differ
+550480 draws or touches files: the check cannot see it
+5504c0 draws or touches files: the check cannot see it
+5504f0 draws or touches files: the check cannot see it
+550be0 draws or touches files: the check cannot see it
+550fe0 check: 5 of 5 calls differ
+5513f0 draws or touches files: the check cannot see it
+551730 draws or touches files: the check cannot see it
+53dca0 passes its checked calls but crashes the game run natively

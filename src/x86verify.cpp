@@ -85,6 +85,10 @@ bool verifyEffect() {
     return true;
 }
 thread_local std::vector<std::mutex*> tHeld;
+// Rewrites that ran natively, unchecked, inside another rewrite's run (deeper than the calls the
+// check replays, or a call it could not match): what they did there was never compared.
+std::map<uint32_t, uint64_t> gUnchecked;
+void countUnchecked(uint32_t addr) { std::lock_guard<std::mutex> lk(gMu); gUnchecked[addr]++; }
 CheckedLock::CheckedLock(std::mutex& m) : mu(m) { mu.lock(); tHeld.push_back(&mu); }
 CheckedLock::~CheckedLock() { tHeld.pop_back(); mu.unlock(); }
 // The rewrite's run (crash recovery armed) storing past 64M stores: it is not stopping. Handled as
@@ -102,6 +106,7 @@ void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
     if (!s || s->depth) {
         // deeper inside the translation's run: still the translation (the reference never runs a rewrite)
         if (s && s->phase == 1 && hasTranslation) { if (const Fn t = translated(addr)) { t(m); return; } }
+        if (s && s->phase == 2 && hasTranslation) countUnchecked(addr);
         native(m);
         return;
     }
@@ -152,6 +157,7 @@ void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
     }
     s->missed++;
     if (!hasTranslation) verifyRecover();   // the allocator (above)
+    countUnchecked(addr);
     s->depth++; native(m); s->depth--;
 }
 
@@ -196,6 +202,8 @@ void verifyTotals() {
     for (const auto& [n, t] : gTally)
         std::fprintf(stderr, "[verify-total] %s: %llu calls, %llu differ, %llu blocked, %llu with effects\n", n.c_str(),
                      (unsigned long long)t.calls, (unsigned long long)t.bad, (unsigned long long)t.skipped, (unsigned long long)t.effects);
+    for (const auto& [a, n] : gUnchecked)
+        std::fprintf(stderr, "[verify-unchecked] %08x: %llu runs inside another rewrite's run\n", a, (unsigned long long)n);
 }
 
 bool verifyOn(const char* name) {

@@ -3,6 +3,7 @@
 // own machine and stack on the shared address space, and the Win32 waitable
 // objects are real ones, so the original's threading behaves as it did.
 #include "x86host.h"
+#include "x86verify.h"
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -248,6 +249,19 @@ void threadBody(ThreadStart st) {
 bool threadImport(M& m, const char* name) {
     auto arg = [&](int i) { return m.r32(m.esp + 4 + 4 * i); };
     auto done = [&](uint32_t ret, int nargs) { m.eax = ret; m.esp += 4 + 4 * nargs; return true; };
+    // Waits, locks, events and handles live outside engine memory: under a check (x86verify) a
+    // semaphore taken in both runs was taken twice, and the game hung. The check gives up in the
+    // translation's run; in the rewrite's run the call is not made (a difference anyway).
+    struct Eff { const char* name; int nargs; uint32_t ret; };
+    static const Eff kEffects[] = {
+        {"CreateSemaphoreA", 4, 1}, {"CreateEventA", 4, 1}, {"CreateMutexA", 3, 1}, {"CreateThread", 6, 1},
+        {"CloseHandle", 1, 1}, {"EnterCriticalSection", 1, 0}, {"LeaveCriticalSection", 1, 0},
+        {"ReleaseMutex", 1, 1}, {"ReleaseSemaphore", 3, 1}, {"ResetEvent", 1, 1}, {"SetEvent", 1, 1},
+        {"WaitForSingleObject", 2, 0}, {"WaitForMultipleObjects", 4, 0}, {"MsgWaitForMultipleObjects", 5, 0},
+        {"Sleep", 1, 0}, {"ExitThread", 1, 0}, {"InitializeCriticalSection", 1, 0},
+        {"DeleteCriticalSection", 1, 0}, {"TlsAlloc", 0, 1}, {"TlsSetValue", 2, 1}};
+    for (const Eff& e : kEffects)
+        if (!std::strcmp(name, e.name)) { if (verifyEffect()) return done(e.ret, e.nargs); break; }
     if (!std::strcmp(name, "CreateSemaphoreA")) {
         auto o = std::make_shared<Obj>(); o->kind = K_SEM; o->count = (long)arg(1); o->max = (long)arg(2);
         const uint32_t h = add(o);

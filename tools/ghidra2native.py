@@ -477,7 +477,11 @@ def convert(f, funcs, natives_names):
         if n.startswith(('s_', 'u_')): pre.append('    P<%s> %s(0x%xu);' % ('char' if n[0] == 's' else 'uint16_t', n, a))
         elif n.startswith('PTR_'): pre.append('    Ref<P<uint8_t>> %s{0x%xu};' % (n, a))
         elif n.startswith('LAB_'): pre.append('    Ref<code> %s{0x%xu};' % (n, a))
-        else: pre.append('    Ref<U4> %s{0x%xu};' % (n, a))
+        else:
+            # Ghidra did not say what is there: as a value a guess of 4 bytes, but indexed from its
+            # address ((&DAT_x)[i*0x10c]) the element size decides every address: not guessed
+            if re.search(r'\(\s*&_?%s\s*\)\s*\[' % re.escape(n.lstrip('_')), stmts): return None, 'global %s of unknown type, indexed' % n
+            pre.append('    Ref<U4> %s{0x%xu};' % (n, a))
     # the statements
     s = place_sites(stmts, f.addr)
     s = re.sub(r'/\*SITE-?\d+(?::T\d+)?\*/(?!\(\*\*\(code)', '', s)
@@ -512,6 +516,9 @@ def convert(f, funcs, natives_names):
         wraps.append(w)
     flags = 'x86::kStack | x86::kNoEax' if rt == 'void' else 'x86::kStack'
     regs = retlive().get(f.addr, '')
+    # Ghidra says it returns nothing, but a caller reads eax after the call (DynArray_PushGrow
+    # returns the new element's index): the rewrite would leave eax wrong, and unchecked
+    if rt == 'void' and 'eax' in regs: return None, 'returns nothing, but callers read eax'
     if 'ecx' in regs: flags += ' | x86::kEcx'
     if 'edx' in regs: flags += ' | x86::kEdx'
     if rt == 'void': setres = '    body(esp0, e);'
