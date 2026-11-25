@@ -3,6 +3,7 @@
 // directory), use either separator and are matched case-insensitively, as
 // the Windows file system does.
 #include "x86host.h"
+#include "x86verify.h"
 #include "compat_dirent.h"
 #include <cctype>
 #include <cstdio>
@@ -146,8 +147,6 @@ void fillFind(M& m, uint32_t data, const Find& f) {
 }
 } // namespace
 
-void verifyEffect();   // x86verify.cpp: a running check meets an effect outside engine memory
-
 void setGameRoot(const std::string& root) { gRoot = root; }
 
 // Returns true if `name` was a file call it answered.
@@ -161,7 +160,7 @@ bool fileImport(M& m, const char* name) {
     for (const char* e : kEffects) if (!std::strcmp(name, e)) { verifyEffect(); break; }
     auto arg = [&](int i) { return m.r32(m.esp + 4 + 4 * i); };
     auto done = [&](uint32_t ret, int nargs) { m.eax = ret; m.esp += 4 + 4 * nargs; return true; };
-    std::lock_guard<std::mutex> lk(gMu);
+    CheckedLock lk(gMu);
     if (!std::strcmp(name, "GetLastError")) { m.eax = gLastError; m.esp += 4; return true; }
     if (!std::strcmp(name, "SetLastError")) { gLastError = arg(0); return done(0, 1); }
     if (!std::strcmp(name, "CreateFileA")) {

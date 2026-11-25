@@ -12,6 +12,7 @@
 // twice), and stores the translation makes through raw pointers (fild/fistp
 // of 64-bit values). Rewrites are therefore verified on code that computes.
 #pragma once
+#include <mutex>
 #include "x86rt.h"
 
 namespace slrr {
@@ -20,7 +21,16 @@ namespace x86 {
 // SLRR_VERIFY is set (any value; a comma list of names limits it to those).
 bool verifyOn(const char* name);
 bool nativeOn(const char* name);
-void verifyTotals();   // at exit (engineExitDump): every checked rewrite's totals   // SLRR_NATIVE (a check build)
+void verifyTotals();   // at exit (engineExitDump): every checked rewrite's totals
+// An effect outside engine memory (x86files.cpp, x86com.cpp). True: a rewrite under check is
+// making it and the translation did not: the caller skips it (a difference anyway).
+bool verifyEffect();
+// A host lock a crash under check must not leave held (the check jumps back out of the crash).
+struct CheckedLock {
+    std::mutex& mu;
+    explicit CheckedLock(std::mutex& m);
+    ~CheckedLock();
+};   // SLRR_NATIVE (a check build)
 
 // Run `native` and the translation of `addr` from m's current state (entered
 // as a call: the return address on the stack), compare, and leave m as the

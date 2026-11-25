@@ -10,6 +10,7 @@
 // What is drawn is not rendered here: a backend can observe the calls
 // (setComObserver) and draw them.
 #include "x86host.h"
+#include "x86verify.h"
 #include "x86com.h"
 #include <algorithm>
 #include "x86dsound.h"
@@ -25,8 +26,6 @@
 
 namespace slrr {
 namespace x86 {
-void verifyEffect();   // x86verify.cpp: a running check meets an effect outside engine memory
-
 
 namespace {
 struct Method { const char* name; int nargs; const char* ret; const char* outs; };
@@ -456,14 +455,20 @@ void dispatch(M& m, int ti) {
     // A side-by-side check (x86verify) would make the call twice and can only put engine memory
     // back: a draw, a present or a buffer filled would happen twice. It gives up, and the call
     // runs once. Queries are left alone, except the input ones that drain a buffer.
-    if (std::strncmp(me.name, "Get", 3) || !std::strcmp(me.name, "GetDeviceData") || !std::strcmp(me.name, "GetDeviceState"))
-        verifyEffect();
+    if ((std::strncmp(me.name, "Get", 3) || !std::strcmp(me.name, "GetDeviceData") || !std::strcmp(me.name, "GetDeviceState")) &&
+        verifyEffect()) {
+        // a rewrite under check makes a call the translation did not: not made (it would happen
+        // twice, or with the rewrite's wrong arguments); the check reports the difference
+        m.eax = 0;
+        m.esp += 4 + 4 + 4u * (uint32_t)me.nargs;
+        return;
+    }
     const uint32_t self = m.r32(m.esp + 4);
     uint32_t a[16] = {0};
     for (int k = 0; k < me.nargs && k < 16; ++k) a[k] = m.r32(m.esp + 8 + 4 * k);
     ComInfo* ciP = nullptr;
     {
-        std::lock_guard<std::mutex> lk(gMu);
+        CheckedLock lk(gMu);
         auto it = gObjs.find(self);
         static ComInfo dummy;
         ComInfo& ci = it == gObjs.end() ? dummy : it->second;

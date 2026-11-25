@@ -3,10 +3,13 @@
 #include "x86host.h"
 #include <cmath>
 #include <csetjmp>
-#ifdef _WIN32   // no sigsetjmp there (the check's crash recovery is for the Linux check build)
-using sigjmp_buf = jmp_buf;
-#define sigsetjmp(b, s) setjmp(b)
-#define siglongjmp longjmp
+#ifdef _WIN32
+// No sigsetjmp there; and the crash recovery jumps out of a vectored exception handler
+// (enginehost.cpp), where mingw's longjmp would try to unwind through the exception
+// dispatch. The builtins only put the registers back.
+using sigjmp_buf = void* [5];
+#define sigsetjmp(b, s) __builtin_setjmp(b)
+#define siglongjmp(b, v) __builtin_longjmp(b, 1)
 #endif
 #include <cstdio>
 #include <cstdlib>
@@ -75,11 +78,15 @@ void verifyAbortBlocking() {
 // rewrite's run it cannot be stopped halfway (a lock it took would stay taken): it goes ahead, and
 // counts as a difference, since the translation did not have it.
 thread_local bool tEffect2 = false, tSkipEffect = false;
-void verifyEffect() {
-    if (!tAbort) return;
-    if (gNest && gNest->phase == 1) { tSkipEffect = true; if (!tSkip) { tSkip = true; cpuNoYield(-1); } return; }
+bool verifyEffect() {
+    if (!tAbort) return false;
+    if (gNest && gNest->phase == 1) { tSkipEffect = true; if (!tSkip) { tSkip = true; cpuNoYield(-1); } return false; }
     tEffect2 = true;
+    return true;
 }
+thread_local std::vector<std::mutex*> tHeld;
+CheckedLock::CheckedLock(std::mutex& m) : mu(m) { mu.lock(); tHeld.push_back(&mu); }
+CheckedLock::~CheckedLock() { tHeld.pop_back(); mu.unlock(); }
 void verifyRecover() { if (tRecover) { sigjmp_buf* j = tRecover; tRecover = nullptr; siglongjmp(*j, 1); } }
 const char* verifyCurrent() { return tCurrent; }
 
@@ -249,8 +256,12 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
     tEffect2 = false;
     {
         sigjmp_buf jb;
+        const size_t held = tHeld.size();
         if (sigsetjmp(jb, 1) == 0) { tRecover = &jb; native(m); }
-        else crashed = true;
+        else {
+            crashed = true;
+            while (tHeld.size() > held) { tHeld.back()->unlock(); tHeld.pop_back(); }   // locks the crash left held
+        }
         tRecover = nullptr;
     }
     m.wlog = nullptr;

@@ -556,7 +556,21 @@ LONG WINAPI crashReport(EXCEPTION_POINTERS* ep) {
     std::fflush(stderr);
     return EXCEPTION_EXECUTE_HANDLER;
 }
-void installCrashReport() { SetUnhandledExceptionFilter(crashReport); }
+// A check build: a rewrite crashing while it is checked goes back to the check (verifyRecover
+// does nothing when no check is running, and the exception goes on to the report).
+LONG WINAPI verifyCrash(EXCEPTION_POINTERS* ep) {
+    const DWORD c = ep->ExceptionRecord->ExceptionCode;
+    if (c == EXCEPTION_ACCESS_VIOLATION || c == EXCEPTION_INT_DIVIDE_BY_ZERO || c == EXCEPTION_ILLEGAL_INSTRUCTION ||
+        c == EXCEPTION_ARRAY_BOUNDS_EXCEEDED || c == EXCEPTION_INT_OVERFLOW)
+        x86::verifyRecover();
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+void installCrashReport() {
+    SetUnhandledExceptionFilter(crashReport);
+#ifdef X86_WLOG
+    AddVectoredExceptionHandler(1, verifyCrash);
+#endif
+}
 #elif defined(__ANDROID__)
 void installCrashReport() {}
 #else
