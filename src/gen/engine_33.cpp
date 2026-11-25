@@ -55,12 +55,9 @@ void f_465030(x86::M& m);
 void f_46c3a0(x86::M& m);
 void f_46e610(x86::M& m);
 void f_477100(x86::M& m);
-void f_4778b0(x86::M& m);
 void f_47c3a0(x86::M& m);
 void f_47e2d0(x86::M& m);
-void f_482610(x86::M& m);
 void f_485b20(x86::M& m);
-void f_48a610(x86::M& m);
 void f_48aba0(x86::M& m);
 void f_49b5c0(x86::M& m);
 void f_49bda0(x86::M& m);
@@ -2306,7 +2303,7 @@ L_477182: X86_PCL(0x477182u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4771d7 pop esi
     esp += 4u; { X86_SO; return; }  // 4771d8 ret 
 }
-void f_4778b0(x86::M& m) {  // IDA: java_io_Controller_user_SetAxisSmooth
+void t_4778b0(x86::M& m) {  // IDA: java_io_Controller_user_SetAxisSmooth
     X86_LOCALS;
     X86_PCL(0x4778b0u);
 L_4778b0: X86_PCL(0x4778b0u);
@@ -2441,7 +2438,7 @@ L_47e30a: X86_PCL(0x47e30au);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 47e349 pop ecx
     esp += 4u; { X86_SO; return; }  // 47e34a ret 
 }
-void f_482610(x86::M& m) {  // IDA: java_lang_Ypr_init__Ljava_lang_Vector3_
+void t_482610(x86::M& m) {  // IDA: java_lang_Ypr_init__Ljava_lang_Vector3_
     X86_LOCALS;
     X86_PCL(0x482610u);
 L_482610: X86_PCL(0x482610u);
@@ -2536,7 +2533,7 @@ L_485b6a: X86_PCL(0x485b6au);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 485b6d pop ecx
     esp += 4u; { X86_SO; return; }  // 485b6e ret 
 }
-void f_48a610(x86::M& m) {
+void t_48a610(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x48a610u);
 L_48a610: X86_PCL(0x48a610u);

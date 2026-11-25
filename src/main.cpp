@@ -45,6 +45,7 @@
 #include <utility>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <string>
 #include "pacejka.h"
 #include "enginehost.h"
@@ -16356,21 +16357,31 @@ int main(int argc, char** argv) {
     //                              [key FRAME DIK] [hold FRAME DIK FRAMES] [click FRAME X01 Y01] [wav PATH]
     if (argc > 2 && !std::strcmp(argv[2], "--engine")) {
         EngineOptions eo;
+        // "@FILE" stands for the options in FILE (a test script: tools/*_script.args)
+        std::vector<std::string> opt;
         for (int k = 3; k < argc; k++) {
-            if (!std::strcmp(argv[k], "size") && k + 2 < argc) { eo.width = atoi(argv[k + 1]); eo.height = atoi(argv[k + 2]); k += 2; }
-            else if (!std::strcmp(argv[k], "fullscreen")) eo.fullscreen = true;
-            else if (!std::strcmp(argv[k], "windowed")) eo.windowed = true;
-            else if (!std::strcmp(argv[k], "nodraw")) eo.nodraw = true;
-            else if (!std::strcmp(argv[k], "headless")) eo.headless = true;
-            else if (!std::strcmp(argv[k], "wav") && k + 1 < argc) eo.wavPath = argv[++k];
-            else if (!std::strcmp(argv[k], "fps") && k + 1 < argc) eo.fps = atoi(argv[++k]);
-            else if (!std::strcmp(argv[k], "frames") && k + 1 < argc) eo.frames = atoi(argv[++k]);
-            else if (!std::strcmp(argv[k], "record") && k + 1 < argc) { eo.recordDir = argv[++k]; if (eo.recordEvery <= 0) eo.recordEvery = 60; }
-            else if (!std::strcmp(argv[k], "every") && k + 1 < argc) eo.recordEvery = atoi(argv[++k]);
-            else if (!std::strcmp(argv[k], "key") && k + 2 < argc) { eo.keys.push_back({atoi(argv[k + 1]), (int)std::strtol(argv[k + 2], nullptr, 0)}); k += 2; }
-            else if (!std::strcmp(argv[k], "hold") && k + 3 < argc) { eo.keys.push_back({atoi(argv[k + 1]), (int)std::strtol(argv[k + 2], nullptr, 0), atoi(argv[k + 3])}); k += 3; }
-            else if (!std::strcmp(argv[k], "click") && k + 3 < argc) { eo.clicks.push_back({atoi(argv[k + 1]), (float)atof(argv[k + 2]), (float)atof(argv[k + 3])}); k += 3; }
-            else { std::printf("--engine: unknown option %s\n", argv[k]); return 2; }
+            if (argv[k][0] == '@') { std::ifstream in(argv[k] + 1); std::string t; while (in >> t) opt.push_back(t); }
+            else opt.push_back(argv[k]);
+        }
+        std::vector<char*> ov(3, argv[0]);   // ov[3..] are the options
+        for (auto& o : opt) ov.push_back(o.data());
+        argc = (int)ov.size();
+        char** const av = ov.data();
+        for (int k = 3; k < argc; k++) {
+            if (!std::strcmp(av[k], "size") && k + 2 < argc) { eo.width = atoi(av[k + 1]); eo.height = atoi(av[k + 2]); k += 2; }
+            else if (!std::strcmp(av[k], "fullscreen")) eo.fullscreen = true;
+            else if (!std::strcmp(av[k], "windowed")) eo.windowed = true;
+            else if (!std::strcmp(av[k], "nodraw")) eo.nodraw = true;
+            else if (!std::strcmp(av[k], "headless")) eo.headless = true;
+            else if (!std::strcmp(av[k], "wav") && k + 1 < argc) eo.wavPath = argv[++k];
+            else if (!std::strcmp(av[k], "fps") && k + 1 < argc) eo.fps = atoi(argv[++k]);
+            else if (!std::strcmp(av[k], "frames") && k + 1 < argc) eo.frames = atoi(argv[++k]);
+            else if (!std::strcmp(av[k], "record") && k + 1 < argc) { eo.recordDir = argv[++k]; if (eo.recordEvery <= 0) eo.recordEvery = 60; }
+            else if (!std::strcmp(av[k], "every") && k + 1 < argc) eo.recordEvery = atoi(argv[++k]);
+            else if (!std::strcmp(av[k], "key") && k + 2 < argc) { eo.keys.push_back({atoi(av[k + 1]), (int)std::strtol(av[k + 2], nullptr, 0)}); k += 2; }
+            else if (!std::strcmp(av[k], "hold") && k + 3 < argc) { eo.keys.push_back({atoi(av[k + 1]), (int)std::strtol(av[k + 2], nullptr, 0), atoi(av[k + 3])}); k += 3; }
+            else if (!std::strcmp(av[k], "click") && k + 3 < argc) { eo.clicks.push_back({atoi(av[k + 1]), (float)atof(av[k + 2]), (float)atof(av[k + 3])}); k += 3; }
+            else { std::printf("--engine: unknown option %s\n", av[k]); return 2; }
         }
         return runEngine(argv[1], eo);
     }

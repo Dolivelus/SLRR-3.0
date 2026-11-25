@@ -3,7 +3,7 @@
 
   gh_batch.py stage DECOMP.c PROFILE N   convert the N hottest engine functions
         not rewritten yet, keep those that compile, list them in tools/natives.txt
-  gh_batch.py keep VERIFY_LOG            keep the decompiled rewrites the check
+  gh_batch.py keep VERIFY_LOG...         keep the decompiled rewrites the check
         passed (called, 0 differences); the rest go back to being translated
 
 PROFILE is an SLRR_PROFILE sample file (the order: city frame time first,
@@ -74,7 +74,7 @@ def check(path):
 def stage(decomp, profile, n):
     funcs = g2n.parse(decomp)
     nat, rej, hk = natives(), rejected(), hooks()
-    if os.path.exists(UNCALLED):
+    if os.path.exists(UNCALLED) and not os.environ.get('GH_RETRY_UNCALLED'):   # =1 after the test runs reach more of the game
         rej.update({int(l.split()[0], 16): 'uncalled' for l in open(UNCALLED) if l.strip()})
     os.makedirs(STAGE, exist_ok=True)
     import shutil
@@ -110,11 +110,23 @@ def stage(decomp, profile, n):
           ', '.join('%s %d' % kv for kv in collections.Counter(w.split(':')[0] + ':' + w.split(':')[1].split()[0] if ':' in w else w for w in newrej.values()).most_common(6))))
 
 
-def keep(log):
-    calls, diffs = {}, {}
-    for l in open(log, errors='replace'):
-        m = re.match(r'\[verify\] (gh_[0-9a-f]+): (\d+) calls, (\d+) differ', l)
-        if m: calls[m.group(1)] = int(m.group(2)); diffs[m.group(1)] = int(m.group(3))
+def keep(logs):
+    calls, diffs = collections.Counter(), collections.Counter()
+    effects = set()   # calls that drew or touched files: not checked, so the rewrite is not kept
+    for log in logs:   # each run's last report is its total; runs add up
+        c, d = {}, {}
+        tot = False
+        for l in open(log, errors='replace'):
+            # the totals at exit when the run got there; else the last running report
+            m = re.match(r'\[verify-total\] (gh_[0-9a-f]+): (\d+) calls, (\d+) differ, \d+ blocked, (\d+) with effects', l)
+            if m:
+                if not tot: c, d, tot = {}, {}, True
+                c[m.group(1)] = int(m.group(2)); d[m.group(1)] = int(m.group(3))
+                if int(m.group(4)): effects.add(m.group(1))
+                continue
+            m = re.match(r'\[verify\] (gh_[0-9a-f]+): (\d+) calls, (\d+) differ', l)
+            if m and not tot: c[m.group(1)] = int(m.group(2)); d[m.group(1)] = int(m.group(3))
+        calls.update(c); diffs.update(d)
     nat = natives()
     lines = open(NAT).read().split('\n')
     kept, dropped, uncalled = 0, {}, 0
@@ -124,26 +136,28 @@ def keep(log):
         if not m: out.append(l); continue
         n = m.group(2)
         committed = subprocess.run(['git', 'cat-file', '-e', 'HEAD:src/native/gh/%s.cpp' % n], cwd=ROOT, capture_output=True).returncode == 0
-        if calls.get(n, 0) == 0 and committed:   # checked in an earlier run, not called in this one: keep
+        if calls.get(n, 0) == 0 and committed and n not in effects:   # checked in an earlier run, not called in this one: keep
             out.append(l); kept += 1; continue
-        if calls.get(n, 0) > 0 and diffs.get(n, 1) == 0:
+        if calls.get(n, 0) > 0 and diffs.get(n, 0) == 0 and n not in effects:
             out.append(l); kept += 1
         else:
-            why = 'not called in the check run' if calls.get(n, 0) == 0 else 'check: %d of %d calls differ' % (diffs[n], calls[n])
+            why = ('draws or touches files: the check cannot see it' if n in effects else
+                   'not called in the check run' if calls.get(n, 0) == 0 else 'check: %d of %d calls differ' % (diffs[n], calls[n]))
             dropped[int(m.group(1), 16)] = why
-            if calls.get(n, 0) == 0: uncalled += 1
+            if calls.get(n, 0) == 0 and n not in effects: uncalled += 1
             try: os.remove(os.path.join(GH, n + '.cpp'))
             except OSError: pass
     open(NAT, 'w').write('\n'.join(out))
     with open(REJ, 'a') as o:
         for e, why in sorted(dropped.items()):
             if not why.startswith('not called'): o.write('%x %s\n' % (e, why))
-    with open(UNCALLED, 'a') as o:
-        for e, why in sorted(dropped.items()):
-            if why.startswith('not called'): o.write('%x\n' % e)
+    unc = {int(l.split()[0], 16) for l in open(UNCALLED) if l.strip()} if os.path.exists(UNCALLED) else set()
+    unc |= {e for e, why in dropped.items() if why.startswith('not called')}
+    unc -= set(natives())   # a retried one the check now passed
+    open(UNCALLED, 'w').write(''.join('%x\n' % e for e in sorted(unc)))
     print('kept %d, dropped %d (%d not called, %d differ)' % (kept, len(dropped), uncalled, len(dropped) - uncalled))
 
 
 if __name__ == '__main__':
     if sys.argv[1] == 'stage': stage(sys.argv[2], sys.argv[3], int(sys.argv[4]))
-    elif sys.argv[1] == 'keep': keep(sys.argv[2])
+    elif sys.argv[1] == 'keep': keep(sys.argv[2:])

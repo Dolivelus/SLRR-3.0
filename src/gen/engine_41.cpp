@@ -63,6 +63,7 @@ void f_43b900(x86::M& m);
 void f_43be70(x86::M& m);
 void f_43bee0(x86::M& m);
 void f_43c7c8(x86::M& m);
+void f_43e320(x86::M& m);
 void f_446180(x86::M& m);
 void f_448430(x86::M& m);
 void f_44d040(x86::M& m);
@@ -76,10 +77,8 @@ void f_45fb10(x86::M& m);
 void f_46e320(x86::M& m);
 void f_46e400(x86::M& m);
 void f_46f900(x86::M& m);
-void f_47c0b0(x86::M& m);
 void f_47cd40(x86::M& m);
 void f_480d40(x86::M& m);
-void f_481fe0(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48cfb0(x86::M& m);
 void f_48d1f0(x86::M& m);
@@ -135,6 +134,7 @@ void f_4e6ab0(x86::M& m);
 void f_4e6ad0(x86::M& m);
 void f_4e6bf0(x86::M& m);
 void f_4e7760(x86::M& m);
+void f_4eac70(x86::M& m);
 void f_4ecba0(x86::M& m);
 void f_4ed2c0(x86::M& m);
 void f_4ed3c0(x86::M& m);
@@ -2618,7 +2618,7 @@ L_43c91e: X86_PCL(0x43c91eu);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 43c924 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 43c927 ret 
 }
-void t_43e320(x86::M& m) {  // IDA: Chassis_forceUpdate
+void f_43e320(x86::M& m) {  // IDA: Chassis_forceUpdate
     X86_LOCALS;
     X86_PCL(0x43e320u);
 L_43e320: X86_PCL(0x43e320u);
@@ -3980,7 +3980,7 @@ L_46f9cd: X86_PCL(0x46f9cdu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 46f9ce pop ecx
     esp += 16u; { X86_SO; return; }  // 46f9cf ret 0xc
 }
-void f_47c0b0(x86::M& m) {  // IDA: java_lang_System_buildNumber
+void t_47c0b0(x86::M& m) {  // IDA: java_lang_System_buildNumber
     X86_LOCALS;
     X86_PCL(0x47c0b0u);
 L_47c0b0: X86_PCL(0x47c0b0u);
@@ -4235,7 +4235,7 @@ L_480e19: X86_PCL(0x480e19u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 480e5e pop ebp
     esp += 4u; { X86_SO; return; }  // 480e5f ret 
 }
-void f_481fe0(x86::M& m) {  // IDA: java_lang_String_length
+void t_481fe0(x86::M& m) {  // IDA: java_lang_String_length
     X86_LOCALS;
     X86_PCL(0x481fe0u);
 L_481fe0: X86_PCL(0x481fe0u);
@@ -7966,7 +7966,7 @@ L_4e7787: X86_PCL(0x4e7787u);
 L_4e77f1: X86_PCL(0x4e77f1u);
     esp += 4u; { X86_SO; return; }  // 4e77f1 ret 
 }
-void t_4eac70(x86::M& m) {
+void f_4eac70(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4eac70u);
 L_4eac70: X86_PCL(0x4eac70u);

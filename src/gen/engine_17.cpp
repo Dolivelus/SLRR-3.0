@@ -57,7 +57,6 @@ void f_465970(x86::M& m);
 void f_46d470(x86::M& m);
 void f_4773a0(x86::M& m);
 void f_47bcf0(x86::M& m);
-void f_47e100(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48b500(x86::M& m);
 void f_4907e0(x86::M& m);
@@ -1763,7 +1762,7 @@ L_550e20: X86_PCL(0x550e20u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 550e41 pop esi
     esp += 4u; { X86_SO; return; }  // 550e42 ret 
 }
-void f_47e100(x86::M& m) {  // IDA: java_lang_GameType_addNotification__Ljava_util_resource_GameRefIILjava_lang_StringLjava_lang_String_V
+void t_47e100(x86::M& m) {  // IDA: java_lang_GameType_addNotification__Ljava_util_resource_GameRefIILjava_lang_StringLjava_lang_String_V
     X86_LOCALS;
     X86_PCL(0x47e100u);
 L_47e100: X86_PCL(0x47e100u);

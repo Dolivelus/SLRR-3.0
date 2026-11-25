@@ -93,7 +93,6 @@ void f_46c8f0(x86::M& m);
 void f_473230(x86::M& m);
 void f_4748f0(x86::M& m);
 void f_477560(x86::M& m);
-void f_47d3e0(x86::M& m);
 void f_481ed0(x86::M& m);
 void f_484a90(x86::M& m);
 void f_487650(x86::M& m);
@@ -6235,7 +6234,7 @@ L_474af0: X86_PCL(0x474af0u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 474af1 add esp, 0x10
     esp += 8u; { X86_SO; return; }  // 474af4 ret 4
 }
-void f_47d3e0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_getParentID
+void t_47d3e0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_getParentID
     X86_LOCALS;
     X86_PCL(0x47d3e0u);
 L_47d3e0: X86_PCL(0x47d3e0u);

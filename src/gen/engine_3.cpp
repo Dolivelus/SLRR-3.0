@@ -48,6 +48,7 @@ void f_461d20(x86::M& m);
 void f_463ab0(x86::M& m);
 void f_465230(x86::M& m);
 void f_467ff0(x86::M& m);
+void f_469b80(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_48a670(x86::M& m);
 void f_48a8d0(x86::M& m);
@@ -2181,7 +2182,7 @@ L_465230: X86_PCL(0x465230u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4652a0 pop ecx
     esp += 4u; { X86_SO; return; }  // 4652a1 ret 
 }
-void t_469b80(x86::M& m) {  // IDA: Part_setTexture
+void f_469b80(x86::M& m) {  // IDA: Part_setTexture
     X86_LOCALS;
     X86_PCL(0x469b80u);
 L_469b80: X86_PCL(0x469b80u);

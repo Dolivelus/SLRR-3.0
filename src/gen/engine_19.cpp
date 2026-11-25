@@ -69,7 +69,6 @@ void f_473b10(x86::M& m);
 void f_4769e0(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_477810(x86::M& m);
-void f_47cc50(x86::M& m);
 void f_48ab80(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48b670(x86::M& m);
@@ -2832,7 +2831,7 @@ L_4778a4: X86_PCL(0x4778a4u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 4778a7 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 4778aa ret 
 }
-void f_47cc50(x86::M& m) {  // IDA: java_io_Input_createHotkey
+void t_47cc50(x86::M& m) {  // IDA: java_io_Input_createHotkey
     X86_LOCALS;
     X86_PCL(0x47cc50u);
 L_47cc50: X86_PCL(0x47cc50u);

@@ -19,6 +19,8 @@ namespace x86 {
 
 // SLRR_VERIFY is set (any value; a comma list of names limits it to those).
 bool verifyOn(const char* name);
+bool nativeOn(const char* name);
+void verifyTotals();   // at exit (engineExitDump): every checked rewrite's totals   // SLRR_NATIVE (a check build)
 
 // Run `native` and the translation of `addr` from m's current state (entered
 // as a call: the return address on the stack), compare, and leave m as the
@@ -53,7 +55,9 @@ void verifyRecover();
 inline void nativeEntryF(M& m, uint32_t addr, Fn native, const char* name, unsigned flags) {
 #ifdef X86_WLOG
     // a build that checks: decompiled rewrites not being checked stay translated
-    if (!verifyOn(name)) { if (const Fn t = translated(addr)) { t(m); return; } }
+    // (SLRR_NATIVE=LIST runs those natively, unchecked: for bisecting what the check cannot see)
+    if (!verifyOn(name) && !(nativeOn(name) && !m.wlog)) { if (const Fn t = translated(addr)) { t(m); return; } }
+    if (!verifyOn(name) && nativeOn(name) && !m.wlog) { native(m); return; }
     if (m.wlog) { nestedCall(m, addr, native); return; }
     if (verifyOn(name)) { verifyCall(m, addr, native, name, flags); return; }
 #else

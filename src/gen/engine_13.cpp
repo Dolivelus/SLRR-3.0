@@ -72,7 +72,6 @@ void f_465070(x86::M& m);
 void f_466fa0(x86::M& m);
 void f_46ced0(x86::M& m);
 void f_470720(x86::M& m);
-void f_47d210(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aa70(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -3794,7 +3793,7 @@ L_47074c: X86_PCL(0x47074cu);
 L_470750: X86_PCL(0x470750u);
     esp += 8u; { X86_SO; return; }  // 470750 ret 4
 }
-void f_47d210(x86::M& m) {  // IDA: java_util_resource_ResourceRef_type
+void t_47d210(x86::M& m) {  // IDA: java_util_resource_ResourceRef_type
     X86_LOCALS;
     X86_PCL(0x47d210u);
 L_47d210: X86_PCL(0x47d210u);

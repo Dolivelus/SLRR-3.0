@@ -78,7 +78,6 @@ void f_45e520(x86::M& m);
 void f_4631f0(x86::M& m);
 void f_46b530(x86::M& m);
 void f_46e610(x86::M& m);
-void f_4707d0(x86::M& m);
 void f_47be80(x86::M& m);
 void f_47c7d0(x86::M& m);
 void f_47c970(x86::M& m);
@@ -2664,7 +2663,7 @@ L_46b530: X86_PCL(0x46b530u);
     esp -= 4; X86_SO; f_416b00(m); X86_SI;  // 46b949 call 0x416b00
     esp += 4u; { X86_SO; return; }  // 46b94e ret 
 }
-void f_4707d0(x86::M& m) {  // IDA: Chassis_findPartNodeBySlotId
+void t_4707d0(x86::M& m) {  // IDA: Chassis_findPartNodeBySlotId
     X86_LOCALS;
     X86_PCL(0x4707d0u);
 L_4707d0: X86_PCL(0x4707d0u);

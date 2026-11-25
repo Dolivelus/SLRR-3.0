@@ -49,9 +49,6 @@ void f_45dc80(x86::M& m);
 void f_45e620(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_47c3b0(x86::M& m);
-void f_47cea0(x86::M& m);
-void f_4817f0(x86::M& m);
 void f_483c00(x86::M& m);
 void f_487a60(x86::M& m);
 void f_48aba0(x86::M& m);
@@ -156,6 +153,7 @@ void f_5511c0(x86::M& m);
 void f_551220(x86::M& m);
 void f_551240(x86::M& m);
 void f_5512d0(x86::M& m);
+void f_5517f0(x86::M& m);
 void f_5529c0(x86::M& m);
 void f_554480(x86::M& m);
 void f_5544f0(x86::M& m);
@@ -1185,7 +1183,7 @@ L_45e620: X86_PCL(0x45e620u);
     eax = 0u;   // 45e620 xor eax, eax
     esp += 8u; { X86_SO; return; }  // 45e622 ret 4
 }
-void f_47c3b0(x86::M& m) {  // IDA: java_lang_System_isLoading
+void t_47c3b0(x86::M& m) {  // IDA: java_lang_System_isLoading
     X86_LOCALS;
     X86_PCL(0x47c3b0u);
 L_47c3b0: X86_PCL(0x47c3b0u);
@@ -1193,7 +1191,7 @@ L_47c3b0: X86_PCL(0x47c3b0u);
     eax = x86::rd32(MEM, (uint32_t)(eax + 0x106ed4u));  // 47c3b5 mov eax, dword ptr [eax + 0x106ed4]
     esp += 4u; { X86_SO; return; }  // 47c3bb ret 
 }
-void f_47cea0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_newNative
+void t_47cea0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_newNative
     X86_LOCALS;
     X86_PCL(0x47cea0u);
 L_47cea0: X86_PCL(0x47cea0u);
@@ -1234,7 +1232,7 @@ L_47cee6: X86_PCL(0x47cee6u);
 L_47cefb: X86_PCL(0x47cefbu);
     esp += 4u; { X86_SO; return; }  // 47cefb ret 
 }
-void f_4817f0(x86::M& m) {  // IDA: java_render_Viewport_getWidth
+void t_4817f0(x86::M& m) {  // IDA: java_render_Viewport_getWidth
     X86_LOCALS;
     X86_PCL(0x4817f0u);
 L_4817f0: X86_PCL(0x4817f0u);
@@ -6069,7 +6067,7 @@ L_550550: X86_PCL(0x550550u);
     eax = 0u;   // 550550 xor eax, eax
     esp += 4u; { X86_SO; return; }  // 550552 ret 
 }
-void t_5517f0(x86::M& m) {
+void f_5517f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5517f0u);
 L_5517f0: X86_PCL(0x5517f0u);

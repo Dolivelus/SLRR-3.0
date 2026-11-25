@@ -38,12 +38,8 @@ void f_477560(x86::M& m);
 void f_4797d0(x86::M& m);
 void f_47b8a0(x86::M& m);
 void f_47c390(x86::M& m);
-void f_47ce80(x86::M& m);
-void f_480390(x86::M& m);
 void f_481020(x86::M& m);
-void f_481970(x86::M& m);
 void f_48a8d0(x86::M& m);
-void f_48adb0(x86::M& m);
 void f_48bc40(x86::M& m);
 void f_48c0f0(x86::M& m);
 void f_48d3d0(x86::M& m);
@@ -1186,7 +1182,7 @@ L_4f9750: X86_PCL(0x4f9750u);
     eax = x86::rd32(MEM, (uint32_t)(0x64a394u));  // 4f9750 mov eax, dword ptr [0x64a394]
     esp += 4u; { X86_SO; return; }  // 4f9755 ret 
 }
-void f_47ce80(x86::M& m) {  // IDA: java_io_Input_flushHotkeys
+void t_47ce80(x86::M& m) {  // IDA: java_io_Input_flushHotkeys
     X86_LOCALS;
     X86_PCL(0x47ce80u);
 L_47ce80: X86_PCL(0x47ce80u);
@@ -1202,7 +1198,7 @@ L_47ce92: X86_PCL(0x47ce92u);
     if (F.c_l()) goto L_47ce85;  // 47ce9a jl 0x47ce85
     esp += 4u; { X86_SO; return; }  // 47ce9c ret 
 }
-void f_480390(x86::M& m) {  // IDA: java_util_resource_ResourceRef_scaleMesh
+void t_480390(x86::M& m) {  // IDA: java_util_resource_ResourceRef_scaleMesh
     X86_LOCALS;
     X86_PCL(0x480390u);
 L_480390: X86_PCL(0x480390u);
@@ -1303,7 +1299,7 @@ L_48105e: X86_PCL(0x48105eu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4810a0 pop ecx
     esp += 4u; { X86_SO; return; }  // 4810a1 ret 
 }
-void f_481970(x86::M& m) {  // IDA: java_render_Viewport_getLeft
+void t_481970(x86::M& m) {  // IDA: java_render_Viewport_getLeft
     X86_LOCALS;
     X86_PCL(0x481970u);
 L_481970: X86_PCL(0x481970u);
@@ -1356,7 +1352,7 @@ L_4819e4: X86_PCL(0x4819e4u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4819e8 pop esi
     esp += 4u; { X86_SO; return; }  // 4819e9 ret 
 }
-void f_48adb0(x86::M& m) {  // IDA: Engine_getResNameCstr
+void t_48adb0(x86::M& m) {  // IDA: Engine_getResNameCstr
     X86_LOCALS;
     X86_PCL(0x48adb0u);
 L_48adb0: X86_PCL(0x48adb0u);

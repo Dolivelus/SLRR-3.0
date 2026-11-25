@@ -52,7 +52,6 @@ void f_477a80(x86::M& m);
 void f_47c570(x86::M& m);
 void f_47ef90(x86::M& m);
 void f_483c20(x86::M& m);
-void f_48c3d0(x86::M& m);
 void f_4924a0(x86::M& m);
 void f_49a760(x86::M& m);
 void f_49a810(x86::M& m);
@@ -61,6 +60,7 @@ void f_4a7a80(x86::M& m);
 void f_4b6480(x86::M& m);
 void f_4b6520(x86::M& m);
 void f_4bd9b0(x86::M& m);
+void f_4cf130(x86::M& m);
 void f_4e6df0(x86::M& m);
 void f_4e7060(x86::M& m);
 void f_4e7130(x86::M& m);
@@ -1594,7 +1594,7 @@ L_483cef: X86_PCL(0x483cefu);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 483cf5 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 483cf8 ret 
 }
-void f_48c3d0(x86::M& m) {  // IDA: RenderInst_GetLocalMatrix
+void t_48c3d0(x86::M& m) {  // IDA: RenderInst_GetLocalMatrix
     X86_LOCALS;
     X86_PCL(0x48c3d0u);
 L_48c3d0: X86_PCL(0x48c3d0u);
@@ -1939,7 +1939,7 @@ L_4bd9fe: X86_PCL(0x4bd9feu);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4bda3b add esp, 8
     esp += 8u; { X86_SO; return; }  // 4bda3e ret 4
 }
-void t_4cf130(x86::M& m) {
+void f_4cf130(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4cf130u);
 L_4cf130: X86_PCL(0x4cf130u);

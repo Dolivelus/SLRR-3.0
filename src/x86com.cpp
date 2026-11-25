@@ -25,6 +25,8 @@
 
 namespace slrr {
 namespace x86 {
+void verifyEffect();   // x86verify.cpp: a running check meets an effect outside engine memory
+
 
 namespace {
 struct Method { const char* name; int nargs; const char* ret; const char* outs; };
@@ -451,6 +453,11 @@ void dispatch(M& m, int ti) {
     const Thunk t = gThunks[ti];
     const Iface& ifc = kIfaces[t.iface];
     const Method& me = ifc.methods[t.method];
+    // A side-by-side check (x86verify) would make the call twice and can only put engine memory
+    // back: a draw, a present or a buffer filled would happen twice. It gives up, and the call
+    // runs once. Queries are left alone, except the input ones that drain a buffer.
+    if (std::strncmp(me.name, "Get", 3) || !std::strcmp(me.name, "GetDeviceData") || !std::strcmp(me.name, "GetDeviceState"))
+        verifyEffect();
     const uint32_t self = m.r32(m.esp + 4);
     uint32_t a[16] = {0};
     for (int k = 0; k < me.nargs && k < 16; ++k) a[k] = m.r32(m.esp + 8 + 4 * k);

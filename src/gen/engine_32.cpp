@@ -68,13 +68,7 @@ void f_46e610(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_479ba0(x86::M& m);
 void f_479e60(x86::M& m);
-void f_47bd90(x86::M& m);
-void f_47bf30(x86::M& m);
 void f_47c6e0(x86::M& m);
-void f_47e000(x86::M& m);
-void f_47e950(x86::M& m);
-void f_481cc0(x86::M& m);
-void f_4867b0(x86::M& m);
 void f_48a920(x86::M& m);
 void f_48aa70(x86::M& m);
 void f_48b440(x86::M& m);
@@ -1943,7 +1937,7 @@ L_479f9a: X86_PCL(0x479f9au);
     { uint32_t a_ = esp, b_ = 0x60u, r_ = (a_ + b_);  esp = r_; }  // 479f9d add esp, 0x60
     esp += 4u; { X86_SO; return; }  // 479fa0 ret 
 }
-void f_47bd90(x86::M& m) {
+void t_47bd90(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x47bd90u);
 L_47bd90: X86_PCL(0x47bd90u);
@@ -1956,7 +1950,7 @@ L_47bd9a: X86_PCL(0x47bd9au);
     if (!F.c_e()) goto L_47bd9a;  // 47bda4 jne 0x47bd9a
     esp += 4u; { X86_SO; return; }  // 47bda6 ret 
 }
-void f_47bf30(x86::M& m) {  // IDA: java_lang_System_setLdPriority
+void t_47bf30(x86::M& m) {  // IDA: java_lang_System_setLdPriority
     X86_LOCALS;
     X86_PCL(0x47bf30u);
 L_47bf30: X86_PCL(0x47bf30u);
@@ -2013,7 +2007,7 @@ L_47c72b: X86_PCL(0x47c72bu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 47c72b pop ecx
     esp += 4u; { X86_SO; return; }  // 47c72c ret 
 }
-void f_47e000(x86::M& m) {  // IDA: java_lang_GameType_remNotification
+void t_47e000(x86::M& m) {  // IDA: java_lang_GameType_remNotification
     X86_LOCALS;
     X86_PCL(0x47e000u);
 L_47e000: X86_PCL(0x47e000u);
@@ -2046,7 +2040,7 @@ L_47e047: X86_PCL(0x47e047u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 47e047 add esp, 8
     esp += 4u; { X86_SO; return; }  // 47e04a ret 
 }
-void f_47e950(x86::M& m) {  // IDA: java_util_resource_ResourceRef_precache
+void t_47e950(x86::M& m) {  // IDA: java_util_resource_ResourceRef_precache
     X86_LOCALS;
     X86_PCL(0x47e950u);
 L_47e950: X86_PCL(0x47e950u);
@@ -2085,7 +2079,7 @@ L_47e98b: X86_PCL(0x47e98bu);
     x86::wr8(m, MEM, (uint32_t)(0x62e018u), 0x0u);  // 47e9c3 mov byte ptr [0x62e018], 0
     esp += 4u; { X86_SO; return; }  // 47e9ca ret 
 }
-void f_481cc0(x86::M& m) {  // IDA: java_lang_GameType_unregisterCallbacks
+void t_481cc0(x86::M& m) {  // IDA: java_lang_GameType_unregisterCallbacks
     X86_LOCALS;
     X86_PCL(0x481cc0u);
 L_481cc0: X86_PCL(0x481cc0u);
@@ -2105,7 +2099,7 @@ L_481cc0: X86_PCL(0x481cc0u);
     esp -= 4; X86_SO; f_4274d0(m); X86_SI;  // 481ce9 call 0x4274d0
     esp += 4u; { X86_SO; return; }  // 481cee ret 
 }
-void f_4867b0(x86::M& m) {  // IDA: java_util_resource_GroundRef_setWater__Ljava_lang_Vector3Ljava_lang_Vector3FF_V
+void t_4867b0(x86::M& m) {  // IDA: java_util_resource_GroundRef_setWater__Ljava_lang_Vector3Ljava_lang_Vector3FF_V
     X86_LOCALS;
     X86_PCL(0x4867b0u);
 L_4867b0: X86_PCL(0x4867b0u);

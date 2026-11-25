@@ -87,7 +87,6 @@ void f_485c60(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48bc40(x86::M& m);
-void f_48bd30(x86::M& m);
 void f_48c3d0(x86::M& m);
 void f_48cfb0(x86::M& m);
 void f_48d170(x86::M& m);
@@ -3596,7 +3595,7 @@ L_485e98: X86_PCL(0x485e98u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 485e9e pop ebp
     esp += 4u; { X86_SO; return; }  // 485e9f ret 
 }
-void f_48bd30(x86::M& m) {  // IDA: RenderRef_applyBoneId
+void t_48bd30(x86::M& m) {  // IDA: RenderRef_applyBoneId
     X86_LOCALS;
     X86_PCL(0x48bd30u);
 L_48bd30: X86_PCL(0x48bd30u);

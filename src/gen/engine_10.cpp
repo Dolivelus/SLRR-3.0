@@ -74,7 +74,6 @@ void f_47c790(x86::M& m);
 void f_481f10(x86::M& m);
 void f_4826c0(x86::M& m);
 void f_4866c0(x86::M& m);
-void f_487350(x86::M& m);
 void f_48a1e0(x86::M& m);
 void f_48a860(x86::M& m);
 void f_48a920(x86::M& m);
@@ -87,7 +86,6 @@ void f_48d3d0(x86::M& m);
 void f_48d420(x86::M& m);
 void f_48e880(x86::M& m);
 void f_490930(x86::M& m);
-void f_4910e0(x86::M& m);
 void f_491f80(x86::M& m);
 void f_492030(x86::M& m);
 void f_492140(x86::M& m);
@@ -5996,7 +5994,7 @@ L_4867a2: X86_PCL(0x4867a2u);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 4867a2 add esp, 0x20
     esp += 4u; { X86_SO; return; }  // 4867a5 ret 
 }
-void f_487350(x86::M& m) {  // IDA: java_render_Text_update
+void t_487350(x86::M& m) {  // IDA: java_render_Text_update
     X86_LOCALS;
     X86_PCL(0x487350u);
 L_487350: X86_PCL(0x487350u);
@@ -6514,7 +6512,7 @@ L_490daa: X86_PCL(0x490daau);
     { uint32_t a_ = esp, b_ = 0x78u, r_ = (a_ + b_);  esp = r_; }  // 490db1 add esp, 0x78
     esp += 4u; { X86_SO; return; }  // 490db4 ret 
 }
-void f_4910e0(x86::M& m) {
+void t_4910e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4910e0u);
 L_4910e0: X86_PCL(0x4910e0u);

@@ -74,7 +74,6 @@ void f_467f20(x86::M& m);
 void f_46c1a0(x86::M& m);
 void f_470e20(x86::M& m);
 void f_473230(x86::M& m);
-void f_484af0(x86::M& m);
 void f_48a490(x86::M& m);
 void f_48aa70(x86::M& m);
 void f_48adb0(x86::M& m);
@@ -4659,7 +4658,7 @@ L_46c1a0: X86_PCL(0x46c1a0u);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 46c26d add esp, 0x1c
     esp += 4u; { X86_SO; return; }  // 46c270 ret 
 }
-void f_484af0(x86::M& m) {  // IDA: java_util_resource_GroundRef_notifyTrafficCar
+void t_484af0(x86::M& m) {  // IDA: java_util_resource_GroundRef_notifyTrafficCar
     X86_LOCALS;
     X86_PCL(0x484af0u);
 L_484af0: X86_PCL(0x484af0u);

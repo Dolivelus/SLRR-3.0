@@ -69,11 +69,9 @@ void f_477580(x86::M& m);
 void f_47bed0(x86::M& m);
 void f_47c070(x86::M& m);
 void f_47c9c0(x86::M& m);
-void f_47cd00(x86::M& m);
 void f_47d300(x86::M& m);
 void f_47d4b0(x86::M& m);
 void f_483720(x86::M& m);
-void f_487580(x86::M& m);
 void f_48a1e0(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aa70(x86::M& m);
@@ -85,7 +83,6 @@ void f_48bc40(x86::M& m);
 void f_48c0f0(x86::M& m);
 void f_48d3d0(x86::M& m);
 void f_48f470(x86::M& m);
-void f_492140(x86::M& m);
 void f_495fa0(x86::M& m);
 void f_498070(x86::M& m);
 void f_498210(x86::M& m);
@@ -151,6 +148,7 @@ void f_5149c0(x86::M& m);
 void f_514d00(x86::M& m);
 void f_515650(x86::M& m);
 void f_516660(x86::M& m);
+void f_516a90(x86::M& m);
 void f_5189c0(x86::M& m);
 void f_5195e0(x86::M& m);
 void f_51a140(x86::M& m);
@@ -3864,7 +3862,7 @@ L_47c9c0: X86_PCL(0x47c9c0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47c9e7 pop esi
     esp += 4u; { X86_SO; return; }  // 47c9e8 ret 
 }
-void f_47cd00(x86::M& m) {  // IDA: java_io_Input_deleteHotkey
+void t_47cd00(x86::M& m) {  // IDA: java_io_Input_deleteHotkey
     X86_LOCALS;
     X86_PCL(0x47cd00u);
 L_47cd00: X86_PCL(0x47cd00u);
@@ -4005,7 +4003,7 @@ L_483745: X86_PCL(0x483745u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 483745 pop esi
     esp += 4u; { X86_SO; return; }  // 483746 ret 
 }
-void f_487580(x86::M& m) {  // IDA: java_sound_Sound_setVolume
+void t_487580(x86::M& m) {  // IDA: java_sound_Sound_setVolume
     X86_LOCALS;
     X86_PCL(0x487580u);
 L_487580: X86_PCL(0x487580u);
@@ -4050,7 +4048,7 @@ L_4875e8: X86_PCL(0x4875e8u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4875e8 add esp, 8
     esp += 4u; { X86_SO; return; }  // 4875eb ret 
 }
-void f_492140(x86::M& m) {  // IDA: PhysRef_localPointPtr
+void t_492140(x86::M& m) {  // IDA: PhysRef_localPointPtr
     X86_LOCALS;
     X86_PCL(0x492140u);
 L_492140: X86_PCL(0x492140u);
@@ -5528,7 +5526,7 @@ L_515668: X86_PCL(0x515668u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 51566a pop esi
     esp += 8u; { X86_SO; return; }  // 51566b ret 4
 }
-void t_516a90(x86::M& m) {  // IDA: GfxEngine_DrawCameraPass
+void f_516a90(x86::M& m) {  // IDA: GfxEngine_DrawCameraPass
     X86_LOCALS;
     X86_PCL(0x516a90u);
 L_516a90: X86_PCL(0x516a90u);

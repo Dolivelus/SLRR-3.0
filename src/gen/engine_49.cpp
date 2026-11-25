@@ -54,7 +54,6 @@ void f_48a800(x86::M& m);
 void f_48b2d0(x86::M& m);
 void f_48cb40(x86::M& m);
 void f_48ce30(x86::M& m);
-void f_48f470(x86::M& m);
 void f_492030(x86::M& m);
 void f_492140(x86::M& m);
 void f_496030(x86::M& m);
@@ -1954,7 +1953,7 @@ L_48b2fb: X86_PCL(0x48b2fbu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48b2fb pop esi
     esp += 8u; { X86_SO; return; }  // 48b2fc ret 4
 }
-void f_48f470(x86::M& m) {  // IDA: ResHandle_insertIndexedSlot
+void t_48f470(x86::M& m) {  // IDA: ResHandle_insertIndexedSlot
     X86_LOCALS;
     X86_PCL(0x48f470u);
 L_48f470: X86_PCL(0x48f470u);

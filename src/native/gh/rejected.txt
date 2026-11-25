@@ -231,3 +231,190 @@
 53e860 check: 1 of 1 calls differ
 543d30 check: 1 of 1 calls differ
 543dc0 check: 2048 of 2048 calls differ
+46e6e0 compile: error: ‘s_’ was not declared in this scope
+46eae0 compile: error: ‘s_’ was not declared in this scope
+46f5f0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
+475887 convert: register extraout_ST0
+475ec0 compile: error: ‘s_’ was not declared in this scope
+4769e0 compile: error: wrong type argument to unary minus
+477cb0 compile: error: ‘IIIFFFF’ was not declared in this scope
+4797d0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
+479fb0 compile: error: ‘s_’ was not declared in this scope
+47b570 compile: error: ‘s_’ was not declared in this scope
+47c380 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
+482960 compile: error: ‘s_bigdecal_’ was not declared in this scope
+482c00 compile: error: ‘s_bigdecal_0’ was not declared in this scope
+483e60 compile: error: ‘s_’ was not declared in this scope
+484050 compile: error: ‘s_0’ was not declared in this scope
+487f20 compile: error: ‘Ljava’ was not declared in this scope
+48a670 convert: unaff_retaddr
+48a860 convert: unaff_retaddr
+48c970 convert: unaff_retaddr
+48ce30 compile: error: ‘s_move_0x’ was not declared in this scope
+48da30 convert: unaff_retaddr
+48daa0 convert: unaff_retaddr
+48e9a2 convert: return type float10 __cdecl switchD_0048e925::
+48e9fb convert: return type float10 __cdecl switchD_0048e925::
+48eb3c convert: return type float10 __cdecl switchD_0048e925::
+48ed73 convert: return type float10 __cdecl switchD_0048e925::
+491100 convert: register extraout_ST1
+492c70 convert: int3
+46c8f0 check: 1 of 1 calls differ
+46cdf0 check: 1 of 1 calls differ
+46ce60 check: 1 of 1 calls differ
+46ced0 check: 1 of 1 calls differ
+46cf50 check: 1 of 1 calls differ
+46d0c0 check: 1 of 1 calls differ
+46d180 check: 1 of 1 calls differ
+46d290 check: 1 of 1 calls differ
+46d330 check: 1 of 1 calls differ
+46d970 check: 1 of 1 calls differ
+46e400 check: 1 of 1 calls differ
+46e930 check: 1 of 1 calls differ
+46f890 check: 256 of 256 calls differ
+46f9e0 check: 1 of 1 calls differ
+470e20 check: 1 of 1 calls differ
+473230 check: 1 of 1 calls differ
+473b10 check: 1 of 1 calls differ
+474600 check: 1 of 1 calls differ
+474db0 check: 256 of 256 calls differ
+477620 check: 140 of 1024 calls differ
+477740 check: 768 of 768 calls differ
+477a00 check: 2 of 2 calls differ
+479cf0 check: 1 of 1 calls differ
+47bb30 check: 1 of 1 calls differ
+47bf80 check: 2 of 2 calls differ
+47bfd0 check: 1 of 1 calls differ
+47bfe0 check: 4096 of 4096 calls differ
+47c220 check: 2 of 2 calls differ
+47c330 check: 2 of 2 calls differ
+47c3a0 check: 2 of 2 calls differ
+47c4b0 check: 2 of 2 calls differ
+47c510 check: 2 of 2 calls differ
+47c570 check: 2 of 2 calls differ
+47c650 check: 3072 of 3072 calls differ
+47c790 check: 1 of 1 calls differ
+47c7d0 check: 2 of 2 calls differ
+47c820 check: 1024 of 1024 calls differ
+47c870 check: 2 of 2 calls differ
+47c920 check: 2 of 2 calls differ
+47c950 check: 2 of 2 calls differ
+47c970 check: 2 of 2 calls differ
+47c990 check: 2 of 2 calls differ
+47c9c0 check: 2 of 2 calls differ
+47cf80 check: 4096 of 4096 calls differ
+47cfc0 check: 2 of 2 calls differ
+47d170 check: 2 of 2 calls differ
+47d1e0 check: 888 of 4096 calls differ
+47d7b0 check: 2 of 2 calls differ
+47d900 check: 1 of 1 calls differ
+47dad0 check: 4097 of 4097 calls differ
+47dbe0 check: 2049 of 2049 calls differ
+47e260 check: 2 of 2 calls differ
+47e2d0 check: 2 of 2 calls differ
+47e490 check: 2049 of 2049 calls differ
+480220 check: 768 of 768 calls differ
+4802c0 check: 768 of 768 calls differ
+480310 check: 2 of 2 calls differ
+4805b0 check: 512 of 512 calls differ
+480920 check: 512 of 512 calls differ
+480d40 check: 2 of 2 calls differ
+480e60 check: 2 of 2 calls differ
+480ee0 check: 1024 of 1024 calls differ
+481240 check: 5120 of 5120 calls differ
+4814e0 check: 2 of 2 calls differ
+481680 check: 2 of 2 calls differ
+4817b0 check: 2 of 2 calls differ
+4819f0 check: 512 of 512 calls differ
+481a30 check: 2 of 2 calls differ
+481a70 check: 1024 of 1024 calls differ
+481c40 check: 2 of 2 calls differ
+481c80 check: 2 of 2 calls differ
+481cf0 check: 1024 of 1024 calls differ
+481dd0 check: 2 of 2 calls differ
+481ed0 check: 512 of 512 calls differ
+481f10 check: 2 of 2 calls differ
+481f50 check: 2 of 2 calls differ
+4823e0 check: 1280 of 1280 calls differ
+484730 check: 1 of 1 calls differ
+484d30 check: 1 of 1 calls differ
+485870 check: 2 of 2 calls differ
+486190 check: 4096 of 4096 calls differ
+4861e0 check: 2 of 2 calls differ
+486a20 check: 1 of 1 calls differ
+486b20 check: 2 of 2 calls differ
+486c80 check: 1024 of 1024 calls differ
+486cd0 check: 2 of 2 calls differ
+486f30 check: 2 of 2 calls differ
+487150 check: 768 of 768 calls differ
+4871d0 check: 1024 of 1024 calls differ
+487460 check: 2 of 2 calls differ
+4875f0 check: 2 of 2 calls differ
+487660 check: 257 of 257 calls differ
+487970 check: 1 of 1 calls differ
+487be0 check: 2 of 2 calls differ
+487da0 check: 2 of 2 calls differ
+487e70 check: 2 of 2 calls differ
+48a3b0 check: 1 of 1 calls differ
+48a490 check: 256 of 256 calls differ
+48a920 check: 16266 of 16384 calls differ
+48aa70 check: 3546 of 69632 calls differ
+48aba0 check: 578 of 1024 calls differ
+48b2d0 check: 2048 of 2048 calls differ
+48b300 check: 2048 of 2048 calls differ
+48b940 check: 1 of 1 calls differ
+48be10 check: 646 of 16384 calls differ
+48c0f0 check: 34560 of 34816 calls differ
+48c670 check: 1 of 1 calls differ
+48c850 check: 8192 of 8192 calls differ
+48cc70 check: 1024 of 1024 calls differ
+48d3d0 check: 52 of 8192 calls differ
+48d860 check: 1 of 1 calls differ
+48e440 check: 4096 of 4096 calls differ
+48e880 check: 131072 of 131072 calls differ
+48f3f0 check: 16384 of 16384 calls differ
+48fcd0 check: 256 of 256 calls differ
+4907e0 check: 67584 of 67584 calls differ
+490930 check: 1934 of 12288 calls differ
+490dc0 check: 1 of 1 calls differ
+491070 check: 2 of 2 calls differ
+491d50 check: 26294 of 65536 calls differ
+492110 check: 24576 of 24576 calls differ
+4922e0 check: 32054 of 32768 calls differ
+4924a0 check: 32768 of 32768 calls differ
+4944a0 check: 16370 of 16384 calls differ
+497750 check: 1 of 1 calls differ
+43e320 check: 2 of 2 calls differ
+43f2e0 check: 205 of 1024 calls differ
+443de0 check: 2 of 2 calls differ
+443ea0 check: 2 of 2 calls differ
+45db90 check: 65139 of 65537 calls differ
+469b80 check: 1024 of 1024 calls differ
+47d630 check: 2 of 2 calls differ
+47d6f0 check: 2 of 2 calls differ
+501680 check: 73 of 6144 calls differ
+53efb0 check: 532251 of 532480 calls differ
+53fc80 check: 263168 of 263168 calls differ
+550560 check: 50085 of 327680 calls differ
+5505e0 check: 16376 of 16385 calls differ
+5517f0 check: 4436 of 36864 calls differ
+4bfeb0 draws through the device: the check cannot see its effects (white screens, wrong text)
+4c11f0 draws through the device: the check cannot see its effects (white screens, wrong text)
+4c4b90 draws through the device: the check cannot see its effects (white screens, wrong text)
+4c6af0 draws through the device: the check cannot see its effects (white screens, wrong text)
+4ce380 draws through the device: the check cannot see its effects (white screens, wrong text)
+4cf130 draws through the device: the check cannot see its effects (white screens, wrong text)
+4d0d20 draws through the device: the check cannot see its effects (white screens, wrong text)
+4e7730 draws through the device: the check cannot see its effects (white screens, wrong text)
+4e7950 draws through the device: the check cannot see its effects (white screens, wrong text)
+4ec770 draws through the device: the check cannot see its effects (white screens, wrong text)
+47ddf0 draws through the device: the check cannot see its effects (white screens, wrong text)
+46e320 draws or touches files: the check cannot see it
+47da30 draws or touches files: the check cannot see it
+47e050 draws or touches files: the check cannot see it
+47e8d0 draws or touches files: the check cannot see it
+481600 check: 112 of 268 calls differ
+4816c0 draws or touches files: the check cannot see it
+486ab0 draws or touches files: the check cannot see it
+4eac70 draws or touches files: the check cannot see it
+516a90 draws or touches files: the check cannot see it

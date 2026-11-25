@@ -83,8 +83,6 @@ void f_45f7a0(x86::M& m);
 void f_45fa70(x86::M& m);
 void f_4656d0(x86::M& m);
 void f_4707d0(x86::M& m);
-void f_47e1c0(x86::M& m);
-void f_481870(x86::M& m);
 void f_484fa0(x86::M& m);
 void f_485870(x86::M& m);
 void f_48aa70(x86::M& m);
@@ -2998,7 +2996,7 @@ L_46578f: X86_PCL(0x46578fu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 465791 pop ebx
     esp += 4u; { X86_SO; return; }  // 465792 ret 
 }
-void f_47e1c0(x86::M& m) {  // IDA: java_lang_GameType_addTimer
+void t_47e1c0(x86::M& m) {  // IDA: java_lang_GameType_addTimer
     X86_LOCALS;
     X86_PCL(0x47e1c0u);
 L_47e1c0: X86_PCL(0x47e1c0u);
@@ -3050,7 +3048,7 @@ L_47e21b: X86_PCL(0x47e21bu);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 47e25a add esp, 8
     esp += 4u; { X86_SO; return; }  // 47e25d ret 
 }
-void f_481870(x86::M& m) {  // IDA: java_render_Viewport_getHeight
+void t_481870(x86::M& m) {  // IDA: java_render_Viewport_getHeight
     X86_LOCALS;
     X86_PCL(0x481870u);
 L_481870: X86_PCL(0x481870u);

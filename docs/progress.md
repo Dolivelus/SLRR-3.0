@@ -142,8 +142,34 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-23): 130 decompiled rewrites are in the game (180 natives in
-all; see the progress page). Second batch: 351 compiled, 99 ran, 72 exact;
+State (2026-11-25): 178 decompiled rewrites are in the game (228 natives in
+all; see the progress page).
+
+Fourth batch (2026-11-25): 472 more compiled, checked on the drive script and
+the new garage script (`tools/garage_script.args`: the garage buttons, the
+car taken apart). What it turned up in the check itself:
+
+- **Effects outside engine memory.** A check runs the call twice and puts
+  memory back, but a file read or write, or a call into the Direct3D device,
+  happened twice: a file position moved twice, a frame was presented twice.
+  `x86files.cpp` and `x86com.cpp` now tell the check (`verifyEffect`): in the
+  translation's run the check stops being one and the translation's result
+  stands; in the rewrite's run it counts as a difference. Giving up with a
+  longjmp in the rewrite's run left a lock it had taken held: the game hung.
+- **What the check cannot see.** Decompiled rewrites that draw through the
+  device passed the check (memory matched) but passed the device wrong
+  arguments: Ghidra's calls through the vtable carried one argument too
+  many. That was the white boxes and the garbled text in the menus, there
+  since the first batch. Found by bisecting with `SLRR_NATIVE` (a check
+  build runs those rewrites natively, unchecked) on the garage screen; the
+  11 rewrites that call the device directly are out, and `gh_batch.py keep`
+  now drops any rewrite with calls that had effects
+  (`[verify-total] ... with effects`, printed at exit).
+- **Totals at exit.** The running reports only come at powers of two, so a
+  rewrite that differed after its 256th call could pass; the totals are now
+  printed at exit and `keep` reads them.
+
+Kept 80 new; 12 earlier ones now differ on more calls and are out. Second batch: 351 compiled, 99 ran, 72 exact;
 Engine_MainLoop (never returns) and ResourceEngine_GCSweep (Windows-side
 effects before a blocking call) are left out. Third batch, checked on the
 new drive script (`tools/drive_script.args`: driving, a crash into a fence,

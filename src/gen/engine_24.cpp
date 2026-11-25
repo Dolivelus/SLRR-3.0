@@ -73,7 +73,6 @@ void f_48c850(x86::M& m);
 void f_48c9d0(x86::M& m);
 void f_48d1f0(x86::M& m);
 void f_48f3f0(x86::M& m);
-void f_492150(x86::M& m);
 void f_495fb0(x86::M& m);
 void f_498080(x86::M& m);
 void f_498220(x86::M& m);
@@ -99,6 +98,7 @@ void f_4e6a80(x86::M& m);
 void f_4e6ab0(x86::M& m);
 void f_4e6ad0(x86::M& m);
 void f_4e6bf0(x86::M& m);
+void f_4e7730(x86::M& m);
 void f_4eb730(x86::M& m);
 void f_4ebf40(x86::M& m);
 void f_4ec600(x86::M& m);
@@ -2245,7 +2245,7 @@ L_48f438: X86_PCL(0x48f438u);
     m.ST(0) = m.ST(0); m.fpop();  // 48f438 fstp st(0)
     esp += 4u; { X86_SO; return; }  // 48f43a ret 
 }
-void f_492150(x86::M& m) {  // IDA: PhysRef_velAtStoredLocal
+void t_492150(x86::M& m) {  // IDA: PhysRef_velAtStoredLocal
     X86_LOCALS;
     X86_PCL(0x492150u);
 L_492150: X86_PCL(0x492150u);
@@ -2971,7 +2971,7 @@ L_4e4d4f: X86_PCL(0x4e4d4fu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e4d4f pop esi
     esp += 4u; { X86_SO; return; }  // 4e4d50 ret 
 }
-void t_4e7730(x86::M& m) {
+void f_4e7730(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e7730u);
 L_4e7730: X86_PCL(0x4e7730u);

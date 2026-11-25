@@ -58,16 +58,13 @@ void f_4627c0(x86::M& m);
 void f_463aa0(x86::M& m);
 void f_477150(x86::M& m);
 void f_477560(x86::M& m);
-void f_47bc40(x86::M& m);
 void f_47c3f0(x86::M& m);
 void f_47c730(x86::M& m);
 void f_47f150(x86::M& m);
 void f_480ee0(x86::M& m);
 void f_484730(x86::M& m);
 void f_485b70(x86::M& m);
-void f_4864c0(x86::M& m);
 void f_487150(x86::M& m);
-void f_48a800(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aba0(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -146,6 +143,7 @@ void f_539080(x86::M& m);
 void f_539880(x86::M& m);
 void f_53c730(x86::M& m);
 void f_53e620(x86::M& m);
+void f_53efb0(x86::M& m);
 void f_5411b0(x86::M& m);
 void f_544170(x86::M& m);
 void f_544590(x86::M& m);
@@ -988,7 +986,7 @@ L_477150: X86_PCL(0x477150u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4771d7 pop esi
     esp += 4u; { X86_SO; return; }  // 4771d8 ret 
 }
-void f_47bc40(x86::M& m) {
+void t_47bc40(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x47bc40u);
 L_47bc40: X86_PCL(0x47bc40u);
@@ -1541,7 +1539,7 @@ L_485bb0: X86_PCL(0x485bb0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 485bb4 pop ecx
     esp += 4u; { X86_SO; return; }  // 485bb5 ret 
 }
-void f_4864c0(x86::M& m) {  // IDA: java_render_Camera_destroy
+void t_4864c0(x86::M& m) {  // IDA: java_render_Camera_destroy
     X86_LOCALS;
     X86_PCL(0x4864c0u);
 L_4864c0: X86_PCL(0x4864c0u);
@@ -1650,7 +1648,7 @@ L_4871c9: X86_PCL(0x4871c9u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4871ca pop ecx
     esp += 4u; { X86_SO; return; }  // 4871cb ret 
 }
-void f_48a800(x86::M& m) {
+void t_48a800(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x48a800u);
 L_48a800: X86_PCL(0x48a800u);
@@ -6877,7 +6875,7 @@ L_53c749: X86_PCL(0x53c749u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x8u), ecx);  // 53c74c mov dword ptr [eax + 8], ecx
     esp += 4u; { X86_SO; return; }  // 53c74f ret 
 }
-void t_53efb0(x86::M& m) {  // IDA: ResNode_wantUnloadFrame
+void f_53efb0(x86::M& m) {  // IDA: ResNode_wantUnloadFrame
     X86_LOCALS;
     X86_PCL(0x53efb0u);
 L_53efb0: X86_PCL(0x53efb0u);

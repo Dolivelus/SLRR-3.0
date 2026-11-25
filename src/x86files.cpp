@@ -4,6 +4,7 @@
 // the Windows file system does.
 #include "x86host.h"
 #include "compat_dirent.h"
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -38,7 +39,7 @@ std::string cstr(M& m, uint32_t a) {
 
 // Resolve a Windows path against the root, component by component, ignoring case.
 // `wantNew`: the last component may not exist yet.
-bool resolve(const std::string& win, std::string& out, bool wantNew = false) {
+bool resolveIn(const std::string& gRoot, const std::string& win, std::string& out, bool wantNew) {
     std::string p = win;
     for (char& c : p) if (c == '\\') c = '/';
     if (p.size() > 1 && p[1] == ':') p = p.substr(2);       // drop a drive letter
@@ -81,6 +82,53 @@ bool resolve(const std::string& win, std::string& out, bool wantNew = false) {
     return true;
 }
 
+// SLRR_WRITE_ROOT=DIR: whatever the game writes (the save folder, options) goes to DIR instead, and
+// reads look there first, so several games can run from one folder at once (parallel test runs)
+// without sharing a profile. A file changed in place is copied there first.
+const std::string& writeRoot() { static const std::string w = std::getenv("SLRR_WRITE_ROOT") ? std::getenv("SLRR_WRITE_ROOT") : ""; return w; }
+
+void makeDirs(const std::string& path) {   // every folder on the way to path (not path itself)
+    for (size_t i = writeRoot().size() + 1; (i = path.find('/', i)) != std::string::npos; ++i) {
+        const std::string d = path.substr(0, i);
+#ifdef _WIN32
+        mkdir(d.c_str());
+#else
+        mkdir(d.c_str(), 0755);
+#endif
+    }
+}
+
+bool resolve(const std::string& win, std::string& out, bool wantNew = false, bool forWrite = false) {
+    const std::string& w = writeRoot();
+    if (w.empty()) return resolveIn(gRoot, win, out, wantNew);
+    if (resolveIn(w, win, out, false)) return true;            // written in this run already
+    // the save folder only ever comes from the write root (a run starts from its own copy,
+    // checks\save-template, not from whatever profiles the game folder has)
+    std::string lw = win;
+    for (char& c : lw) c = c == '\\' ? '/' : (char)std::tolower((unsigned char)c);
+    while (!lw.empty() && (lw[0] == '/' || lw[0] == '.')) lw.erase(0, 1);
+    if (lw == "save" || lw.compare(0, 5, "save/") == 0) return (wantNew || forWrite) && resolveIn(w, win, out, true);
+    std::string base;
+    const bool inBase = resolveIn(gRoot, win, base, false);
+    if (!forWrite && !wantNew) { out = base; return inBase; }
+    // goes to the write root: the folder on the way has to exist in either
+    std::string rel;
+    if (inBase) rel = base.substr(gRoot.size());
+    else {
+        if (!resolveIn(gRoot, win, base, true) && !resolveIn(w, win, out, true)) return false;
+        rel = base.compare(0, gRoot.size(), gRoot) == 0 ? base.substr(gRoot.size()) : out.substr(w.size());
+    }
+    out = w + rel;
+    makeDirs(out);
+    struct stat st;
+    if (inBase && forWrite && stat(base.c_str(), &st) == 0 && !S_ISDIR(st.st_mode))
+        if (FILE* fi = std::fopen(base.c_str(), "rb")) {   // changed in place: start from the game's copy
+            if (FILE* fo = std::fopen(out.c_str(), "wb")) { char buf[65536]; size_t r; while ((r = std::fread(buf, 1, sizeof buf, fi)) > 0) std::fwrite(buf, 1, r, fo); std::fclose(fo); }
+            std::fclose(fi);
+        }
+    return true;
+}
+
 bool wildMatch(const char* pat, const char* s) {
     if (!*pat) return !*s;
     if (*pat == '*') { for (;; ++s) { if (wildMatch(pat + 1, s)) return true; if (!*s) return false; } }
@@ -98,10 +146,19 @@ void fillFind(M& m, uint32_t data, const Find& f) {
 }
 } // namespace
 
+void verifyEffect();   // x86verify.cpp: a running check meets an effect outside engine memory
+
 void setGameRoot(const std::string& root) { gRoot = root; }
 
 // Returns true if `name` was a file call it answered.
 bool fileImport(M& m, const char* name) {
+    // A side-by-side check (x86verify) runs the call twice and puts memory back, but not a file:
+    // a write, a read or a seek would happen twice. The check gives up and the call runs once.
+    static const char* const kEffects[] = {"CreateFileA", "ReadFile", "WriteFile", "SetFilePointer", "CloseHandle",
+        "FlushFileBuffers", "CreateDirectoryA", "DeleteFileA", "FindFirstFileA", "FindNextFileA", "FindClose",
+        "SetCurrentDirectoryA", "SetFileTime", "CreateFileMappingA", "MapViewOfFile", "UnmapViewOfFile",
+        "SetEndOfFile", "CopyFileA", "MoveFileA"};
+    for (const char* e : kEffects) if (!std::strcmp(name, e)) { verifyEffect(); break; }
     auto arg = [&](int i) { return m.r32(m.esp + 4 + 4 * i); };
     auto done = [&](uint32_t ret, int nargs) { m.eax = ret; m.esp += 4 + 4 * nargs; return true; };
     std::lock_guard<std::mutex> lk(gMu);
@@ -116,7 +173,7 @@ bool fileImport(M& m, const char* name) {
         // what Windows says when it fails: 2 file not found, 3 a folder on the way is missing
         auto fail = [&](uint32_t err) { gLastError = err; return done(0xffffffffu, 7); };
         const bool creates = disp == 1 || disp == 2 || disp == 4;   // CREATE_NEW, CREATE_ALWAYS, OPEN_ALWAYS
-        if (!resolve(win, path, creates)) {
+        if (!resolve(win, path, creates, write)) {
             std::string parent = win;
             for (char& c : parent) if (c == '/') c = '\\';
             const size_t sl = parent.find_last_of('\\');
@@ -193,7 +250,7 @@ bool fileImport(M& m, const char* name) {
     if (!std::strcmp(name, "CreateDirectoryA")) {
         std::string path;
         if (std::getenv("X86_FILE_TRACE")) std::fprintf(stderr, "[x86] CreateDirectory %s\n", cstr(m, arg(0)).c_str());
-        if (!resolve(cstr(m, arg(0)), path, true)) { gLastError = 3; return done(0, 2); }
+        if (!resolve(cstr(m, arg(0)), path, true, true)) { gLastError = 3; return done(0, 2); }
         struct stat st;
         if (stat(path.c_str(), &st) == 0) { gLastError = 183; return done(0, 2); }   // ERROR_ALREADY_EXISTS
 #ifdef _WIN32
@@ -206,7 +263,7 @@ bool fileImport(M& m, const char* name) {
     }
     if (!std::strcmp(name, "DeleteFileA")) {
         std::string path;
-        if (resolve(cstr(m, arg(0)), path)) std::remove(path.c_str());
+        if (resolve(cstr(m, arg(0)), path) && (writeRoot().empty() || path.compare(0, writeRoot().size(), writeRoot()) == 0)) std::remove(path.c_str());
         return done(1, 1);
     }
     if (!std::strcmp(name, "FindFirstFileA")) {
@@ -297,7 +354,7 @@ bool fileImport(M& m, const char* name) {
     }
     if (!std::strcmp(name, "CopyFileA") || !std::strcmp(name, "MoveFileA")) {
         std::string a, b;
-        if (resolve(cstr(m, arg(0)), a) && resolve(cstr(m, arg(1)), b, true)) {
+        if (resolve(cstr(m, arg(0)), a, false, name[0] == 'M') && resolve(cstr(m, arg(1)), b, true, true)) {
             if (name[0] == 'M') std::rename(a.c_str(), b.c_str());
             else if (FILE* fi = std::fopen(a.c_str(), "rb")) {
                 if (FILE* fo = std::fopen(b.c_str(), "wb")) { char buf[65536]; size_t r; while ((r = std::fread(buf, 1, sizeof buf, fi)) > 0) std::fwrite(buf, 1, r, fo); std::fclose(fo); }

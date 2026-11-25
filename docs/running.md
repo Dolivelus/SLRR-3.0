@@ -44,6 +44,7 @@ of them are worth knowing:
 Script frames (`key`, `click`) count only frames that are not loading, so a
 script lands on the same screens however long loading takes.
 `tools/drive_script.args` continues it: the welcome dialog closed, then driving with the arrow keys (forward into a fence, reverse, steer, forward again) for damage, collisions, effects and more of the city; run it for 4,800 frames.
+`tools/garage_script.args` stops in the garage instead: the car on the lift, the garage buttons and their dialogs, the car taken apart (body, then wheels and suspension), a part clicked; run it for 3,300 frames.
 `tools/city_script.args` is a new career from the main menu to Valo City
 (name, character, buying the Duhen at Joe's, the track selector, Valo City):
 
@@ -92,3 +93,15 @@ A crash prints the exception, the crashed engine thread's registers, the
 last engine code blocks it ran (`ring:` - addresses in Slrr_GI.exe) and a
 stack scan as offsets into slrr_vm.exe. The ring alone usually says which
 engine function failed.
+
+## Parallel check runs on Windows
+
+A PC with many cores runs a batch's checks as many game windows at once, each with
+a share of the staged rewrites: `python3 tools/gh_parallel.py jobs OUT N` writes
+`OUT/jobs.txt`, one list per share and the save template; copy `OUT` to the project
+folder as `checks\`, put a check build (`-DSLRR_VERIFY_BUILD=ON`) in `bin\` as
+`slrr_vm_check.exe` and start `run_checks.bat` (from `tools/`) in the project
+folder. Each run reads `SLRR_VERIFY=@checks\NAME.list`, writes its saves under
+`SLRR_WRITE_ROOT=checks\NAME` (the save folder only ever comes from there) and its
+log to `checks\NAME.log`; then `tools/gh_batch.py keep` on all the logs.
+Scripts can be given as `@FILE` (`@tools/drive_script.args`).

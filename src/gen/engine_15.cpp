@@ -88,17 +88,12 @@ void f_479ba0(x86::M& m);
 void f_479cf0(x86::M& m);
 void f_479e60(x86::M& m);
 void f_479fb0(x86::M& m);
-void f_47a780(x86::M& m);
 void f_47a920(x86::M& m);
 void f_47bd60(x86::M& m);
 void f_47c6b0(x86::M& m);
-void f_47c850(x86::M& m);
 void f_47f270(x86::M& m);
-void f_481e30(x86::M& m);
-void f_486920(x86::M& m);
 void f_4870d0(x86::M& m);
 void f_487410(x86::M& m);
-void f_487f00(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48a920(x86::M& m);
 void f_48ae40(x86::M& m);
@@ -2271,7 +2266,7 @@ L_477c8b: X86_PCL(0x477c8bu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 477ca4 pop ebx
     esp += 4u; { X86_SO; return; }  // 477ca5 ret 
 }
-void f_47a780(x86::M& m) {  // IDA: Player_tickDebugOverlay
+void t_47a780(x86::M& m) {  // IDA: Player_tickDebugOverlay
     X86_LOCALS;
     X86_PCL(0x47a780u);
 L_47a780: X86_PCL(0x47a780u);
@@ -3296,7 +3291,7 @@ L_47c6b0: X86_PCL(0x47c6b0u);
 L_47c6de: X86_PCL(0x47c6deu);
     esp += 4u; { X86_SO; return; }  // 47c6de ret 
 }
-void f_47c850(x86::M& m) {  // IDA: java_lang_Math_sqrt
+void t_47c850(x86::M& m) {  // IDA: java_lang_Math_sqrt
     X86_LOCALS;
     X86_PCL(0x47c850u);
 L_47c850: X86_PCL(0x47c850u);
@@ -3672,7 +3667,7 @@ L_47f650: X86_PCL(0x47f650u);
     { uint32_t a_ = esp, b_ = 0x44u, r_ = (a_ + b_);  esp = r_; }  // 47f654 add esp, 0x44
     esp += 4u; { X86_SO; return; }  // 47f657 ret 
 }
-void f_481e30(x86::M& m) {  // IDA: java_lang_Integer_toString
+void t_481e30(x86::M& m) {  // IDA: java_lang_Integer_toString
     X86_LOCALS;
     X86_PCL(0x481e30u);
 L_481e30: X86_PCL(0x481e30u);
@@ -3700,7 +3695,7 @@ L_481e30: X86_PCL(0x481e30u);
     { uint32_t a_ = esp, b_ = 0x404u, r_ = (a_ + b_);  esp = r_; }  // 481e72 add esp, 0x404
     esp += 4u; { X86_SO; return; }  // 481e78 ret 
 }
-void f_486920(x86::M& m) {  // IDA: java_util_resource_GroundRef_addWaterLimit
+void t_486920(x86::M& m) {  // IDA: java_util_resource_GroundRef_addWaterLimit
     X86_LOCALS;
     X86_PCL(0x486920u);
 L_486920: X86_PCL(0x486920u);
@@ -3844,7 +3839,7 @@ L_48744c: X86_PCL(0x48744cu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 487452 pop ecx
     esp += 4u; { X86_SO; return; }  // 487453 ret 
 }
-void f_487f00(x86::M& m) {  // IDA: java_sound_Sound_enableDebugDump
+void t_487f00(x86::M& m) {  // IDA: java_sound_Sound_enableDebugDump
     X86_LOCALS;
     X86_PCL(0x487f00u);
 L_487f00: X86_PCL(0x487f00u);

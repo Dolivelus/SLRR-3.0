@@ -76,6 +76,7 @@ void f_43c71b(x86::M& m);
 void f_43c7f0(x86::M& m);
 void f_43e110(x86::M& m);
 void f_4412e0(x86::M& m);
+void f_443ea0(x86::M& m);
 void f_444990(x86::M& m);
 void f_44d040(x86::M& m);
 void f_44d620(x86::M& m);
@@ -108,7 +109,6 @@ void f_47c990(x86::M& m);
 void f_47ec00(x86::M& m);
 void f_4807f0(x86::M& m);
 void f_481dd0(x86::M& m);
-void f_482110(x86::M& m);
 void f_482c00(x86::M& m);
 void f_489f70(x86::M& m);
 void f_48a1e0(x86::M& m);
@@ -4239,7 +4239,7 @@ L_441357: X86_PCL(0x441357u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 441357 add esp, 8
     esp += 4u; { X86_SO; return; }  // 44135a ret 
 }
-void t_443ea0(x86::M& m) {
+void f_443ea0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x443ea0u);
 L_443ea0: X86_PCL(0x443ea0u);
@@ -6322,7 +6322,7 @@ L_481dd0: X86_PCL(0x481dd0u);
     { uint32_t a_ = esp, b_ = 0x408u, r_ = (a_ + b_);  esp = r_; }  // 481e1a add esp, 0x408
     esp += 4u; { X86_SO; return; }  // 481e20 ret 
 }
-void f_482110(x86::M& m) {  // IDA: java_lang_Vector3_rotate__Ljava_lang_Ypr_Ljava_lang_Vector3
+void t_482110(x86::M& m) {  // IDA: java_lang_Vector3_rotate__Ljava_lang_Ypr_Ljava_lang_Vector3
     X86_LOCALS;
     X86_PCL(0x482110u);
 L_482110: X86_PCL(0x482110u);

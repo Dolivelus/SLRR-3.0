@@ -300,7 +300,7 @@ void hostProfDump() {}
 // (frame limit, window closed, the engine's ExitProcess).
 void engineExitDump() {
     static std::atomic<bool> done{false};
-    if (!done) x86::callSitesDump();
+    if (!done) { x86::callSitesDump(); x86::verifyTotals(); }
     if (done.exchange(true)) return;
     gProf.dump();
     hostProfDump();

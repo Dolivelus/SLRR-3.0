@@ -60,7 +60,6 @@ void f_45fa70(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_465aa0(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_47cf00(x86::M& m);
 void f_47ee30(x86::M& m);
 void f_4835e0(x86::M& m);
 void f_48a610(x86::M& m);
@@ -80,6 +79,7 @@ void f_4a9850(x86::M& m);
 void f_4b6340(x86::M& m);
 void f_4bd6b0(x86::M& m);
 void f_4bd850(x86::M& m);
+void f_4c6af0(x86::M& m);
 void f_4c74d0(x86::M& m);
 void f_4c7d10(x86::M& m);
 void f_4c90a0(x86::M& m);
@@ -2062,7 +2062,7 @@ L_45f780: X86_PCL(0x45f780u);
     esp -= 4; X86_SO; f_426800(m); X86_SI;  // 45f797 call 0x426800
     esp += 16u; { X86_SO; return; }  // 45f79c ret 0xc
 }
-void f_47cf00(x86::M& m) {  // IDA: java_util_resource_ResourceRef_deleteNative
+void t_47cf00(x86::M& m) {  // IDA: java_util_resource_ResourceRef_deleteNative
     X86_LOCALS;
     X86_PCL(0x47cf00u);
 L_47cf00: X86_PCL(0x47cf00u);
@@ -3158,7 +3158,7 @@ L_4bd8e1: X86_PCL(0x4bd8e1u);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 4bd8e2 add esp, 0x20
     esp += 4u; { X86_SO; return; }  // 4bd8e5 ret 
 }
-void t_4c6af0(x86::M& m) {
+void f_4c6af0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4c6af0u);
 L_4c6af0: X86_PCL(0x4c6af0u);

@@ -37,13 +37,10 @@ void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_4650d0(x86::M& m);
 void f_465410(x86::M& m);
-void f_4771a0(x86::M& m);
 void f_47c920(x86::M& m);
 void f_480920(x86::M& m);
 void f_485bc0(x86::M& m);
-void f_489f00(x86::M& m);
 void f_48aea0(x86::M& m);
-void f_48f340(x86::M& m);
 void f_491f80(x86::M& m);
 void f_4986f0(x86::M& m);
 void f_4a66b0(x86::M& m);
@@ -107,6 +104,7 @@ void f_54ecd0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_54faf0(x86::M& m);
 void f_54ff20(x86::M& m);
+void f_5505e0(x86::M& m);
 void f_550810(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
@@ -1132,7 +1130,7 @@ L_46550f: X86_PCL(0x46550fu);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 465510 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 465513 ret 
 }
-void f_4771a0(x86::M& m) {
+void t_4771a0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4771a0u);
 L_4771a0: X86_PCL(0x4771a0u);
@@ -1361,7 +1359,7 @@ L_485c0a: X86_PCL(0x485c0au);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 485c0d pop ecx
     esp += 4u; { X86_SO; return; }  // 485c0e ret 
 }
-void f_489f00(x86::M& m) {
+void t_489f00(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x489f00u);
 L_489f00: X86_PCL(0x489f00u);
@@ -1409,7 +1407,7 @@ L_489f62: X86_PCL(0x489f62u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 489f65 pop esi
     esp += 8u; { X86_SO; return; }  // 489f66 ret 4
 }
-void f_48f340(x86::M& m) {
+void t_48f340(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x48f340u);
 L_48f340: X86_PCL(0x48f340u);
@@ -3187,7 +3185,7 @@ L_54faf0: X86_PCL(0x54faf0u);
     x86::wrf(m, MEM, (uint32_t)(ecx + 0xcu), m.ST(0)); m.fpop();  // 54fb16 fstp dword ptr [ecx + 0xc]
     esp += 12u; { X86_SO; return; }  // 54fb19 ret 8
 }
-void t_5505e0(x86::M& m) {  // IDA: Sfx_AllocOrUpdateVoice
+void f_5505e0(x86::M& m) {  // IDA: Sfx_AllocOrUpdateVoice
     X86_LOCALS;
     X86_PCL(0x5505e0u);
 L_5505e0: X86_PCL(0x5505e0u);

@@ -73,13 +73,11 @@ void f_47c500(x86::M& m);
 void f_47ed80(x86::M& m);
 void f_480500(x86::M& m);
 void f_4860f0(x86::M& m);
-void f_486be0(x86::M& m);
 void f_487870(x86::M& m);
 void f_48af20(x86::M& m);
 void f_48cfb0(x86::M& m);
 void f_48e880(x86::M& m);
 void f_491f80(x86::M& m);
-void f_4920f0(x86::M& m);
 void f_492140(x86::M& m);
 void f_492150(x86::M& m);
 void f_49a990(x86::M& m);
@@ -5720,7 +5718,7 @@ L_4860f0: X86_PCL(0x4860f0u);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 486116 add esp, 0x1c
     esp += 4u; { X86_SO; return; }  // 486119 ret 
 }
-void f_486be0(x86::M& m) {  // IDA: java_util_resource_RenderRef_getTypeID
+void t_486be0(x86::M& m) {  // IDA: java_util_resource_RenderRef_getTypeID
     X86_LOCALS;
     X86_PCL(0x486be0u);
 L_486be0: X86_PCL(0x486be0u);
@@ -6137,7 +6135,7 @@ L_48b251: X86_PCL(0x48b251u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 48b259 pop ebp
     esp += 12u; { X86_SO; return; }  // 48b25a ret 8
 }
-void f_4920f0(x86::M& m) {
+void t_4920f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4920f0u);
 L_4920f0: X86_PCL(0x4920f0u);

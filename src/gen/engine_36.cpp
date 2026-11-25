@@ -52,7 +52,6 @@ void f_469770(x86::M& m);
 void f_46e400(x86::M& m);
 void f_470e20(x86::M& m);
 void f_473230(x86::M& m);
-void f_47bff0(x86::M& m);
 void f_47c330(x86::M& m);
 void f_47cae0(x86::M& m);
 void f_47e260(x86::M& m);
@@ -2328,7 +2327,7 @@ L_470fde: X86_PCL(0x470fdeu);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 470fe2 add esp, 0x1c
     esp += 8u; { X86_SO; return; }  // 470fe5 ret 4
 }
-void f_47bff0(x86::M& m) {  // IDA: java_lang_System_syncGameTime
+void t_47bff0(x86::M& m) {  // IDA: java_lang_System_syncGameTime
     X86_LOCALS;
     X86_PCL(0x47bff0u);
 L_47bff0: X86_PCL(0x47bff0u);

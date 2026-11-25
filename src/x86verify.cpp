@@ -19,7 +19,7 @@ namespace slrr {
 namespace x86 {
 
 namespace {
-struct Tally { uint64_t calls = 0, bad = 0, replayed = 0, missed = 0, skipped = 0; };
+struct Tally { uint64_t calls = 0, bad = 0, replayed = 0, missed = 0, skipped = 0, effects = 0; };
 std::mutex gMu;
 std::map<std::string, Tally> gTally;
 
@@ -56,10 +56,32 @@ thread_local sigjmp_buf* tRecover = nullptr;
 thread_local sigjmp_buf* tAbort = nullptr;
 } // namespace
 // a checked call is about to block (and let other threads run): abandon the check
-void verifyAbortBlocking() { if (tAbort) { sigjmp_buf* j = tAbort; tAbort = nullptr; siglongjmp(*j, 1); } }
+thread_local bool tSkip = false;   // the translation's run met an effect: it finishes and stands, no rewrite run
+void cpuNoYield(int d);   // x86threads.cpp
+// A checked call is about to block (and let other threads run), or to do something outside engine
+// memory that cannot be put back (a file read or write, a draw). In the translation's run the check
+// stops being one: the translation carries on and its result stands, so nothing happens twice and
+// nothing the call took outside memory (a lock, a handle) is lost. In the rewrite's run that is a
+// difference anyway: undo it and run the translation.
+void verifyAbortBlocking() {
+    if (!tAbort) return;
+    if (gNest && gNest->phase == 1) {
+        if (!tSkip) { tSkip = true; cpuNoYield(-1); }
+        return;
+    }
+    sigjmp_buf* j = tAbort; tAbort = nullptr; siglongjmp(*j, 1);
+}
+// An effect outside engine memory (a file call, a draw). In the translation's run as above. In the
+// rewrite's run it cannot be stopped halfway (a lock it took would stay taken): it goes ahead, and
+// counts as a difference, since the translation did not have it.
+thread_local bool tEffect2 = false, tSkipEffect = false;
+void verifyEffect() {
+    if (!tAbort) return;
+    if (gNest && gNest->phase == 1) { tSkipEffect = true; if (!tSkip) { tSkip = true; cpuNoYield(-1); } return; }
+    tEffect2 = true;
+}
 void verifyRecover() { if (tRecover) { sigjmp_buf* j = tRecover; tRecover = nullptr; siglongjmp(*j, 1); } }
 const char* verifyCurrent() { return tCurrent; }
-void cpuNoYield(int d);   // x86threads.cpp
 
 void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
     NestState* const s = gNest;
@@ -118,8 +140,42 @@ void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
     s->depth++; native(m); s->depth--;
 }
 
+// A list from the environment; "@FILE" reads it from FILE (names separated by commas or white space:
+// a parallel check run's share of a batch)
+const char* envList(const char* var) {
+    const char* v = std::getenv(var);
+    if (!v || v[0] != '@') return v;
+    static std::map<std::string, std::string> files;
+    std::string& out = files[var];
+    if (FILE* f = std::fopen(v + 1, "rb")) {
+        int c; bool sep = false;
+        while ((c = std::fgetc(f)) != EOF) {
+            if (c == ',' || c == ' ' || c == '\n' || c == '\r' || c == '\t') sep = !out.empty();
+            else { if (sep) out += ','; sep = false; out += (char)c; }
+        }
+        std::fclose(f);
+    }
+    return out.c_str();
+}
+
+bool nativeOn(const char* name) {
+    static const char* v = envList("SLRR_NATIVE");
+    return v && listed(v, name);
+}
+
+// At exit, every checked rewrite's totals (the running reports only come at powers of two):
+// tools/gh_batch.py keep reads these. "with effects" counts calls not checked because they did
+// something outside engine memory (a draw, a file call): what the rewrite does there is unseen.
+void verifyTotals() {
+    if (!std::getenv("SLRR_VERIFY")) return;
+    std::lock_guard<std::mutex> lk(gMu);
+    for (const auto& [n, t] : gTally)
+        std::fprintf(stderr, "[verify-total] %s: %llu calls, %llu differ, %llu blocked, %llu with effects\n", n.c_str(),
+                     (unsigned long long)t.calls, (unsigned long long)t.bad, (unsigned long long)t.skipped, (unsigned long long)t.effects);
+}
+
 bool verifyOn(const char* name) {
-    static const char* v = std::getenv("SLRR_VERIFY");
+    static const char* v = envList("SLRR_VERIFY");
 #ifndef X86_WLOG
     // stores are only recorded in a build configured with SLRR_VERIFY_BUILD=ON
     static bool said = false;
@@ -160,8 +216,16 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
     // 1. the translation
     m.wlog = &logT;
     nest.phase = 1;
+    tSkip = false; tSkipEffect = false;
     tr(m);
     m.wlog = nullptr;
+    if (tSkip) {   // it blocked or met an effect (verifyAbortBlocking, verifyEffect): its result stands
+        tSkip = false; tAbort = nullptr;
+        gNest = nestOuter; tCurrent[0] = 0;
+        std::lock_guard<std::mutex> lk(gMu);
+        if (tSkipEffect) gTally[name].effects++; else gTally[name].skipped++;
+        return true;
+    }
     const M afterT = m;
     // SLRR_VERIFY_FULL (debugging): all of memory after the translation, to find what the store log misses
     static const bool full = std::getenv("SLRR_VERIFY_FULL") != nullptr;
@@ -182,6 +246,7 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
     nest.phase = 2;
     std::snprintf(tCurrent, sizeof tCurrent, "%s (%08x), rewrite", name, addr);
     bool crashed = false;
+    tEffect2 = false;
     {
         sigjmp_buf jb;
         if (sigsetjmp(jb, 1) == 0) { tRecover = &jb; native(m); }
@@ -202,6 +267,7 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
     };
     const uint32_t esp = afterT.esp;
     if (crashed) note("crashed", 0, 0, 0);
+    if (tEffect2) note("an effect outside memory the translation did not have", 0, 0, 1);
     if (m.esp != afterT.esp) note("esp", 0, afterT.esp, m.esp);
     if (m.eax != afterT.eax && !(flags & kNoEax)) note("eax", 0, afterT.eax, m.eax);
     if (m.ebx != afterT.ebx) note("ebx", 0, afterT.ebx, m.ebx);

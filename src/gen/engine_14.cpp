@@ -87,6 +87,7 @@ void f_4bd680(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4c14e0(x86::M& m);
+void f_4c4b90(x86::M& m);
 void f_4c52b0(x86::M& m);
 void f_4c6270(x86::M& m);
 void f_4e7380(x86::M& m);
@@ -110,6 +111,7 @@ void f_4fd020(x86::M& m);
 void f_4fd820(x86::M& m);
 void f_4fe170(x86::M& m);
 void f_4fe540(x86::M& m);
+void f_501680(x86::M& m);
 void f_5042d0(x86::M& m);
 void f_504d30(x86::M& m);
 void f_508890(x86::M& m);
@@ -3877,7 +3879,7 @@ L_4c158b: X86_PCL(0x4c158bu);
     { uint32_t a_ = eax, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); eax = r_; }  // 4c159a inc eax
     esp += 8u; { X86_SO; return; }  // 4c159b ret 4
 }
-void t_4c4b90(x86::M& m) {
+void f_4c4b90(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4c4b90u);
 L_4c4b90: X86_PCL(0x4c4b90u);
@@ -5720,7 +5722,7 @@ L_4fe1d4: X86_PCL(0x4fe1d4u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4fe1d7 pop esi
     esp += 8u; { X86_SO; return; }  // 4fe1d8 ret 4
 }
-void t_501680(x86::M& m) {  // IDA: GfxProxyCache_FlushFrame
+void f_501680(x86::M& m) {  // IDA: GfxProxyCache_FlushFrame
     X86_LOCALS;
     X86_PCL(0x501680u);
 L_501680: X86_PCL(0x501680u);

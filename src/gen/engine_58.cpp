@@ -71,7 +71,6 @@ void f_484420(x86::M& m);
 void f_4875f0(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aa70(x86::M& m);
-void f_48ae40(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48af20(x86::M& m);
 void f_48b440(x86::M& m);
@@ -2781,7 +2780,7 @@ L_48762f: X86_PCL(0x48762fu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 487635 pop ecx
     esp += 4u; { X86_SO; return; }  // 487636 ret 
 }
-void f_48ae40(x86::M& m) {  // IDA: GameRef_type53Mgr_fromInnerC0
+void t_48ae40(x86::M& m) {  // IDA: GameRef_type53Mgr_fromInnerC0
     X86_LOCALS;
     X86_PCL(0x48ae40u);
 L_48ae40: X86_PCL(0x48ae40u);
