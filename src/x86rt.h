@@ -49,6 +49,7 @@ using Fn = void (*)(M&);
 // One store, for undoing it (x86verify.cpp: running a native rewrite and the
 // translation of the same function from the same state and comparing).
 struct WriteRec { uint32_t addr; uint32_t size; uint64_t old; };
+void verifyRunaway();   // x86verify.cpp: a check's store log has grown past reason
 
 // The lazy flags: the last flag-setting operation and its operands, from
 // which a condition is worked out only when something asks. A base of M,
@@ -143,7 +144,10 @@ struct M : Flags {
 #endif
     X86_INL uint8_t* p(uint32_t a) const { return base() + a; }
     // (the recording is out of line so that every store stays a plain move)
-    __attribute__((noinline, cold)) void logStoreSlow(uint32_t a, uint32_t n) { WriteRec r{a, n, 0}; std::memcpy(&r.old, base() + a, n); wlog->push_back(r); }
+    __attribute__((noinline, cold)) void logStoreSlow(uint32_t a, uint32_t n) {
+        WriteRec r{a, n, 0}; std::memcpy(&r.old, base() + a, n); wlog->push_back(r);
+        if (wlog->size() > (64u << 20)) verifyRunaway();   // a rewrite under check storing without end
+    }
 #ifdef X86_WLOG
     X86_INL void logStore(uint32_t a, uint32_t n) { if (__builtin_expect(wlog != nullptr, 0)) logStoreSlow(a, n); }
 #else

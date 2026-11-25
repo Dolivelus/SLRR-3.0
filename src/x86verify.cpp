@@ -87,11 +87,18 @@ bool verifyEffect() {
 thread_local std::vector<std::mutex*> tHeld;
 CheckedLock::CheckedLock(std::mutex& m) : mu(m) { mu.lock(); tHeld.push_back(&mu); }
 CheckedLock::~CheckedLock() { tHeld.pop_back(); mu.unlock(); }
+// The rewrite's run (crash recovery armed) storing past 64M stores: it is not stopping. Handled as
+// a crash (a difference); the translation's run is left alone.
+void verifyRunaway() { if (tRecover) verifyRecover(); }
 void verifyRecover() { if (tRecover) { sigjmp_buf* j = tRecover; tRecover = nullptr; siglongjmp(*j, 1); } }
 const char* verifyCurrent() { return tCurrent; }
 
 void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
     NestState* const s = gNest;
+    // The allocator in the rewrite's run, not replayed from the translation's: its own state is
+    // outside engine memory, and a revert would leave a block freed or taken that the result
+    // does not know about. A difference (handled like a crash).
+    if (s && s->phase == 2 && !hasTranslation && s->depth) verifyRecover();
     if (!s || s->depth) {
         // deeper inside the translation's run: still the translation (the reference never runs a rewrite)
         if (s && s->phase == 1 && hasTranslation) { if (const Fn t = translated(addr)) { t(m); return; } }
@@ -144,6 +151,7 @@ void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
         return;
     }
     s->missed++;
+    if (!hasTranslation) verifyRecover();   // the allocator (above)
     s->depth++; native(m); s->depth--;
 }
 
@@ -165,9 +173,18 @@ const char* envList(const char* var) {
     return out.c_str();
 }
 
+// Whether a name is in a list, remembered per name (a rewrite's name is a string literal: its
+// address will do), since every call to a rewrite asks and a batch's list is long.
+bool listedCached(const char* list, const char* name, int which) {
+    thread_local std::unordered_map<const char*, bool> cache[2];
+    auto it = cache[which].find(name);
+    if (it != cache[which].end()) return it->second;
+    return cache[which][name] = listed(list, name);
+}
+
 bool nativeOn(const char* name) {
     static const char* v = envList("SLRR_NATIVE");
-    return v && listed(v, name);
+    return v && listedCached(v, name, 0);
 }
 
 // At exit, every checked rewrite's totals (the running reports only come at powers of two):
@@ -190,7 +207,7 @@ bool verifyOn(const char* name) {
     return false;
 #else
     // pass-through entries (src/native/passthrough.cpp) only exist to be replayed
-    return v && std::strncmp(name, "pass", 4) != 0 && listed(v, name);
+    return v && std::strncmp(name, "pass", 4) != 0 && listedCached(v, name, 1);
 #endif
 }
 
