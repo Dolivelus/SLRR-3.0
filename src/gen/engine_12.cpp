@@ -96,7 +96,6 @@ void f_48aea0(x86::M& m);
 void f_48b750(x86::M& m);
 void f_48bc40(x86::M& m);
 void f_48bd30(x86::M& m);
-void f_48c8c0(x86::M& m);
 void f_48cbd0(x86::M& m);
 void f_48cda0(x86::M& m);
 void f_48d1f0(x86::M& m);
@@ -122,7 +121,6 @@ void f_4a7990(x86::M& m);
 void f_4a7a80(x86::M& m);
 void f_4b13b0(x86::M& m);
 void f_4c6990(x86::M& m);
-void f_4cc8c0(x86::M& m);
 void f_4cca60(x86::M& m);
 void f_4d67f0(x86::M& m);
 void f_4e4c00(x86::M& m);
@@ -6841,7 +6839,7 @@ L_485fc4: X86_PCL(0x485fc4u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 485fc9 pop ebp
     esp += 4u; { X86_SO; return; }  // 485fca ret 
 }
-void f_48c8c0(x86::M& m) {  // IDA: Text_setColorARGB
+void t_48c8c0(x86::M& m) {  // IDA: Text_setColorARGB
     X86_LOCALS;
     X86_PCL(0x48c8c0u);
 L_48c8c0: X86_PCL(0x48c8c0u);
@@ -7745,7 +7743,7 @@ L_4c69eb: X86_PCL(0x4c69ebu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c69ed pop esi
     esp += 4u; { X86_SO; return; }  // 4c69ee ret 
 }
-void f_4cc8c0(x86::M& m) {
+void t_4cc8c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4cc8c0u);
 L_4cc8c0: X86_PCL(0x4cc8c0u);

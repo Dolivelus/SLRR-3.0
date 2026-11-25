@@ -48,7 +48,6 @@ void f_465900(x86::M& m);
 void f_465970(x86::M& m);
 void f_465aa0(x86::M& m);
 void f_467d20(x86::M& m);
-void f_469ab0(x86::M& m);
 void f_46a5a0(x86::M& m);
 void f_46bb80(x86::M& m);
 void f_46f9e0(x86::M& m);
@@ -80,7 +79,6 @@ void f_49a840(x86::M& m);
 void f_49a990(x86::M& m);
 void f_49ab60(x86::M& m);
 void f_49b0b0(x86::M& m);
-void f_49b230(x86::M& m);
 void f_49b670(x86::M& m);
 void f_4a1c50(x86::M& m);
 void f_4a63e0(x86::M& m);
@@ -1127,7 +1125,7 @@ L_467f0c: X86_PCL(0x467f0cu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 467f0f pop ebx
     esp += 4u; { X86_SO; return; }  // 467f10 ret 
 }
-void f_469ab0(x86::M& m) {  // IDA: Part_getTexture
+void t_469ab0(x86::M& m) {  // IDA: Part_getTexture
     X86_LOCALS;
     X86_PCL(0x469ab0u);
 L_469ab0: X86_PCL(0x469ab0u);
@@ -3199,7 +3197,7 @@ L_498890: X86_PCL(0x498890u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 498890 pop ebx
     esp += 4u; { X86_SO; return; }  // 498891 ret 
 }
-void f_49b230(x86::M& m) {  // IDA: Phys_allocChildBody
+void t_49b230(x86::M& m) {  // IDA: Phys_allocChildBody
     X86_LOCALS;
     X86_PCL(0x49b230u);
 L_49b230: X86_PCL(0x49b230u);

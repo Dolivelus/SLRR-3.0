@@ -123,7 +123,6 @@ void f_4f4c70(x86::M& m);
 void f_4f57e0(x86::M& m);
 void f_4f7fe0(x86::M& m);
 void f_4f8ad0(x86::M& m);
-void f_4f9760(x86::M& m);
 void f_4f9900(x86::M& m);
 void f_4fd5c0(x86::M& m);
 void f_4fd990(x86::M& m);
@@ -155,7 +154,6 @@ void f_522d40(x86::M& m);
 void f_524c60(x86::M& m);
 void f_52a0b0(x86::M& m);
 void f_52aca0(x86::M& m);
-void f_52bfe0(x86::M& m);
 void f_52cad0(x86::M& m);
 void f_530180(x86::M& m);
 void f_532ba0(x86::M& m);
@@ -5201,7 +5199,7 @@ L_4f8ad0: X86_PCL(0x4f8ad0u);
     eax = 0u;   // 4f8ad0 xor eax, eax
     esp += 16u; { X86_SO; return; }  // 4f8ad2 ret 0xc
 }
-void f_4f9760(x86::M& m) {  // IDA: GfxEngine_AltPresentGate
+void t_4f9760(x86::M& m) {  // IDA: GfxEngine_AltPresentGate
     X86_LOCALS;
     X86_PCL(0x4f9760u);
 L_4f9760: X86_PCL(0x4f9760u);
@@ -7213,7 +7211,7 @@ void f_52a0b0(x86::M& m) {
 L_52a0b0: X86_PCL(0x52a0b0u);
     esp += 8u; { X86_SO; return; }  // 52a0b0 ret 4
 }
-void f_52bfe0(x86::M& m) {
+void t_52bfe0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52bfe0u);
 L_52bfe0: X86_PCL(0x52bfe0u);

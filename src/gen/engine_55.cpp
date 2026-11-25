@@ -54,13 +54,10 @@ void f_48c4b0(x86::M& m);
 void f_4a5a70(x86::M& m);
 void f_4a5d00(x86::M& m);
 void f_4a6eb0(x86::M& m);
-void f_4aa560(x86::M& m);
-void f_4aa700(x86::M& m);
 void f_4b5c10(x86::M& m);
 void f_4bb050(x86::M& m);
 void f_4bd340(x86::M& m);
 void f_4bdc10(x86::M& m);
-void f_4d0f80(x86::M& m);
 void f_4e5940(x86::M& m);
 void f_4e5990(x86::M& m);
 void f_4e6890(x86::M& m);
@@ -1527,7 +1524,7 @@ L_4a6eb0: X86_PCL(0x4a6eb0u);
     x86::wrf(m, MEM, (uint32_t)(eax + 0x8u), m.ST(0)); m.fpop();  // 4a6ee5 fstp dword ptr [eax + 8]
     esp += 8u; { X86_SO; return; }  // 4a6ee8 ret 4
 }
-void f_4aa560(x86::M& m) {
+void t_4aa560(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4aa560u);
 L_4aa560: X86_PCL(0x4aa560u);
@@ -1566,7 +1563,7 @@ L_4aa560: X86_PCL(0x4aa560u);
     x86::wr32(m, MEM, (uint32_t)(0x644630u), 0x2u);  // 4aa64c mov dword ptr [0x644630], 2
     esp += 4u; { X86_SO; return; }  // 4aa656 ret 
 }
-void f_4aa700(x86::M& m) {
+void t_4aa700(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4aa700u);
 L_4aa700: X86_PCL(0x4aa700u);
@@ -1916,7 +1913,7 @@ L_4be045: X86_PCL(0x4be045u);
     { uint32_t a_ = esp, b_ = 0x124u, r_ = (a_ + b_);  esp = r_; }  // 4be046 add esp, 0x124
     esp += 4u; { X86_SO; return; }  // 4be04c ret 
 }
-void f_4d0f80(x86::M& m) {
+void t_4d0f80(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d0f80u);
 L_4d0f80: X86_PCL(0x4d0f80u);

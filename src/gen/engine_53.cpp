@@ -40,7 +40,6 @@ void f_42a430(x86::M& m);
 void f_42a690(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42ba10(x86::M& m);
-void f_42c1c0(x86::M& m);
 void f_42c500(x86::M& m);
 void f_42fcb0(x86::M& m);
 void f_4360f0(x86::M& m);
@@ -102,8 +101,6 @@ void f_4ac1c0(x86::M& m);
 void f_4ac370(x86::M& m);
 void f_4ac6e0(x86::M& m);
 void f_4b2be0(x86::M& m);
-void f_4c41c0(x86::M& m);
-void f_4d6430(x86::M& m);
 void f_4d97a0(x86::M& m);
 void f_4e0e50(x86::M& m);
 void f_4e5940(x86::M& m);
@@ -678,7 +675,7 @@ void f_42ba10(x86::M& m) {
 L_42ba10: X86_PCL(0x42ba10u);
     esp += 12u; { X86_SO; return; }  // 42ba10 ret 8
 }
-void f_42c1c0(x86::M& m) {  // IDA: GameTypeCtor_factory_road
+void t_42c1c0(x86::M& m) {  // IDA: GameTypeCtor_factory_road
     X86_LOCALS;
     X86_PCL(0x42c1c0u);
 L_42c1c0: X86_PCL(0x42c1c0u);
@@ -6654,7 +6651,7 @@ L_4b2d0f: X86_PCL(0x4b2d0fu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4b2d17 pop ebx
     esp += 4u; { X86_SO; return; }  // 4b2d18 ret 
 }
-void f_4c41c0(x86::M& m) {
+void t_4c41c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4c41c0u);
 L_4c41c0: X86_PCL(0x4c41c0u);
@@ -6715,7 +6712,7 @@ L_4c4255: X86_PCL(0x4c4255u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c4256 pop esi
     esp += 8u; { X86_SO; return; }  // 4c4257 ret 4
 }
-void f_4d6430(x86::M& m) {
+void t_4d6430(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d6430u);
 L_4d6430: X86_PCL(0x4d6430u);

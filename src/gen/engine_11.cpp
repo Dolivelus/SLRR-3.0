@@ -69,7 +69,6 @@ void f_48a920(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48bc40(x86::M& m);
 void f_48c0f0(x86::M& m);
-void f_48cda0(x86::M& m);
 void f_48d300(x86::M& m);
 void f_48d420(x86::M& m);
 void f_48da30(x86::M& m);
@@ -93,7 +92,6 @@ void f_4ba380(x86::M& m);
 void f_4bd6f0(x86::M& m);
 void f_4c4a40(x86::M& m);
 void f_4ce380(x86::M& m);
-void f_4d6520(x86::M& m);
 void f_4e0f40(x86::M& m);
 void f_4e42b0(x86::M& m);
 void f_4e5810(x86::M& m);
@@ -2885,7 +2883,7 @@ L_48a39c: X86_PCL(0x48a39cu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 48a3a0 pop ebx
     esp += 24u; { X86_SO; return; }  // 48a3a1 ret 0x14
 }
-void f_48cda0(x86::M& m) {  // IDA: Viewport_getAspect_inner
+void t_48cda0(x86::M& m) {  // IDA: Viewport_getAspect_inner
     X86_LOCALS;
     X86_PCL(0x48cda0u);
 L_48cda0: X86_PCL(0x48cda0u);
@@ -4723,7 +4721,7 @@ L_4ceeff: X86_PCL(0x4ceeffu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4cef02 pop ebx
     esp += 8u; { X86_SO; return; }  // 4cef03 ret 4
 }
-void f_4d6520(x86::M& m) {
+void t_4d6520(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d6520u);
 L_4d6520: X86_PCL(0x4d6520u);

@@ -75,8 +75,6 @@ void f_48c3d0(x86::M& m);
 void f_48c8c0(x86::M& m);
 void f_48e240(x86::M& m);
 void f_492030(x86::M& m);
-void f_497fd0(x86::M& m);
-void f_498170(x86::M& m);
 void f_49a050(x86::M& m);
 void f_49a760(x86::M& m);
 void f_49a810(x86::M& m);
@@ -88,9 +86,7 @@ void f_4a7a80(x86::M& m);
 void f_4b1380(x86::M& m);
 void f_4bad30(x86::M& m);
 void f_4bbfd0(x86::M& m);
-void f_4bd5b0(x86::M& m);
 void f_4c69f0(x86::M& m);
-void f_4e4310(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5890(x86::M& m);
 void f_4e6a80(x86::M& m);
@@ -2407,14 +2403,14 @@ L_48e35a: X86_PCL(0x48e35au);
     { uint32_t a_ = esp, b_ = 0x34u, r_ = (a_ + b_);  esp = r_; }  // 48e39e add esp, 0x34
     esp += 4u; { X86_SO; return; }  // 48e3a1 ret 
 }
-void f_497fd0(x86::M& m) {  // IDA: Engine_BootPostLoadPackStub
+void t_497fd0(x86::M& m) {  // IDA: Engine_BootPostLoadPackStub
     X86_LOCALS;
     X86_PCL(0x497fd0u);
 L_497fd0: X86_PCL(0x497fd0u);
     eax = 0x1u;  // 497fd0 mov eax, 1  ; Engine_BootPostLoadPackStub: returns 1; sole xref Engine_boot after LoadPack before InitState.
     esp += 4u; { X86_SO; return; }  // 497fd5 ret 
 }
-void f_498170(x86::M& m) {
+void t_498170(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x498170u);
 L_498170: X86_PCL(0x498170u);
@@ -2695,7 +2691,7 @@ L_4bc0bf: X86_PCL(0x4bc0bfu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4bc0c0 pop ecx
     esp += 12u; { X86_SO; return; }  // 4bc0c1 ret 8
 }
-void f_4bd5b0(x86::M& m) {  // IDA: GfxDevice_GetDisplaySize
+void t_4bd5b0(x86::M& m) {  // IDA: GfxDevice_GetDisplaySize
     X86_LOCALS;
     X86_PCL(0x4bd5b0u);
 L_4bd5b0: X86_PCL(0x4bd5b0u);
@@ -2719,7 +2715,7 @@ L_4c69f0: X86_PCL(0x4c69f0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c6a00 pop esi
     esp += 4u; { X86_SO; return; }  // 4c6a01 ret 
 }
-void f_4e4310(x86::M& m) {
+void t_4e4310(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e4310u);
 L_4e4310: X86_PCL(0x4e4310u);

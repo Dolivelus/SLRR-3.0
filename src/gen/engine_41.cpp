@@ -95,7 +95,6 @@ void f_4a1920(x86::M& m);
 void f_4a1da0(x86::M& m);
 void f_4a1f70(x86::M& m);
 void f_4a2010(x86::M& m);
-void f_4a3900(x86::M& m);
 void f_4a5d00(x86::M& m);
 void f_4a5d40(x86::M& m);
 void f_4a6520(x86::M& m);
@@ -127,7 +126,6 @@ void f_4bd4f0(x86::M& m);
 void f_4bd690(x86::M& m);
 void f_4dcba0(x86::M& m);
 void f_4e5810(x86::M& m);
-void f_4e5830(x86::M& m);
 void f_4e5890(x86::M& m);
 void f_4e6a80(x86::M& m);
 void f_4e6ab0(x86::M& m);
@@ -4815,7 +4813,7 @@ L_49b66a: X86_PCL(0x49b66au);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 49b66c pop ebx
     esp += 8u; { X86_SO; return; }  // 49b66d ret 4
 }
-void f_4a3900(x86::M& m) {  // IDA: Physics_prepContactBuffers
+void t_4a3900(x86::M& m) {  // IDA: Physics_prepContactBuffers
     X86_LOCALS;
     X86_PCL(0x4a3900u);
 L_4a3900: X86_PCL(0x4a3900u);
@@ -7857,7 +7855,7 @@ L_4dcde2: X86_PCL(0x4dcde2u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4dce7b pop ebx
     esp += 4u; { X86_SO; return; }  // 4dce7c ret 
 }
-void f_4e5830(x86::M& m) {
+void t_4e5830(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e5830u);
 L_4e5830: X86_PCL(0x4e5830u);

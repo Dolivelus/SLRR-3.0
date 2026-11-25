@@ -94,7 +94,6 @@ void f_45fb80(x86::M& m);
 void f_4627c0(x86::M& m);
 void f_462b00(x86::M& m);
 void f_465520(x86::M& m);
-void f_46a960(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_47d1e0(x86::M& m);
 void f_4806f0(x86::M& m);
@@ -2548,7 +2547,7 @@ L_465520: X86_PCL(0x465520u);
 L_46558f: X86_PCL(0x46558fu);
     esp += 4u; { X86_SO; return; }  // 46558f ret 
 }
-void f_46a960(x86::M& m) {  // IDA: java_game_parts_DynoData_newNative
+void t_46a960(x86::M& m) {  // IDA: java_game_parts_DynoData_newNative
     X86_LOCALS;
     X86_PCL(0x46a960u);
 L_46a960: X86_PCL(0x46a960u);

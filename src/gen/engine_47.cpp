@@ -44,12 +44,10 @@ void f_48aea0(x86::M& m);
 void f_491f80(x86::M& m);
 void f_4986f0(x86::M& m);
 void f_4a66b0(x86::M& m);
-void f_4aa6b0(x86::M& m);
 void f_4b7c90(x86::M& m);
 void f_4b9f00(x86::M& m);
 void f_4ba850(x86::M& m);
 void f_4bfe30(x86::M& m);
-void f_4cc780(x86::M& m);
 void f_4d50d0(x86::M& m);
 void f_4df340(x86::M& m);
 void f_4dfe30(x86::M& m);
@@ -1594,7 +1592,7 @@ L_4a67d5: X86_PCL(0x4a67d5u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 4a67d9 add esp, 0x18
     esp += 12u; { X86_SO; return; }  // 4a67dc ret 8
 }
-void f_4aa6b0(x86::M& m) {
+void t_4aa6b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4aa6b0u);
 L_4aa6b0: X86_PCL(0x4aa6b0u);
@@ -1709,7 +1707,7 @@ L_4bfe95: X86_PCL(0x4bfe95u);
     { uint32_t a_ = eax, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); eax = r_; }  // 4bfea4 inc eax
     esp += 8u; { X86_SO; return; }  // 4bfea5 ret 4
 }
-void f_4cc780(x86::M& m) {
+void t_4cc780(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4cc780u);
 L_4cc780: X86_PCL(0x4cc780u);

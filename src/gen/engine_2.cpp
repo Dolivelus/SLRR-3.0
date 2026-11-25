@@ -89,7 +89,6 @@ void f_474600(x86::M& m);
 void f_4748f0(x86::M& m);
 void f_474b00(x86::M& m);
 void f_475ec0(x86::M& m);
-void f_4774a0(x86::M& m);
 void f_477df0(x86::M& m);
 void f_47c8e0(x86::M& m);
 void f_47d300(x86::M& m);
@@ -121,7 +120,6 @@ void f_4b13d0(x86::M& m);
 void f_4b14f0(x86::M& m);
 void f_4b1580(x86::M& m);
 void f_4de060(x86::M& m);
-void f_4e1570(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5890(x86::M& m);
 void f_4e5b00(x86::M& m);
@@ -3540,7 +3538,7 @@ L_4769c5: X86_PCL(0x4769c5u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4769cf pop ebp
     esp += 20u; { X86_SO; return; }  // 4769d0 ret 0x10
 }
-void f_4774a0(x86::M& m) {  // IDA: GameRef_physDcList_ctor
+void t_4774a0(x86::M& m) {  // IDA: GameRef_physDcList_ctor
     X86_LOCALS;
     X86_PCL(0x4774a0u);
 L_4774a0: X86_PCL(0x4774a0u);
@@ -5406,7 +5404,7 @@ L_4de0bb: X86_PCL(0x4de0bbu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4de0bd pop esi
     esp += 4u; { X86_SO; return; }  // 4de0be ret 
 }
-void f_4e1570(x86::M& m) {
+void t_4e1570(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e1570u);
 L_4e1570: X86_PCL(0x4e1570u);

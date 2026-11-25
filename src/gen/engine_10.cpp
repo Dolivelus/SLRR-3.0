@@ -83,7 +83,6 @@ void f_48b750(x86::M& m);
 void f_48cfb0(x86::M& m);
 void f_48d1f0(x86::M& m);
 void f_48d3d0(x86::M& m);
-void f_48d420(x86::M& m);
 void f_48e880(x86::M& m);
 void f_490930(x86::M& m);
 void f_491f80(x86::M& m);
@@ -6109,7 +6108,7 @@ L_48a8c3: X86_PCL(0x48a8c3u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48a8c3 pop esi
     esp += 20u; { X86_SO; return; }  // 48a8c4 ret 0x10
 }
-void f_48d420(x86::M& m) {  // IDA: GameInstance_clearEventMask
+void t_48d420(x86::M& m) {  // IDA: GameInstance_clearEventMask
     X86_LOCALS;
     X86_PCL(0x48d420u);
 L_48d420: X86_PCL(0x48d420u);

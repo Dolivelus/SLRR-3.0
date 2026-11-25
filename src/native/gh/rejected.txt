@@ -418,3 +418,378 @@
 486ab0 draws or touches files: the check cannot see it
 4eac70 draws or touches files: the check cannot see it
 516a90 draws or touches files: the check cannot see it
+499080 convert: return type void __cdecl switchD_00498f81::
+49b830 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
+49bda0 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
+49ec00 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
+4a07f0 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
+4a2430 convert: int3
+4a2820 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
+4a5eb8 convert: return type void __thiscall switchD_004a5e90::
+4a5ec8 convert: return type void __thiscall switchD_004a5e90::
+4a5f14 convert: return type void __thiscall switchD_004a5e90::
+4a5f60 convert: return type void __thiscall switchD_004a5e90::
+4a5fac convert: return type void __thiscall switchD_004a5e90::
+4a5fe4 convert: return type void __thiscall switchD_004a5e90::
+4a60eb convert: return type void __cdecl switchD_004a6054::
+4a61bf convert: return type void __cdecl switchD_004a6054::
+4a6237 convert: return type void __cdecl switchD_004a6054::
+4a62f1 convert: return type void __cdecl switchD_004a6054::
+4ae9c0 compile: error: ‘infinite_loop’ was not declared in this scope
+4b7bd0 convert: global type DAT_006495ac HCURSOR
+4b7c50 convert: local type tagPOINT
+4b7c90 compile: error: ‘RECT’ was not declared in this scope
+4b7cb0 compile: error: ‘ShowCursor’ was not declared in this scope
+4b7cc0 compile: error: ‘ShowCursor’ was not declared in this scope
+4b8000 convert: global type DAT_006495ac HCURSOR
+4b82e0 convert: local type tagRECT
+4b86b0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_1_’
+4b8a20 compile: error: ‘MessageBoxA’ was not declared in this scope
+4b9180 convert: local type tagRECT
+4b9810 convert: int3
+4b9a40 convert: local type CHAR
+4b9f50 compile: error: ‘GetCurrentProcess’ was not declared in this scope
+4bad30 convert: local type CHAR
+4baec0 convert: local type tagRECT
+4bb7f0 convert: unaff_retaddr
+4bc5f0 compile: error: wrong type argument to unary minus
+4bd390 convert: local type CHAR
+4bd670 compile: error: no matching function for call to ‘FUN_004f57e0()’
+4bd7f0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
+4be840 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4c15a0 compile: error: ‘switchD_004c15bf’ has not been declared
+4cf660 compile: error: ‘switchD_004cf683’ has not been declared
+4dced0 compile: error: ‘CRect’ is not a class, namespace, or enumeration
+4ddae0 convert: return type public: __thiscall CRect::
+4e19a0 compile: error: ‘switchD_004e19bf’ has not been declared
+4e574f convert: int3
+4eb730 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4eb7f0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+4eb830 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+4eb910 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+4eb9d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4ebdf0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4ebf40 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4ec4e0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4ec530 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4ec7e0 compile: error: ‘Warning’ was not declared in this scope
+4ecba0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4ecdb0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4ed770 compile: error: wrong type argument to unary minus
+4ee1b0 convert: register extraout_ST1
+4eea40 compile: error: wrong type argument to unary minus
+4ef000 convert: register extraout_ST0
+4ef280 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4efe90 convert: register extraout_ST0
+4f1ea0 convert: int3
+4f5f50 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4f6500 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4f6db0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4f6f90 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4f74d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4f75b0 convert: local type CHAR
+4f8240 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4f82d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
+4f8d90 compile: error: ‘CoInitializeEx’ was not declared in this scope
+4f8db0 compile: error: ‘CoUninitialize’ was not declared in this scope
+4f8dd0 convert: local type tagRECT
+4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
+4f9800 compile: error: ‘InterlockedDecrement’ was not declared in this scope
+4f9aa0 compile: error: ‘s_Ljava’ was not declared in this scope
+4ba380 draws through the device: the check cannot see its effects
+4ba420 draws through the device: the check cannot see its effects
+4ba460 draws through the device: the check cannot see its effects
+4ba860 draws through the device: the check cannot see its effects
+4ba980 draws through the device: the check cannot see its effects
+4ba9c0 draws through the device: the check cannot see its effects
+4badd0 draws through the device: the check cannot see its effects
+4bafd0 draws through the device: the check cannot see its effects
+4bb050 draws through the device: the check cannot see its effects
+4bb120 draws through the device: the check cannot see its effects
+4bb180 draws through the device: the check cannot see its effects
+4bb330 draws through the device: the check cannot see its effects
+4bb390 draws through the device: the check cannot see its effects
+4bb3b0 draws through the device: the check cannot see its effects
+4bb3e0 draws through the device: the check cannot see its effects
+4bb410 draws through the device: the check cannot see its effects
+4bb470 draws through the device: the check cannot see its effects
+4bbfd0 draws through the device: the check cannot see its effects
+4bc2e0 draws through the device: the check cannot see its effects
+4bc3a0 draws through the device: the check cannot see its effects
+4bc800 draws through the device: the check cannot see its effects
+4bc930 draws through the device: the check cannot see its effects
+4bc9f0 draws through the device: the check cannot see its effects
+4bcaa0 draws through the device: the check cannot see its effects
+4bcd50 draws through the device: the check cannot see its effects
+4bd490 draws through the device: the check cannot see its effects
+4bd6f0 draws through the device: the check cannot see its effects
+4bd850 draws through the device: the check cannot see its effects
+4bd910 draws through the device: the check cannot see its effects
+4bd9b0 draws through the device: the check cannot see its effects
+4bdc10 draws through the device: the check cannot see its effects
+4be050 draws through the device: the check cannot see its effects
+4be100 draws through the device: the check cannot see its effects
+4be160 draws through the device: the check cannot see its effects
+4be2b0 draws through the device: the check cannot see its effects
+4be540 draws through the device: the check cannot see its effects
+4be780 draws through the device: the check cannot see its effects
+4be7b0 draws through the device: the check cannot see its effects
+4bf800 draws through the device: the check cannot see its effects
+4c02c0 draws through the device: the check cannot see its effects
+4c0d20 draws through the device: the check cannot see its effects
+4c1d50 draws through the device: the check cannot see its effects
+4c32c0 draws through the device: the check cannot see its effects
+4c52b0 draws through the device: the check cannot see its effects
+4c6270 draws through the device: the check cannot see its effects
+4c74d0 draws through the device: the check cannot see its effects
+4c7d10 draws through the device: the check cannot see its effects
+4c90a0 draws through the device: the check cannot see its effects
+4ca3a0 draws through the device: the check cannot see its effects
+4ca7c0 draws through the device: the check cannot see its effects
+4cadb0 draws through the device: the check cannot see its effects
+4cbba0 draws through the device: the check cannot see its effects
+4cd110 draws through the device: the check cannot see its effects
+4d0020 draws through the device: the check cannot see its effects
+4d0580 draws through the device: the check cannot see its effects
+4d19c0 draws through the device: the check cannot see its effects
+4d23a0 draws through the device: the check cannot see its effects
+4d3c40 draws through the device: the check cannot see its effects
+4d6a80 draws through the device: the check cannot see its effects
+4dbf10 draws through the device: the check cannot see its effects
+4dc5c0 draws through the device: the check cannot see its effects
+4ddd40 draws through the device: the check cannot see its effects
+4de2a0 draws through the device: the check cannot see its effects
+4de5d0 draws through the device: the check cannot see its effects
+4df340 draws through the device: the check cannot see its effects
+4dfa00 draws through the device: the check cannot see its effects
+4e0b60 draws through the device: the check cannot see its effects
+4e0f40 draws through the device: the check cannot see its effects
+4e1cf0 draws through the device: the check cannot see its effects
+4e2130 draws through the device: the check cannot see its effects
+4e3660 draws through the device: the check cannot see its effects
+4e5eb0 draws through the device: the check cannot see its effects
+4e6440 draws through the device: the check cannot see its effects
+4e7160 draws through the device: the check cannot see its effects
+4e72c0 draws through the device: the check cannot see its effects
+4e7380 draws through the device: the check cannot see its effects
+4e7440 draws through the device: the check cannot see its effects
+4e7530 draws through the device: the check cannot see its effects
+4e75d0 draws through the device: the check cannot see its effects
+4e7660 draws through the device: the check cannot see its effects
+4e7760 draws through the device: the check cannot see its effects
+4e7800 draws through the device: the check cannot see its effects
+4e7a10 draws through the device: the check cannot see its effects
+4e8d20 draws through the device: the check cannot see its effects
+4e9c20 draws through the device: the check cannot see its effects
+4e9e70 draws through the device: the check cannot see its effects
+4ea130 draws through the device: the check cannot see its effects
+4eada0 draws through the device: the check cannot see its effects
+4eaef0 draws through the device: the check cannot see its effects
+4eb3b0 draws through the device: the check cannot see its effects
+4ebb50 draws through the device: the check cannot see its effects
+4ec0f0 draws through the device: the check cannot see its effects
+4ed080 draws through the device: the check cannot see its effects
+4ed0e0 draws through the device: the check cannot see its effects
+4ed2c0 draws through the device: the check cannot see its effects
+4ed370 draws through the device: the check cannot see its effects
+4ee6f0 draws through the device: the check cannot see its effects
+4eee30 draws through the device: the check cannot see its effects
+4ef590 draws through the device: the check cannot see its effects
+4ef790 draws through the device: the check cannot see its effects
+4efb20 draws through the device: the check cannot see its effects
+4efce0 draws through the device: the check cannot see its effects
+4f12f0 draws through the device: the check cannot see its effects
+4f1430 draws through the device: the check cannot see its effects
+4f20d0 draws through the device: the check cannot see its effects
+4f24a0 draws through the device: the check cannot see its effects
+4f2800 draws through the device: the check cannot see its effects
+4f2fe0 draws through the device: the check cannot see its effects
+4f3310 draws through the device: the check cannot see its effects
+4f35b0 draws through the device: the check cannot see its effects
+4f3dd0 draws through the device: the check cannot see its effects
+4f3e90 draws through the device: the check cannot see its effects
+4f3fb0 draws through the device: the check cannot see its effects
+4f44a0 draws through the device: the check cannot see its effects
+4f4500 draws through the device: the check cannot see its effects
+4f4810 draws through the device: the check cannot see its effects
+4f49a0 draws through the device: the check cannot see its effects
+4f57e0 draws through the device: the check cannot see its effects
+4f5ab0 draws through the device: the check cannot see its effects
+4f5e70 draws through the device: the check cannot see its effects
+4f6360 draws through the device: the check cannot see its effects
+4f6580 draws through the device: the check cannot see its effects
+4f6e30 draws through the device: the check cannot see its effects
+4f7550 draws through the device: the check cannot see its effects
+4f7ae0 draws through the device: the check cannot see its effects
+4f7d50 draws through the device: the check cannot see its effects
+4f7fe0 draws through the device: the check cannot see its effects
+4f8b30 draws through the device: the check cannot see its effects
+4f9550 draws through the device: the check cannot see its effects
+5269c0 crashes the check build later (with 0x5269c0/0x52ced0 both checked)
+52ced0 crashes the check build later (with 0x5269c0/0x52ced0 both checked)
+426e10 check: 629868 of 629868 calls differ
+427720 check: 6 of 6 calls differ
+42a040 check: 33963 of 33963 calls differ
+42b910 check: 131 of 131 calls differ
+42c220 check: 830 of 830 calls differ
+42c340 check: 730 of 730 calls differ
+42c570 check: 1 of 1 calls differ
+42cba0 check: 209 of 209 calls differ
+42cf20 check: 1860 of 1860 calls differ
+42d070 check: 1636 of 1636 calls differ
+436f30 check: 2 of 2 calls differ
+437320 draws or touches files: the check cannot see it
+437ca0 check: 2 of 2 calls differ
+437da0 check: 2 of 2 calls differ
+4386a0 check: 5221 of 5589 calls differ
+43a3b0 check: 525 of 6118 calls differ
+43c0a0 check: 19532 of 25182 calls differ
+43d8b0 check: 3 of 3 calls differ
+43dff0 check: 3 of 3 calls differ
+43e080 check: 8 of 8 calls differ
+440c80 check: 8 of 8 calls differ
+448430 draws or touches files: the check cannot see it
+44b920 check: 8 of 8 calls differ
+44c170 check: 97 of 97 calls differ
+44d330 check: 193175 of 193175 calls differ
+44d720 check: 11141 of 11141 calls differ
+44dd70 check: 1538 of 193175 calls differ
+451280 check: 2728 of 2728 calls differ
+451540 check: 2936 of 2936 calls differ
+451730 check: 1635 of 1635 calls differ
+45dc80 check: 3658 of 3658 calls differ
+45f270 check: 38036 of 38036 calls differ
+463930 check: 7 of 7 calls differ
+463ac0 draws or touches files: the check cannot see it
+4643e0 check: 81 of 81 calls differ
+4659b0 draws or touches files: the check cannot see it
+465b50 check: 12505 of 16018 calls differ
+4661b0 check: 215 of 215 calls differ
+4670a0 check: 176 of 176 calls differ
+467ff0 check: 869 of 1007 calls differ
+468990 check: 343 of 343 calls differ
+4695d0 check: 788 of 788 calls differ
+46e570 draws or touches files: the check cannot see it
+46f900 check: 1889 of 3640 calls differ
+472e80 check: 2239 of 2239 calls differ
+473790 check: 7029 of 7029 calls differ
+474170 check: 2239 of 2239 calls differ
+477bc0 check: 2 of 2 calls differ
+47a920 draws or touches files: the check cannot see it
+47bb70 check: 9 of 9 calls differ
+47bcd0 draws or touches files: the check cannot see it
+47bd00 draws or touches files: the check cannot see it
+47bd30 draws or touches files: the check cannot see it
+47bd60 draws or touches files: the check cannot see it
+47c1d0 draws or touches files: the check cannot see it
+47c2d0 draws or touches files: the check cannot see it
+47cc10 draws or touches files: the check cannot see it
+47d300 check: 256 of 256 calls differ
+480500 check: 72 of 2896 calls differ
+482d30 check: 2635 of 2635 calls differ
+484d90 draws or touches files: the check cannot see it
+485440 draws or touches files: the check cannot see it
+485b20 draws or touches files: the check cannot see it
+485b70 draws or touches files: the check cannot see it
+485bc0 draws or touches files: the check cannot see it
+485c10 draws or touches files: the check cannot see it
+485c60 draws or touches files: the check cannot see it
+485fd0 draws or touches files: the check cannot see it
+486060 draws or touches files: the check cannot see it
+4860f0 draws or touches files: the check cannot see it
+486150 draws or touches files: the check cannot see it
+486170 draws or touches files: the check cannot see it
+486da0 draws or touches files: the check cannot see it
+487410 draws or touches files: the check cannot see it
+487cb0 draws or touches files: the check cannot see it
+489e70 check: 391 of 391 calls differ
+48aaf0 check: 2255 of 2255 calls differ
+48b280 check: 8680 of 8680 calls differ
+48b500 draws or touches files: the check cannot see it
+48c270 check: 19 of 19 calls differ
+48c9d0 draws or touches files: the check cannot see it
+48cb40 check: 3 of 3 calls differ
+48d180 draws or touches files: the check cannot see it
+48d230 check: 42 of 42 calls differ
+48d300 check: 256 of 256 calls differ
+48f0e0 check: 25300 of 25300 calls differ
+498dd0 check: 16859 of 26743 calls differ
+498f50 check: 2429 of 2429 calls differ
+49ab60 check: 1609 of 3751 calls differ
+49b670 check: 13457 of 13457 calls differ
+49e3d0 check: 11939 of 11939 calls differ
+4a2540 draws or touches files: the check cannot see it
+4a2b90 check: 23368 of 23368 calls differ
+4a2d10 check: 38907 of 41808 calls differ
+4a35d0 draws or touches files: the check cannot see it
+4a3bc0 check: 167746 of 321204 calls differ
+4a3f90 check: 14028 of 90832 calls differ
+4a4ed0 check: 40261 of 90887 calls differ
+4a6520 check: 38597 of 38597 calls differ
+4a6ff0 check: 75038 of 75038 calls differ
+4a7990 check: 152 of 152 calls differ
+4a7a80 check: 2420 of 2550 calls differ
+4b3ee0 check: 582 of 2843 calls differ
+4b6480 draws or touches files: the check cannot see it
+4b6ad0 check: 1829 of 1829 calls differ
+4b8450 draws or touches files: the check cannot see it
+4b8560 check: 2 of 2 calls differ
+4b8970 draws or touches files: the check cannot see it
+4be950 check: 558 of 558 calls differ
+4beef0 check: 1632 of 1632 calls differ
+4bfe30 check: 72 of 72 calls differ
+4c4300 check: 52 of 52 calls differ
+4ca300 check: 72 of 72 calls differ
+4e17f0 draws or touches files: the check cannot see it
+4e4510 draws or touches files: the check cannot see it
+4e45e0 draws or touches files: the check cannot see it
+4e4700 draws or touches files: the check cannot see it
+4e4900 draws or touches files: the check cannot see it
+4e49d0 draws or touches files: the check cannot see it
+4e4ad0 draws or touches files: the check cannot see it
+4e4c00 draws or touches files: the check cannot see it
+4e4d60 draws or touches files: the check cannot see it
+4e5250 check: 2 of 2 calls differ
+4e53a0 draws or touches files: the check cannot see it
+4e5440 draws or touches files: the check cannot see it
+4e5560 draws or touches files: the check cannot see it
+4e7500 draws or touches files: the check cannot see it
+4e9bd0 check: 2 of 2 calls differ
+4ec5c0 draws or touches files: the check cannot see it
+4ec600 draws or touches files: the check cannot see it
+4ecfd0 draws or touches files: the check cannot see it
+4ed030 draws or touches files: the check cannot see it
+4ed4b0 draws or touches files: the check cannot see it
+4eef40 draws or touches files: the check cannot see it
+4ef6d0 draws or touches files: the check cannot see it
+4f4c30 draws or touches files: the check cannot see it
+4f5df0 draws or touches files: the check cannot see it
+4f6000 check: 3281 of 3281 calls differ
+4f6230 check: 1665 of 1665 calls differ
+4f6710 draws or touches files: the check cannot see it
+4f6830 check: 48 of 48 calls differ
+4f6880 check: 3162 of 3162 calls differ
+4f68d0 draws or touches files: the check cannot see it
+4f8990 check: 629 of 629 calls differ
+4f89f0 draws or touches files: the check cannot see it
+4f8a40 draws or touches files: the check cannot see it
+4f8a70 draws or touches files: the check cannot see it
+4f9320 draws or touches files: the check cannot see it
+50e9e0 draws or touches files: the check cannot see it
+50eba0 draws or touches files: the check cannot see it
+52d930 check: 6155 of 6155 calls differ
+530660 check: 73025 of 146582 calls differ
+5311d0 check: 124 of 73291 calls differ
+532a60 check: 16749 of 16749 calls differ
+532b10 check: 73291 of 73291 calls differ
+532e50 check: 56649 of 56649 calls differ
+53e620 draws or touches files: the check cannot see it
+53f530 check: 720225 of 720225 calls differ
+53fef0 check: 56649 of 56649 calls differ
+5406a0 check: 23214 of 23214 calls differ
+54ba20 check: 60 of 60 calls differ
+54f3d0 check: 18610 of 18610 calls differ
+550810 check: 17341 of 17341 calls differ
+552180 check: 2700 of 2700 calls differ
+42c810 passed its one checked call but crashes the game run natively (most calls nested in other checks)

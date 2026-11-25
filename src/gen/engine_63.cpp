@@ -140,7 +140,6 @@ void f_54cca0(x86::M& m);
 void f_54cf00(x86::M& m);
 void f_54d5e0(x86::M& m);
 void f_54e220(x86::M& m);
-void f_54e270(x86::M& m);
 void f_54e510(x86::M& m);
 void f_54eab0(x86::M& m);
 void f_54ebc0(x86::M& m);
@@ -8452,7 +8451,7 @@ L_54d5e0: X86_PCL(0x54d5e0u);
     eax = 0x1u;  // 54d5f7 mov eax, 1
     esp += 4u; { X86_SO; return; }  // 54d5fc ret 
 }
-void f_54e270(x86::M& m) {  // IDA: Engine_CameraMatrix_GetColumn
+void t_54e270(x86::M& m) {  // IDA: Engine_CameraMatrix_GetColumn
     X86_LOCALS;
     X86_PCL(0x54e270u);
 L_54e270: X86_PCL(0x54e270u);

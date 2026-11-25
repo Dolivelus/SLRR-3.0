@@ -63,7 +63,6 @@ void f_45fa70(x86::M& m);
 void f_465aa0(x86::M& m);
 void f_465bd0(x86::M& m);
 void f_4686e0(x86::M& m);
-void f_469cc0(x86::M& m);
 void f_46e610(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_479ba0(x86::M& m);
@@ -1738,7 +1737,7 @@ L_4687e5: X86_PCL(0x4687e5u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4687e9 pop ecx
     esp += 4u; { X86_SO; return; }  // 4687ea ret 
 }
-void f_469cc0(x86::M& m) {  // IDA: Part_getMesh
+void t_469cc0(x86::M& m) {  // IDA: Part_getMesh
     X86_LOCALS;
     X86_PCL(0x469cc0u);
 L_469cc0: X86_PCL(0x469cc0u);

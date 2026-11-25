@@ -95,7 +95,6 @@ void f_4e5eb0(x86::M& m);
 void f_4e6440(x86::M& m);
 void f_4e78c0(x86::M& m);
 void f_4e7950(x86::M& m);
-void f_4ed3c0(x86::M& m);
 void f_4f6050(x86::M& m);
 void f_4f7740(x86::M& m);
 void f_4f8614(x86::M& m);
@@ -7177,7 +7176,7 @@ L_4e63b5: X86_PCL(0x4e63b5u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4e63b9 add esp, 8
     esp += 32u; { X86_SO; return; }  // 4e63bc ret 0x1c
 }
-void f_4ed3c0(x86::M& m) {  // IDA: GfxVb_ComputeStride
+void t_4ed3c0(x86::M& m) {  // IDA: GfxVb_ComputeStride
     X86_LOCALS;
     X86_PCL(0x4ed3c0u);
 L_4ed3c0: X86_PCL(0x4ed3c0u);

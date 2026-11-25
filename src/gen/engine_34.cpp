@@ -48,7 +48,6 @@ void f_429f90(x86::M& m);
 void f_42a430(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42b000(x86::M& m);
-void f_42c200(x86::M& m);
 void f_431640(x86::M& m);
 void f_4369e0(x86::M& m);
 void f_43f490(x86::M& m);
@@ -69,16 +68,13 @@ void f_48a1e0(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48d3d0(x86::M& m);
-void f_498200(x86::M& m);
 void f_49ab60(x86::M& m);
 void f_49db30(x86::M& m);
 void f_4ad4a0(x86::M& m);
 void f_4b6a80(x86::M& m);
-void f_4bd640(x86::M& m);
 void f_4be8e0(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
-void f_4c68e0(x86::M& m);
 void f_4d6a80(x86::M& m);
 void f_4e0060(x86::M& m);
 void f_4e2130(x86::M& m);
@@ -1181,7 +1177,7 @@ L_429ffe: X86_PCL(0x429ffeu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42a001 pop esi
     esp += 8u; { X86_SO; return; }  // 42a002 ret 4
 }
-void f_42c200(x86::M& m) {
+void t_42c200(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42c200u);
 L_42c200: X86_PCL(0x42c200u);
@@ -2772,7 +2768,7 @@ L_489ff9: X86_PCL(0x489ff9u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 48a01a pop ebx
     esp += 4u; { X86_SO; return; }  // 48a01b ret 
 }
-void f_498200(x86::M& m) {
+void t_498200(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x498200u);
 L_498200: X86_PCL(0x498200u);
@@ -2964,7 +2960,7 @@ L_4ba8e0: X86_PCL(0x4ba8e0u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4ba91b pop ebx
     esp += 8u; { X86_SO; return; }  // 4ba91c ret 4
 }
-void f_4bd640(x86::M& m) {  // IDA: GfxDevice_SetPendingClearObj
+void t_4bd640(x86::M& m) {  // IDA: GfxDevice_SetPendingClearObj
     X86_LOCALS;
     X86_PCL(0x4bd640u);
 L_4bd640: X86_PCL(0x4bd640u);
@@ -2986,7 +2982,7 @@ L_4be8e0: X86_PCL(0x4be8e0u);
 L_4be8ee: X86_PCL(0x4be8eeu);
     esp += 4u; { X86_SO; return; }  // 4be8ee ret 
 }
-void f_4c68e0(x86::M& m) {  // IDA: GfxMat_GetUvTexInfo
+void t_4c68e0(x86::M& m) {  // IDA: GfxMat_GetUvTexInfo
     X86_LOCALS;
     X86_PCL(0x4c68e0u);
 L_4c68e0: X86_PCL(0x4c68e0u);

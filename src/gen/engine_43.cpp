@@ -35,13 +35,11 @@ void f_42a040(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42ba30(x86::M& m);
-void f_42ccd0(x86::M& m);
 void f_436910(x86::M& m);
 void f_436950(x86::M& m);
 void f_436970(x86::M& m);
 void f_43c520(x86::M& m);
 void f_45d910(x86::M& m);
-void f_45f6f0(x86::M& m);
 void f_46ccd0(x86::M& m);
 void f_46f890(x86::M& m);
 void f_47c380(x86::M& m);
@@ -1019,7 +1017,7 @@ L_42bba4: X86_PCL(0x42bba4u);
     { uint32_t a_ = esp, b_ = 0x58u, r_ = (a_ + b_);  esp = r_; }  // 42bbac add esp, 0x58
     esp += 20u; { X86_SO; return; }  // 42bbaf ret 0x10
 }
-void f_42ccd0(x86::M& m) {
+void t_42ccd0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42ccd0u);
 L_42ccd0: X86_PCL(0x42ccd0u);
@@ -1374,7 +1372,7 @@ L_45e450: X86_PCL(0x45e450u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x54u), ecx);  // 45e45d mov dword ptr [eax + 0x54], ecx
     esp += 4u; { X86_SO; return; }  // 45e460 ret 
 }
-void f_45f6f0(x86::M& m) {  // IDA: ResHandle_ctorFromObj
+void t_45f6f0(x86::M& m) {  // IDA: ResHandle_ctorFromObj
     X86_LOCALS;
     X86_PCL(0x45f6f0u);
 L_45f6f0: X86_PCL(0x45f6f0u);

@@ -3,7 +3,7 @@
 
 usage: gh_bisect.py FRAMES NAME...   (run from the repository root)
 
-GH_SCRIPT=FILE another script; GH_TIMEOUT=SECONDS counts a run that long as hung.
+GH_SCRIPT=FILE another script; GH_NATIVE=1 runs the names natively, unchecked (what the normal build does); GH_TIMEOUT=SECONDS counts a run that long as hung.
 
 Runs build-verify/slrr_vm on the scripted career run with SLRR_VERIFY set
 to subsets of the names (rewrites not listed stay translated in that build)
@@ -16,7 +16,9 @@ args = open(os.environ.get('GH_SCRIPT', 'tools/city_script.args')).read().split(
 
 
 def crashes(ns):
-    env = dict(os.environ, SLRR_VERIFY=','.join(ns))
+    # GH_NATIVE=1: the names run natively, unchecked (SLRR_NATIVE), as in the normal build
+    env = (dict(os.environ, SLRR_NATIVE=','.join(ns), SLRR_VERIFY='nothing') if os.environ.get('GH_NATIVE')
+           else dict(os.environ, SLRR_VERIFY=','.join(ns)))
     try:
         r = subprocess.run(['build-verify/slrr_vm', '/home/claude/slrr-work', '--engine', 'headless', 'nodraw', 'frames', frames] + args,
                            env=env, capture_output=True, text=True, timeout=int(os.environ.get('GH_TIMEOUT', 900)))

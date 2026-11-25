@@ -58,12 +58,9 @@ void f_48c0f0(x86::M& m);
 void f_48c8c0(x86::M& m);
 void f_48d230(x86::M& m);
 void f_496fc0(x86::M& m);
-void f_49a810(x86::M& m);
 void f_49a840(x86::M& m);
 void f_49b0b0(x86::M& m);
-void f_49b300(x86::M& m);
 void f_4a5b80(x86::M& m);
-void f_4a5d20(x86::M& m);
 void f_4a63e0(x86::M& m);
 void f_4b5b80(x86::M& m);
 void f_4b6670(x86::M& m);
@@ -73,7 +70,6 @@ void f_4b7c50(x86::M& m);
 void f_4b7c90(x86::M& m);
 void f_4b7cb0(x86::M& m);
 void f_4b7cc0(x86::M& m);
-void f_4befc0(x86::M& m);
 void f_4bfd70(x86::M& m);
 void f_4c11b0(x86::M& m);
 void f_4c11d0(x86::M& m);
@@ -119,7 +115,6 @@ void f_4e6bf0(x86::M& m);
 void f_4e6df0(x86::M& m);
 void f_4e7160(x86::M& m);
 void f_4f6500(x86::M& m);
-void f_4f8740(x86::M& m);
 void f_4fcc80(x86::M& m);
 void f_4fce00(x86::M& m);
 void f_4fe810(x86::M& m);
@@ -2664,7 +2659,7 @@ L_496fc0: X86_PCL(0x496fc0u);
     eax = 0x1u;  // 496fc0 mov eax, 1
     esp += 4u; { X86_SO; return; }  // 496fc5 ret 
 }
-void f_49a810(x86::M& m) {  // IDA: Phys_linkChildBody
+void t_49a810(x86::M& m) {  // IDA: Phys_linkChildBody
     X86_LOCALS;
     X86_PCL(0x49a810u);
 L_49a810: X86_PCL(0x49a810u);
@@ -2684,7 +2679,7 @@ L_49a810: X86_PCL(0x49a810u);
 L_49a83b: X86_PCL(0x49a83bu);
     esp += 12u; { X86_SO; return; }  // 49a83b ret 8
 }
-void f_49b300(x86::M& m) {  // IDA: Phys_allocBodyFromPrimitive
+void t_49b300(x86::M& m) {  // IDA: Phys_allocBodyFromPrimitive
     X86_LOCALS;
     X86_PCL(0x49b300u);
 L_49b300: X86_PCL(0x49b300u);
@@ -2878,7 +2873,7 @@ L_4a5c54: X86_PCL(0x4a5c54u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4a5c58 pop ebx
     esp += 8u; { X86_SO; return; }  // 4a5c59 ret 4
 }
-void f_4a5d20(x86::M& m) {
+void t_4a5d20(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4a5d20u);
 L_4a5d20: X86_PCL(0x4a5d20u);
@@ -3050,7 +3045,7 @@ L_4b7c50: X86_PCL(0x4b7c50u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 4b7c8b add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 4b7c8e ret 
 }
-void f_4befc0(x86::M& m) {  // IDA: GfxDevice_CreateMatFromStages
+void t_4befc0(x86::M& m) {  // IDA: GfxDevice_CreateMatFromStages
     X86_LOCALS;
     X86_PCL(0x4befc0u);
 L_4befc0: X86_PCL(0x4befc0u);
@@ -3825,7 +3820,7 @@ L_4e7160: X86_PCL(0x4e7160u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e7208 pop esi
     esp += 4u; { X86_SO; return; }  // 4e7209 ret 
 }
-void f_4f8740(x86::M& m) {
+void t_4f8740(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4f8740u);
 L_4f8740: X86_PCL(0x4f8740u);

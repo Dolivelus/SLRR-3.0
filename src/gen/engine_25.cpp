@@ -52,7 +52,6 @@ void f_42a010(x86::M& m);
 void f_42a040(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42be20(x86::M& m);
-void f_42c4f0(x86::M& m);
 void f_431990(x86::M& m);
 void f_432070(x86::M& m);
 void f_433460(x86::M& m);
@@ -80,14 +79,11 @@ void f_48d180(x86::M& m);
 void f_48f260(x86::M& m);
 void f_498010(x86::M& m);
 void f_49a050(x86::M& m);
-void f_49a760(x86::M& m);
 void f_49b0b0(x86::M& m);
 void f_49b5c0(x86::M& m);
-void f_4a5180(x86::M& m);
 void f_4a63e0(x86::M& m);
 void f_4a6470(x86::M& m);
 void f_4a76d0(x86::M& m);
-void f_4a7ba0(x86::M& m);
 void f_4a9180(x86::M& m);
 void f_4b82e0(x86::M& m);
 void f_4b8450(x86::M& m);
@@ -99,7 +95,6 @@ void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4cbba0(x86::M& m);
 void f_4cfffc(x86::M& m);
-void f_4e44f0(x86::M& m);
 void f_4e5830(x86::M& m);
 void f_4e7760(x86::M& m);
 void f_4e7800(x86::M& m);
@@ -1548,7 +1543,7 @@ L_4267ec: X86_PCL(0x4267ecu);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 4267f2 add esp, 0x10
     esp += 24u; { X86_SO; return; }  // 4267f5 ret 0x14
 }
-void f_42c4f0(x86::M& m) {
+void t_42c4f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42c4f0u);
 L_42c4f0: X86_PCL(0x42c4f0u);
@@ -2625,7 +2620,7 @@ L_48d1e3: X86_PCL(0x48d1e3u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48d1e4 pop esi
     esp += 8u; { X86_SO; return; }  // 48d1e5 ret 4
 }
-void f_49a760(x86::M& m) {  // IDA: Phys_unlinkChildBody
+void t_49a760(x86::M& m) {  // IDA: Phys_unlinkChildBody
     X86_LOCALS;
     X86_PCL(0x49a760u);
 L_49a760: X86_PCL(0x49a760u);
@@ -2843,14 +2838,14 @@ L_49b1fc: X86_PCL(0x49b1fcu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 49b21e pop ecx
     esp += 20u; { X86_SO; return; }  // 49b21f ret 0x10
 }
-void f_4a5180(x86::M& m) {  // IDA: Physics_MarkStepReset
+void t_4a5180(x86::M& m) {  // IDA: Physics_MarkStepReset
     X86_LOCALS;
     X86_PCL(0x4a5180u);
 L_4a5180: X86_PCL(0x4a5180u);
     x86::wr32(m, MEM, (uint32_t)(0x6439d8u), 0x1u);  // 4a5180 mov dword ptr [0x6439d8], 1  ; Physics_stepResetPending=1 before Physics_Step
     esp += 4u; { X86_SO; return; }  // 4a518a ret 
 }
-void f_4a7ba0(x86::M& m) {
+void t_4a7ba0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4a7ba0u);
 L_4a7ba0: X86_PCL(0x4a7ba0u);
@@ -5121,7 +5116,7 @@ L_4d0573: X86_PCL(0x4d0573u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 4d0576 add esp, 0xc
     esp += 8u; { X86_SO; return; }  // 4d0579 ret 4
 }
-void f_4e44f0(x86::M& m) {
+void t_4e44f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e44f0u);
 L_4e44f0: X86_PCL(0x4e44f0u);

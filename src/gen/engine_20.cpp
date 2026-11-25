@@ -86,7 +86,6 @@ void f_4c1d50(x86::M& m);
 void f_4d5400(x86::M& m);
 void f_4d7190(x86::M& m);
 void f_4d7e20(x86::M& m);
-void f_4e1400(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5890(x86::M& m);
 void f_4e6a80(x86::M& m);
@@ -5762,7 +5761,7 @@ L_4d7e47: X86_PCL(0x4d7e47u);
     eax = ecx;  // 4d7e50 mov eax, ecx
     esp += 8u; { X86_SO; return; }  // 4d7e52 ret 4
 }
-void f_4e1400(x86::M& m) {
+void t_4e1400(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e1400u);
 L_4e1400: X86_PCL(0x4e1400u);

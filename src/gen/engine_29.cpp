@@ -44,7 +44,6 @@ void f_42a9e0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42b4b0(x86::M& m);
 void f_42c0f0(x86::M& m);
-void f_42c140(x86::M& m);
 void f_42c190(x86::M& m);
 void f_431990(x86::M& m);
 void f_432070(x86::M& m);
@@ -87,7 +86,6 @@ void f_4629c0(x86::M& m);
 void f_464340(x86::M& m);
 void f_465bd0(x86::M& m);
 void f_469ed0(x86::M& m);
-void f_46a9c0(x86::M& m);
 void f_46bfa0(x86::M& m);
 void f_46c8f0(x86::M& m);
 void f_473230(x86::M& m);
@@ -122,7 +120,6 @@ void f_49b830(x86::M& m);
 void f_49c540(x86::M& m);
 void f_49c8f0(x86::M& m);
 void f_49eb60(x86::M& m);
-void f_4a5580(x86::M& m);
 void f_4a5e80(x86::M& m);
 void f_4a6010(x86::M& m);
 void f_4a6350(x86::M& m);
@@ -1055,7 +1052,7 @@ L_42b783: X86_PCL(0x42b783u);
     { uint32_t a_ = esp, b_ = 0x6cu, r_ = (a_ + b_);  esp = r_; }  // 42b789 add esp, 0x6c
     esp += 12u; { X86_SO; return; }  // 42b78c ret 8
 }
-void f_42c140(x86::M& m) {
+void t_42c140(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42c140u);
 L_42c140: X86_PCL(0x42c140u);
@@ -5668,7 +5665,7 @@ L_469f91: X86_PCL(0x469f91u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 469f95 pop ebp
     esp += 4u; { X86_SO; return; }  // 469f96 ret 
 }
-void f_46a9c0(x86::M& m) {  // IDA: java_game_parts_DynoData_deleteNative
+void t_46a9c0(x86::M& m) {  // IDA: java_game_parts_DynoData_deleteNative
     X86_LOCALS;
     X86_PCL(0x46a9c0u);
 L_46a9c0: X86_PCL(0x46a9c0u);
@@ -8358,7 +8355,7 @@ L_49ebea: X86_PCL(0x49ebeau);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 49ebf6 pop esi
     esp += 4u; { X86_SO; return; }  // 49ebf7 ret 
 }
-void f_4a5580(x86::M& m) {  // IDA: Physics_InitWorld
+void t_4a5580(x86::M& m) {  // IDA: Physics_InitWorld
     X86_LOCALS;
     X86_PCL(0x4a5580u);
 L_4a5580: X86_PCL(0x4a5580u);

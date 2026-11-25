@@ -142,8 +142,21 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-25): 178 decompiled rewrites are in the game (228 natives in
-all; see the progress page).
+State (2026-11-25, evening): 299 decompiled rewrites are in the game (349
+natives in all; see the progress page).
+
+Fifth batch: 1,500 more staged (the next hottest, and the ones no test reached
+before, tried again now that the garage script exists), 1,421 compile; 129 that
+call the device directly are left out before checking. 286 ran, 122 kept. The
+check, again: an allocator call only the rewrite makes is a difference (a revert
+put memory back but not the allocator's own state: a block stayed freed, and the
+game crashed later, bisected to 0x4AB8D0); a rewrite storing past 64M stores
+under check is stopped (a runaway one took the run out of memory); a crash under
+check releases the host locks it held (a freeze inside a Direct3D call); a device
+call only the rewrite makes is not made. And a last step before a batch goes in:
+the kept rewrites run natively, unchecked, in the check build (`SLRR_NATIVE`, as
+in the normal build) on the drive and garage scripts; 0x42C810 passed its one
+checked call and crashed the game there (`GH_NATIVE=1 tools/gh_bisect.py`).
 
 Fourth batch (2026-11-25): 472 more compiled, checked on the drive script and
 the new garage script (`tools/garage_script.args`: the garage buttons, the
