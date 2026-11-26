@@ -851,7 +851,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x506160,gh_506160,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
 0x51AC20,gh_51ac20,,Decompiled,137,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x5211E0,gh_5211e0,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
-0x5444A0,gh_5444a0,,Decompiled,64,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x551520,gh_551520,,Decompiled,21,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x47D900,gh_47d900,,Decompiled,107,0.0,0,0,draws or calls files: cleared by the whole-state check
 0x4814E0,gh_4814e0,,Decompiled,104,0.0,884,0,differs only on the dead stack: cleared by the whole-state check
@@ -863,3 +862,30 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x4CA300,gh_4ca300,,Decompiled,56,0.0,18560,0,"earlier failure, passes after converter fixes"
 0x4CCA60,gh_4cca60,,Decompiled,52,0.0,650426,0,"earlier failure, passes after converter fixes"
 0x4F8990,gh_4f8990,,Decompiled,18,0.0,2414,0,"earlier failure, passes after converter fixes"
+0x43C7F0,gh_43c7f0,Chassis_getTorque,Decompiled,96,0.0,11,0,reached by the test harness
+0x43F710,gh_43f710,Chassis_detachPartSlot,Decompiled,118,0.0,175,0,reached by the test harness
+0x440DC0,gh_440dc0,java_game_parts_WheelRef_getDrive,Decompiled,17,0.0,44,0,reached by the test harness
+0x440E50,gh_440e50,java_game_parts_WheelRef_getSteer,Decompiled,17,0.0,44,0,reached by the test harness
+0x442310,gh_442310,java_game_parts_SfxTable_getItems,Decompiled,17,0.0,11,0,reached by the test harness
+0x464FF0,gh_464ff0,,Decompiled,13,0.0,6,0,reached by the test harness
+0x47BE80,gh_47be80,java_lang_System_log,Decompiled,21,0.0,0,0,reached by the test harness
+0x47BEF0,gh_47bef0,java_lang_System_analyze__F_V,Decompiled,8,0.0,22,0,reached by the test harness
+0x47D4B0,gh_47d4b0,java_util_resource_ResourceRef_getParent,Decompiled,83,0.0,11,0,reached by the test harness
+0x47D570,gh_47d570,java_util_resource_ResourceRef_getWTRoot,Decompiled,83,0.0,11,0,reached by the test harness
+0x47DCE0,gh_47dce0,java_util_resource_GameRef_getVel,Decompiled,78,0.0,11,0,reached by the test harness
+0x47DF40,gh_47df40,java_util_resource_GameRef_getFlags,Decompiled,22,0.0,11,0,reached by the test harness
+0x4AC1C0,gh_4ac1c0,,Decompiled,51,0.0,3,0,reached by the test harness
+0x4AC330,gh_4ac330,,Decompiled,16,0.0,1666,0,reached by the test harness
+0x4CEF10,gh_4cef10,,Decompiled,34,0.0,1631,0,reached by the test harness
+0x4D50D0,gh_4d50d0,,Decompiled,34,0.0,291,0,reached by the test harness
+0x4FFE20,gh_4ffe20,,Decompiled,12,0.0,9738,0,reached by the test harness
+0x5051A0,gh_5051a0,,Decompiled,14,0.0,300,0,reached by the test harness
+0x514250,gh_514250,,Decompiled,63,0.0,1799,0,reached by the test harness
+0x514980,gh_514980,,Decompiled,18,0.0,748250,0,reached by the test harness
+0x514FD0,gh_514fd0,,Decompiled,15,0.0,18507616,0,reached by the test harness
+0x519070,gh_519070,,Decompiled,48,0.0,7611870,0,reached by the test harness
+0x526CB0,gh_526cb0,,Decompiled,35,0.0,1799,0,reached by the test harness
+0x5297A0,gh_5297a0,,Decompiled,39,0.0,8499,0,reached by the test harness
+0x52B6D0,gh_52b6d0,,Decompiled,308,0.0,9738,0,reached by the test harness
+0x52C6C0,gh_52c6c0,,Decompiled,23,0.0,9738,0,reached by the test harness
+0x540440,gh_540440,Animation_handleCtor,Decompiled,40,0.0,56,0,reached by the test harness
