@@ -387,6 +387,23 @@ def place_sites(s, entry):
     return out + s[i:]
 
 
+def full_eax_returns(f, funcs):
+    """does the instruction before every ret of f write all of eax?"""
+    nxt = min([g.addr for g in funcs.values() if g.addr > f.addr] or [f.addr + 0x1000])
+    a, prev, rets = f.addr, None, 0
+    while a < nxt:
+        try: i = lift.dis1(a)
+        except Exception: return False
+        if i.mnemonic.startswith('ret'):
+            rets += 1
+            if prev is None: return False
+            dst = prev.op_str.split(',')[0].strip()
+            if dst != 'eax' or prev.mnemonic in ('cmp', 'test', 'push'): return False
+        prev = i
+        a += i.size
+    return rets > 0
+
+
 _IMPORTS = None
 def import_slots():
     """name -> its slot in the import table (tools/imports_gi.txt, as lift.py reads it)"""
@@ -553,6 +570,11 @@ def convert(f, funcs, natives_names):
     if rt == 'void': setres = '    body(esp0, e);'
     elif rt in ('double', 'gfloat'): setres = '    m.fpush((double)body(esp0, e));'
     elif rt in ('U8', 'int64_t', 'uint64_t'): setres = '    const uint64_t r = (uint64_t)body(esp0, e);\n    m.eax = (uint32_t)r; m.edx = (uint32_t)(r >> 32);'
+    elif rt in ('bool', 'char', 'uint8_t', 'int16_t', 'uint16_t') and full_eax_returns(f, funcs):
+        # Ghidra says a byte or a short, but every return of the original sets all of eax (xor eax,eax;
+        # mov eax,1): callers read all of it
+        setres = '    m.eax = %s;' % {'bool': '(body(esp0, e) ? 1u : 0u)', 'char': '(uint32_t)(uint8_t)body(esp0, e)', 'uint8_t': '(uint32_t)(uint8_t)body(esp0, e)',
+                                      'int16_t': '(uint32_t)(uint16_t)body(esp0, e)', 'uint16_t': '(uint32_t)(uint16_t)body(esp0, e)'}[rt]
     elif rt == 'bool': setres = '    m.eax = (m.eax & ~0xffu) | (body(esp0, e) ? 1u : 0u);'
     elif rt in ('char', 'uint8_t'): setres = '    m.eax = (m.eax & ~0xffu) | (uint8_t)body(esp0, e);'
     elif rt in ('int16_t', 'uint16_t'): setres = '    m.eax = (m.eax & ~0xffffu) | (uint16_t)body(esp0, e);'

@@ -142,8 +142,17 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-26, evening): 804 decompiled rewrites are in the game (854
+State (2026-11-26, evening): 814 decompiled rewrites are in the game (864
 natives in all; see the progress page).
+
+Eleventh batch: a converter fix for byte and short returns (Ghidra says
+`char`, but every return of the original sets all of eax: the rewrite now
+zero-extends the value into eax when the instruction before each `ret` writes
+all of it), and the earlier check failures restaged against it: 210, 10 now
+pass, all clean in the whole-state check on the first round. Once, a release
+run of the drive differed from the translation at frame 4100 and the same
+run did not again (twice): something rare is not yet deterministic (two runs
+at once sharing a file outside the save folder is the first suspect).
 
 Tenth batch, the first on the new pipeline: the PC builds in WSL (under a
 minute), its runner takes rounds from files, a 12-script check round takes

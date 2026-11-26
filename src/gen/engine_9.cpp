@@ -55,7 +55,6 @@ void f_46eae0(x86::M& m);
 void f_46f9e0(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_47bfe0(x86::M& m);
-void f_47d900(x86::M& m);
 void f_47eba0(x86::M& m);
 void f_47ffe0(x86::M& m);
 void f_486ba0(x86::M& m);
@@ -3482,7 +3481,7 @@ L_47bfe0: X86_PCL(0x47bfe0u);
     { double A = m.ST(0), B = (double)x86f(0x3a83126fu); m.ST(0) = A * B; }  // 47bfe5 fmul dword ptr [0x5f10a4]
     esp += 4u; { X86_SO; return; }  // 47bfeb ret 
 }
-void f_47d900(x86::M& m) {  // IDA: java_util_resource_GameRef_create_native
+void t_47d900(x86::M& m) {  // IDA: java_util_resource_GameRef_create_native
     X86_LOCALS;
     X86_PCL(0x47d900u);
 L_47d900: X86_PCL(0x47d900u);

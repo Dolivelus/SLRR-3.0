@@ -152,7 +152,6 @@ void f_4ecdb0(x86::M& m);
 void f_4f7550(x86::M& m);
 void f_4f8240(x86::M& m);
 void f_4f8740(x86::M& m);
-void f_4f8990(x86::M& m);
 void f_4f8b30(x86::M& m);
 void f_4f9550(x86::M& m);
 void f_5062a0(x86::M& m);
@@ -7869,7 +7868,7 @@ L_4f75a5: X86_PCL(0x4f75a5u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4f75aa pop esi
     esp += 4u; { X86_SO; return; }  // 4f75ab ret 
 }
-void f_4f8990(x86::M& m) {  // IDA: GfxDevice_FormatFromFourcc
+void t_4f8990(x86::M& m) {  // IDA: GfxDevice_FormatFromFourcc
     X86_LOCALS;
     X86_PCL(0x4f8990u);
 L_4f8990: X86_PCL(0x4f8990u);

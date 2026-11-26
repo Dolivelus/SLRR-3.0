@@ -853,3 +853,13 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x5211E0,gh_5211e0,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
 0x5444A0,gh_5444a0,,Decompiled,64,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x551520,gh_551520,,Decompiled,21,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
+0x47D900,gh_47d900,,Decompiled,107,0.0,0,0,draws or calls files: cleared by the whole-state check
+0x4814E0,gh_4814e0,,Decompiled,104,0.0,884,0,differs only on the dead stack: cleared by the whole-state check
+0x487E70,gh_487e70,,Decompiled,31,0.0,520,0,differs only on the dead stack: cleared by the whole-state check
+0x49BDA0,gh_49bda0,,Decompiled,276,0.0,293371,0,differs only on the dead stack: cleared by the whole-state check
+0x4BFE30,gh_4bfe30,,Decompiled,41,0.0,193919,0,"earlier failure, passes after converter fixes"
+0x4C4300,gh_4c4300,,Decompiled,13,0.0,855627,0,"earlier failure, passes after converter fixes"
+0x4C6A30,gh_4c6a30,,Decompiled,59,0.0,588860,0,"earlier failure, passes after converter fixes"
+0x4CA300,gh_4ca300,,Decompiled,56,0.0,18560,0,"earlier failure, passes after converter fixes"
+0x4CCA60,gh_4cca60,,Decompiled,52,0.0,650426,0,"earlier failure, passes after converter fixes"
+0x4F8990,gh_4f8990,,Decompiled,18,0.0,2414,0,"earlier failure, passes after converter fixes"

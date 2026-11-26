@@ -27,8 +27,6 @@
 4bb5f0 check: 978 of 1024 calls differ
 4bbe80 check: 1 of 1 calls differ
 4c4330 check: 1 of 1 calls differ
-4c6a30 check: 1 of 1 calls differ
-4cca60 check: 1 of 1 calls differ
 4d12b0 check: 1 of 1 calls differ
 4d5430 check: 1 of 1 calls differ
 4d74b0 check: 1 of 1 calls differ
@@ -244,7 +242,6 @@
 47cfc0 check: 2 of 2 calls differ
 47d170 check: 2 of 2 calls differ
 47d7b0 check: 2 of 2 calls differ
-47d900 check: 1 of 1 calls differ
 47e2d0 check: 2 of 2 calls differ
 47e490 check: 2049 of 2049 calls differ
 4802c0 check: 768 of 768 calls differ
@@ -254,7 +251,6 @@
 480e60 check: 2 of 2 calls differ
 480ee0 check: 1024 of 1024 calls differ
 481240 check: 5120 of 5120 calls differ
-4814e0 check: 2 of 2 calls differ
 481680 check: 2 of 2 calls differ
 4819f0 check: 512 of 512 calls differ
 481a30 check: 2 of 2 calls differ
@@ -279,7 +275,6 @@
 4875f0 check: 2 of 2 calls differ
 487660 check: 257 of 257 calls differ
 487be0 check: 2 of 2 calls differ
-487e70 check: 2 of 2 calls differ
 48a3b0 check: 1 of 1 calls differ
 48a490 check: 256 of 256 calls differ
 48a920 check: 16266 of 16384 calls differ
@@ -327,7 +322,6 @@
 47da30 draws or touches files: the check cannot see it
 499080 convert: return type void __cdecl switchD_00498f81::
 49b830 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
-49bda0 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 49ec00 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 4a2430 convert: int3
 4a2820 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
@@ -638,9 +632,6 @@
 4b8450 draws or touches files: the check cannot see it
 4b8560 check: 2 of 2 calls differ
 4b8970 draws or touches files: the check cannot see it
-4bfe30 check: 72 of 72 calls differ
-4c4300 check: 52 of 52 calls differ
-4ca300 check: 72 of 72 calls differ
 4e7500 draws or touches files: the check cannot see it
 4ec5c0 draws or touches files: the check cannot see it
 4ec600 draws or touches files: the check cannot see it
@@ -651,7 +642,6 @@
 4f6830 check: 48 of 48 calls differ
 4f6880 check: 3162 of 3162 calls differ
 4f68d0 draws or touches files: the check cannot see it
-4f8990 check: 629 of 629 calls differ
 4f9320 draws or touches files: the check cannot see it
 50e9e0 draws or touches files: the check cannot see it
 50eba0 draws or touches files: the check cannot see it
@@ -1508,7 +1498,6 @@
 47d630 check: 172 of 172 calls differ
 47d6f0 check: 1376 of 1376 calls differ
 47d7b0 draws or touches files: the check cannot see it
-47d900 draws or touches files: the check cannot see it
 47e2d0 draws or touches files: the check cannot see it
 47e490 check: 10649 of 10649 calls differ
 4802c0 draws or touches files: the check cannot see it
@@ -1517,7 +1506,6 @@
 480920 check: 5013 of 5013 calls differ
 480ee0 draws or touches files: the check cannot see it
 481240 check: 30091 of 39582 calls differ
-4814e0 check: 752 of 752 calls differ
 481680 check: 457 of 457 calls differ
 4819f0 check: 2674 of 2674 calls differ
 481a30 check: 1667 of 1667 calls differ
@@ -1540,7 +1528,6 @@
 4875f0 check: 36 of 36 calls differ
 487660 check: 1154 of 1154 calls differ
 487be0 draws or touches files: the check cannot see it
-487e70 check: 165 of 520 calls differ
 48a3b0 draws or touches files: the check cannot see it
 48a490 draws or touches files: the check cannot see it
 48a920 draws or touches files: the check cannot see it
@@ -1568,12 +1555,6 @@
 4a7880 check: 8 of 8 calls differ
 4a7990 check: 74 of 74 calls differ
 4b6ad0 check: 21300 of 21300 calls differ
-4bfe30 check: 195280 of 195280 calls differ
-4c4300 check: 844609 of 844609 calls differ
-4c6a30 check: 586553 of 586553 calls differ
-4ca300 check: 18782 of 18782 calls differ
-4cca60 check: 754260 of 754260 calls differ
-4f8990 check: 2447 of 2447 calls differ
 509510 check: 18561 of 18561 calls differ
 513720 check: 103256 of 103256 calls differ
 515800 check: 54691 of 54820 calls differ
@@ -1716,14 +1697,13 @@
 514a40 convert: call through a pointer left untranslated
 515320 convert: call through a pointer left untranslated
 526d10 convert: call through a pointer left untranslated
-4a5190 check: differs, and checking it takes the machine's memory (the whole physics step)
-4277f0 check: differs, and checking it takes the machine's memory (the whole physics step)
+4a5190 memory: differs, and checking it takes the machine's memory (the whole physics step)
+4277f0 memory: differs, and checking it takes the machine's memory (the whole physics step)
 429190 check: 576 of 576 calls differ
 44c1f0 check: 8 of 8 calls differ
 46f9e0 check: 740 of 740 calls differ
 479cf0 check: 10 of 10 calls differ
 47d7b0 check: 741 of 741 calls differ
-47d900 check: 22 of 22 calls differ
 47da30 check: 793 of 1260 calls differ
 47e2d0 check: 22 of 22 calls differ
 4802c0 check: 1650 of 1650 calls differ
@@ -2060,7 +2040,6 @@
 48af20 check: 768 of 768 calls differ
 48ce30 check: 33 of 46 calls differ
 49b830 check: 674 of 797 calls differ
-49bda0 check: 4 of 376346 calls differ
 49ec00 check: 704 of 704 calls differ
 4a2820 check: 3 of 3 calls differ
 4ae9c0 check: 704 of 704 calls differ
@@ -2073,3 +2052,184 @@
 463220 det: the game crashes with it native
 501b90 det: the game crashes with it native
 484050 det: the game diverges with it native (together with the other new ones)
+4261f0 check: 238 of 238 calls differ
+427210 check: 768 of 768 calls differ
+427620 check: 768 of 768 calls differ
+429190 check: 768 of 1524 calls differ
+42a430 check: 768 of 768 calls differ
+42a560 check: 768 of 768 calls differ
+42ab50 check: 768 of 768 calls differ
+42d440 check: 2 of 2 calls differ
+4368f0 check: 768 of 780 calls differ
+4373e0 check: 92 of 92 calls differ
+437ea0 check: 36 of 36 calls differ
+43a4b0 check: 746 of 746 calls differ
+43d080 check: 92 of 92 calls differ
+43e3e0 check: 54 of 54 calls differ
+4427e0 check: 12 of 12 calls differ
+44c1f0 check: 75 of 75 calls differ
+44c460 check: 256 of 256 calls differ
+44e690 check: 704 of 812991 calls differ
+44fa70 check: 768 of 768 calls differ
+45d910 check: 768 of 1212 calls differ
+45db90 check: 768 of 768 calls differ
+45dbc0 check: 768 of 768 calls differ
+45e520 check: 768 of 2904 calls differ
+460140 check: 768 of 1236 calls differ
+461d20 check: 271 of 271 calls differ
+463e20 check: 74 of 74 calls differ
+465bd0 check: 192 of 276 calls differ
+4674f0 check: 128 of 128 calls differ
+468570 check: 768 of 768 calls differ
+468ab0 check: 768 of 768 calls differ
+468df0 check: 87 of 2203 calls differ
+469340 check: 768 of 768 calls differ
+469420 check: 768 of 768 calls differ
+469500 check: 768 of 768 calls differ
+4696a0 check: 768 of 768 calls differ
+46b530 check: 12 of 12 calls differ
+46f9e0 check: 768 of 768 calls differ
+470e20 check: 745 of 763 calls differ
+473230 check: 607 of 607 calls differ
+474600 check: 768 of 2328 calls differ
+475ec0 check: 768 of 768 calls differ
+4769e0 check: 768 of 768 calls differ
+477560 check: 712 of 766 calls differ
+479cf0 check: 12 of 12 calls differ
+47b570 check: 6 of 47 calls differ
+47bf80 check: 209 of 209 calls differ
+47bfd0 check: 149 of 149 calls differ
+47bfe0 check: 768 of 768 calls differ
+47c330 check: 24 of 24 calls differ
+47c3a0 check: 84 of 84 calls differ
+47c510 check: 84 of 84 calls differ
+47c650 check: 768 of 768 calls differ
+47c790 check: 11 of 11 calls differ
+47c820 check: 768 of 768 calls differ
+47c950 check: 729 of 729 calls differ
+47c990 check: 48 of 48 calls differ
+47cf80 check: 768 of 768 calls differ
+47cfc0 check: 62 of 62 calls differ
+47d170 check: 36 of 36 calls differ
+47d630 check: 146 of 146 calls differ
+47d6f0 check: 292 of 292 calls differ
+47d7b0 check: 768 of 768 calls differ
+47da30 check: 768 of 828 calls differ
+47e2d0 check: 94 of 94 calls differ
+47e490 check: 367 of 367 calls differ
+4802c0 check: 768 of 768 calls differ
+480310 check: 180 of 180 calls differ
+4805b0 check: 768 of 768 calls differ
+480920 check: 768 of 768 calls differ
+480ee0 check: 768 of 768 calls differ
+481240 check: 768 of 5220 calls differ
+481680 check: 579 of 579 calls differ
+4819f0 check: 768 of 768 calls differ
+481a30 check: 768 of 768 calls differ
+481a70 check: 768 of 768 calls differ
+481c40 check: 366 of 366 calls differ
+481c80 check: 340 of 340 calls differ
+481cf0 check: 768 of 3084 calls differ
+481dd0 check: 768 of 768 calls differ
+481ed0 check: 768 of 768 calls differ
+4823e0 check: 5 of 7020 calls differ
+484730 check: 49 of 49 calls differ
+484d30 check: 1 of 1 calls differ
+4861e0 check: 685 of 685 calls differ
+486b20 check: 23 of 23 calls differ
+486c80 check: 768 of 768 calls differ
+486cd0 check: 768 of 768 calls differ
+487150 check: 768 of 768 calls differ
+4871d0 check: 768 of 768 calls differ
+487460 check: 48 of 48 calls differ
+4875f0 check: 36 of 36 calls differ
+487660 check: 768 of 768 calls differ
+487f20 check: 12 of 12 calls differ
+48a3b0 check: 620 of 620 calls differ
+48a490 check: 546 of 2856 calls differ
+48a920 check: 400 of 984 calls differ
+48aba0 check: 64 of 2696 calls differ
+48aea0 check: 768 of 768 calls differ
+48af20 check: 713 of 713 calls differ
+48b750 check: 768 of 768 calls differ
+48b940 check: 96 of 96 calls differ
+48bf50 check: 768 of 768 calls differ
+48c0f0 check: 768 of 768 calls differ
+48c670 check: 20 of 20 calls differ
+48cc70 check: 704 of 704 calls differ
+48ce30 check: 11 of 11 calls differ
+48cfb0 check: 704 of 22017 calls differ
+48d3d0 check: 88 of 22154 calls differ
+48f3f0 check: 768 of 768 calls differ
+4907e0 check: 768 of 768 calls differ
+492030 check: 449 of 85585 calls differ
+492110 check: 768 of 912 calls differ
+498f50 check: 744 of 1008 calls differ
+49a050 check: 768 of 768 calls differ
+49ab60 check: 768 of 768 calls differ
+49b830 check: 640 of 702 calls differ
+49ec00 check: 640 of 640 calls differ
+4a2540 check: 659 of 220076 calls differ
+4a2820 check: 3 of 3 calls differ
+4a35d0 check: 657 of 865 calls differ
+4a3a20 check: 119 of 84082 calls differ
+4a6470 check: 633 of 1823 calls differ
+4a6f30 check: 768 of 768 calls differ
+4a7880 check: 768 of 768 calls differ
+4a7990 check: 768 of 768 calls differ
+4ae9c0 check: 640 of 640 calls differ
+4b6480 check: 8 of 8 calls differ
+4b6ad0 check: 704 of 704 calls differ
+4bc5f0 check: 12 of 12 calls differ
+4ebf40 check: 631 of 4135 calls differ
+4ecba0 check: 657 of 4039 calls differ
+5011b0 check: 11 of 53559 calls differ
+505db0 check: 768 of 1246 calls differ
+509510 check: 768 of 768 calls differ
+513720 check: 256 of 256 calls differ
+515800 check: 768 of 780 calls differ
+515910 check: 768 of 1342 calls differ
+521430 check: 575 of 575 calls differ
+52e5c0 check: 768 of 1016 calls differ
+52eb60 check: 768 of 891 calls differ
+530550 check: 768 of 768 calls differ
+531550 check: 66 of 66 calls differ
+531e90 check: 7 of 7 calls differ
+532790 check: 65 of 65 calls differ
+533450 check: 704 of 704 calls differ
+536a10 check: 768 of 828 calls differ
+536ed0 check: 768 of 768 calls differ
+537b40 check: 704 of 37780 calls differ
+5383f0 check: 768 of 768 calls differ
+539880 check: 768 of 768 calls differ
+539fe0 check: 768 of 768 calls differ
+53a2a0 check: 768 of 768 calls differ
+53a5e0 check: 768 of 768 calls differ
+53d310 check: 176 of 188 calls differ
+53d460 check: 768 of 768 calls differ
+53d470 check: 768 of 768 calls differ
+53dee0 check: 768 of 768 calls differ
+53f140 check: 768 of 768 calls differ
+5411b0 check: 768 of 17520 calls differ
+5413c0 check: 768 of 768 calls differ
+544490 check: 768 of 768 calls differ
+544b90 check: 768 of 48132 calls differ
+545d20 check: 64 of 64 calls differ
+546c10 check: 17 of 17 calls differ
+549180 check: 117 of 117 calls differ
+54a790 check: 768 of 768 calls differ
+54d830 check: 768 of 768 calls differ
+54dbe0 check: 704 of 34073 calls differ
+54e2d0 check: 589 of 589 calls differ
+54e510 check: 768 of 768 calls differ
+54e9c0 check: 768 of 1536 calls differ
+54eab0 check: 768 of 768 calls differ
+54ebc0 check: 768 of 768 calls differ
+54ecd0 check: 768 of 768 calls differ
+54f4c0 check: 768 of 768 calls differ
+54fa70 check: 768 of 768 calls differ
+54ff20 check: 768 of 768 calls differ
+550560 check: 512 of 935767 calls differ
+551c90 check: 768 of 768 calls differ
+552010 check: 256 of 256 calls differ
+5522a0 check: 525 of 56287 calls differ

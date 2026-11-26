@@ -70,7 +70,6 @@ void f_47fcd0(x86::M& m);
 void f_47fe70(x86::M& m);
 void f_480b00(x86::M& m);
 void f_487520(x86::M& m);
-void f_487e70(x86::M& m);
 void f_48a670(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48d450(x86::M& m);
@@ -86,7 +85,6 @@ void f_4baa30(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4c52b0(x86::M& m);
-void f_4c6a30(x86::M& m);
 void f_4ccb00(x86::M& m);
 void f_4cd110(x86::M& m);
 void f_4ce380(x86::M& m);
@@ -2053,7 +2051,7 @@ L_487556: X86_PCL(0x487556u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 48755a pop ecx
     esp += 4u; { X86_SO; return; }  // 48755b ret 
 }
-void f_487e70(x86::M& m) {  // IDA: java_io_FindFile_close
+void t_487e70(x86::M& m) {  // IDA: java_io_FindFile_close
     X86_LOCALS;
     X86_PCL(0x487e70u);
 L_487e70: X86_PCL(0x487e70u);
@@ -4187,7 +4185,7 @@ L_4c625a: X86_PCL(0x4c625au);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4c625d pop ebx
     esp += 8u; { X86_SO; return; }  // 4c625e ret 4
 }
-void f_4c6a30(x86::M& m) {
+void t_4c6a30(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4c6a30u);
 L_4c6a30: X86_PCL(0x4c6a30u);

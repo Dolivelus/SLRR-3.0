@@ -46,7 +46,6 @@ void f_4a66b0(x86::M& m);
 void f_4b7c90(x86::M& m);
 void f_4b9f00(x86::M& m);
 void f_4ba850(x86::M& m);
-void f_4bfe30(x86::M& m);
 void f_4d50d0(x86::M& m);
 void f_4df340(x86::M& m);
 void f_4dfe30(x86::M& m);
@@ -1652,7 +1651,7 @@ L_4ba850: X86_PCL(0x4ba850u);
     m.fpush((double)x86::rdf(MEM, (uint32_t)(ecx + 0x224u)));  // 4ba850 fld dword ptr [ecx + 0x224]
     esp += 4u; { X86_SO; return; }  // 4ba856 ret 
 }
-void f_4bfe30(x86::M& m) {
+void t_4bfe30(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4bfe30u);
 L_4bfe30: X86_PCL(0x4bfe30u);
