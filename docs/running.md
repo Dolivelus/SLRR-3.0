@@ -113,3 +113,13 @@ the engine's memory every N frames. `tools/gh_detcheck.py pairs|groups`
 writes the jobs (a sixth field `det` in `checks\jobs.txt`) and `diff`
 compares the runs' hashes and screenshots with the translation's.
 
+The PC's test runner: `run_watch.bat` (with `watch.ps1` next to it, in the
+project folder) stays open and runs rounds by itself: a new name in
+`checks\go.txt` starts the jobs in `checks\jobs.txt`, `checks\slots.txt` at
+a time (4 by default; a dozen for deterministic runs, 4 for check runs, which
+take more memory), and `checks\done.txt` gets the name when all have ended.
+A run past `checks\timeout.txt` minutes (20) is killed. Runs are windowed,
+small and draw only the frames they save (`windowed size 400 300 nodraw`),
+and a run on the frame clock (`SLRR_FRAME_MS`) is not held to 60 fps or vsync:
+a 4,800-frame drive takes 45 s, Nevada 22 s.
+

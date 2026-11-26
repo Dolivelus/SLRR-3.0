@@ -396,7 +396,9 @@ void onPresent(uint64_t frame, void*) {
         if ((long)h.scriptFrame >= idleUntil || x86::engineThreadsIdle() || ++busyFrames > 300) { h.scriptFrame++; busyFrames = 0; }
     }
     static int swapInterval = -1;
-    if (h.direct && swapInterval != (loading ? 0 : 1)) { swapInterval = loading ? 0 : 1; gHostGl->setSwapInterval(swapInterval); }
+    static const bool noVsync = std::getenv("SLRR_FRAME_MS") != nullptr;   // a scripted run: no vsync either
+    const int wantSwap = (loading || noVsync) ? 0 : 1;
+    if (h.direct && swapInterval != wantSwap) { swapInterval = wantSwap; gHostGl->setSwapInterval(swapInterval); }
     int bw, bh;
     d3d9gl::backBufferSize(bw, bh);
     x86::setEngineWindowSize((uint32_t)bw, (uint32_t)bh);   // the engine's window is its back buffer
@@ -485,7 +487,9 @@ void onPresent(uint64_t frame, void*) {
         std::_Exit(0);
     }
     const auto tPace = Perf::clk::now();
-    if (h.opt.fps > 0 && !loading) {
+    // a scripted run on the frame clock (SLRR_FRAME_MS) does not wait for real time: as fast as it goes
+    static const bool frameClock = std::getenv("SLRR_FRAME_MS") != nullptr;
+    if (h.opt.fps > 0 && !loading && !frameClock) {
         const auto period = std::chrono::microseconds(1000000 / h.opt.fps);
         const auto next = h.last + period;
         const auto now = std::chrono::steady_clock::now();

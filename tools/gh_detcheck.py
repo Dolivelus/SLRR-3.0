@@ -15,11 +15,15 @@ Runs are named RUN_TAG; the translation's run of test TAG is b_TAG.
     gh_detcheck.py groups OUTDIR TAG N LIST
         the translation's run of TAG and LIST cut into N groups, each run native alone (to find
         which names make a run differ)
+    gh_detcheck.py singles OUTDIR TAG LIST
+        the translation's run of TAG and one run per name, native alone: with the PC's runner
+        (tools/watch.ps1, a dozen slots, a drive in under a minute) a whole batch in one round
     gh_detcheck.py diff LOGDIR
         per run, the first frame whose hash or screenshot differs from its b_ run (or "same")
 
-LIST is a file of names (or @FILE). Copy OUTDIR to the game as checks\\ (run_checks.bat comes
-along) and start run_checks.bat; the logs and shots come back from checks\\.
+LIST is a file of names (or @FILE). Copy OUTDIR to the game as checks\\ and write a new round
+name to checks\\go.txt: the runner (run_watch.bat, left open on the PC) runs it and writes
+checks\\done.txt; the logs and shots come back from checks\\. (run_checks.bat still works by hand.)
 """
 import hashlib, os, re, shutil, sys
 
@@ -78,6 +82,13 @@ def groups(out, tag, n, lst):
     finish(out, lines)
 
 
+def singles(out, tag, lst):
+    start(out); lines = []; ns = names(lst)
+    add(out, lines, 'b_' + tag, tag, None)
+    for n in ns: add(out, lines, '%s_%s' % (n, tag), tag, [n])
+    finish(out, lines)
+
+
 def state(d, run):
     h = {}
     try:
@@ -111,5 +122,6 @@ if __name__ == '__main__':
     a = sys.argv
     if len(a) >= 5 and a[1] == 'pairs': pairs(a[2], a[3], a[4:])
     elif len(a) == 6 and a[1] == 'groups': groups(a[2], a[3], int(a[4]), a[5])
+    elif len(a) == 5 and a[1] == 'singles': singles(a[2], a[3], a[4])
     elif len(a) == 3 and a[1] == 'diff': diff(a[2])
     else: print(__doc__); sys.exit(2)

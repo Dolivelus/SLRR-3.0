@@ -1,0 +1,91 @@
+# SLRR 3.0: the test runner that stays open on the PC (started by run_watch.bat).
+#
+# It waits for checks\go.txt to name a new round, then runs the jobs in checks\jobs.txt, a few at
+# a time (checks\slots.txt, 4 if missing), each in its own small window that draws nothing it does
+# not have to, and writes checks\done.txt with the round's name when all have ended. A run that
+# goes past its time limit (checks\timeout.txt minutes, 20 if missing) is killed. Claude writes
+# the jobs and go.txt from its side and reads the logs back: nobody has to click anything.
+#
+# jobs.txt, one run a line:  NAME SCRIPT FRAMES [MODE [EVERY [det]]]
+#   MODE  check  (default) the rewrites in checks\NAME.list checked against the translation
+#         native the list run natively, unchecked
+#         shots  the list native, a screenshot every EVERY frames in checks\NAME\shots
+#         record the normal build, screenshots every EVERY frames
+#   det   the threads scheduled the same way every run and a hash of the engine's memory every
+#         100 frames (SLRR_DETERMINISTIC, SLRR_STATE_HASH): runs to hold against each other
+# Logs: checks\NAME.log; saves: checks\NAME\ (a copy of checks\save-template).
+# checks\stop.txt ends the runner.
+
+$ErrorActionPreference = 'Continue'
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not (Test-Path (Join-Path $root 'bin'))) { $root = Split-Path -Parent $root }   # tools\watch.ps1 in the repo
+Set-Location $root
+$checks = Join-Path $root 'checks'
+$last = ''
+if (Test-Path "$checks\done.txt") { $last = (Get-Content "$checks\done.txt" -Raw).Trim() }
+Write-Host "SLRR test runner in $root. Waiting for rounds (checks\go.txt). Close this window or write checks\stop.txt to end it."
+
+function Start-Job1($j) {
+    $name = $j.Name
+    $dir = Join-Path $checks $name
+    if (Test-Path $dir) { Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue }
+    Copy-Item -Recurse -Force (Join-Path $checks 'save-template') $dir
+    Remove-Item -Force "$checks\$name.done" -ErrorAction SilentlyContinue
+    $env:SLRR_FRAME_MS = '120'
+    $env:SLRR_WRITE_ROOT = "checks\$name"
+    $env:SLRR_VERIFY = $null; $env:SLRR_NATIVE = $null; $env:SLRR_DETERMINISTIC = $null; $env:SLRR_STATE_HASH = $null
+    if ($j.Det) { $env:SLRR_DETERMINISTIC = '1'; $env:SLRR_STATE_HASH = '100' }
+    $exe = 'bin\slrr_vm_check.exe'
+    $rec = ''
+    switch ($j.Mode) {
+        'record' { $exe = 'bin\slrr_vm.exe'; New-Item -ItemType Directory -Force "$dir\shots" | Out-Null; $rec = "record checks\$name\shots every $($j.Every)" }
+        'shots'  { $env:SLRR_NATIVE = "@checks\$name.list"; $env:SLRR_VERIFY = 'nothing'; New-Item -ItemType Directory -Force "$dir\shots" | Out-Null; $rec = "record checks\$name\shots every $($j.Every)" }
+        'native' { $env:SLRR_NATIVE = "@checks\$name.list"; $env:SLRR_VERIFY = 'nothing' }
+        default  { $env:SLRR_VERIFY = "@checks\$name.list" }
+    }
+    # windowed and drawing only what is recorded: the GPU stays out of it (a check run draws nothing)
+    $cmd = "$exe SLRR --engine windowed size 400 300 nodraw frames $($j.Frames) $rec @checks\$($j.Script) > checks\$name.log 2>&1"
+    $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', $cmd -WindowStyle Minimized -PassThru
+    return [pscustomobject]@{ Name = $name; Proc = $p; Start = Get-Date }
+}
+
+while ($true) {
+    if (Test-Path "$checks\stop.txt") { Write-Host 'stop.txt: ending.'; Remove-Item -Force "$checks\stop.txt"; break }
+    $go = ''
+    if (Test-Path "$checks\go.txt") { $go = (Get-Content "$checks\go.txt" -Raw).Trim() }
+    if ($go -eq '' -or $go -eq $last) { Start-Sleep -Seconds 2; continue }
+
+    $slots = 4; if (Test-Path "$checks\slots.txt") { $slots = [int](Get-Content "$checks\slots.txt" -Raw).Trim() }
+    $limit = 20; if (Test-Path "$checks\timeout.txt") { $limit = [int](Get-Content "$checks\timeout.txt" -Raw).Trim() }
+    $queue = New-Object System.Collections.Queue
+    foreach ($l in Get-Content "$checks\jobs.txt") {
+        $t = ($l.Trim() -split '\s+')
+        if ($t.Count -lt 3 -or $t[0] -eq '') { continue }
+        $queue.Enqueue([pscustomobject]@{
+            Name = $t[0]; Script = $t[1]; Frames = $t[2]
+            Mode = $(if ($t.Count -gt 3) { $t[3] } else { 'check' })
+            Every = $(if ($t.Count -gt 4) { $t[4] } else { '0' })
+            Det = ($t.Count -gt 5 -and $t[5] -eq 'det') })
+    }
+    $total = $queue.Count
+    Write-Host ("{0:HH:mm:ss} round {1}: {2} runs, {3} at a time" -f (Get-Date), $go, $total, $slots)
+    $running = @()
+    while ($queue.Count -gt 0 -or $running.Count -gt 0) {
+        while ($queue.Count -gt 0 -and $running.Count -lt $slots) { $running += Start-Job1 $queue.Dequeue() }
+        Start-Sleep -Seconds 1
+        $still = @()
+        foreach ($r in $running) {
+            if ($r.Proc.HasExited) {
+                Set-Content "$checks\$($r.Name).done" 'done'
+            } elseif (((Get-Date) - $r.Start).TotalMinutes -gt $limit) {
+                & taskkill.exe /T /F /PID $r.Proc.Id | Out-Null
+                Add-Content "$checks\$($r.Name).log" "`n[runner] killed after $limit minutes"
+                Set-Content "$checks\$($r.Name).done" 'timeout'
+            } else { $still += $r }
+        }
+        $running = $still
+    }
+    Set-Content "$checks\done.txt" $go
+    $last = $go
+    Write-Host ("{0:HH:mm:ss} round {1} done" -f (Get-Date), $go)
+}
