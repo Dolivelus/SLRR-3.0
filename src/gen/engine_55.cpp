@@ -84,7 +84,6 @@ void f_52d2a0(x86::M& m);
 void f_52de20(x86::M& m);
 void f_5358d0(x86::M& m);
 void f_535a70(x86::M& m);
-void f_537b40(x86::M& m);
 void f_537ed0(x86::M& m);
 void f_538520(x86::M& m);
 void f_538640(x86::M& m);
@@ -3751,7 +3750,7 @@ L_535b94: X86_PCL(0x535b94u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 535be7 pop ebx
     esp += 4u; { X86_SO; return; }  // 535be8 ret 
 }
-void f_537b40(x86::M& m) {  // IDA: ResourceEngine_PumpUnloadQueue
+void t_537b40(x86::M& m) {  // IDA: ResourceEngine_PumpUnloadQueue
     X86_LOCALS;
     X86_PCL(0x537b40u);
 L_537b40: X86_PCL(0x537b40u);

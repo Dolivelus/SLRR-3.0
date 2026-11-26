@@ -142,8 +142,17 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-26, night): 857 decompiled rewrites are in the game (910
+State (2026-11-26, night): 862 decompiled rewrites are in the game (915
 natives in all; see the progress page).
+
+Fourteenth batch: the 181 earlier check failures that still convert,
+restaged against today's converter and checked with the harness. 10 pass
+now; the whole-state check (every scripted run with the harness and without,
+tools/det_jobs.sh and det_diff.py on the PC) took out five (one crashes, four
+diverge), 5 in. Of the rest, 63 differ because the translation's call left
+through the engine's exception path (esp back near the top of the stack)
+where the rewrite returns normally; 25 write different memory, 14 leave a
+different ecx, 7 a different edx, 7 the x87 stack top.
 
 Thirteenth batch: the harness grown (harnessMisc: vector and angle math,
 Integer.toHexString, System.analyze and gc, the display modes, the input

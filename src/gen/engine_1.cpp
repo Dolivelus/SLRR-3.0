@@ -101,7 +101,6 @@ void f_49ab60(x86::M& m);
 void f_49b230(x86::M& m);
 void f_49b3e0(x86::M& m);
 void f_4a2430(x86::M& m);
-void f_4a2540(x86::M& m);
 void f_4a5580(x86::M& m);
 void f_4a5d00(x86::M& m);
 void f_4a6470(x86::M& m);
@@ -8267,7 +8266,7 @@ L_497b51: X86_PCL(0x497b51u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 497b52 pop esi
     esp += 4u; { X86_SO; return; }  // 497b53 ret 
 }
-void f_4a2540(x86::M& m) {  // IDA: Physics_flushSimCallbacks
+void t_4a2540(x86::M& m) {  // IDA: Physics_flushSimCallbacks
     X86_LOCALS;
     X86_PCL(0x4a2540u);
 L_4a2540: X86_PCL(0x4a2540u);

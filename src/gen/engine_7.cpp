@@ -80,7 +80,6 @@ void f_5413c0(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
 void f_5461a0(x86::M& m);
-void f_546c10(x86::M& m);
 void f_54aa70(x86::M& m);
 void f_54beb0(x86::M& m);
 void f_54bed0(x86::M& m);
@@ -3922,7 +3921,7 @@ L_543eb0: X86_PCL(0x543eb0u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 543ed6 add esp, 0xc
     esp += 12u; { X86_SO; return; }  // 543ed9 ret 8
 }
-void f_546c10(x86::M& m) {  // IDA: ResNode_vtbl30_LoadLod_parseScriptNative
+void t_546c10(x86::M& m) {  // IDA: ResNode_vtbl30_LoadLod_parseScriptNative
     X86_LOCALS;
     X86_PCL(0x546c10u);
 L_546c10: X86_PCL(0x546c10u);

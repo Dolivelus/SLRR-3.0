@@ -83,7 +83,6 @@ void f_48c270(x86::M& m);
 void f_48c3d0(x86::M& m);
 void f_48c4b0(x86::M& m);
 void f_48c670(x86::M& m);
-void f_48cfb0(x86::M& m);
 void f_48d1f0(x86::M& m);
 void f_48d3d0(x86::M& m);
 void f_48daa0(x86::M& m);
@@ -3178,7 +3177,7 @@ L_481c40: X86_PCL(0x481c40u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 481c78 pop ecx
     esp += 4u; { X86_SO; return; }  // 481c79 ret 
 }
-void f_48cfb0(x86::M& m) {  // IDA: Sfx_PlayWithListenerCull
+void t_48cfb0(x86::M& m) {  // IDA: Sfx_PlayWithListenerCull
     X86_LOCALS;
     X86_PCL(0x48cfb0u);
 L_48cfb0: X86_PCL(0x48cfb0u);

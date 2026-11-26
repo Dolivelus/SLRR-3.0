@@ -906,3 +906,8 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x484C60,gh_484c60,java_util_resource_GroundRef_pedestrianDistance,Decompiled,61,0.0,11,0,reached by the test harness
 0x486D10,gh_486d10,java_util_resource_GameRef_isEmpty,Decompiled,55,0.0,11,0,reached by the test harness
 0x514460,gh_514460,,Decompiled,7,0.0,2107,0,reached by the test harness
+0x4823E0,gh_4823e0,java_lang_Vector3_length,Decompiled,31,0.0,507,0,
+0x48CFB0,gh_48cfb0,Sfx_PlayWithListenerCull,Decompiled,126,0.0,39,0,
+0x4A2540,gh_4a2540,Physics_flushSimCallbacks,Decompiled,169,0.0,17838,0,
+0x537B40,gh_537b40,ResourceEngine_PumpUnloadQueue,Decompiled,139,0.0,3353,0,
+0x546C10,gh_546c10,ResNode_vtbl30_LoadLod_parseScriptNative,Decompiled,25,0.0,0,0,

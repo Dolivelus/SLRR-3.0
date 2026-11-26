@@ -20,7 +20,6 @@
 49a050 check: 1 of 1 calls differ
 4a3a20 check: 1 of 1 calls differ
 4a5190 check: 2048 of 2048 calls differ
-4a6470 check: 1 of 1 calls differ
 4a6f30 check: 1 of 1 calls differ
 4a7880 check: 1 of 1 calls differ
 4bb4b0 check: 476 of 512 calls differ
@@ -39,7 +38,6 @@
 536ed0 check: 1024 of 1024 calls differ
 537000 check: 8192 of 8192 calls differ
 5378d0 check: 1024 of 1024 calls differ
-537b40 check: 1024 of 1024 calls differ
 53d460 check: 512 of 512 calls differ
 53d470 check: 512 of 512 calls differ
 53f7e0 check: 1 of 1 calls differ
@@ -48,7 +46,6 @@
 544b90 check: 9 of 8192 calls differ
 544fe0 check: 1024 of 1024 calls differ
 545120 check: 1 of 1 calls differ
-54dbe0 check: 1024 of 1024 calls differ
 54e2d0 check: 1 of 1 calls differ
 54e510 check: 1024 of 1024 calls differ
 54e9c0 check: 2040 of 2048 calls differ
@@ -115,7 +112,6 @@
 42ab50 check: 4096 of 4096 calls differ
 4368f0 check: 1 of 1 calls differ
 45d910 check: 8166 of 8192 calls differ
-48cfb0 check: 1 of 1 calls differ
 48d450 check: 1024 of 1024 calls differ
 4be5d0 check: 59 of 1024 calls differ
 52e440 check: 1024 of 1024 calls differ
@@ -167,7 +163,6 @@
 447b30 check: 1 of 1 calls differ
 44c1f0 check: 1 of 1 calls differ
 44c460 check: 1 of 1 calls differ
-44e690 check: 32768 of 32768 calls differ
 44f6a0 check: 1 of 1 calls differ
 45fd00 check: 1 of 1 calls differ
 468570 check: 2048 of 2048 calls differ
@@ -261,7 +256,6 @@
 481dd0 check: 2 of 2 calls differ
 481ed0 check: 512 of 512 calls differ
 481f10 check: 2 of 2 calls differ
-4823e0 check: 1280 of 1280 calls differ
 484730 check: 1 of 1 calls differ
 484d30 check: 1 of 1 calls differ
 4861e0 check: 2 of 2 calls differ
@@ -278,7 +272,6 @@
 48a3b0 check: 1 of 1 calls differ
 48a490 check: 256 of 256 calls differ
 48a920 check: 16266 of 16384 calls differ
-48aba0 check: 578 of 1024 calls differ
 48b2d0 check: 2048 of 2048 calls differ
 48b940 check: 1 of 1 calls differ
 48c0f0 check: 34560 of 34816 calls differ
@@ -304,7 +297,6 @@
 47d6f0 check: 2 of 2 calls differ
 501680 check: 73 of 6144 calls differ
 53fc80 check: 263168 of 263168 calls differ
-550560 check: 50085 of 327680 calls differ
 5505e0 check: 16376 of 16385 calls differ
 5517f0 check: 4436 of 36864 calls differ
 4bfeb0 draws through the device: the check cannot see its effects (white screens, wrong text)
@@ -617,7 +609,6 @@
 49ab60 check: 1609 of 3751 calls differ
 49b670 check: 13457 of 13457 calls differ
 49e3d0 check: 11939 of 11939 calls differ
-4a2540 draws or touches files: the check cannot see it
 4a2b90 check: 23368 of 23368 calls differ
 4a2d10 check: 38907 of 41808 calls differ
 4a35d0 draws or touches files: the check cannot see it
@@ -831,7 +822,6 @@
 544490 check: 3726 of 3726 calls differ
 544e20 check: 11597 of 11597 calls differ
 545d20 draws or touches files: the check cannot see it
-546c10 draws or touches files: the check cannot see it
 549180 check: 20 of 20 calls differ
 5491d0 check: 6 of 6 calls differ
 54a790 draws or touches files: the check cannot see it
@@ -1451,7 +1441,6 @@
 4443c0 check: 672 of 1092 calls differ
 44c1f0 draws or touches files: the check cannot see it
 44c460 check: 22806 of 22806 calls differ
-44e690 check: 16999 of 1385668 calls differ
 44fa70 check: 716559 of 716559 calls differ
 45d910 check: 438248 of 635370 calls differ
 45db90 check: 189 of 189 calls differ
@@ -1515,7 +1504,6 @@
 481cf0 check: 52 of 691 calls differ
 481dd0 check: 72 of 72 calls differ
 481ed0 check: 67 of 67 calls differ
-4823e0 check: 16 of 6629 calls differ
 484730 check: 41 of 41 calls differ
 484d30 check: 1 of 1 calls differ
 4861e0 check: 599 of 599 calls differ
@@ -1531,7 +1519,6 @@
 48a3b0 draws or touches files: the check cannot see it
 48a490 draws or touches files: the check cannot see it
 48a920 draws or touches files: the check cannot see it
-48aba0 check: 171 of 969 calls differ
 48aea0 check: 159456 of 169589 calls differ
 48b750 check: 44026 of 44026 calls differ
 48b940 check: 8 of 8 calls differ
@@ -1539,7 +1526,6 @@
 48c0f0 check: 24433 of 46403 calls differ
 48c670 draws or touches files: the check cannot see it
 48cc70 check: 21930 of 21930 calls differ
-48cfb0 draws or touches files: the check cannot see it
 48d3d0 check: 57 of 16180 calls differ
 48f3f0 check: 111555 of 115916 calls differ
 4907e0 check: 14 of 14 calls differ
@@ -1550,7 +1536,6 @@
 49ab60 draws or touches files: the check cannot see it
 4a3a20 check: 59 of 10027 calls differ
 4a5190 draws or touches files: the check cannot see it
-4a6470 check: 8 of 8 calls differ
 4a6f30 check: 49688 of 49688 calls differ
 4a7880 check: 8 of 8 calls differ
 4a7990 check: 74 of 74 calls differ
@@ -1570,7 +1555,6 @@
 532790 check: 47 of 47 calls differ
 533450 check: 448 of 448 calls differ
 536ed0 check: 205 of 205 calls differ
-537b40 draws or touches files: the check cannot see it
 5383f0 check: 64914 of 64914 calls differ
 539880 draws or touches files: the check cannot see it
 539fe0 check: 1168 of 1168 calls differ
@@ -1583,7 +1567,6 @@
 544b90 check: 61926 of 116521 calls differ
 549180 check: 92 of 92 calls differ
 54d830 check: 866447 of 866447 calls differ
-54dbe0 check: 15282 of 56305 calls differ
 54e2d0 check: 10271 of 10271 calls differ
 54e510 check: 1 of 1 calls differ
 54e9c0 check: 41595 of 57857 calls differ
@@ -1593,7 +1576,6 @@
 54f4c0 check: 103316 of 103316 calls differ
 54fa70 check: 65 of 65 calls differ
 54ff20 check: 1528 of 1528 calls differ
-550560 check: 74208 of 1688655 calls differ
 551c90 check: 52595 of 52595 calls differ
 552010 check: 66138 of 66138 calls differ
 44f4e0 det: the game diverges with it native (differs on the dead stack only, and later code reads that stack)
@@ -1713,22 +1695,18 @@
 48a490 check: 701 of 2209 calls differ
 48a920 check: 128 of 128 calls differ
 48c670 check: 20 of 20 calls differ
-48cfb0 check: 6454 of 39790 calls differ
 49ab60 check: 1761 of 1761 calls differ
-4a2540 check: 10264 of 235316 calls differ
 4a35d0 check: 1982 of 6146 calls differ
 4b6480 check: 1 of 1 calls differ
 5011b0 check: 6 of 53498 calls differ
 505db0 check: 973 of 2949 calls differ
 52e5c0 check: 313 of 313 calls differ
-537b40 check: 2233 of 41354 calls differ
 539880 check: 936 of 936 calls differ
 53a2a0 check: 576 of 576 calls differ
 53a5e0 check: 312 of 312 calls differ
 53d310 check: 33 of 45 calls differ
 53dee0 check: 1202 of 1202 calls differ
 545d20 check: 64 of 64 calls differ
-546c10 check: 11 of 11 calls differ
 54a790 check: 878 of 878 calls differ
 4fe940 det: the game diverges or crashes with it native
 505da0 det: the game diverges or crashes with it native
@@ -2069,7 +2047,6 @@
 4427e0 check: 12 of 12 calls differ
 44c1f0 check: 75 of 75 calls differ
 44c460 check: 256 of 256 calls differ
-44e690 check: 704 of 812991 calls differ
 44fa70 check: 768 of 768 calls differ
 45d910 check: 768 of 1212 calls differ
 45db90 check: 768 of 768 calls differ
@@ -2132,7 +2109,6 @@
 481cf0 check: 768 of 3084 calls differ
 481dd0 check: 768 of 768 calls differ
 481ed0 check: 768 of 768 calls differ
-4823e0 check: 5 of 7020 calls differ
 484730 check: 49 of 49 calls differ
 484d30 check: 1 of 1 calls differ
 4861e0 check: 685 of 685 calls differ
@@ -2148,7 +2124,6 @@
 48a3b0 check: 620 of 620 calls differ
 48a490 check: 546 of 2856 calls differ
 48a920 check: 400 of 984 calls differ
-48aba0 check: 64 of 2696 calls differ
 48aea0 check: 768 of 768 calls differ
 48af20 check: 713 of 713 calls differ
 48b750 check: 768 of 768 calls differ
@@ -2158,7 +2133,6 @@
 48c670 check: 20 of 20 calls differ
 48cc70 check: 704 of 704 calls differ
 48ce30 check: 11 of 11 calls differ
-48cfb0 check: 704 of 22017 calls differ
 48d3d0 check: 88 of 22154 calls differ
 48f3f0 check: 768 of 768 calls differ
 4907e0 check: 768 of 768 calls differ
@@ -2169,11 +2143,9 @@
 49ab60 check: 768 of 768 calls differ
 49b830 check: 640 of 702 calls differ
 49ec00 check: 640 of 640 calls differ
-4a2540 check: 659 of 220076 calls differ
 4a2820 check: 3 of 3 calls differ
 4a35d0 check: 657 of 865 calls differ
 4a3a20 check: 119 of 84082 calls differ
-4a6470 check: 633 of 1823 calls differ
 4a6f30 check: 768 of 768 calls differ
 4a7880 check: 768 of 768 calls differ
 4a7990 check: 768 of 768 calls differ
@@ -2199,7 +2171,6 @@
 533450 check: 704 of 704 calls differ
 536a10 check: 768 of 828 calls differ
 536ed0 check: 768 of 768 calls differ
-537b40 check: 704 of 37780 calls differ
 5383f0 check: 768 of 768 calls differ
 539880 check: 768 of 768 calls differ
 539fe0 check: 768 of 768 calls differ
@@ -2215,11 +2186,9 @@
 544490 check: 768 of 768 calls differ
 544b90 check: 768 of 48132 calls differ
 545d20 check: 64 of 64 calls differ
-546c10 check: 17 of 17 calls differ
 549180 check: 117 of 117 calls differ
 54a790 check: 768 of 768 calls differ
 54d830 check: 768 of 768 calls differ
-54dbe0 check: 704 of 34073 calls differ
 54e2d0 check: 589 of 589 calls differ
 54e510 check: 768 of 768 calls differ
 54e9c0 check: 768 of 1536 calls differ
@@ -2229,7 +2198,6 @@
 54f4c0 check: 768 of 768 calls differ
 54fa70 check: 768 of 768 calls differ
 54ff20 check: 768 of 768 calls differ
-550560 check: 512 of 935767 calls differ
 551c90 check: 768 of 768 calls differ
 552010 check: 256 of 256 calls differ
 5522a0 check: 525 of 56287 calls differ
@@ -2258,3 +2226,146 @@
 4835e0 check: 1 of 11 calls differ
 485ea0 det: crashes the game native (File.readResID in the harness; the side-by-side check passed its 11 calls)
 47c440 det: the game diverges with it native (GfxEngine.numDisplayModes in the harness)
+4261f0 check: 28 of 28 calls differ
+427210 check: 64 of 64 calls differ
+427620 check: 64 of 64 calls differ
+429190 check: 64 of 138 calls differ
+42a430 check: 75 of 75 calls differ
+42a560 check: 75 of 75 calls differ
+42ab50 check: 75 of 75 calls differ
+4368f0 check: 64 of 65 calls differ
+4373e0 check: 8 of 8 calls differ
+437ea0 check: 3 of 3 calls differ
+43a4b0 check: 42 of 42 calls differ
+43d080 check: 4 of 4 calls differ
+43e3e0 check: 1 of 1 calls differ
+4427e0 check: 12 of 12 calls differ
+44c1f0 check: 1 of 1 calls differ
+44fa70 check: 64 of 64 calls differ
+45d910 check: 64 of 101 calls differ
+45db90 check: 64 of 64 calls differ
+45dbc0 check: 64 of 64 calls differ
+45e520 check: 64 of 253 calls differ
+460140 check: 64 of 103 calls differ
+461d20 check: 26 of 26 calls differ
+468570 check: 64 of 64 calls differ
+468ab0 check: 64 of 64 calls differ
+468df0 check: 4 of 112 calls differ
+469340 check: 64 of 64 calls differ
+469420 check: 64 of 64 calls differ
+469500 check: 64 of 64 calls differ
+4696a0 check: 64 of 64 calls differ
+46b530 check: 12 of 12 calls differ
+46f9e0 check: 64 of 64 calls differ
+470e20 check: 53 of 54 calls differ
+473230 check: 17 of 17 calls differ
+474600 check: 64 of 194 calls differ
+475ec0 check: 64 of 64 calls differ
+4769e0 check: 64 of 64 calls differ
+477560 check: 8 of 8 calls differ
+47bf80 check: 15 of 15 calls differ
+47bfe0 check: 64 of 64 calls differ
+47c330 check: 2 of 2 calls differ
+47c3a0 check: 7 of 7 calls differ
+47c510 check: 7 of 7 calls differ
+47c650 check: 64 of 64 calls differ
+47c820 check: 64 of 64 calls differ
+47c950 check: 48 of 48 calls differ
+47c990 check: 4 of 4 calls differ
+47cf80 check: 64 of 64 calls differ
+47cfc0 check: 5 of 5 calls differ
+47d170 check: 3 of 3 calls differ
+47d630 check: 12 of 12 calls differ
+47d6f0 check: 24 of 24 calls differ
+47d7b0 check: 64 of 64 calls differ
+47da30 check: 64 of 69 calls differ
+47e2d0 check: 6 of 6 calls differ
+47e490 check: 13 of 13 calls differ
+4802c0 check: 64 of 64 calls differ
+480310 check: 15 of 15 calls differ
+4805b0 check: 64 of 64 calls differ
+480920 check: 64 of 64 calls differ
+480ee0 check: 64 of 64 calls differ
+481240 check: 64 of 435 calls differ
+481680 check: 53 of 53 calls differ
+4819f0 check: 64 of 64 calls differ
+481a30 check: 64 of 64 calls differ
+481a70 check: 64 of 64 calls differ
+481c40 check: 34 of 34 calls differ
+481c80 check: 29 of 29 calls differ
+481cf0 check: 64 of 252 calls differ
+481dd0 check: 64 of 64 calls differ
+481ed0 check: 64 of 64 calls differ
+4861e0 check: 61 of 61 calls differ
+486b20 check: 1 of 1 calls differ
+486c80 check: 64 of 64 calls differ
+486cd0 check: 64 of 64 calls differ
+487150 check: 64 of 64 calls differ
+4871d0 check: 64 of 64 calls differ
+487460 check: 4 of 4 calls differ
+4875f0 check: 3 of 3 calls differ
+487660 check: 64 of 64 calls differ
+487f20 check: 12 of 12 calls differ
+48a920 check: 27 of 84 calls differ
+48aea0 check: 64 of 64 calls differ
+48af20 check: 36 of 36 calls differ
+48b750 check: 64 of 64 calls differ
+48b940 check: 7 of 7 calls differ
+48bf50 check: 64 of 64 calls differ
+48c0f0 check: 64 of 64 calls differ
+48d3d0 check: 2 of 280 calls differ
+48f3f0 check: 64 of 64 calls differ
+4907e0 check: 64 of 64 calls differ
+492030 check: 20 of 80 calls differ
+492110 check: 64 of 76 calls differ
+498f50 check: 51 of 73 calls differ
+49a050 check: 64 of 64 calls differ
+49ab60 check: 75 of 75 calls differ
+4a3a20 check: 9 of 9 calls differ
+4a6f30 check: 64 of 64 calls differ
+4a7880 check: 64 of 64 calls differ
+4a7990 check: 64 of 64 calls differ
+4bc5f0 check: 12 of 12 calls differ
+4ebf40 check: 11 of 208 calls differ
+4ecba0 check: 23 of 208 calls differ
+5011b0 check: 1 of 3362 calls differ
+505db0 check: 64 of 78 calls differ
+509510 check: 64 of 64 calls differ
+515800 check: 64 of 65 calls differ
+515910 check: 64 of 111 calls differ
+52e5c0 check: 64 of 87 calls differ
+52eb60 check: 64 of 73 calls differ
+530550 check: 64 of 64 calls differ
+536a10 check: 75 of 80 calls differ
+536ed0 check: 64 of 64 calls differ
+5383f0 check: 64 of 64 calls differ
+539880 check: 64 of 64 calls differ
+539fe0 check: 64 of 64 calls differ
+53a2a0 check: 64 of 64 calls differ
+53a5e0 check: 64 of 64 calls differ
+53d460 check: 64 of 64 calls differ
+53d470 check: 64 of 64 calls differ
+53dee0 check: 64 of 64 calls differ
+53f140 check: 64 of 64 calls differ
+5411b0 check: 64 of 1460 calls differ
+5413c0 check: 64 of 64 calls differ
+544490 check: 64 of 64 calls differ
+544b90 check: 64 of 4076 calls differ
+549180 check: 9 of 9 calls differ
+54a790 check: 64 of 64 calls differ
+54d830 check: 64 of 64 calls differ
+54e510 check: 64 of 64 calls differ
+54e9c0 check: 64 of 139 calls differ
+54eab0 check: 64 of 64 calls differ
+54ebc0 check: 64 of 64 calls differ
+54ecd0 check: 64 of 64 calls differ
+54f4c0 check: 64 of 64 calls differ
+54fa70 check: 64 of 64 calls differ
+54ff20 check: 75 of 75 calls differ
+551c90 check: 64 of 64 calls differ
+5522a0 check: 49 of 3332 calls differ
+44e690 det: the game diverges with it native (passed the check on a later retry)
+4a6470 det: the game diverges with it native (passed the check on a later retry)
+54dbe0 det: the game diverges with it native (passed the check on a later retry)
+550560 det: the game diverges with it native (passed the check on a later retry)
+48aba0 det: the game crashes with it native (passed the check on a later retry)
