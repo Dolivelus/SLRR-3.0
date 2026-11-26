@@ -64,8 +64,6 @@ void f_470910(x86::M& m);
 void f_470b60(x86::M& m);
 void f_4733e0(x86::M& m);
 void f_475953(x86::M& m);
-void f_47bed0(x86::M& m);
-void f_47c070(x86::M& m);
 void f_47cd00(x86::M& m);
 void f_47d300(x86::M& m);
 void f_483720(x86::M& m);
@@ -3799,7 +3797,7 @@ L_4775ef: X86_PCL(0x4775efu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4775f6 pop ebx
     esp += 4u; { X86_SO; return; }  // 4775f7 ret 
 }
-void f_47bed0(x86::M& m) {  // IDA: java_lang_System_analyze__Ljava_lang_Object_V
+void t_47bed0(x86::M& m) {  // IDA: java_lang_System_analyze__Ljava_lang_Object_V
     X86_LOCALS;
     X86_PCL(0x47bed0u);
 L_47bed0: X86_PCL(0x47bed0u);
@@ -3820,7 +3818,7 @@ L_47beed: X86_PCL(0x47beedu);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 47beed pop ebp
     esp += 4u; { X86_SO; return; }  // 47beee ret 
 }
-void f_47c070(x86::M& m) {  // IDA: java_lang_System_runFinalization
+void t_47c070(x86::M& m) {  // IDA: java_lang_System_runFinalization
     X86_LOCALS;
     X86_PCL(0x47c070u);
 L_47c070: X86_PCL(0x47c070u);

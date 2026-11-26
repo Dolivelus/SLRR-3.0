@@ -142,8 +142,22 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-26, night): 840 decompiled rewrites are in the game (893
+State (2026-11-26, night): 857 decompiled rewrites are in the game (910
 natives in all; see the progress page).
+
+Thirteenth batch: the harness grown (harnessMisc: vector and angle math,
+Integer.toHexString, System.analyze and gc, the display modes, the input
+axes, the road network's nearest crossing, pedestrian distance and traffic
+halts, the car's speed and crime, and the harness file read back). The 847
+still uncalled restaged: 24 called, 19 passed the check; the whole-state
+check took out two (File.readResID crashes the game native though its 11
+checked calls matched; GfxEngine.numDisplayModes makes the game diverge).
+17 in, clean with and without the harness, release build included.
+Vector3.normalize and distance, and Vehicle.hasCrime, differ in the low
+bits of the x87 result (the original keeps 80-bit precision where the C
+rounds to float). The whole-state check's parser now ignores a hash cut off
+by another line written into the middle of it (the "differences" that
+looked like a rare flake at one frame).
 
 Twelfth batch: the test harness. 1,746 functions had never been called in
 any scripted run. A patched GameLogic.class (tools/harness, carried by the

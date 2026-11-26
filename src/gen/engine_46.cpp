@@ -62,7 +62,6 @@ void f_47bfd0(x86::M& m);
 void f_480310(x86::M& m);
 void f_482c40(x86::M& m);
 void f_482d30(x86::M& m);
-void f_484c60(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aba0(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -2205,7 +2204,7 @@ L_4833e9: X86_PCL(0x4833e9u);
     { uint32_t a_ = esp, b_ = 0x124u, r_ = (a_ + b_);  esp = r_; }  // 4833ed add esp, 0x124
     esp += 4u; { X86_SO; return; }  // 4833f3 ret 
 }
-void f_484c60(x86::M& m) {  // IDA: java_util_resource_GroundRef_pedestrianDistance
+void t_484c60(x86::M& m) {  // IDA: java_util_resource_GroundRef_pedestrianDistance
     X86_LOCALS;
     X86_PCL(0x484c60u);
 L_484c60: X86_PCL(0x484c60u);

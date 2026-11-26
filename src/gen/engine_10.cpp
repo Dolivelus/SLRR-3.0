@@ -70,7 +70,6 @@ void f_473230(x86::M& m);
 void f_4745f0(x86::M& m);
 void f_47c790(x86::M& m);
 void f_481f10(x86::M& m);
-void f_4826c0(x86::M& m);
 void f_4866c0(x86::M& m);
 void f_48a1e0(x86::M& m);
 void f_48a860(x86::M& m);
@@ -5841,7 +5840,7 @@ L_481f10: X86_PCL(0x481f10u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 481f48 add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 481f4b ret 
 }
-void f_4826c0(x86::M& m) {  // IDA: java_lang_Ypr_mul
+void t_4826c0(x86::M& m) {  // IDA: java_lang_Ypr_mul
     X86_LOCALS;
     X86_PCL(0x4826c0u);
 L_4826c0: X86_PCL(0x4826c0u);

@@ -37,7 +37,6 @@ void f_46d970(x86::M& m);
 void f_477560(x86::M& m);
 void f_4797d0(x86::M& m);
 void f_47b8a0(x86::M& m);
-void f_47c390(x86::M& m);
 void f_481020(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48bc40(x86::M& m);
@@ -1168,7 +1167,7 @@ L_47b973: X86_PCL(0x47b973u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 47b97b pop ebx
     esp += 12u; { X86_SO; return; }  // 47b97c ret 8
 }
-void f_47c390(x86::M& m) {  // IDA: java_render_GfxEngine_isPlayingVideo
+void t_47c390(x86::M& m) {  // IDA: java_render_GfxEngine_isPlayingVideo
     X86_LOCALS;
     X86_PCL(0x47c390u);
 L_47c390: X86_PCL(0x47c390u);

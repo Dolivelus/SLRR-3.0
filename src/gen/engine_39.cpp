@@ -41,7 +41,6 @@ void f_436910(x86::M& m);
 void f_436950(x86::M& m);
 void f_436970(x86::M& m);
 void f_43deb0(x86::M& m);
-void f_43f490(x86::M& m);
 void f_443374(x86::M& m);
 void f_4453c0(x86::M& m);
 void f_446050(x86::M& m);
@@ -2175,7 +2174,7 @@ L_43dfdc: X86_PCL(0x43dfdcu);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 43dfdd add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 43dfe0 ret 
 }
-void f_43f490(x86::M& m) {
+void t_43f490(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x43f490u);
 L_43f490: X86_PCL(0x43f490u);

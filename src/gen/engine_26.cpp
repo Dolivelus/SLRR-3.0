@@ -28,7 +28,6 @@ void f_42ab50(x86::M& m);
 void f_42ba00(x86::M& m);
 void f_45d910(x86::M& m);
 void f_46a0e0(x86::M& m);
-void f_482280(x86::M& m);
 void f_4a5930(x86::M& m);
 void f_4ba420(x86::M& m);
 void f_4c0180(x86::M& m);
@@ -777,7 +776,7 @@ L_477a73: X86_PCL(0x477a73u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 477a78 pop esi
     esp += 4u; { X86_SO; return; }  // 477a79 ret 
 }
-void f_482280(x86::M& m) {  // IDA: java_lang_Vector3_rotate__Ljava_lang_Vector3F_Ljava_lang_Vector3
+void t_482280(x86::M& m) {  // IDA: java_lang_Vector3_rotate__Ljava_lang_Vector3F_Ljava_lang_Vector3
     X86_LOCALS;
     X86_PCL(0x482280u);
 L_482280: X86_PCL(0x482280u);

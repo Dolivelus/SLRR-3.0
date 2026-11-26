@@ -31,8 +31,8 @@ checks\\done.txt; the logs and shots come back from checks\\. (run_checks.bat st
 import hashlib, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STATE = re.compile(r'\[state\] frame (\d+) ([0-9a-f]{16})')
-SHOT = re.compile(r'\[shot\] frame (\d+) ([0-9a-f]{16})')   # SLRR_SHOT_HASH: a screenshot as its hash
+STATE = re.compile(r'\[state\] frame (\d+) ([0-9a-f]{16})(?![0-9a-z])')
+SHOT = re.compile(r'\[shot\] frame (\d+) ([0-9a-f]{16})(?![0-9a-z])')   # (not cut off by another line written into it) SLRR_SHOT_HASH: a screenshot as its hash
 SHOTS = int(os.environ.get('GH_SHOTS', '200'))
 TPL = os.environ.get('GH_TPL', '')   # a run template in checks\\ (tpl-harness: the test harness)
 

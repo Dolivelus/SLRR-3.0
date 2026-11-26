@@ -2250,3 +2250,11 @@
 52a800 check: 599 of 599 calls differ
 541370 check: 768 of 768 calls differ
 5444a0 det: the engine's memory differs for a while with it native (the harness's drive, frame 3600; LodSlot_StartRead queues an async read)
+43bee0 check: 11 of 11 calls differ
+440bf0 check: 11 of 11 calls differ
+47c060 check: 11 of 11 calls differ
+482450 check: 11 of 11 calls differ
+482550 check: 11 of 11 calls differ
+4835e0 check: 1 of 11 calls differ
+485ea0 det: crashes the game native (File.readResID in the harness; the side-by-side check passed its 11 calls)
+47c440 det: the game diverges with it native (GfxEngine.numDisplayModes in the harness)

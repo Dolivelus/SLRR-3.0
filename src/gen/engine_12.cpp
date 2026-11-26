@@ -41,7 +41,6 @@ void f_42b2e0(x86::M& m);
 void f_42bcb0(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_4368f0(x86::M& m);
-void f_436990(x86::M& m);
 void f_43c692(x86::M& m);
 void f_43ee70(x86::M& m);
 void f_43f2e0(x86::M& m);
@@ -813,7 +812,7 @@ L_42b395: X86_PCL(0x42b395u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 42b397 add esp, 8
     esp += 4u; { X86_SO; return; }  // 42b39a ret 
 }
-void f_436990(x86::M& m) {  // IDA: Vec3_packXZ
+void t_436990(x86::M& m) {  // IDA: Vec3_packXZ
     X86_LOCALS;
     X86_PCL(0x436990u);
 L_436990: X86_PCL(0x436990u);

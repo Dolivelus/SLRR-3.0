@@ -54,7 +54,6 @@ void f_47c9f0(x86::M& m);
 void f_47d3c4(x86::M& m);
 void f_481680(x86::M& m);
 void f_483750(x86::M& m);
-void f_484b90(x86::M& m);
 void f_484d30(x86::M& m);
 void f_485fd0(x86::M& m);
 void f_486170(x86::M& m);
@@ -2833,7 +2832,7 @@ L_483952: X86_PCL(0x483952u);
     { uint32_t a_ = esp, b_ = 0x38u, r_ = (a_ + b_);  esp = r_; }  // 48395a add esp, 0x38
     esp += 4u; { X86_SO; return; }  // 48395d ret 
 }
-void f_484b90(x86::M& m) {  // IDA: java_util_resource_GroundRef_haltTrafficCross
+void t_484b90(x86::M& m) {  // IDA: java_util_resource_GroundRef_haltTrafficCross
     X86_LOCALS;
     X86_PCL(0x484b90u);
 L_484b90: X86_PCL(0x484b90u);

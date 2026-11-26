@@ -115,8 +115,6 @@ void f_45f6e0(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_477600(x86::M& m);
 void f_47fdb0(x86::M& m);
-void f_481e80(x86::M& m);
-void f_482020(x86::M& m);
 void f_4827d0(x86::M& m);
 void f_487460(x86::M& m);
 void f_48a020(x86::M& m);
@@ -6233,7 +6231,7 @@ L_47fe68: X86_PCL(0x47fe68u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 47fe6a pop ecx
     esp += 4u; { X86_SO; return; }  // 47fe6b ret 
 }
-void f_481e80(x86::M& m) {  // IDA: java_lang_Integer_toHexString
+void t_481e80(x86::M& m) {  // IDA: java_lang_Integer_toHexString
     X86_LOCALS;
     X86_PCL(0x481e80u);
 L_481e80: X86_PCL(0x481e80u);
@@ -6261,7 +6259,7 @@ L_481e80: X86_PCL(0x481e80u);
     { uint32_t a_ = esp, b_ = 0x404u, r_ = (a_ + b_);  esp = r_; }  // 481ec2 add esp, 0x404
     esp += 4u; { X86_SO; return; }  // 481ec8 ret 
 }
-void f_482020(x86::M& m) {  // IDA: java_lang_Vector3_init__Ljava_lang_Ypr_
+void t_482020(x86::M& m) {  // IDA: java_lang_Vector3_init__Ljava_lang_Ypr_
     X86_LOCALS;
     X86_PCL(0x482020u);
 L_482020: X86_PCL(0x482020u);

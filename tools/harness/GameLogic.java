@@ -1261,5 +1261,51 @@ public class GameLogic extends GameType implements Runnable
 		ResourceRef par = g.getParent();
 		System.log( "harness: track " + len );
 		harnessFile( "harness_track", len, 1, wt );
+		harnessMisc( g, p, q );
+	}
+
+	// script natives with no other caller in the scripted runs: math, strings, queries, the road network
+	public static void harnessMisc( GroundRef g, Vector3 p, Vector3 q )
+	{
+		Vector3 a = new Vector3( 1.0, 2.0, 3.0 );
+		Vector3 b = new Vector3( new Ypr( 0.1, 0.2, 0.3 ) );
+		a.normalize();
+		float d = a.distance( b );
+		a.rotate( b, 0.5 );
+		Ypr y = new Ypr( 0.3, 0.2, 0.1 );
+		y.mul( new Ypr( 0.1, 0.1, 0.1 ) );
+		String h = Integer.toHexString( 48879 );
+		System.analyze( a );
+		int ai = 7;
+		System.analyze( ai );
+		System.gc();
+		System.runFinalization();
+		int nm = GfxEngine.numDisplayModes();
+		int cm = GfxEngine.currDisplayMode();
+		String mn;
+		if( nm > 0 )
+			mn = GfxEngine.displayModeName( 0 );
+		int pv = GfxEngine.isPlayingVideo();
+		int aa = Input.activeAxis( 0 );
+		String an = Input.axisName( 0, 0 );
+		Vector3 cross = g.getNearestCross( p, 200.0 );
+		float pd = g.pedestrianDistance( p, 0 );
+		g.haltTrafficCross( q, 0.01 );
+		g.haltTrafficPath( p, q );
+		float ss = player.car.getSpeedSquare();
+		float cr = player.car.hasCrime();
+		int em = player.car.isEmpty();
+		// the file written earlier, read back
+		File in = new File( "save/harness_track.txt" );
+		if( in.open( File.MODE_READ ) )
+		{
+			String w = in.readString();
+			float f = in.readFloat();
+			int i = in.readInt();
+			ResourceRef r = in.readResID();
+			in.close();
+		}
+		System.log( "harness: misc " + d + " " + h + " " + nm + " " + pd + " " + ss );
+		harnessFile( "harness_misc", d, nm, null );
 	}
 }

@@ -52,7 +52,6 @@ void f_46e400(x86::M& m);
 void f_470e20(x86::M& m);
 void f_473230(x86::M& m);
 void f_47c330(x86::M& m);
-void f_47cae0(x86::M& m);
 void f_484e20(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aaf0(x86::M& m);
@@ -2380,7 +2379,7 @@ L_47c370: X86_PCL(0x47c370u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 47c373 add esp, 8
     esp += 4u; { X86_SO; return; }  // 47c376 ret 
 }
-void f_47cae0(x86::M& m) {  // IDA: java_io_Input_activeAxis
+void t_47cae0(x86::M& m) {  // IDA: java_io_Input_activeAxis
     X86_LOCALS;
     X86_PCL(0x47cae0u);
 L_47cae0: X86_PCL(0x47cae0u);

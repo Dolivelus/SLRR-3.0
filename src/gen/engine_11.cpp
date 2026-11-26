@@ -54,7 +54,6 @@ void f_45e520(x86::M& m);
 void f_45f7c0(x86::M& m);
 void f_45f880(x86::M& m);
 void f_46da30(x86::M& m);
-void f_47c450(x86::M& m);
 void f_47d300(x86::M& m);
 void f_47d6f0(x86::M& m);
 void f_47da30(x86::M& m);
@@ -2074,7 +2073,7 @@ L_46da30: X86_PCL(0x46da30u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 46dab3 add esp, 8
     esp += 4u; { X86_SO; return; }  // 46dab6 ret 
 }
-void f_47c450(x86::M& m) {  // IDA: java_render_GfxEngine_currDisplayMode
+void t_47c450(x86::M& m) {  // IDA: java_render_GfxEngine_currDisplayMode
     X86_LOCALS;
     X86_PCL(0x47c450u);
 L_47c450: X86_PCL(0x47c450u);

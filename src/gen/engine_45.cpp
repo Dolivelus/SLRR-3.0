@@ -80,7 +80,6 @@ void f_47bd00(x86::M& m);
 void f_47c4b0(x86::M& m);
 void f_47c650(x86::M& m);
 void f_4823e0(x86::M& m);
-void f_483d00(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48c0f0(x86::M& m);
 void f_48c4b0(x86::M& m);
@@ -2820,7 +2819,7 @@ L_4823e0: X86_PCL(0x4823e0u);
     { uint32_t a_ = esp, b_ = 0x28u, r_ = (a_ + b_);  esp = r_; }  // 482441 add esp, 0x28
     esp += 4u; { X86_SO; return; }  // 482444 ret 
 }
-void f_483d00(x86::M& m) {  // IDA: java_util_resource_GroundRef_getNearestCross
+void t_483d00(x86::M& m) {  // IDA: java_util_resource_GroundRef_getNearestCross
     X86_LOCALS;
     X86_PCL(0x483d00u);
 L_483d00: X86_PCL(0x483d00u);

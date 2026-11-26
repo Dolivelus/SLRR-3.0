@@ -64,7 +64,6 @@ void f_4652b0(x86::M& m);
 void f_473230(x86::M& m);
 void f_474b00(x86::M& m);
 void f_47bcd0(x86::M& m);
-void f_47cb00(x86::M& m);
 void f_47fcd0(x86::M& m);
 void f_47fe70(x86::M& m);
 void f_480b00(x86::M& m);
@@ -1728,7 +1727,7 @@ L_47bcd0: X86_PCL(0x47bcd0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 47bce9 pop ecx
     esp += 4u; { X86_SO; return; }  // 47bcea ret 
 }
-void f_47cb00(x86::M& m) {  // IDA: java_io_Input_axisName
+void t_47cb00(x86::M& m) {  // IDA: java_io_Input_axisName
     X86_LOCALS;
     X86_PCL(0x47cb00u);
 L_47cb00: X86_PCL(0x47cb00u);
