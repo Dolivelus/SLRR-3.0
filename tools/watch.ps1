@@ -13,7 +13,11 @@
 #         record the normal build, screenshots every EVERY frames
 #   NAME wsl  runs checks\NAME.sh in WSL as root (builds: tools/pc_build.sh), log checks\NAME.log
 #   det   the threads scheduled the same way every run and a hash of the engine's memory every
-#         100 frames (SLRR_DETERMINISTIC, SLRR_STATE_HASH): runs to hold against each other
+#         100 frames (SLRR_DETERMINISTIC, SLRR_STATE_HASH): runs to hold against each other;
+#         screenshots as hashes in the log. detpng: the same with real screenshots (to write scripts)
+# A seventh field names the template folder in checks\ to start from (save-template by default):
+# reads look in the run's folder first, so a template carrying scripts (the test harness's
+# GameLogic.class) changes the game for that run only.
 # Logs: checks\NAME.log; saves: checks\NAME\ (a copy of checks\save-template).
 # checks\stop.txt ends the runner. A new watch.ps1 (Claude sends updates) restarts it by itself.
 
@@ -40,7 +44,7 @@ function Start-Job1($j) {
     }
     $dir = Join-Path $checks $name
     if (Test-Path $dir) { Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue }
-    Copy-Item -Recurse -Force (Join-Path $checks 'save-template') $dir
+    Copy-Item -Recurse -Force (Join-Path $checks $j.Tpl) $dir   # the run's write root, read first: a template can carry patched scripts
     Remove-Item -Force "$checks\$name.done" -ErrorAction SilentlyContinue
     $env:SLRR_FRAME_MS = '120'
     $env:SLRR_WRITE_ROOT = "checks\$name"
@@ -48,6 +52,7 @@ function Start-Job1($j) {
     $env:SLRR_SHOT_HASH = $null
     # a deterministic run: its screenshots as hashes in the log (the PNGs of two dozen runs filled the disk)
     if ($j.Det) { $env:SLRR_DETERMINISTIC = '1'; $env:SLRR_STATE_HASH = '100'; $env:SLRR_SHOT_HASH = '1' }
+    if ($j.Png) { $env:SLRR_DETERMINISTIC = '1'; $env:SLRR_STATE_HASH = '100' }   # detpng: deterministic, real screenshots (writing scripts)
     $exe = 'bin\slrr_vm_check.exe'
     $rec = ''
     switch ($j.Mode) {
@@ -66,7 +71,7 @@ while ($true) {
     if (Test-Path "$checks\stop.txt") { Write-Host 'stop.txt: ending.'; Remove-Item -Force "$checks\stop.txt"; break }
     if ((Get-Item $self).LastWriteTime -ne $selfTime) {   # updated: start the new one in its own window, end this one
         Write-Host 'watch.ps1 changed: restarting.'
-        Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$self`""
+        Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$self`"" -WindowStyle Minimized
         break
     }
     $go = ''
@@ -84,7 +89,9 @@ while ($true) {
             Name = $t[0]; Script = $t[1]; Frames = $t[2]
             Mode = $(if ($t.Count -gt 3) { $t[3] } else { 'check' })
             Every = $(if ($t.Count -gt 4) { $t[4] } else { '0' })
-            Det = ($t.Count -gt 5 -and $t[5] -eq 'det') })
+            Det = ($t.Count -gt 5 -and $t[5] -eq 'det')
+            Png = ($t.Count -gt 5 -and $t[5] -eq 'detpng')
+            Tpl = $(if ($t.Count -gt 6) { $t[6] } else { 'save-template' }) })
     }
     $total = $queue.Count
     Write-Host ("{0:HH:mm:ss} round {1}: {2} runs, {3} at a time" -f (Get-Date), $go, $total, $slots)
