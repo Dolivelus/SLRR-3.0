@@ -142,8 +142,27 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-26): 723 decompiled rewrites are in the game (773 natives in
-all; see the progress page).
+State (2026-11-26, afternoon): 784 decompiled rewrites are in the game (834
+natives in all; see the progress page).
+
+Ninth batch: the rewrites that draw or call files. The per-call check cannot
+see those (a draw call is not in memory), so they were dropped; the
+whole-state check compares screenshots too. 155 restaged (`GH_RETRY_EFFECTS`),
+70 reached with no other difference, and the whole-state check found 9 that
+crash or change the game (a string overrun in File_DeletePath, File_copyPaths,
+Part_allocPhysBlob, ...): 61 are in, 58 of them drawing or calling files
+(`src/native/gh/effects.txt`). With all 784 native every script leaves the
+same memory and draws the same screenshots as the translation.
+
+- A run that dies now says so in its log and exits ("[engine] terminated: out
+  of memory"): `std::terminate` and `abort` showed a modal "Application Error
+  0x40000015" box and the windows sat there looking hung.
+- A rewrite found different 64 times is no longer checked (the translation
+  runs): one that crashed on every call wore the crash recovery down.
+- Physics_Step (differs anyway) is out for good: checking it records every
+  nested physics call, gigabytes a window.
+- Check windows: four at a time. Each window commits a lot and a check adds
+  hundreds of MB; past Windows' commit limit other programs die too.
 
 Eighth batch: deterministic runs, and a check of the whole game's state.
 

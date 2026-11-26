@@ -106,7 +106,6 @@ void f_4ec770(x86::M& m);
 void f_4ec950(x86::M& m);
 void f_4ecba0(x86::M& m);
 void f_4ecdb0(x86::M& m);
-void f_4ecfd0(x86::M& m);
 void f_4f1e00(x86::M& m);
 void f_4f44e0(x86::M& m);
 void f_4f6000(x86::M& m);
@@ -3984,7 +3983,7 @@ L_4ec528: X86_PCL(0x4ec528u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4ec528 pop esi
     esp += 4u; { X86_SO; return; }  // 4ec529 ret 
 }
-void f_4ecfd0(x86::M& m) {  // IDA: GfxDevice_CreateManagedVb
+void t_4ecfd0(x86::M& m) {  // IDA: GfxDevice_CreateManagedVb
     X86_LOCALS;
     X86_PCL(0x4ecfd0u);
 L_4ecfd0: X86_PCL(0x4ecfd0u);

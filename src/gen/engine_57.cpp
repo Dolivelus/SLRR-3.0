@@ -96,7 +96,6 @@ void f_4db180(x86::M& m);
 void f_4db4d0(x86::M& m);
 void f_4dc5c0(x86::M& m);
 void f_4ddd40(x86::M& m);
-void f_4e4900(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5830(x86::M& m);
 void f_4e5890(x86::M& m);
@@ -5747,7 +5746,7 @@ L_4df335: X86_PCL(0x4df335u);
     eax = 0x1u;  // 4df335 mov eax, 1
     esp += 8u; { X86_SO; return; }  // 4df33a ret 4
 }
-void f_4e4900(x86::M& m) {
+void t_4e4900(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e4900u);
 L_4e4900: X86_PCL(0x4e4900u);

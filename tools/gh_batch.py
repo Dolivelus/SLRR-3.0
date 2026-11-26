@@ -12,7 +12,8 @@ or call files (the check cannot see those: tools/gh_detcheck.py can). A rewrite 
 the dead stack below esp (a compiler temporary its C does not make) is kept
 only with GH_DEADSTACK=1, and listed in src/native/gh/deadstack.txt: the end
 to end test (screenshots of the scripted runs against the translation's) is
-what clears those.
+what clears those. GH_EFFECTS=1 likewise keeps ones that draw or call files
+(effects.txt), for tools/gh_detcheck.py to clear.
 
 PROFILE is an SLRR_PROFILE sample file (the order: city frame time first,
 then the rest by address). Rejected functions are listed in
@@ -27,7 +28,8 @@ STAGE = os.path.join(ROOT, 'src/native/ghtest')
 NAT = os.path.join(ROOT, 'tools/natives.txt')
 REJ = os.path.join(GH, 'rejected.txt')
 UNCALLED = os.path.join(GH, 'uncalled.txt')
-DEADSTACK = os.path.join(GH, 'deadstack.txt')   # kept with only dead-stack differences   # converted and compiling, but the test run never called them
+DEADSTACK = os.path.join(GH, 'deadstack.txt')   # kept with only dead-stack differences
+EFFECTS = os.path.join(GH, 'effects.txt')       # kept although they draw or call files (GH_EFFECTS)   # converted and compiling, but the test run never called them
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import ghidra2native as g2n
 
@@ -124,8 +126,9 @@ def stage(decomp, profile, n):
 
 
 def keep(logs):
-    calls, diffs, stack = collections.Counter(), collections.Counter(), collections.Counter()
+    calls, diffs, stack, effn = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
     soft = bool(os.environ.get('GH_DEADSTACK'))
+    effok = bool(os.environ.get('GH_EFFECTS'))   # keep ones that draw or call files too (listed in effects.txt)
     effects = set()   # calls that drew or touched files: not checked, so the rewrite is not kept
     for log in logs:   # each run's last report is its total; runs add up
         c, d, st = {}, {}, {}
@@ -136,7 +139,7 @@ def keep(logs):
             if m:
                 if not tot: c, d, st, tot = {}, {}, {}, True
                 c[m.group(1)] = int(m.group(2)); d[m.group(1)] = int(m.group(3)); st[m.group(1)] = int(m.group(5) or 0)
-                if int(m.group(4)): effects.add(m.group(1))
+                if int(m.group(4)): effects.add(m.group(1)); effn[m.group(1)] += int(m.group(4))
                 continue
             m = re.match(r'\[verify\] (gh_[0-9a-f]+): (\d+) calls, (\d+) differ', l)
             if m and not tot: c[m.group(1)] = int(m.group(2)); d[m.group(1)] = int(m.group(3))
@@ -145,21 +148,25 @@ def keep(logs):
     lines = open(NAT).read().split('\n')
     kept, dropped, uncalled = 0, {}, 0
     ds = {int(x, 16) for x in open(DEADSTACK).read().split()} if os.path.exists(DEADSTACK) else set()
+    ef = {int(x, 16) for x in open(EFFECTS).read().split()} if os.path.exists(EFFECTS) else set()
     out = []
     for l in lines:
         m = re.match(r'^([0-9a-f]+)=(gh_[0-9a-f]+)$', l.strip())
         if not m: out.append(l); continue
         n = m.group(2)
         committed = subprocess.run(['git', 'cat-file', '-e', 'HEAD:src/native/gh/%s.cpp' % n], cwd=ROOT, capture_output=True).returncode == 0
-        if calls.get(n, 0) == 0 and committed and n not in effects:   # checked in an earlier run, not called in this one: keep
+        if calls.get(n, 0) == 0 and committed and (n not in effects or int(m.group(1), 16) in ef):   # checked in an earlier run, not called in this one: keep
             out.append(l); kept += 1; continue
-        if calls.get(n, 0) > 0 and diffs.get(n, 0) == 0 and n not in effects and (soft or stack.get(n, 0) == 0 or int(m.group(1), 16) in ds):
+        e16 = int(m.group(1), 16)
+        if (calls.get(n, 0) > 0 or (effok and effn.get(n, 0) > 0)) and diffs.get(n, 0) == 0 and (effok or n not in effects or e16 in ef) \
+                and (soft or stack.get(n, 0) == 0 or e16 in ds):
             out.append(l); kept += 1
-            if stack.get(n, 0): ds.add(int(m.group(1), 16))
+            if stack.get(n, 0): ds.add(e16)
+            if n in effects: ef.add(e16)
         else:
-            why = ('draws or touches files: the check cannot see it' if n in effects else
+            why = ('check: %d of %d calls differ' % (diffs[n], calls[n]) if diffs.get(n, 0) else   # a difference first: retrying it as an effect is pointless
+                   'draws or touches files: the check cannot see it' if n in effects else
                    'not called in the check run' if calls.get(n, 0) == 0 else
-                   'check: %d of %d calls differ' % (diffs[n], calls[n]) if diffs.get(n, 0) else
                    'check: %d of %d calls differ on the dead stack only' % (stack[n], calls[n]))
             dropped[int(m.group(1), 16)] = why
             if calls.get(n, 0) == 0 and n not in effects: uncalled += 1
@@ -169,6 +176,8 @@ def keep(logs):
     keptset = set(natives())
     ds &= keptset
     open(DEADSTACK, 'w').write(''.join('%x\n' % e for e in sorted(ds)))
+    ef &= keptset
+    open(EFFECTS, 'w').write(''.join('%x\n' % e for e in sorted(ef)))
     rl = [l for l in open(REJ) if l.strip() and int(l.split()[0], 16) not in keptset] if os.path.exists(REJ) else []
     open(REJ, 'w').write(''.join(rl))   # a retried one the check now passed is no longer rejected
     with open(REJ, 'a') as o:

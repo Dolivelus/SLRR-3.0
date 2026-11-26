@@ -122,7 +122,6 @@ void f_4a7a80(x86::M& m);
 void f_4b13b0(x86::M& m);
 void f_4cca60(x86::M& m);
 void f_4d67f0(x86::M& m);
-void f_4e4c00(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5830(x86::M& m);
 void f_4e5890(x86::M& m);
@@ -137,7 +136,6 @@ void f_4ec770(x86::M& m);
 void f_4f1ea0(x86::M& m);
 void f_4f3dd0(x86::M& m);
 void f_4f8944(x86::M& m);
-void f_4f9550(x86::M& m);
 void f_4fcf10(x86::M& m);
 void f_4fcfa0(x86::M& m);
 void f_4fd150(x86::M& m);
@@ -8115,7 +8113,7 @@ L_4d69d5: X86_PCL(0x4d69d5u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4d6a4c pop esi
     esp += 4u; { X86_SO; return; }  // 4d6a4d ret 
 }
-void f_4e4c00(x86::M& m) {
+void t_4e4c00(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e4c00u);
 L_4e4c00: X86_PCL(0x4e4c00u);
@@ -8649,7 +8647,7 @@ L_4f89b5: X86_PCL(0x4f89b5u);
     eax = ecx;  // 4f89c6 mov eax, ecx
     esp += 8u; { X86_SO; return; }  // 4f89c8 ret 4
 }
-void f_4f9550(x86::M& m) {  // IDA: GfxEngine_AltPresent
+void t_4f9550(x86::M& m) {  // IDA: GfxEngine_AltPresent
     X86_LOCALS;
     X86_PCL(0x4f9550u);
 L_4f9550: X86_PCL(0x4f9550u);

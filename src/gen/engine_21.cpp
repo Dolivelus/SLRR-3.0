@@ -83,7 +83,6 @@ void f_45fa70(x86::M& m);
 void f_4656d0(x86::M& m);
 void f_4707d0(x86::M& m);
 void f_484fa0(x86::M& m);
-void f_485870(x86::M& m);
 void f_48aa70(x86::M& m);
 void f_48b750(x86::M& m);
 void f_48b940(x86::M& m);
@@ -136,7 +135,6 @@ void f_54e510(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54f4c0(x86::M& m);
 void f_54f580(x86::M& m);
-void f_550be0(x86::M& m);
 void f_550c60(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
@@ -3097,7 +3095,7 @@ L_4818e4: X86_PCL(0x4818e4u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4818e8 pop esi
     esp += 4u; { X86_SO; return; }  // 4818e9 ret 
 }
-void f_485870(x86::M& m) {  // IDA: java_io_File_close
+void t_485870(x86::M& m) {  // IDA: java_io_File_close
     X86_LOCALS;
     X86_PCL(0x485870u);
 L_485870: X86_PCL(0x485870u);
@@ -4661,7 +4659,7 @@ L_5477ad: X86_PCL(0x5477adu);
     eax = 0u;   // 5477ad xor eax, eax
     esp += 8u; { X86_SO; return; }  // 5477af ret 4
 }
-void f_550be0(x86::M& m) {  // IDA: MusicSet_init
+void t_550be0(x86::M& m) {  // IDA: MusicSet_init
     X86_LOCALS;
     X86_PCL(0x550be0u);
 L_550be0: X86_PCL(0x550be0u);

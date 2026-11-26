@@ -130,7 +130,6 @@ void f_4f9320(x86::M& m);
 void f_4f9800(x86::M& m);
 void f_4f9960(x86::M& m);
 void f_4fda60(x86::M& m);
-void f_505c00(x86::M& m);
 void f_5063b0(x86::M& m);
 void f_509110(x86::M& m);
 void f_50d8c0(x86::M& m);
@@ -157,7 +156,6 @@ void f_54e510(x86::M& m);
 void f_54ebc0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54f580(x86::M& m);
-void f_550480(x86::M& m);
 void f_5504c0(x86::M& m);
 void f_5504f0(x86::M& m);
 void f_550560(x86::M& m);
@@ -9768,7 +9766,7 @@ L_4fdb10: X86_PCL(0x4fdb10u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4fdb11 pop esi
     esp += 8u; { X86_SO; return; }  // 4fdb12 ret 4
 }
-void f_505c00(x86::M& m) {  // IDA: AsyncLoad_OnFileCb
+void t_505c00(x86::M& m) {  // IDA: AsyncLoad_OnFileCb
     X86_LOCALS;
     X86_PCL(0x505c00u);
 L_505c00: X86_PCL(0x505c00u);
@@ -11337,7 +11335,7 @@ L_54e3b0: X86_PCL(0x54e3b0u);
     { uint32_t a_ = esp, b_ = 0x30u, r_ = (a_ + b_);  esp = r_; }  // 54e466 add esp, 0x30
     esp += 8u; { X86_SO; return; }  // 54e469 ret 4
 }
-void f_550480(x86::M& m) {
+void t_550480(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x550480u);
 L_550480: X86_PCL(0x550480u);

@@ -40,6 +40,13 @@
 #include <cmath>
 #include <filesystem>
 #include <memory>
+#include <exception>
+#include <csignal>
+#include <new>
+#ifdef _WIN32
+#include <stdlib.h>
+extern "C" __declspec(dllimport) unsigned int __stdcall SetErrorMode(unsigned int);   // (windows.h clashes with names here)
+#endif
 #include <algorithm>
 #include <climits>
 #include <utility>
@@ -16343,6 +16350,23 @@ namespace slrr { int slrrMain(int argc, char** argv); }
 int slrr::slrrMain(int argc, char** argv) {
 #else
 int main(int argc, char** argv) {
+#endif
+    // No modal error boxes: a run that dies (out of memory, an abort) says so in its log and exits,
+    // instead of waiting on "Application Error ... 0x40000015" for someone to click OK (the
+    // check windows on the PC sat on that box and looked hung).
+    std::set_terminate([] {
+        const char* what = "unknown";
+        try { if (auto e = std::current_exception()) std::rethrow_exception(e); }
+        catch (const std::bad_alloc&) { what = "out of memory (std::bad_alloc)"; }
+        catch (const std::exception& e) { what = e.what(); }
+        catch (...) {}
+        std::fprintf(stderr, "\n[engine] terminated: %s\n", what);
+        std::fflush(stderr); std::fflush(stdout);
+        std::_Exit(3);
+    });
+#ifdef _WIN32
+    SetErrorMode(0x0001 | 0x0002 | 0x8000);   // SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX
+    std::signal(SIGABRT, [](int) { std::fprintf(stderr, "\n[engine] terminated: abort\n"); std::fflush(stderr); std::_Exit(3); });   // no abort box
 #endif
     int stackTop = 0;
     gcThreadBegin(&stackTop);            // the collector scans this thread's stack from here

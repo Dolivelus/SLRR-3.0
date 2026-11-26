@@ -89,7 +89,6 @@ void f_53c3d0(x86::M& m);
 void f_53c570(x86::M& m);
 void f_53d060(x86::M& m);
 void f_5413c0(x86::M& m);
-void f_5443d0(x86::M& m);
 void f_544590(x86::M& m);
 void f_544620(x86::M& m);
 void f_5447d0(x86::M& m);
@@ -3675,7 +3674,7 @@ L_53d060: X86_PCL(0x53d060u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53d0b8 pop esi
     esp += 8u; { X86_SO; return; }  // 53d0b9 ret 4
 }
-void f_5443d0(x86::M& m) {  // IDA: LodDesc_ReadBufSync
+void t_5443d0(x86::M& m) {  // IDA: LodDesc_ReadBufSync
     X86_LOCALS;
     X86_PCL(0x5443d0u);
 L_5443d0: X86_PCL(0x5443d0u);

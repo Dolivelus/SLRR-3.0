@@ -37,7 +37,6 @@
 4db520 check: 1 of 1 calls differ
 4e0120 check: 1 of 1 calls differ
 4fca30 check: 1 of 1 calls differ
-501420 check: 6 of 1024 calls differ
 52cd40 check: 843 of 1024 calls differ
 536ed0 check: 1024 of 1024 calls differ
 537000 check: 8192 of 8192 calls differ
@@ -48,7 +47,6 @@
 53f7e0 check: 1 of 1 calls differ
 5411b0 check: 512 of 512 calls differ
 5413c0 check: 512 of 512 calls differ
-5443d0 check: 1 of 1 calls differ
 544b90 check: 9 of 8192 calls differ
 544fe0 check: 1024 of 1024 calls differ
 545120 check: 1 of 1 calls differ
@@ -116,7 +114,6 @@
 537ed0 checking it breaks the check build (ResourceEngine_GCSweep: Windows-side effects before a blocking call)
 428960 Engine_MainLoop: never returns while the game runs, cannot be checked
 4261f0 check: 256 of 256 calls differ
-427980 check: 1 of 1 calls differ
 4283f0 check: 1 of 1 calls differ
 428450 check: 1024 of 1024 calls differ
 42a430 check: 1 of 1 calls differ
@@ -181,7 +178,6 @@
 44e690 check: 32768 of 32768 calls differ
 44f6a0 check: 1 of 1 calls differ
 45fd00 check: 1 of 1 calls differ
-461c40 check: 2048 of 2048 calls differ
 468570 check: 2048 of 2048 calls differ
 468df0 check: 1 of 1 calls differ
 469340 check: 1 of 1 calls differ
@@ -231,7 +227,6 @@
 46d290 check: 1 of 1 calls differ
 46d970 check: 1 of 1 calls differ
 46e400 check: 1 of 1 calls differ
-46e930 check: 1 of 1 calls differ
 46f9e0 check: 1 of 1 calls differ
 470e20 check: 1 of 1 calls differ
 473230 check: 1 of 1 calls differ
@@ -281,9 +276,7 @@
 4823e0 check: 1280 of 1280 calls differ
 484730 check: 1 of 1 calls differ
 484d30 check: 1 of 1 calls differ
-485870 check: 2 of 2 calls differ
 4861e0 check: 2 of 2 calls differ
-486a20 check: 1 of 1 calls differ
 486b20 check: 2 of 2 calls differ
 486c80 check: 1024 of 1024 calls differ
 486cd0 check: 2 of 2 calls differ
@@ -318,7 +311,6 @@
 4924a0 check: 32768 of 32768 calls differ
 4944a0 check: 16370 of 16384 calls differ
 497750 check: 1 of 1 calls differ
-43e320 check: 2 of 2 calls differ
 43f2e0 check: 205 of 1024 calls differ
 45db90 check: 65139 of 65537 calls differ
 47d630 check: 2 of 2 calls differ
@@ -341,12 +333,6 @@
 47ddf0 draws through the device: the check cannot see its effects (white screens, wrong text)
 46e320 draws or touches files: the check cannot see it
 47da30 draws or touches files: the check cannot see it
-47e050 draws or touches files: the check cannot see it
-47e8d0 draws or touches files: the check cannot see it
-4816c0 draws or touches files: the check cannot see it
-486ab0 draws or touches files: the check cannot see it
-4eac70 draws or touches files: the check cannot see it
-516a90 draws or touches files: the check cannot see it
 499080 convert: return type void __cdecl switchD_00498f81::
 49b830 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 49bda0 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
@@ -554,7 +540,6 @@
 4f7d50 draws through the device: the check cannot see its effects
 4f7fe0 draws through the device: the check cannot see its effects
 4f8b30 draws through the device: the check cannot see its effects
-4f9550 draws through the device: the check cannot see its effects
 5269c0 crashes the check build later (with 0x5269c0/0x52ced0 both checked)
 52ced0 crashes the check build later (with 0x5269c0/0x52ced0 both checked)
 426e10 check: 629868 of 629868 calls differ
@@ -666,27 +651,9 @@
 4bfe30 check: 72 of 72 calls differ
 4c4300 check: 52 of 52 calls differ
 4ca300 check: 72 of 72 calls differ
-4e17f0 draws or touches files: the check cannot see it
-4e4510 draws or touches files: the check cannot see it
-4e45e0 draws or touches files: the check cannot see it
-4e4700 draws or touches files: the check cannot see it
-4e4900 draws or touches files: the check cannot see it
-4e49d0 draws or touches files: the check cannot see it
-4e4ad0 draws or touches files: the check cannot see it
-4e4c00 draws or touches files: the check cannot see it
-4e4d60 draws or touches files: the check cannot see it
-4e53a0 draws or touches files: the check cannot see it
-4e5440 draws or touches files: the check cannot see it
-4e5560 draws or touches files: the check cannot see it
 4e7500 draws or touches files: the check cannot see it
 4ec5c0 draws or touches files: the check cannot see it
 4ec600 draws or touches files: the check cannot see it
-4ecfd0 draws or touches files: the check cannot see it
-4ed030 draws or touches files: the check cannot see it
-4ed4b0 draws or touches files: the check cannot see it
-4eef40 draws or touches files: the check cannot see it
-4ef6d0 draws or touches files: the check cannot see it
-4f4c30 draws or touches files: the check cannot see it
 4f5df0 draws or touches files: the check cannot see it
 4f6000 check: 3281 of 3281 calls differ
 4f6230 check: 1665 of 1665 calls differ
@@ -695,9 +662,6 @@
 4f6880 check: 3162 of 3162 calls differ
 4f68d0 draws or touches files: the check cannot see it
 4f8990 check: 629 of 629 calls differ
-4f89f0 draws or touches files: the check cannot see it
-4f8a40 draws or touches files: the check cannot see it
-4f8a70 draws or touches files: the check cannot see it
 4f9320 draws or touches files: the check cannot see it
 50e9e0 draws or touches files: the check cannot see it
 50eba0 draws or touches files: the check cannot see it
@@ -836,27 +800,19 @@
 551fb0 returns nothing in Ghidra's view, but callers read eax
 429190 draws or touches files: the check cannot see it
 43b2c0 check: 2689 of 5378 calls differ
-47e950 draws or touches files: the check cannot see it
-487050 draws or touches files: the check cannot see it
 49db30 check: 300 of 300 calls differ
-4fd050 draws or touches files: the check cannot see it
 4fd5c0 check: 43124 of 43124 calls differ
 4fd5e0 check: 43124 of 43124 calls differ
-4fe940 draws or touches files: the check cannot see it
 4fffe0 draws or touches files: the check cannot see it
 5011b0 draws or touches files: the check cannot see it
 5018b0 check: 2 of 2 calls differ
-5042d0 draws or touches files: the check cannot see it
 504d00 draws or touches files: the check cannot see it
-505c00 draws or touches files: the check cannot see it
-505da0 draws or touches files: the check cannot see it
 505db0 draws or touches files: the check cannot see it
 509510 check: 13350 of 13350 calls differ
 50ced0 draws or touches files: the check cannot see it
 50fb00 draws or touches files: the check cannot see it
 510cc0 draws or touches files: the check cannot see it
 513720 check: 29996 of 29996 calls differ
-513fb0 draws or touches files: the check cannot see it
 5141c0 draws or touches files: the check cannot see it
 5141e0 draws or touches files: the check cannot see it
 514340 draws or touches files: the check cannot see it
@@ -890,50 +846,30 @@
 532c40 check: 93 of 93 calls differ
 533130 check: 6 of 93 calls differ
 533450 check: 70928 of 70928 calls differ
-535e70 draws or touches files: the check cannot see it
-536820 check: 11706 of 11706 calls differ
-536900 check: 23296 of 23296 calls differ
 537d80 check: 23297 of 23297 calls differ
 537de0 check: 34316 of 34316 calls differ
 5383f0 check: 2792 of 2792 calls differ
-538440 draws or touches files: the check cannot see it
-538aa0 draws or touches files: the check cannot see it
 538d60 check: 149 of 149 calls differ
 539500 check: 120 of 120 calls differ
 539fe0 check: 14477 of 16157 calls differ
 53a1a0 check: 26 of 26 calls differ
 53a2a0 draws or touches files: the check cannot see it
 53a5e0 draws or touches files: the check cannot see it
-53b710 draws or touches files: the check cannot see it
-53b8b0 draws or touches files: the check cannot see it
-53bff0 draws or touches files: the check cannot see it
-53c060 draws or touches files: the check cannot see it
-53d1a0 draws or touches files: the check cannot see it
 53d310 draws or touches files: the check cannot see it
 53dc50 check: 119 of 119 calls differ
 53dee0 draws or touches files: the check cannot see it
 53f140 check: 66885 of 66885 calls differ
 53fbd0 check: 3220 of 3220 calls differ
 540270 check: 29209 of 29209 calls differ
-5431b0 draws or touches files: the check cannot see it
 544490 check: 3726 of 3726 calls differ
 544e20 check: 11597 of 11597 calls differ
-545230 draws or touches files: the check cannot see it
 545d20 draws or touches files: the check cannot see it
 546c10 draws or touches files: the check cannot see it
 549180 check: 20 of 20 calls differ
 5491d0 check: 6 of 6 calls differ
 54a790 draws or touches files: the check cannot see it
 54a7f0 check: 454 of 454 calls differ
-54be80 draws or touches files: the check cannot see it
-54c0a0 draws or touches files: the check cannot see it
-54c170 draws or touches files: the check cannot see it
-54c300 draws or touches files: the check cannot see it
-54c550 draws or touches files: the check cannot see it
-54c7c0 draws or touches files: the check cannot see it
 54d650 check: 932 of 962 calls differ
-54dd50 draws or touches files: the check cannot see it
-54dda0 draws or touches files: the check cannot see it
 54e5c0 check: 473 of 475 calls differ
 54f4c0 check: 89366 of 89544 calls differ
 54f7e0 check: 468988 of 472308 calls differ
@@ -942,13 +878,7 @@
 54fa70 check: 2091 of 2091 calls differ
 54faf0 check: 826539 of 826539 calls differ
 550270 check: 11030 of 11030 calls differ
-550480 draws or touches files: the check cannot see it
-5504c0 draws or touches files: the check cannot see it
-5504f0 draws or touches files: the check cannot see it
-550be0 draws or touches files: the check cannot see it
 550fe0 check: 5 of 5 calls differ
-5513f0 draws or touches files: the check cannot see it
-551730 draws or touches files: the check cannot see it
 53dca0 passes its checked calls but crashes the game run natively
 42c190 convert: returns nothing, but callers read eax
 430ba0 convert: returns nothing, but callers read eax
@@ -1543,12 +1473,10 @@
 427210 check: 69 of 16827 calls differ
 427620 check: 1442 of 1442 calls differ
 4277f0 draws or touches files: the check cannot see it
-427980 draws or touches files: the check cannot see it
 42a430 check: 25517 of 25517 calls differ
 42a560 check: 278456 of 278456 calls differ
 42ab50 check: 713568 of 713568 calls differ
 4368f0 check: 38385 of 38397 calls differ
-43e320 draws or touches files: the check cannot see it
 4433e0 check: 1194 of 1194 calls differ
 4438d0 check: 1152 of 1152 calls differ
 443b00 check: 2018 of 2018 calls differ
@@ -1562,7 +1490,6 @@
 45db90 check: 189 of 189 calls differ
 45dbc0 check: 187 of 187 calls differ
 45e520 check: 989673 of 1984352 calls differ
-461c40 draws or touches files: the check cannot see it
 468570 check: 14181 of 14181 calls differ
 468df0 check: 41 of 941 calls differ
 469340 check: 1831 of 1831 calls differ
@@ -1580,7 +1507,6 @@
 46d290 check: 18 of 18 calls differ
 46d970 check: 7314 of 7314 calls differ
 46e400 check: 328 of 328 calls differ
-46e930 draws or touches files: the check cannot see it
 46f9e0 draws or touches files: the check cannot see it
 470e20 check: 40 of 40 calls differ
 473230 check: 32 of 32 calls differ
@@ -1627,9 +1553,7 @@
 4823e0 check: 16 of 6629 calls differ
 484730 check: 41 of 41 calls differ
 484d30 check: 1 of 1 calls differ
-485870 draws or touches files: the check cannot see it
 4861e0 check: 599 of 599 calls differ
-486a20 draws or touches files: the check cannot see it
 486b20 check: 11 of 11 calls differ
 486c80 check: 6125 of 6125 calls differ
 486cd0 check: 1448 of 1448 calls differ
@@ -1673,7 +1597,6 @@
 4ca300 check: 18782 of 18782 calls differ
 4cca60 check: 754260 of 754260 calls differ
 4f8990 check: 2447 of 2447 calls differ
-501420 draws or touches files: the check cannot see it
 509510 check: 18561 of 18561 calls differ
 513720 check: 103256 of 103256 calls differ
 515800 check: 54691 of 54820 calls differ
@@ -1688,8 +1611,6 @@
 531550 check: 94 of 94 calls differ
 532790 check: 47 of 47 calls differ
 533450 check: 448 of 448 calls differ
-536820 draws or touches files: the check cannot see it
-536900 draws or touches files: the check cannot see it
 536ed0 check: 205 of 205 calls differ
 537b40 draws or touches files: the check cannot see it
 5383f0 check: 64914 of 64914 calls differ
@@ -1700,7 +1621,6 @@
 53f140 check: 66 of 66 calls differ
 5411b0 check: 240 of 7210 calls differ
 5413c0 check: 1480538 of 1480538 calls differ
-5443d0 draws or touches files: the check cannot see it
 544490 check: 5987 of 5987 calls differ
 544b90 check: 61926 of 116521 calls differ
 549180 check: 92 of 92 calls differ
@@ -1725,3 +1645,140 @@
 426100 det: the game diverges with it native (differs on the dead stack only, and later code reads that stack)
 4a6ff0 det: the game diverges with it native (differs on the dead stack only, and later code reads that stack)
 427370 det: the game diverges with it native (differs on the dead stack only, and later code reads that stack)
+47ddf0 convert: call through a pointer left untranslated
+4b8450 convert: call through a pointer left untranslated
+4b8970 convert: call through a pointer left untranslated
+4ba380 convert: call through a pointer left untranslated
+4ba9c0 convert: call through a pointer left untranslated
+4bafd0 convert: call through a pointer left untranslated
+4bb330 convert: call through a pointer left untranslated
+4bb470 convert: call through a pointer left untranslated
+4bcaa0 convert: call through a pointer left untranslated
+4bd6f0 convert: call through a pointer left untranslated
+4bd850 convert: call through a pointer left untranslated
+4be540 convert: call through a pointer left untranslated
+4bf800 convert: call through a pointer left untranslated
+4bfeb0 convert: call through a pointer left untranslated
+4c02c0 convert: call through a pointer left untranslated
+4c0d20 convert: call through a pointer left untranslated
+4c11f0 convert: call through a pointer left untranslated
+4c1d50 convert: call through a pointer left untranslated
+4c32c0 convert: call through a pointer left untranslated
+4c4b90 convert: call through a pointer left untranslated
+4c52b0 convert: call through a pointer left untranslated
+4c6af0 convert: call through a pointer left untranslated
+4c74d0 convert: call through a pointer left untranslated
+4c7d10 convert: call through a pointer left untranslated
+4ca3a0 convert: call through a pointer left untranslated
+4ca7c0 convert: call through a pointer left untranslated
+4cadb0 convert: call through a pointer left untranslated
+4cbba0 convert: call through a pointer left untranslated
+4cd110 convert: call through a pointer left untranslated
+4ce380 convert: call through a pointer left untranslated
+4cf130 convert: call through a pointer left untranslated
+4d0020 convert: call through a pointer left untranslated
+4d0580 convert: call through a pointer left untranslated
+4d0d20 convert: call through a pointer left untranslated
+4d19c0 convert: call through a pointer left untranslated
+4d23a0 convert: call through a pointer left untranslated
+4d3c40 convert: call through a pointer left untranslated
+4d6a80 convert: call through a pointer left untranslated
+4dbf10 convert: call through a pointer left untranslated
+4dc5c0 convert: call through a pointer left untranslated
+4ddd40 convert: call through a pointer left untranslated
+4de2a0 convert: call through a pointer left untranslated
+4de5d0 convert: call through a pointer left untranslated
+4dfa00 convert: call through a pointer left untranslated
+4e0b60 convert: call through a pointer left untranslated
+4e0f40 convert: call through a pointer left untranslated
+4e1cf0 convert: call through a pointer left untranslated
+4e2130 convert: call through a pointer left untranslated
+4e3660 convert: call through a pointer left untranslated
+4e5eb0 convert: call through a pointer left untranslated
+4e6440 convert: call through a pointer left untranslated
+4e7730 convert: call through a pointer left untranslated
+4e7760 convert: call through a pointer left untranslated
+4e7800 convert: call through a pointer left untranslated
+4e7950 convert: call through a pointer left untranslated
+4e8d20 convert: call through a pointer left untranslated
+4e9c20 convert: call through a pointer left untranslated
+4e9e70 convert: call through a pointer left untranslated
+4eada0 convert: call through a pointer left untranslated
+4eaef0 convert: call through a pointer left untranslated
+4ebb50 convert: call through a pointer left untranslated
+4ec5c0 convert: call through a pointer left untranslated
+4ec770 convert: call through a pointer left untranslated
+4ed370 convert: call through a pointer left untranslated
+4ef590 convert: call through a pointer left untranslated
+4ef790 convert: call through a pointer left untranslated
+4efb20 convert: call through a pointer left untranslated
+4f12f0 convert: call through a pointer left untranslated
+4f2800 convert: call through a pointer left untranslated
+4f3310 convert: call through a pointer left untranslated
+4f4810 convert: call through a pointer left untranslated
+4f5df0 convert: call through a pointer left untranslated
+4f5e70 convert: call through a pointer left untranslated
+4f6360 convert: call through a pointer left untranslated
+4f6580 convert: call through a pointer left untranslated
+4f6710 convert: call through a pointer left untranslated
+4f68d0 convert: call through a pointer left untranslated
+4f6e30 convert: call through a pointer left untranslated
+4f7550 convert: call through a pointer left untranslated
+4f7ae0 convert: global DAT_00618330 of unknown type, indexed
+4f7d50 convert: global DAT_00618330 of unknown type, indexed
+4f7fe0 convert: global DAT_00618330 of unknown type, indexed
+4f9320 convert: returns nothing, but callers read eax
+4fffe0 convert: call through a pointer left untranslated
+50ced0 convert: call through a pointer left untranslated
+5141c0 convert: call through a pointer left untranslated
+5141e0 convert: call through a pointer left untranslated
+514340 convert: call through a pointer left untranslated
+5146f0 convert: call through a pointer left untranslated
+514710 convert: call through a pointer left untranslated
+514a20 convert: call through a pointer left untranslated
+514a40 convert: call through a pointer left untranslated
+515320 convert: call through a pointer left untranslated
+526d10 convert: call through a pointer left untranslated
+4a5190 check: differs, and checking it takes the machine's memory (the whole physics step)
+4277f0 check: differs, and checking it takes the machine's memory (the whole physics step)
+429190 check: 576 of 576 calls differ
+44c1f0 check: 8 of 8 calls differ
+46f9e0 check: 740 of 740 calls differ
+479cf0 check: 10 of 10 calls differ
+47d7b0 check: 741 of 741 calls differ
+47d900 check: 22 of 22 calls differ
+47da30 check: 793 of 1260 calls differ
+47e2d0 check: 22 of 22 calls differ
+4802c0 check: 1650 of 1650 calls differ
+480ee0 check: 1905 of 1905 calls differ
+481a70 check: 2029 of 2029 calls differ
+48a3b0 check: 592 of 592 calls differ
+48a490 check: 701 of 2209 calls differ
+48a920 check: 128 of 128 calls differ
+48c670 check: 20 of 20 calls differ
+48cfb0 check: 6454 of 39790 calls differ
+49ab60 check: 1761 of 1761 calls differ
+4a2540 check: 10264 of 235316 calls differ
+4a35d0 check: 1982 of 6146 calls differ
+4b6480 check: 1 of 1 calls differ
+5011b0 check: 6 of 53498 calls differ
+505db0 check: 973 of 2949 calls differ
+52e5c0 check: 313 of 313 calls differ
+537b40 check: 2233 of 41354 calls differ
+539880 check: 936 of 936 calls differ
+53a2a0 check: 576 of 576 calls differ
+53a5e0 check: 312 of 312 calls differ
+53d310 check: 33 of 45 calls differ
+53dee0 check: 1202 of 1202 calls differ
+545d20 check: 64 of 64 calls differ
+546c10 check: 11 of 11 calls differ
+54a790 check: 878 of 878 calls differ
+4fe940 det: the game diverges or crashes with it native
+505da0 det: the game diverges or crashes with it native
+536820 det: the game diverges or crashes with it native
+54be80 det: the game diverges or crashes with it native
+54c300 det: the game diverges or crashes with it native
+54dda0 det: the game diverges or crashes with it native
+54c7c0 det: the game crashes with it native (a string overrun)
+54c550 det: the game diverges with it native
+46e930 det: the game diverges with it native

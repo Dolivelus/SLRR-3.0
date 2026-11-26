@@ -102,7 +102,6 @@ void f_4af4f0(x86::M& m);
 void f_4b3ee0(x86::M& m);
 void f_4be840(x86::M& m);
 void f_4db4f0(x86::M& m);
-void f_4e4ad0(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5830(x86::M& m);
 void f_4e5890(x86::M& m);
@@ -4744,7 +4743,7 @@ L_4db501: X86_PCL(0x4db501u);
     { uint32_t a_ = eax, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); eax = r_; }  // 4db50e inc eax
     esp += 8u; { X86_SO; return; }  // 4db50f ret 4
 }
-void f_4e4ad0(x86::M& m) {
+void t_4e4ad0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e4ad0u);
 L_4e4ad0: X86_PCL(0x4e4ad0u);

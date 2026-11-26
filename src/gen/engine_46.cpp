@@ -3906,7 +3906,7 @@ L_54bfd0: X86_PCL(0x54bfd0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x4u), 0x0u);  // 54bfd8 mov dword ptr [eax + 4], 0
     esp += 4u; { X86_SO; return; }  // 54bfdf ret 
 }
-void f_54c170(x86::M& m) {  // IDA: File_PathExists
+void t_54c170(x86::M& m) {  // IDA: File_PathExists
     X86_LOCALS;
     X86_PCL(0x54c170u);
 L_54c170: X86_PCL(0x54c170u);

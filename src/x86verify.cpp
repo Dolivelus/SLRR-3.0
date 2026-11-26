@@ -239,6 +239,15 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
     if (!tr || tr == native) { native(m); return true; }
     std::vector<WriteRec>* const outer = m.wlog;   // (nested rewrites: not verified inside another)
     if (outer) { native(m); return true; }
+    // a rewrite already found different 64 times is not checked again: the translation runs (one
+    // that crashed on every call wore the crash recovery down until two check runs hung)
+    bool known = false;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gTally.find(name);
+        if (it != gTally.end() && it->second.bad >= 64) { it->second.skipped++; known = true; }
+    }
+    if (known) { tr(m); return true; }
 
     cpuNoYield(1);
     std::snprintf(tCurrent, sizeof tCurrent, "%s (%08x), translation", name, addr);

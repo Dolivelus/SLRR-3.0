@@ -119,7 +119,6 @@ void f_536900(x86::M& m);
 void f_536ed0(x86::M& m);
 void f_537000(x86::M& m);
 void f_5383f0(x86::M& m);
-void f_538440(x86::M& m);
 void f_5386e0(x86::M& m);
 void f_538700(x86::M& m);
 void f_539880(x86::M& m);
@@ -7812,7 +7811,7 @@ L_537236: X86_PCL(0x537236u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 53723c pop ecx
     esp += 16u; { X86_SO; return; }  // 53723d ret 0xc
 }
-void f_538440(x86::M& m) {  // IDA: ResourceEngine_RemapFromPath
+void t_538440(x86::M& m) {  // IDA: ResourceEngine_RemapFromPath
     X86_LOCALS;
     X86_PCL(0x538440u);
 L_538440: X86_PCL(0x538440u);

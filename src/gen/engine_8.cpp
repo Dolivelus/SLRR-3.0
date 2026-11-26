@@ -56,7 +56,6 @@ void f_45f9d0(x86::M& m);
 void f_45fa70(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_460140(x86::M& m);
-void f_461c40(x86::M& m);
 void f_463220(x86::M& m);
 void f_465150(x86::M& m);
 void f_465aa0(x86::M& m);
@@ -152,7 +151,6 @@ void f_54e1d0(x86::M& m);
 void f_54e220(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54f580(x86::M& m);
-void f_5504c0(x86::M& m);
 void f_550560(x86::M& m);
 void f_5505e0(x86::M& m);
 void f_550800(x86::M& m);
@@ -1198,7 +1196,7 @@ L_45fa5d: X86_PCL(0x45fa5du);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 45fa61 pop ebx
     esp += 8u; { X86_SO; return; }  // 45fa62 ret 4
 }
-void f_461c40(x86::M& m) {  // IDA: Overlay_createRText2Line
+void t_461c40(x86::M& m) {  // IDA: Overlay_createRText2Line
     X86_LOCALS;
     X86_PCL(0x461c40u);
 L_461c40: X86_PCL(0x461c40u);
@@ -7404,7 +7402,7 @@ L_54b220: X86_PCL(0x54b220u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 54b234 pop ecx
     esp += 4u; { X86_SO; return; }  // 54b235 ret 
 }
-void f_5504c0(x86::M& m) {  // IDA: Engine_OwnedSemaphoreWait
+void t_5504c0(x86::M& m) {  // IDA: Engine_OwnedSemaphoreWait
     X86_LOCALS;
     X86_PCL(0x5504c0u);
 L_5504c0: X86_PCL(0x5504c0u);

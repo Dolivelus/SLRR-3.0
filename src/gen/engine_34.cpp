@@ -101,8 +101,6 @@ void f_537790(x86::M& m);
 void f_537d10(x86::M& m);
 void f_538b50(x86::M& m);
 void f_53af40(x86::M& m);
-void f_53b710(x86::M& m);
-void f_53c060(x86::M& m);
 void f_53ec20(x86::M& m);
 void f_544590(x86::M& m);
 void f_544620(x86::M& m);
@@ -6446,7 +6444,7 @@ L_538b50: X86_PCL(0x538b50u);
     m.fpush((double)x86f(0x00000000u));  // 538b50 fld dword ptr [0x5e73cc]
     esp += 4u; { X86_SO; return; }  // 538b56 ret 
 }
-void f_53b710(x86::M& m) {
+void t_53b710(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x53b710u);
 L_53b710: X86_PCL(0x53b710u);
@@ -6527,7 +6525,7 @@ L_53b7fd: X86_PCL(0x53b7fdu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53b800 pop esi
     esp += 12u; { X86_SO; return; }  // 53b801 ret 8
 }
-void f_53c060(x86::M& m) {
+void t_53c060(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x53c060u);
 L_53c060: X86_PCL(0x53c060u);

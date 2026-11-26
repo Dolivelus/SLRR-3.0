@@ -162,7 +162,6 @@ void f_526c70(x86::M& m);
 void f_52cd40(x86::M& m);
 void f_533450(x86::M& m);
 void f_535600(x86::M& m);
-void f_535e70(x86::M& m);
 void f_537240(x86::M& m);
 void f_537790(x86::M& m);
 void f_537d10(x86::M& m);
@@ -9286,7 +9285,7 @@ L_535549: X86_PCL(0x535549u);
     { uint32_t a_ = esp, b_ = 0x3d0u, r_ = (a_ + b_);  esp = r_; }  // 53554d add esp, 0x3d0
     esp += 20u; { X86_SO; return; }  // 535553 ret 0x10
 }
-void f_535e70(x86::M& m) {  // IDA: ResourceEngine_Init
+void t_535e70(x86::M& m) {  // IDA: ResourceEngine_Init
     X86_LOCALS;
     X86_PCL(0x535e70u);
 L_535e70: X86_PCL(0x535e70u);

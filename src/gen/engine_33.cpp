@@ -73,7 +73,6 @@ void f_4df100(x86::M& m);
 void f_4e6890(x86::M& m);
 void f_4ebb50(x86::M& m);
 void f_4ec770(x86::M& m);
-void f_4ed030(x86::M& m);
 void f_4ed3c0(x86::M& m);
 void f_4ed440(x86::M& m);
 void f_4f1b20(x86::M& m);
@@ -85,7 +84,6 @@ void f_500e90(x86::M& m);
 void f_501030(x86::M& m);
 void f_50d030(x86::M& m);
 void f_537d10(x86::M& m);
-void f_53b8b0(x86::M& m);
 void f_53f8b0(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
@@ -3422,7 +3420,7 @@ L_4df11d: X86_PCL(0x4df11du);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4df149 pop esi
     esp += 8u; { X86_SO; return; }  // 4df14a ret 4
 }
-void f_4ed030(x86::M& m) {  // IDA: GfxDevice_CreateManagedIb
+void t_4ed030(x86::M& m) {  // IDA: GfxDevice_CreateManagedIb
     X86_LOCALS;
     X86_PCL(0x4ed030u);
 L_4ed030: X86_PCL(0x4ed030u);
@@ -4157,7 +4155,7 @@ L_53311c: X86_PCL(0x53311cu);
     eax = 0u;   // 53311c xor eax, eax
     esp += 8u; { X86_SO; return; }  // 53311e ret 4
 }
-void f_53b8b0(x86::M& m) {
+void t_53b8b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x53b8b0u);
 L_53b8b0: X86_PCL(0x53b8b0u);

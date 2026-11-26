@@ -130,7 +130,6 @@ void f_4ed0e0(x86::M& m);
 void f_4f8790(x86::M& m);
 void f_4f9f10(x86::M& m);
 void f_4fd280(x86::M& m);
-void f_501420(x86::M& m);
 void f_5050e0(x86::M& m);
 void f_50dbd0(x86::M& m);
 void f_50fca0(x86::M& m);
@@ -149,7 +148,6 @@ void f_53dee0(x86::M& m);
 void f_53e860(x86::M& m);
 void f_53fe40(x86::M& m);
 void f_540e70(x86::M& m);
-void f_5431b0(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
 void f_545cb0(x86::M& m);
@@ -8269,7 +8267,7 @@ L_4fd388: X86_PCL(0x4fd388u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4fd38a pop ebx
     esp += 16u; { X86_SO; return; }  // 4fd38b ret 0xc
 }
-void f_501420(x86::M& m) {  // IDA: GfxMeshCache_StreamFrame
+void t_501420(x86::M& m) {  // IDA: GfxMeshCache_StreamFrame
     X86_LOCALS;
     X86_PCL(0x501420u);
 L_501420: X86_PCL(0x501420u);
@@ -8916,7 +8914,7 @@ L_53fe40: X86_PCL(0x53fe40u);
 L_53fe62: X86_PCL(0x53fe62u);
     esp += 4u; { X86_SO; return; }  // 53fe62 ret 
 }
-void f_5431b0(x86::M& m) {
+void t_5431b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5431b0u);
 L_5431b0: X86_PCL(0x5431b0u);

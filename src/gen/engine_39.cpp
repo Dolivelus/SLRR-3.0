@@ -56,7 +56,6 @@ void f_477560(x86::M& m);
 void f_47bf80(x86::M& m);
 void f_47ca70(x86::M& m);
 void f_47cc10(x86::M& m);
-void f_47e050(x86::M& m);
 void f_480c10(x86::M& m);
 void f_481700(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -86,7 +85,6 @@ void f_4b69a0(x86::M& m);
 void f_4bdc10(x86::M& m);
 void f_4be050(x86::M& m);
 void f_4e0120(x86::M& m);
-void f_4e5560(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5830(x86::M& m);
 void f_4e5eb0(x86::M& m);
@@ -97,7 +95,6 @@ void f_4f6050(x86::M& m);
 void f_4f7740(x86::M& m);
 void f_4f8614(x86::M& m);
 void f_4f8954(x86::M& m);
-void f_4f8a70(x86::M& m);
 void f_4fd560(x86::M& m);
 void f_505560(x86::M& m);
 void f_5092a4(x86::M& m);
@@ -2753,7 +2750,7 @@ L_47cc10: X86_PCL(0x47cc10u);
 L_47cc47: X86_PCL(0x47cc47u);
     esp += 4u; { X86_SO; return; }  // 47cc47 ret 
 }
-void f_47e050(x86::M& m) {  // IDA: java_lang_GameType_addNotification__Ljava_util_resource_GameRefIILjava_lang_String_V
+void t_47e050(x86::M& m) {  // IDA: java_lang_GameType_addNotification__Ljava_util_resource_GameRefIILjava_lang_String_V
     X86_LOCALS;
     X86_PCL(0x47e050u);
 L_47e050: X86_PCL(0x47e050u);
@@ -6677,7 +6674,7 @@ L_4e0a94: X86_PCL(0x4e0a94u);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 4e0aa3 add esp, 0x40
     esp += 8u; { X86_SO; return; }  // 4e0aa6 ret 4
 }
-void f_4e5560(x86::M& m) {
+void t_4e5560(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e5560u);
 L_4e5560: X86_PCL(0x4e5560u);
@@ -7447,7 +7444,7 @@ L_4f89b5: X86_PCL(0x4f89b5u);
     eax = ecx;  // 4f89c6 mov eax, ecx
     esp += 8u; { X86_SO; return; }  // 4f89c8 ret 4
 }
-void f_4f8a70(x86::M& m) {  // IDA: GfxDevice_CreateTexture
+void t_4f8a70(x86::M& m) {  // IDA: GfxDevice_CreateTexture
     X86_LOCALS;
     X86_PCL(0x4f8a70u);
 L_4f8a70: X86_PCL(0x4f8a70u);

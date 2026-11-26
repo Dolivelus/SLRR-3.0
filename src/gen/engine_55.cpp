@@ -48,7 +48,6 @@ void f_47cf80(x86::M& m);
 void f_47f050(x86::M& m);
 void f_481a70(x86::M& m);
 void f_485c10(x86::M& m);
-void f_487050(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48c4b0(x86::M& m);
 void f_4a5a70(x86::M& m);
@@ -1390,7 +1389,7 @@ L_485c56: X86_PCL(0x485c56u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 485c5a pop ecx
     esp += 4u; { X86_SO; return; }  // 485c5b ret 
 }
-void f_487050(x86::M& m) {  // IDA: java_render_Text_create
+void t_487050(x86::M& m) {  // IDA: java_render_Text_create
     X86_LOCALS;
     X86_PCL(0x487050u);
 L_487050: X86_PCL(0x487050u);

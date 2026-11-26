@@ -153,7 +153,6 @@ void f_52c140(x86::M& m);
 void f_52ca30(x86::M& m);
 void f_52e5c0(x86::M& m);
 void f_52f0b0(x86::M& m);
-void f_536900(x86::M& m);
 void f_536a10(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_5408d0(x86::M& m);
@@ -188,7 +187,6 @@ void f_54f760(x86::M& m);
 void f_54f7e0(x86::M& m);
 void f_54fb50(x86::M& m);
 void f_54ff20(x86::M& m);
-void f_5504f0(x86::M& m);
 void f_550870(x86::M& m);
 void f_550e50(x86::M& m);
 void f_550fe0(x86::M& m);
@@ -8429,7 +8427,7 @@ L_52f0b0: X86_PCL(0x52f0b0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 52f0e6 pop esi
     esp += 8u; { X86_SO; return; }  // 52f0e7 ret 4
 }
-void f_536900(x86::M& m) {  // IDA: ResourceEngine_CreateNodeUnder
+void t_536900(x86::M& m) {  // IDA: ResourceEngine_CreateNodeUnder
     X86_LOCALS;
     X86_PCL(0x536900u);
 L_536900: X86_PCL(0x536900u);
@@ -9194,7 +9192,7 @@ L_54f0b0: X86_PCL(0x54f0b0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x8u), ecx);  // 54f0ca mov dword ptr [eax + 8], ecx
     esp += 12u; { X86_SO; return; }  // 54f0cd ret 8
 }
-void f_5504f0(x86::M& m) {  // IDA: Engine_OwnedSemaphoreRelease
+void t_5504f0(x86::M& m) {  // IDA: Engine_OwnedSemaphoreRelease
     X86_LOCALS;
     X86_PCL(0x5504f0u);
 L_5504f0: X86_PCL(0x5504f0u);

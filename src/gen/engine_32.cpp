@@ -68,7 +68,6 @@ void f_4776f0(x86::M& m);
 void f_479ba0(x86::M& m);
 void f_479e60(x86::M& m);
 void f_47c6e0(x86::M& m);
-void f_47e950(x86::M& m);
 void f_48a920(x86::M& m);
 void f_48aa70(x86::M& m);
 void f_48b440(x86::M& m);
@@ -2035,7 +2034,7 @@ L_47e047: X86_PCL(0x47e047u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 47e047 add esp, 8
     esp += 4u; { X86_SO; return; }  // 47e04a ret 
 }
-void f_47e950(x86::M& m) {  // IDA: java_util_resource_ResourceRef_precache
+void t_47e950(x86::M& m) {  // IDA: java_util_resource_ResourceRef_precache
     X86_LOCALS;
     X86_PCL(0x47e950u);
 L_47e950: X86_PCL(0x47e950u);

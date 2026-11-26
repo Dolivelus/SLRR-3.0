@@ -64,7 +64,6 @@ void f_47c950(x86::M& m);
 void f_483e60(x86::M& m);
 void f_485190(x86::M& m);
 void f_485440(x86::M& m);
-void f_486a20(x86::M& m);
 void f_4871d0(x86::M& m);
 void f_487510(x86::M& m);
 void f_48a8d0(x86::M& m);
@@ -91,7 +90,6 @@ void f_4b7cc0(x86::M& m);
 void f_4b8000(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4d7e60(x86::M& m);
-void f_4e5440(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5830(x86::M& m);
 void f_4e5eb0(x86::M& m);
@@ -2656,7 +2654,7 @@ L_48583f: X86_PCL(0x48583fu);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 48585f add esp, 0x1c
     esp += 4u; { X86_SO; return; }  // 485862 ret 
 }
-void f_486a20(x86::M& m) {  // IDA: java_util_resource_GroundRef_setFog
+void t_486a20(x86::M& m) {  // IDA: java_util_resource_GroundRef_setFog
     X86_LOCALS;
     X86_PCL(0x486a20u);
 L_486a20: X86_PCL(0x486a20u);
@@ -6215,7 +6213,7 @@ L_4d9776: X86_PCL(0x4d9776u);
     { uint32_t a_ = esp, b_ = 0x140u, r_ = (a_ + b_);  esp = r_; }  // 4d977f add esp, 0x140
     esp += 8u; { X86_SO; return; }  // 4d9785 ret 4
 }
-void f_4e5440(x86::M& m) {
+void t_4e5440(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e5440u);
 L_4e5440: X86_PCL(0x4e5440u);

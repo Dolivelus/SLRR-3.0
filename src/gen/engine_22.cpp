@@ -154,7 +154,6 @@ void f_4e7730(x86::M& m);
 void f_4e7a10(x86::M& m);
 void f_4e7ad0(x86::M& m);
 void f_4f7ae0(x86::M& m);
-void f_4f8a40(x86::M& m);
 void f_4f9f10(x86::M& m);
 void f_4fa020(x86::M& m);
 void f_501390(x86::M& m);
@@ -9418,7 +9417,7 @@ L_4e72c0: X86_PCL(0x4e72c0u);
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(ecx + 0xc4u)); esp -= 4; m.site = 0x4e7372u; X86_SO; m.icall(t_); X86_SI; }  // 4e7372 call dword ptr [ecx + 0xc4]
     esp += 4u; { X86_SO; return; }  // 4e7378 ret 
 }
-void f_4f8a40(x86::M& m) {  // IDA: GfxDevice_CreateTextureFromMem
+void t_4f8a40(x86::M& m) {  // IDA: GfxDevice_CreateTextureFromMem
     X86_LOCALS;
     X86_PCL(0x4f8a40u);
 L_4f8a40: X86_PCL(0x4f8a40u);

@@ -123,7 +123,6 @@ void f_541f60(x86::M& m);
 void f_544590(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_546070(x86::M& m);
-void f_54dd50(x86::M& m);
 void f_54eda0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_54f6a0(x86::M& m);
@@ -6977,7 +6976,7 @@ L_54be62: X86_PCL(0x54be62u);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 54be62 add esp, 0x1c
     esp += 8u; { X86_SO; return; }  // 54be65 ret 4
 }
-void f_54dd50(x86::M& m) {  // IDA: Input_ResetGlobals
+void t_54dd50(x86::M& m) {  // IDA: Input_ResetGlobals
     X86_LOCALS;
     X86_PCL(0x54dd50u);
 L_54dd50: X86_PCL(0x54dd50u);

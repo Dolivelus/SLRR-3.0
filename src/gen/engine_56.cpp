@@ -136,7 +136,6 @@ void f_509730(x86::M& m);
 void f_50d330(x86::M& m);
 void f_50d5a0(x86::M& m);
 void f_50d600(x86::M& m);
-void f_513fb0(x86::M& m);
 void f_515bf0(x86::M& m);
 void f_520150(x86::M& m);
 void f_5252e0(x86::M& m);
@@ -147,7 +146,6 @@ void f_52caa0(x86::M& m);
 void f_530aa0(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_538840(x86::M& m);
-void f_538aa0(x86::M& m);
 void f_53cfb0(x86::M& m);
 void f_53d000(x86::M& m);
 void f_53dee0(x86::M& m);
@@ -177,7 +175,6 @@ void f_5511c0(x86::M& m);
 void f_551220(x86::M& m);
 void f_551240(x86::M& m);
 void f_5513b0(x86::M& m);
-void f_5513f0(x86::M& m);
 void f_551590(x86::M& m);
 void f_5516b0(x86::M& m);
 void f_551730(x86::M& m);
@@ -7830,7 +7827,7 @@ L_50eb70: X86_PCL(0x50eb70u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 50eb8b pop ecx
     esp += 4u; { X86_SO; return; }  // 50eb8c ret 
 }
-void f_513fb0(x86::M& m) {  // IDA: World_releasePathBind
+void t_513fb0(x86::M& m) {  // IDA: World_releasePathBind
     X86_LOCALS;
     X86_PCL(0x513fb0u);
 L_513fb0: X86_PCL(0x513fb0u);
@@ -8390,7 +8387,7 @@ L_530c87: X86_PCL(0x530c87u);
     { uint32_t a_ = esp, b_ = 0xb0u, r_ = (a_ + b_);  esp = r_; }  // 530cb9 add esp, 0xb0
     esp += 16u; { X86_SO; return; }  // 530cbf ret 0xc
 }
-void f_538aa0(x86::M& m) {  // IDA: ResNode_tryLoadSourcefileLod
+void t_538aa0(x86::M& m) {  // IDA: ResNode_tryLoadSourcefileLod
     X86_LOCALS;
     X86_PCL(0x538aa0u);
 L_538aa0: X86_PCL(0x538aa0u);
@@ -9152,7 +9149,7 @@ L_54f660: X86_PCL(0x54f660u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 54f66f add esp, 8
     esp += 4u; { X86_SO; return; }  // 54f672 ret 
 }
-void f_5513f0(x86::M& m) {  // IDA: Engine_DiagLogf
+void t_5513f0(x86::M& m) {  // IDA: Engine_DiagLogf
     X86_LOCALS;
     X86_PCL(0x5513f0u);
 L_5513f0: X86_PCL(0x5513f0u);
@@ -9195,7 +9192,7 @@ L_551590: X86_PCL(0x551590u);
     esp -= 4; X86_SO; f_559720(m); X86_SI;  // 5515e0 call 0x559720
     X86_SOF; x86::import(m, 0x5e7324u, "CoUninitialize"); X86_SIF; { X86_SO; return; }  // 5515e5 jmp dword ptr [0x5e7324]
 }
-void f_551730(x86::M& m) {  // IDA: Engine_SleepMs
+void t_551730(x86::M& m) {  // IDA: Engine_SleepMs
     X86_LOCALS;
     X86_PCL(0x551730u);
 L_551730: X86_PCL(0x551730u);
