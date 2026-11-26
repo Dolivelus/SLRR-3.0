@@ -25,7 +25,7 @@ for KIND in "$@"; do
     EXTRA=""; OUT=slrr_vm.exe
     if [ "$KIND" = check ]; then EXTRA="-DSLRR_VERIFY_BUILD=ON"; OUT=slrr_vm_check.exe; fi
     cmake -S "$SRC" -B "$B" -DCMAKE_TOOLCHAIN_FILE="$SRC/tools/mingw-w64.cmake" -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++" $EXTRA > /dev/null
+        -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++" -DSLRR_GL_DESKTOP=ON -DSLRR_ENGINE=ON $EXTRA > /dev/null
     t0=$(date +%s)
     rm -f "$B/slrr_vm.exe"   # (a failed build must not hand over the last one)
     cmake --build "$B" -j"$(nproc)" > "$B.log" 2>&1 || true
