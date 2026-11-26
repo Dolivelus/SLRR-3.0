@@ -134,7 +134,6 @@ void f_500180(x86::M& m);
 void f_500ad0(x86::M& m);
 void f_504c70(x86::M& m);
 void f_5052d0(x86::M& m);
-void f_505760(x86::M& m);
 void f_505960(x86::M& m);
 void f_508f40(x86::M& m);
 void f_50b3f0(x86::M& m);
@@ -5789,7 +5788,7 @@ L_504cf9: X86_PCL(0x504cf9u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 504cfa pop esi
     esp += 4u; { X86_SO; return; }  // 504cfb ret 
 }
-void f_505760(x86::M& m) {  // IDA: AsyncLoad_FailList_Init
+void t_505760(x86::M& m) {  // IDA: AsyncLoad_FailList_Init
     X86_LOCALS;
     X86_PCL(0x505760u);
 L_505760: X86_PCL(0x505760u);

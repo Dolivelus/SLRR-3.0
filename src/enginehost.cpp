@@ -461,7 +461,14 @@ void onPresent(uint64_t frame, void*) {
             if (record) {
                 char path[1024];
                 std::snprintf(path, sizeof path, "%s/engine%06llu.png", h.opt.recordDir.c_str(), (unsigned long long)frame);
-                writePng(path, im);
+                // SLRR_SHOT_HASH: a hash of the frame in the log instead of the picture (the runs compared by
+                // tools/gh_detcheck.py need only that, and two dozen runs of PNGs filled the PC's disk)
+                static const bool shotHash = std::getenv("SLRR_SHOT_HASH") != nullptr;
+                if (shotHash) {
+                    uint64_t fh = 1469598103934665603ull;
+                    for (uint8_t b : im.rgba) fh = (fh ^ b) * 1099511628211ull;
+                    std::fprintf(stderr, "[shot] frame %llu %016llx\n", (unsigned long long)frame, (unsigned long long)fh);
+                } else writePng(path, im);
                 static const auto t0 = std::chrono::steady_clock::now();
                 std::printf("frame %llu -> %s (%.1f s, heap at %08x, %llu MB in use)\n", (unsigned long long)frame, path,
                             std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), x86::space().heapNext, (unsigned long long)(x86::space().heapInUse >> 20));
@@ -479,11 +486,12 @@ void onPresent(uint64_t frame, void*) {
     if (h.opt.frames > 0 && frame >= (uint64_t)h.opt.frames) {
         const auto st = d3d9gl::stats();
         std::printf("engine: %llu frames, %llu draws, %llu programs\n", (unsigned long long)st.frames, (unsigned long long)st.draws, (unsigned long long)st.programs);
-        std::fflush(stdout);
+        std::fflush(stdout); std::fflush(stderr);
         engineExitDump();
 #if defined(__linux__) && !defined(__ANDROID__)
         if (_mcleanup) _mcleanup();   // a -pg build: write gmon.out
 #endif
+        std::fflush(stdout); std::fflush(stderr);
         std::_Exit(0);
     }
     const auto tPace = Perf::clk::now();

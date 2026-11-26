@@ -13,11 +13,13 @@
 #pragma once
 #include "../calls.h"
 #include <cmath>
+#include <limits>
 #include <cstring>
 #include <type_traits>
 #undef NAN          // Ghidra's NAN(x) is a test, not the constant
 
 namespace slrr {
+namespace x86 { void import(M& m, uint32_t slot, const char* name); }   // (x86host.h: a Win32 import by its slot)
 namespace gh {
 using x86::M;
 
@@ -313,6 +315,21 @@ inline CallR invoke(uint32_t fn, bool setEcx, uint32_t ecx, const Args& g, const
 template <class... A> inline CallR call(uint32_t fn, const A&... a) { Args g; putAll(g, a...); return invoke(fn, false, 0, g); }
 template <class... A> inline CallR call(uint32_t fn, const Site& st, const A&... a) { Args g; putAll(g, a...); return invoke(fn, false, 0, g, &st); }
 template <class S, class... A> inline CallR callThis(uint32_t fn, const S& self, const A&... a) { Args g; putAll(g, a...); return invoke(fn, true, bits(self), g); }
+// a Win32 import, through its slot in the import table, as the translation's call [slot] does
+inline CallR invokeImport(uint32_t slot, const char* name, const Args& g, const Site* site = nullptr) {
+    M& m = mm();
+    const uint32_t sp = m.esp;
+    if (site && gEsp0) m.esp = gEsp0 + (uint32_t)site->depth + 4u * (uint32_t)g.n;
+    for (int i = g.n; i-- > 0;) m.push(g.w[i]);
+    m.site = 0;
+    m.esp -= 4;
+    x86::import(m, slot, name);
+    const CallR r{m.eax, m.edx};
+    m.esp = sp;
+    return r;
+}
+template <class... A> inline CallR callImport(uint32_t slot, const char* name, const A&... a) { Args g; putAll(g, a...); return invokeImport(slot, name, g); }
+template <class... A> inline CallR callImport(uint32_t slot, const char* name, const Site& st, const A&... a) { Args g; putAll(g, a...); return invokeImport(slot, name, g, &st); }
 template <class S, class... A> inline CallR callThis(uint32_t fn, const Site& st, const S& self, const A&... a) { Args g; putAll(g, a...); return invoke(fn, true, bits(self), g, &st); }
 template <class T> P<T>::P(const CallR& r) : a(r.eax) {}
 inline uint32_t bits(const CallR& r) { return r.eax; }

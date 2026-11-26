@@ -29,7 +29,7 @@ for KIND in "$@"; do
     t0=$(date +%s)
     rm -f "$B/slrr_vm.exe"   # (a failed build must not hand over the last one)
     cmake --build "$B" -j"$(nproc)" > "$B.log" 2>&1 || true
-    grep -E ' error|Error [0-9]' "$B.log" | head -20 || true
+    grep -E " error|Error [0-9]|undefined reference|No space" "$B.log" | head -20 || true
     [ -f "$B/slrr_vm.exe" ] || { echo "build $KIND failed"; exit 1; }
     x86_64-w64-mingw32-strip -o "$PROJ/bin/$OUT" "$B/slrr_vm.exe"
     echo "built $KIND in $(( $(date +%s) - t0 )) s -> bin/$OUT ($(stat -c %s "$PROJ/bin/$OUT") bytes)"

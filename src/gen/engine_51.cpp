@@ -98,7 +98,6 @@ void f_4f9670(x86::M& m);
 void f_4f9f10(x86::M& m);
 void f_4f9fc0(x86::M& m);
 void f_4fe160(x86::M& m);
-void f_506160(x86::M& m);
 void f_50cb80(x86::M& m);
 void f_50cbd0(x86::M& m);
 void f_50d810(x86::M& m);
@@ -4501,7 +4500,7 @@ L_4fe160: X86_PCL(0x4fe160u);
     eax = 0x65b710u;  // 4fe160 mov eax, 0x65b710
     esp += 8u; { X86_SO; return; }  // 4fe165 ret 4
 }
-void f_506160(x86::M& m) {  // IDA: AsyncLoad_Type0_List_staticInit
+void t_506160(x86::M& m) {  // IDA: AsyncLoad_Type0_List_staticInit
     X86_LOCALS;
     X86_PCL(0x506160u);
 L_506160: X86_PCL(0x506160u);

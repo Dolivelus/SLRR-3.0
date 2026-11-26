@@ -45,7 +45,6 @@ void f_4290f0(x86::M& m);
 void f_4293b0(x86::M& m);
 void f_429930(x86::M& m);
 void f_42a560(x86::M& m);
-void f_42a690(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42d250(x86::M& m);
 void f_4367a0(x86::M& m);
@@ -984,7 +983,7 @@ L_42514c: X86_PCL(0x42514cu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 42514d pop ebx
     esp += 4u; { X86_SO; return; }  // 42514e ret 
 }
-void f_42a690(x86::M& m) {  // IDA: JVM_vm_get_instance_field
+void t_42a690(x86::M& m) {  // IDA: JVM_vm_get_instance_field
     X86_LOCALS;
     X86_PCL(0x42a690u);
 L_42a690: X86_PCL(0x42a690u);

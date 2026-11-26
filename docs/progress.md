@@ -142,8 +142,24 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-26, afternoon): 784 decompiled rewrites are in the game (834
+State (2026-11-26, evening): 804 decompiled rewrites are in the game (854
 natives in all; see the progress page).
+
+Tenth batch, the first on the new pipeline: the PC builds in WSL (under a
+minute), its runner takes rounds from files, a 12-script check round takes
+95 s and a 24-run whole-state round about a minute. Converter fixes: string
+labels with punctuation in them, functions passed as values (callbacks to
+Engine_arrayCtor), Win32 imports called through their slots (callImport),
+Ghidra's NAN constant, switches on a float. 102 more compile; 23 passed the
+check; the whole-state check took out three (two crash, and
+GroundRef_addTrafficN only goes wrong next to the others). 20 in.
+
+- Some of the new ones only match the translation together (a translated
+  callee reads the stack its native caller left): leave-one-out runs (all but
+  one native) found the one to drop where single runs did not.
+- The PC's disk filled up (screenshots of two dozen runs a round): the runs
+  now log a hash of each saved frame instead (SLRR_SHOT_HASH), and the
+  runner writes done_ROUND.txt (done.txt could be held open from the VM).
 
 Ninth batch: the rewrites that draw or call files. The per-call check cannot
 see those (a draw call is not in memory), so they were dropped; the

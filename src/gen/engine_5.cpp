@@ -61,7 +61,6 @@ void f_4fde50(x86::M& m);
 void f_4fe7a0(x86::M& m);
 void f_4fe940(x86::M& m);
 void f_4ff290(x86::M& m);
-void f_505360(x86::M& m);
 void f_513fb0(x86::M& m);
 void f_5146d0(x86::M& m);
 void f_5151c0(x86::M& m);
@@ -5225,7 +5224,7 @@ L_501500: X86_PCL(0x501500u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 50151b pop ecx
     esp += 4u; { X86_SO; return; }  // 50151c ret 
 }
-void f_505360(x86::M& m) {  // IDA: AsyncLoad_OverflowList_Init
+void t_505360(x86::M& m) {  // IDA: AsyncLoad_OverflowList_Init
     X86_LOCALS;
     X86_PCL(0x505360u);
 L_505360: X86_PCL(0x505360u);

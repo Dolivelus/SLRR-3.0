@@ -833,3 +833,23 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x550BE0,gh_550be0,,Decompiled,43,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x5513F0,gh_5513f0,,Decompiled,15,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x551730,gh_551730,,Decompiled,6,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
+0x42A690,gh_42a690,,Decompiled,100,0.0,338093,0,differs only on the dead stack: cleared by the whole-state check
+0x42B1E0,gh_42b1e0,,Decompiled,67,0.0,6,0,differs only on the dead stack: cleared by the whole-state check
+0x42C880,gh_42c880,,Decompiled,127,0.0,220,0,differs only on the dead stack: cleared by the whole-state check
+0x42D6A0,gh_42d6a0,,Decompiled,590,0.0,5410,0,differs only on the dead stack: cleared by the whole-state check
+0x46B950,gh_46b950,,Decompiled,182,0.0,732,0,draws or calls files: cleared by the whole-state check (screenshots too)
+0x46F5F0,gh_46f5f0,,Decompiled,217,0.0,3468,0,differs only on the dead stack: cleared by the whole-state check
+0x4A07F0,gh_4a07f0,,Decompiled,28,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4F8D90,gh_4f8d90,,Decompiled,5,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
+0x505360,gh_505360,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
+0x505460,gh_505460,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
+0x505560,gh_505560,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
+0x505660,gh_505660,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
+0x505760,gh_505760,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
+0x505960,gh_505960,,Decompiled,208,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
+0x505CD0,gh_505cd0,,Decompiled,71,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
+0x506160,gh_506160,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
+0x51AC20,gh_51ac20,,Decompiled,137,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
+0x5211E0,gh_5211e0,,Decompiled,13,0.0,12,0,"converter fixed (labels, callbacks, imports, float cases)"
+0x5444A0,gh_5444a0,,Decompiled,64,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
+0x551520,gh_551520,,Decompiled,21,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)

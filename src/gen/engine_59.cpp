@@ -137,7 +137,6 @@ void f_5011b0(x86::M& m);
 void f_501420(x86::M& m);
 void f_501520(x86::M& m);
 void f_501680(x86::M& m);
-void f_505cd0(x86::M& m);
 void f_507df0(x86::M& m);
 void f_508890(x86::M& m);
 void f_509380(x86::M& m);
@@ -156,7 +155,6 @@ void f_518e40(x86::M& m);
 void f_518ed0(x86::M& m);
 void f_519070(x86::M& m);
 void f_5206f0(x86::M& m);
-void f_5211e0(x86::M& m);
 void f_521cf0(x86::M& m);
 void f_526c70(x86::M& m);
 void f_52cd40(x86::M& m);
@@ -208,7 +206,6 @@ void f_5511e0(x86::M& m);
 void f_551220(x86::M& m);
 void f_551240(x86::M& m);
 void f_5513b0(x86::M& m);
-void f_551520(x86::M& m);
 void f_551690(x86::M& m);
 void f_551c70(x86::M& m);
 void f_551c90(x86::M& m);
@@ -5330,7 +5327,7 @@ L_501520: X86_PCL(0x501520u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 50152b pop ecx
     esp += 4u; { X86_SO; return; }  // 50152c ret 
 }
-void f_505cd0(x86::M& m) {  // IDA: AsyncLoad_HasWork
+void t_505cd0(x86::M& m) {  // IDA: AsyncLoad_HasWork
     X86_LOCALS;
     X86_PCL(0x505cd0u);
 L_505cd0: X86_PCL(0x505cd0u);
@@ -6670,7 +6667,7 @@ L_5206f0: X86_PCL(0x5206f0u);
     eax = 0x4u;  // 5206f0 mov eax, 4
     esp += 4u; { X86_SO; return; }  // 5206f5 ret 
 }
-void f_5211e0(x86::M& m) {  // IDA: Skidmark_List_staticInit
+void t_5211e0(x86::M& m) {  // IDA: Skidmark_List_staticInit
     X86_LOCALS;
     X86_PCL(0x5211e0u);
 L_5211e0: X86_PCL(0x5211e0u);
@@ -9586,7 +9583,7 @@ L_5511e0: X86_PCL(0x5511e0u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 5511ef add esp, 8
     esp += 4u; { X86_SO; return; }  // 5511f2 ret 
 }
-void f_551520(x86::M& m) {
+void t_551520(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x551520u);
 L_551520: X86_PCL(0x551520u);

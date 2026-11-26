@@ -89,6 +89,8 @@ def stage(decomp, profile, n):
         rej.update({int(l.split()[0], 16): 'uncalled' for l in open(UNCALLED) if l.strip()})
     if os.environ.get('GH_RETRY_DIFFER'):
         rej = {e: w for e, w in rej.items() if not w.startswith('check:')}
+    if os.environ.get('GH_RETRY_CONVERT'):   # the converter or the build refused it: after converter fixes
+        rej = {e: w for e, w in rej.items() if not w.startswith(('convert:', 'compile:'))}
     if os.environ.get('GH_RETRY_EFFECTS'):   # draws or file calls: for the whole-state check (gh_detcheck.py)
         rej = {e: w for e, w in rej.items() if not w.startswith(('draws ', 'draws or touches'))}
     os.makedirs(STAGE, exist_ok=True)

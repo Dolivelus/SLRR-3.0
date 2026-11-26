@@ -387,6 +387,14 @@ def place_sites(s, entry):
     return out + s[i:]
 
 
+_IMPORTS = None
+def import_slots():
+    """name -> its slot in the import table (tools/imports_gi.txt, as lift.py reads it)"""
+    global _IMPORTS
+    if _IMPORTS is None: _IMPORTS = {nm: slot for slot, (dll, nm) in lift.IMPORTS.items()}
+    return _IMPORTS
+
+
 def convert(f, funcs, natives_names):
     """C++ source for f, or (None, reason)."""
     if not f.ok: return None, 'signature'
@@ -469,6 +477,10 @@ def convert(f, funcs, natives_names):
         t = RAM.get(mo[0])
         if t is None: return None, 'absolute variable %sRam%s' % mo
         pre.append('    Ref<%s> %sRam%s{0x%su};' % (t, mo[0], mo[1], mo[1]))
+    # a string's label with punctuation in it (s_%f,%f,%f_0060d6b8, s_Gametype_destructor_(ID_%08X):_s_0060cf40):
+    # one name for its address
+    stmts = re.sub(r'\b([su])_(\S*?)_(00[0-9a-f]{6})(?![0-9A-Za-z_])',
+                   lambda mo: mo.group(0) if re.fullmatch(r'\w*', mo.group(2)) else '%s_str_%s' % (mo.group(1), mo.group(3)), stmts)
     for mo in sorted(set(re.findall(r'\b((?:s|u)_(?:\w*?_)?([0-9a-f]{8})|_?DAT_([0-9a-f]{8})|PTR_\w*?_([0-9a-f]{8})|LAB_([0-9a-f]{8}))\b', stmts))):
         n = mo[0]
         if n in known: continue
@@ -494,6 +506,17 @@ def convert(f, funcs, natives_names):
     s = s.replace('::caseD_', '__caseD_').replace('::switchD', '__switchD')
     s = re.sub(r'\bswitch\s*\(', 'switch ((uint32_t)', s)
     s = re.sub(r'\bFUN_([0-9a-f]{8})\b(?!\s*\()', lambda mo: 'P<code>(0x%su)' % mo.group(1), s)   # a function's address as a value
+    # a named function as a value (a callback: Engine_arrayCtor(..., ResHandle_ctor_zero)): its address
+    all_names = {getattr(g, 'fname', g.name): g.addr for g in funcs.values()}
+    s = re.sub(r'(?<![\w.>])([A-Za-z_]\w*)\b(?!\s*\()', lambda mo: 'P<code>(0x%xu)' % all_names[mo.group(1)]
+               if mo.group(1) in all_names and mo.group(1) != f.fname else mo.group(0), s)
+    # Ghidra's -NAN / NAN as a constant (NAN(x) is its test)
+    s = re.sub(r'(-?)\bNAN\b(?!\s*\()', lambda mo: '(%sstd::numeric_limits<double>::quiet_NaN())' % mo.group(1), s)
+    # a switch on a float: Ghidra wrote the case labels as floats; the switch is on its bits
+    def fcase(mo):
+        import struct
+        return 'case 0x%xu:' % struct.unpack('<I', struct.pack('<f', float(mo.group(1))))[0]
+    s = re.sub(r'\bcase\s+(-?(?:\d+\.\d*(?:e[-+]?\d+)?|\d+e[-+]?\d+))\s*:', fcase, s)
     s = re.sub(r'\bthis\b', 'this_', s)
 
     def cast(mo):
@@ -509,6 +532,9 @@ def convert(f, funcs, natives_names):
     wraps = []
     for n in sorted(used):
         g = by_name.get(n)
+        if g is None and n in import_slots():   # a Win32 import: through its slot, as the translation calls it
+            wraps.append('template <class... A> inline CallR %s(const A&... a) {\n    return callImport(0x%xu, "%s", a...);\n}' % (n, import_slots()[n], n))
+            continue
         if g is None:
             fm = re.match(r'^FUN_([0-9a-f]{8})$', n)
             if fm:   # not decompiled on its own: called as Ghidra's call site has it

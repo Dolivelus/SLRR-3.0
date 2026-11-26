@@ -106,7 +106,6 @@ void f_4ffa90(x86::M& m);
 void f_4ffe90(x86::M& m);
 void f_504d10(x86::M& m);
 void f_5051d0(x86::M& m);
-void f_505660(x86::M& m);
 void f_506420(x86::M& m);
 void f_506440(x86::M& m);
 void f_508220(x86::M& m);
@@ -3623,7 +3622,7 @@ L_504d28: X86_PCL(0x504d28u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 504d2a pop esi
     esp += 8u; { X86_SO; return; }  // 504d2b ret 4
 }
-void f_505660(x86::M& m) {  // IDA: AsyncLoad_WorkList_Init
+void t_505660(x86::M& m) {  // IDA: AsyncLoad_WorkList_Init
     X86_LOCALS;
     X86_PCL(0x505660u);
 L_505660: X86_PCL(0x505660u);

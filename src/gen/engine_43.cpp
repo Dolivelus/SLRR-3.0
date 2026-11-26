@@ -5735,7 +5735,7 @@ L_504520: X86_PCL(0x504520u);
     eax = (uint32_t)(ecx + 0x24u);  // 504520 lea eax, [ecx + 0x24]
     esp += 8u; { X86_SO; return; }  // 504523 ret 4
 }
-void f_505960(x86::M& m) {  // IDA: AsyncLoad_Submit
+void t_505960(x86::M& m) {  // IDA: AsyncLoad_Submit
     X86_LOCALS;
     X86_PCL(0x505960u);
 L_505960: X86_PCL(0x505960u);

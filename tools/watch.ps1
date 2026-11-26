@@ -2,7 +2,7 @@
 #
 # It waits for checks\go.txt to name a new round, then runs the jobs in checks\jobs.txt, a few at
 # a time (checks\slots.txt, 4 if missing), each in its own small window that draws nothing it does
-# not have to, and writes checks\done.txt with the round's name when all have ended. A run that
+# not have to, and writes checks\done_ROUND.txt (and done.txt) when all have ended. A run that
 # goes past its time limit (checks\timeout.txt minutes, 20 if missing) is killed. Claude writes
 # the jobs and go.txt from its side and reads the logs back: nobody has to click anything.
 #
@@ -45,7 +45,9 @@ function Start-Job1($j) {
     $env:SLRR_FRAME_MS = '120'
     $env:SLRR_WRITE_ROOT = "checks\$name"
     $env:SLRR_VERIFY = $null; $env:SLRR_NATIVE = $null; $env:SLRR_DETERMINISTIC = $null; $env:SLRR_STATE_HASH = $null
-    if ($j.Det) { $env:SLRR_DETERMINISTIC = '1'; $env:SLRR_STATE_HASH = '100' }
+    $env:SLRR_SHOT_HASH = $null
+    # a deterministic run: its screenshots as hashes in the log (the PNGs of two dozen runs filled the disk)
+    if ($j.Det) { $env:SLRR_DETERMINISTIC = '1'; $env:SLRR_STATE_HASH = '100'; $env:SLRR_SHOT_HASH = '1' }
     $exe = 'bin\slrr_vm_check.exe'
     $rec = ''
     switch ($j.Mode) {
@@ -102,7 +104,9 @@ while ($true) {
         }
         $running = $still
     }
-    Set-Content "$checks\done.txt" $go
+    # a new file per round: done.txt can be held open from the other side (the VM that reads it)
+    Set-Content "$checks\done_$go.txt" $go -ErrorAction SilentlyContinue
+    try { Set-Content "$checks\done.txt" $go -ErrorAction Stop } catch { }
     $last = $go
     Write-Host ("{0:HH:mm:ss} round {1} done" -f (Get-Date), $go)
 }

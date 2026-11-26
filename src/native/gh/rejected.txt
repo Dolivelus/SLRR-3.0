@@ -65,12 +65,8 @@
 429930 compile: error: invalid digit "8" in octal constant
 4299e0 compile: error: invalid digit "8" in octal constant
 429f90 compile: error: invalid digit "8" in octal constant
-42a690 compile: error: missing terminating ' character
-42b1e0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
 42bd20 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
-42c880 compile: error: ‘s_’ was not declared in this scope
 42d440 compile: error: ‘s_’ was not declared in this scope
-42d6a0 compile: error: found ‘:’ in nested-name-specifier, expected ‘::’
 42df70 compile: error: conversion from ‘double’ to ‘unsigned int’ in a converted constant expression
 432070 compile: error: ‘s_’ was not declared in this scope
 433be0 convert: register extraout_ST0
@@ -156,13 +152,11 @@
 45e230 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
 45fdf0 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 461d20 compile: error: ‘s_’ was not declared in this scope
-463220 compile: error: ‘s_’ was not declared in this scope
 463e20 compile: error: ‘s_’ was not declared in this scope
 4666c0 compile: error: ‘s_’ was not declared in this scope
 468ab0 compile: error: ‘s_’ was not declared in this scope
 468c50 compile: error: ‘s_’ was not declared in this scope
 46b530 compile: error: ‘Part_getSlots’ was not declared in this scope
-46b950 compile: error: invalid digit "8" in octal constant
 442f90 its rewrite takes the engine's fatal path (Missing mesh file) during the check
 426f60 check: 4096 of 4096 calls differ
 427bf0 check: 1 of 1 calls differ
@@ -193,7 +187,6 @@
 543dc0 check: 2048 of 2048 calls differ
 46e6e0 compile: error: ‘s_’ was not declared in this scope
 46eae0 compile: error: ‘s_’ was not declared in this scope
-46f5f0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
 475887 convert: register extraout_ST0
 475ec0 compile: error: ‘s_’ was not declared in this scope
 4769e0 compile: error: wrong type argument to unary minus
@@ -205,7 +198,6 @@
 482960 compile: error: ‘s_bigdecal_’ was not declared in this scope
 482c00 compile: error: ‘s_bigdecal_0’ was not declared in this scope
 483e60 compile: error: ‘s_’ was not declared in this scope
-484050 compile: error: ‘s_0’ was not declared in this scope
 487f20 compile: error: ‘Ljava’ was not declared in this scope
 48a670 convert: unaff_retaddr
 48a860 convert: unaff_retaddr
@@ -337,7 +329,6 @@
 49b830 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 49bda0 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 49ec00 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
-4a07f0 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 4a2430 convert: int3
 4a2820 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 4a5eb8 convert: return type void __thiscall switchD_004a5e90::
@@ -406,7 +397,6 @@
 4f75b0 convert: local type CHAR
 4f8240 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f82d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
-4f8d90 compile: error: ‘CoInitializeEx’ was not declared in this scope
 4f8db0 compile: error: ‘CoUninitialize’ was not declared in this scope
 4f8dd0 convert: local type tagRECT
 4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
@@ -684,24 +674,14 @@
 4fde50 convert: register extraout_ST0
 4fef70 convert: register extraout_ST0
 4ffa90 convert: register extraout_ST0
-501b90 compile: error: ‘AsyncLoad_Type3_BonOnFileCb’ was not declared in this scope
 502070 convert: register extraout_ST0
 503400 compile: error: wrong type argument to unary minus
-505360 compile: error: ‘AsyncLoad_OverflowList_Atexit’ was not declared in this scope
-505460 compile: error: ‘AsyncLoad_InFlightList_Atexit’ was not declared in this scope
-505560 compile: error: ‘AsyncLoad_ReadyList_Atexit’ was not declared in this scope
-505660 compile: error: ‘AsyncLoad_WorkList_Atexit’ was not declared in this scope
-505760 compile: error: ‘AsyncLoad_FailList_Atexit’ was not declared in this scope
-505960 compile: error: ‘AsyncLoad_OnFileCb’ was not declared in this scope
-505cd0 compile: error: ‘AsyncLoad_OnFileCb’ was not declared in this scope
-506160 compile: error: ‘AsyncLoad_Type0_List_atexit’ was not declared in this scope
 50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 50dbe0 convert: register extraout_ST0
 5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 515520 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
-51ac20 compile: error: ‘s_’ was not declared in this scope
 51c050 convert: register extraout_ST0
 51cea0 compile: error: no matching function for call to ‘FUN_0054f810()’
 51d6e0 convert: register extraout_ST0
@@ -712,13 +692,11 @@
 520ed0 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
 521050 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
 521100 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
-5211e0 compile: error: ‘Skidmark_List_atexit’ was not declared in this scope
 5226a0 convert: register extraout_ST0
 522e90 compile: error: ‘s_’ was not declared in this scope
 531e90 compile: error: ‘s_’ was not declared in this scope
 5363d0 compile: error: invalid digit "8" in octal constant
 53cc70 convert: int3
-5444a0 compile: error: ‘LodSlot_OnAsyncReadDone’ was not declared in this scope
 5458e0 compile: error: invalid digit "8" in octal constant
 545990 compile: error: invalid digit "8" in octal constant
 549720 convert: unaff_retaddr
@@ -731,7 +709,6 @@
 551076 convert: return type void __thiscall switchD_00551061::
 55108b convert: return type void __thiscall switchD_00551061::
 5510a0 convert: return type void __thiscall switchD_00551061::
-551520 compile: error: ‘CoInitialize’ was not declared in this scope
 551590 compile: error: ‘CoUninitialize’ was not declared in this scope
 551690 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
 504a00 indexes a global Ghidra gave no type: the element size is a guess
@@ -1782,3 +1759,317 @@
 54c7c0 det: the game crashes with it native (a string overrun)
 54c550 det: the game diverges with it native
 46e930 det: the game diverges with it native
+426470 convert: call through a pointer left untranslated
+426fd0 convert: call through a pointer left untranslated
+428450 convert: global DAT_00636474 of unknown type, indexed
+429010 convert: returns nothing, but callers read eax
+429060 convert: returns nothing, but callers read eax
+4291e0 convert: call through a pointer left untranslated
+42df70 compile: error: no matching function for call to ‘FUN_005d70be()’
+432070 convert: returns nothing, but callers read eax
+433be0 convert: register extraout_ST0
+438b60 convert: register extraout_ST0
+43c615 convert: return type void __cdecl switchD_0043c541::
+43c635 convert: return type void __cdecl switchD_0043c541::
+43c692 convert: return type void __cdecl switchD_0043c541::
+43c71b convert: return type void __cdecl switchD_0043c541::
+44a250 compile: error: no matching function for call to ‘Chassis_forceUpdate_cloneHdr()’
+44d260 convert: unaff_retaddr
+4518c0 convert: register extraout_ST0
+454500 convert: register extraout_ST1
+457d5b convert: in_CF
+458c00 convert: param type IMAGE_DOS_HEADER *
+45c510 compile: error: call to non-‘constexpr’ function ‘slrr::gh::P<T>::P(I) [with I = int; <template-parameter-2-2> = void; T = slrr::gh::gfloat]’
+45f190 convert: signature
+46e6e0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_4_4_’
+46eae0 compile: error: no matching function for call to ‘Physics_sleepBodyChain()’
+475887 convert: register extraout_ST0
+47c380 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
+47cd40 convert: global DAT_0063c898 of unknown type, indexed
+47ddf0 convert: call through a pointer left untranslated
+48a670 convert: unaff_retaddr
+48a860 convert: unaff_retaddr
+48b440 convert: call through a pointer left untranslated
+48c970 convert: unaff_retaddr
+48da30 convert: unaff_retaddr
+48daa0 convert: unaff_retaddr
+48e9a2 convert: return type float10 __cdecl switchD_0048e925::
+48e9fb convert: return type float10 __cdecl switchD_0048e925::
+48eb3c convert: return type float10 __cdecl switchD_0048e925::
+48ed73 convert: return type float10 __cdecl switchD_0048e925::
+48fcd0 convert: returns nothing, but callers read eax
+491100 convert: register extraout_ST1
+492c70 convert: int3
+499080 convert: return type void __cdecl switchD_00498f81::
+4a2430 convert: int3
+4a5eb8 convert: return type void __thiscall switchD_004a5e90::
+4a5ec8 convert: return type void __thiscall switchD_004a5e90::
+4a5f14 convert: return type void __thiscall switchD_004a5e90::
+4a5f60 convert: return type void __thiscall switchD_004a5e90::
+4a5fac convert: return type void __thiscall switchD_004a5e90::
+4a5fe4 convert: return type void __thiscall switchD_004a5e90::
+4a60eb convert: return type void __cdecl switchD_004a6054::
+4a61bf convert: return type void __cdecl switchD_004a6054::
+4a6237 convert: return type void __cdecl switchD_004a6054::
+4a62f1 convert: return type void __cdecl switchD_004a6054::
+4a6520 convert: returns nothing, but callers read eax
+4b7bd0 convert: global type DAT_006495ac HCURSOR
+4b7c50 convert: local type tagPOINT
+4b7c90 compile: error: ‘RECT’ was not declared in this scope
+4b8000 convert: global type DAT_006495ac HCURSOR
+4b82e0 convert: local type tagRECT
+4b8450 convert: call through a pointer left untranslated
+4b8560 convert: global DAT_00644850 of unknown type, indexed
+4b86b0 convert: call through a pointer left untranslated
+4b8970 convert: call through a pointer left untranslated
+4b8a20 convert: call through a pointer left untranslated
+4b9180 convert: local type tagRECT
+4b9810 convert: int3
+4b9a40 convert: local type CHAR
+4ba230 convert: local type CHAR
+4ba380 convert: call through a pointer left untranslated
+4ba9c0 convert: call through a pointer left untranslated
+4baa60 convert: call through a pointer left untranslated
+4bad30 convert: local type CHAR
+4baec0 convert: local type tagRECT
+4bafd0 convert: call through a pointer left untranslated
+4bb330 convert: call through a pointer left untranslated
+4bb470 convert: call through a pointer left untranslated
+4bb4b0 convert: call through a pointer left untranslated
+4bb5f0 convert: call through a pointer left untranslated
+4bb7f0 convert: unaff_retaddr
+4bbe80 convert: call through a pointer left untranslated
+4bcaa0 convert: call through a pointer left untranslated
+4bd340 convert: local type CHAR
+4bd390 convert: local type CHAR
+4bd500 convert: local type CHAR
+4bd670 compile: error: no matching function for call to ‘FUN_004f57e0()’
+4bd6f0 convert: call through a pointer left untranslated
+4bd850 convert: call through a pointer left untranslated
+4bd8f0 convert: int3
+4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
+4be540 convert: call through a pointer left untranslated
+4be5d0 convert: call through a pointer left untranslated
+4be840 convert: call through a pointer left untranslated
+4bf800 convert: call through a pointer left untranslated
+4bfeb0 convert: call through a pointer left untranslated
+4c02c0 convert: call through a pointer left untranslated
+4c0d20 convert: call through a pointer left untranslated
+4c11f0 convert: call through a pointer left untranslated
+4c15a0 convert: call through a pointer left untranslated
+4c1d50 convert: call through a pointer left untranslated
+4c32c0 convert: call through a pointer left untranslated
+4c4330 convert: call through a pointer left untranslated
+4c4b90 convert: call through a pointer left untranslated
+4c52b0 convert: call through a pointer left untranslated
+4c6af0 convert: call through a pointer left untranslated
+4c74d0 convert: call through a pointer left untranslated
+4c7d10 convert: call through a pointer left untranslated
+4ca3a0 convert: call through a pointer left untranslated
+4ca7c0 convert: call through a pointer left untranslated
+4cadb0 convert: call through a pointer left untranslated
+4cbba0 convert: call through a pointer left untranslated
+4ccb00 convert: call through a pointer left untranslated
+4cd110 convert: call through a pointer left untranslated
+4ce380 convert: call through a pointer left untranslated
+4cf130 convert: call through a pointer left untranslated
+4cf660 convert: call through a pointer left untranslated
+4d0020 convert: call through a pointer left untranslated
+4d0580 convert: call through a pointer left untranslated
+4d0d20 convert: call through a pointer left untranslated
+4d12b0 convert: call through a pointer left untranslated
+4d19c0 convert: call through a pointer left untranslated
+4d23a0 convert: call through a pointer left untranslated
+4d3c40 convert: call through a pointer left untranslated
+4d5430 convert: call through a pointer left untranslated
+4d6a80 convert: call through a pointer left untranslated
+4d74b0 convert: call through a pointer left untranslated
+4d7e60 convert: call through a pointer left untranslated
+4d9b40 convert: call through a pointer left untranslated
+4db520 convert: call through a pointer left untranslated
+4dbf10 convert: call through a pointer left untranslated
+4dc5c0 convert: call through a pointer left untranslated
+4dced0 convert: call through a pointer left untranslated
+4ddae0 convert: return type public: __thiscall CRect::
+4ddd40 convert: call through a pointer left untranslated
+4de2a0 convert: call through a pointer left untranslated
+4de5d0 convert: call through a pointer left untranslated
+4dfa00 convert: call through a pointer left untranslated
+4e0120 convert: call through a pointer left untranslated
+4e0b60 convert: call through a pointer left untranslated
+4e0f40 convert: call through a pointer left untranslated
+4e19a0 convert: call through a pointer left untranslated
+4e1cf0 convert: call through a pointer left untranslated
+4e2130 convert: call through a pointer left untranslated
+4e3660 convert: call through a pointer left untranslated
+4e574f convert: int3
+4e5eb0 convert: call through a pointer left untranslated
+4e6440 convert: call through a pointer left untranslated
+4e7730 convert: call through a pointer left untranslated
+4e7760 convert: call through a pointer left untranslated
+4e7800 convert: call through a pointer left untranslated
+4e78c0 convert: int3
+4e7950 convert: call through a pointer left untranslated
+4e8d20 convert: call through a pointer left untranslated
+4e9c20 convert: call through a pointer left untranslated
+4e9e70 convert: call through a pointer left untranslated
+4eada0 convert: call through a pointer left untranslated
+4eaef0 convert: call through a pointer left untranslated
+4eb730 convert: call through a pointer left untranslated
+4eb7f0 convert: call through a pointer left untranslated
+4eb830 convert: call through a pointer left untranslated
+4eb910 convert: call through a pointer left untranslated
+4ebb50 convert: call through a pointer left untranslated
+4ebdf0 convert: call through a pointer left untranslated
+4ec4e0 convert: call through a pointer left untranslated
+4ec530 convert: call through a pointer left untranslated
+4ec5c0 convert: call through a pointer left untranslated
+4ec770 convert: call through a pointer left untranslated
+4ecdb0 convert: call through a pointer left untranslated
+4ed370 convert: call through a pointer left untranslated
+4ed510 convert: register extraout_ST0
+4ed770 convert: call through a pointer left untranslated
+4ee1b0 convert: register extraout_ST1
+4eea40 convert: call through a pointer left untranslated
+4ef000 convert: register extraout_ST0
+4ef280 convert: call through a pointer left untranslated
+4ef590 convert: call through a pointer left untranslated
+4ef790 convert: call through a pointer left untranslated
+4efb20 convert: call through a pointer left untranslated
+4efe90 convert: register extraout_ST0
+4f12f0 convert: call through a pointer left untranslated
+4f14c0 convert: call through a pointer left untranslated
+4f1ea0 convert: int3
+4f2800 convert: call through a pointer left untranslated
+4f3190 convert: call through a pointer left untranslated
+4f3310 convert: call through a pointer left untranslated
+4f4810 convert: call through a pointer left untranslated
+4f4de0 convert: register extraout_ST0
+4f5df0 convert: call through a pointer left untranslated
+4f5e70 convert: call through a pointer left untranslated
+4f5f50 convert: call through a pointer left untranslated
+4f6000 convert: call through a pointer left untranslated
+4f6230 convert: call through a pointer left untranslated
+4f6360 convert: call through a pointer left untranslated
+4f6580 convert: call through a pointer left untranslated
+4f6710 convert: call through a pointer left untranslated
+4f6830 convert: call through a pointer left untranslated
+4f6880 convert: call through a pointer left untranslated
+4f68d0 convert: call through a pointer left untranslated
+4f6e30 convert: call through a pointer left untranslated
+4f7550 convert: call through a pointer left untranslated
+4f75b0 convert: local type CHAR
+4f7ae0 convert: global DAT_00618330 of unknown type, indexed
+4f7d50 convert: global DAT_00618330 of unknown type, indexed
+4f7fe0 convert: global DAT_00618330 of unknown type, indexed
+4f8240 convert: call through a pointer left untranslated
+4f82d0 convert: call through a pointer left untranslated
+4f8dd0 convert: local type tagRECT
+4f9320 convert: returns nothing, but callers read eax
+4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
+4f9800 compile: error: ‘Ordinal_6’ was not declared in this scope
+4fc1b0 convert: call through a pointer left untranslated
+4fca30 convert: call through a pointer left untranslated
+4fd5c0 convert: call through a pointer left untranslated
+4fd5e0 convert: call through a pointer left untranslated
+4fde50 convert: register extraout_ST0
+4fef70 convert: register extraout_ST0
+4ffa90 convert: register extraout_ST0
+4fffe0 convert: call through a pointer left untranslated
+501680 convert: global DAT_0065b134 of unknown type, indexed
+5018b0 convert: call through a pointer left untranslated
+502070 convert: register extraout_ST0
+50ced0 convert: call through a pointer left untranslated
+50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+50dbe0 convert: register extraout_ST0
+5100b0 convert: register extraout_ST0
+5141c0 convert: call through a pointer left untranslated
+5141e0 convert: call through a pointer left untranslated
+514340 convert: call through a pointer left untranslated
+5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+5146f0 convert: call through a pointer left untranslated
+514710 convert: call through a pointer left untranslated
+514a20 convert: call through a pointer left untranslated
+514a40 convert: call through a pointer left untranslated
+514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+515320 convert: call through a pointer left untranslated
+515520 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+518bf0 convert: int3
+51b3b0 convert: call through a pointer left untranslated
+51c050 convert: register extraout_ST0
+51cea0 compile: error: no matching function for call to ‘FUN_0054f810()’
+51d6e0 convert: register extraout_ST0
+51e480 compile: error: no matching function for call to ‘FUN_0054f810()’
+51ec70 convert: register extraout_ST0
+51ef40 convert: register extraout_ST0
+51f200 convert: register extraout_ST0
+520ed0 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521050 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521100 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521d70 convert: call through a pointer left untranslated
+5226a0 convert: register extraout_ST0
+526d10 convert: call through a pointer left untranslated
+527c40 convert: call through a pointer left untranslated
+52cd40 convert: global DAT_0065c694 of unknown type, indexed
+5378d0 convert: global DAT_00765e8c of unknown type, indexed
+53cc70 convert: int3
+53e860 convert: call through a pointer left untranslated
+53ec20 convert: call through a pointer left untranslated
+540120 convert: register extraout_ST0
+541fe0 convert: register extraout_ST0
+544170 compile: error: ‘struct slrr::gh::P<unsigned char>’ has no member named ‘_2_2_’
+544e45 convert: unaff_retaddr
+549720 convert: unaff_retaddr
+54aeaf convert: return type void __thiscall switchD_0054ade5::
+54cf50 convert: global DAT_007663d8 of unknown type, indexed
+54f580 convert: returns nothing, but callers read eax
+5505e0 convert: global DAT_00768a68 of unknown type, indexed
+550980 convert: global DAT_00768768 of unknown type, indexed
+551076 convert: return type void __thiscall switchD_00551061::
+55108b convert: return type void __thiscall switchD_00551061::
+5510a0 convert: return type void __thiscall switchD_00551061::
+551120 convert: returns nothing, but callers read eax
+551690 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+5516c0 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+552310 convert: returns nothing, but callers read eax
+552330 convert: local type LARGE_INTEGER
+42d440 check: 2 of 2 calls differ
+4373e0 check: 144 of 144 calls differ
+437ea0 check: 48 of 48 calls differ
+43a4b0 check: 747 of 747 calls differ
+43d080 check: 92 of 92 calls differ
+43e3e0 check: 384 of 384 calls differ
+442500 check: 306 of 306 calls differ
+4427e0 check: 12 of 12 calls differ
+446180 check: 4 of 4 calls differ
+45fdf0 check: 12 of 12 calls differ
+460140 check: 768 of 1236 calls differ
+461d20 check: 331 of 343 calls differ
+463e20 check: 74 of 74 calls differ
+465bd0 check: 192 of 281 calls differ
+4674f0 check: 128 of 128 calls differ
+468ab0 check: 768 of 768 calls differ
+46b530 check: 24 of 24 calls differ
+475ec0 check: 768 of 768 calls differ
+4769e0 check: 768 of 768 calls differ
+477cb0 check: 12 of 12 calls differ
+4797d0 check: 12 of 12 calls differ
+47b570 check: 6 of 47 calls differ
+487f20 check: 12 of 12 calls differ
+48af20 check: 768 of 768 calls differ
+48ce30 check: 33 of 46 calls differ
+49b830 check: 674 of 797 calls differ
+49bda0 check: 4 of 376346 calls differ
+49ec00 check: 704 of 704 calls differ
+4a2820 check: 3 of 3 calls differ
+4ae9c0 check: 704 of 704 calls differ
+4bc5f0 check: 12 of 12 calls differ
+4ebf40 check: 729 of 7377 calls differ
+4ecba0 check: 768 of 3950 calls differ
+531e90 check: 21 of 21 calls differ
+536a10 check: 768 of 828 calls differ
+5522a0 check: 525 of 56287 calls differ
+463220 det: the game crashes with it native
+501b90 det: the game crashes with it native
+484050 det: the game diverges with it native (together with the other new ones)

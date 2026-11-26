@@ -96,7 +96,6 @@ void f_4f7740(x86::M& m);
 void f_4f8614(x86::M& m);
 void f_4f8954(x86::M& m);
 void f_4fd560(x86::M& m);
-void f_505560(x86::M& m);
 void f_5092a4(x86::M& m);
 void f_514a70(x86::M& m);
 void f_5153c0(x86::M& m);
@@ -7471,7 +7470,7 @@ L_4fd560: X86_PCL(0x4fd560u);
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x68u)); esp -= 4; m.site = 0x4fd56du; X86_SO; m.icall(t_); X86_SI; }  // 4fd56d call dword ptr [eax + 0x68]
     esp += 8u; { X86_SO; return; }  // 4fd570 ret 4
 }
-void f_505560(x86::M& m) {  // IDA: AsyncLoad_ReadyList_Init
+void t_505560(x86::M& m) {  // IDA: AsyncLoad_ReadyList_Init
     X86_LOCALS;
     X86_PCL(0x505560u);
 L_505560: X86_PCL(0x505560u);

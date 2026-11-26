@@ -18,6 +18,8 @@ Runs are named RUN_TAG; the translation's run of test TAG is b_TAG.
     gh_detcheck.py singles OUTDIR TAG LIST
         the translation's run of TAG and one run per name, native alone: with the PC's runner
         (tools/watch.ps1, a dozen slots, a drive in under a minute) a whole batch in one round
+    GH_WITH=FILE adds those names to every run but the translation's: a candidate together with
+    what is already kept (one that only goes wrong next to other rewrites)
     gh_detcheck.py diff LOGDIR
         per run, the first frame whose hash or screenshot differs from its b_ run (or "same")
 
@@ -29,6 +31,7 @@ import hashlib, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = re.compile(r'\[state\] frame (\d+) ([0-9a-f]{16})')
+SHOT = re.compile(r'\[shot\] frame (\d+) ([0-9a-f]{16})')   # SLRR_SHOT_HASH: a screenshot as its hash
 SHOTS = int(os.environ.get('GH_SHOTS', '200'))
 
 
@@ -51,8 +54,12 @@ def start(out):
     shutil.copy(os.path.join(ROOT, 'tools', 'run_checks.bat'), out)
 
 
+WITH = []   # GH_WITH=FILE: names native in every run but the translation's (rewrites already kept)
+
+
 def add(out, lines, run, tag, ns):
     sc, frames = script(tag)
+    if ns and WITH: ns = list(ns) + [n for n in WITH if n not in ns]
     open(os.path.join(out, run + '.list'), 'w').write('\n'.join(ns or ['none']) + '\n')
     lines.append('%s %s %d shots %d det' % (run, sc, frames, SHOTS))
     src = os.path.join(ROOT, 'tools', sc)
@@ -94,6 +101,7 @@ def state(d, run):
     try:
         for l in open(os.path.join(d, run + '.log'), errors='replace'):
             for m in STATE.finditer(l): h[int(m.group(1))] = m.group(2)
+            for m in SHOT.finditer(l): h[('shot', int(m.group(1)))] = m.group(2)
     except OSError: pass
     sd = os.path.join(d, run, 'shots')
     if os.path.isdir(sd):
@@ -120,6 +128,7 @@ def diff(d):
 
 if __name__ == '__main__':
     a = sys.argv
+    if os.environ.get('GH_WITH'): WITH = names(os.environ['GH_WITH'])
     if len(a) >= 5 and a[1] == 'pairs': pairs(a[2], a[3], a[4:])
     elif len(a) == 6 and a[1] == 'groups': groups(a[2], a[3], int(a[4]), a[5])
     elif len(a) == 5 and a[1] == 'singles': singles(a[2], a[3], a[4])
