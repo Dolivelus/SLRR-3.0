@@ -62,7 +62,6 @@ void f_481a30(x86::M& m);
 void f_483960(x86::M& m);
 void f_4861e0(x86::M& m);
 void f_486cd0(x86::M& m);
-void f_48a1e0(x86::M& m);
 void f_48a670(x86::M& m);
 void f_48a860(x86::M& m);
 void f_48a920(x86::M& m);
@@ -92,7 +91,6 @@ void f_4ba380(x86::M& m);
 void f_4bd6f0(x86::M& m);
 void f_4c4a40(x86::M& m);
 void f_4ce380(x86::M& m);
-void f_4d6520(x86::M& m);
 void f_4e0f40(x86::M& m);
 void f_4e42b0(x86::M& m);
 void f_4e5810(x86::M& m);
@@ -2676,7 +2674,7 @@ L_486d0d: X86_PCL(0x486d0du);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 486d0d pop ecx
     esp += 4u; { X86_SO; return; }  // 486d0e ret 
 }
-void f_48a1e0(x86::M& m) {  // IDA: PhysicsHandle_bindPhysinst
+void t_48a1e0(x86::M& m) {  // IDA: PhysicsHandle_bindPhysinst
     X86_LOCALS;
     X86_PCL(0x48a1e0u);
 L_48a1e0: X86_PCL(0x48a1e0u);
@@ -4719,7 +4717,7 @@ L_4ceeff: X86_PCL(0x4ceeffu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4cef02 pop ebx
     esp += 8u; { X86_SO; return; }  // 4cef03 ret 4
 }
-void f_4d6520(x86::M& m) {
+void t_4d6520(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d6520u);
 L_4d6520: X86_PCL(0x4d6520u);

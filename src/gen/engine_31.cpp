@@ -128,7 +128,6 @@ void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
 void f_545fc0(x86::M& m);
 void f_5461a0(x86::M& m);
-void f_54c0d0(x86::M& m);
 void f_54c170(x86::M& m);
 void f_54c250(x86::M& m);
 void f_54c2a0(x86::M& m);
@@ -6217,7 +6216,7 @@ L_546a5d: X86_PCL(0x546a5du);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 546a60 pop ebp
     esp += 20u; { X86_SO; return; }  // 546a61 ret 0x10
 }
-void f_54c0d0(x86::M& m) {  // IDA: File_InitHandles
+void t_54c0d0(x86::M& m) {  // IDA: File_InitHandles
     X86_LOCALS;
     X86_PCL(0x54c0d0u);
 L_54c0d0: X86_PCL(0x54c0d0u);

@@ -95,10 +95,8 @@ void f_4627c0(x86::M& m);
 void f_462b00(x86::M& m);
 void f_465520(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_47d1e0(x86::M& m);
 void f_4806f0(x86::M& m);
 void f_482960(x86::M& m);
-void f_487da0(x86::M& m);
 void f_489e70(x86::M& m);
 void f_48a1e0(x86::M& m);
 void f_48a8d0(x86::M& m);
@@ -2580,7 +2578,7 @@ L_46a9a3: X86_PCL(0x46a9a3u);
 L_46a9b8: X86_PCL(0x46a9b8u);
     esp += 4u; { X86_SO; return; }  // 46a9b8 ret 
 }
-void f_47d1e0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_destroy
+void t_47d1e0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_destroy
     X86_LOCALS;
     X86_PCL(0x47d1e0u);
 L_47d1e0: X86_PCL(0x47d1e0u);
@@ -2926,7 +2924,7 @@ L_482bec: X86_PCL(0x482becu);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 482bf1 pop ebp
     esp += 4u; { X86_SO; return; }  // 482bf2 ret 
 }
-void f_487da0(x86::M& m) {  // IDA: java_io_FindFile_next
+void t_487da0(x86::M& m) {  // IDA: java_io_FindFile_next
     X86_LOCALS;
     X86_PCL(0x487da0u);
 L_487da0: X86_PCL(0x487da0u);

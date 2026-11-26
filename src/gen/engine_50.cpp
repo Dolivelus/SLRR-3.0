@@ -49,7 +49,6 @@ void f_465bd0(x86::M& m);
 void f_468570(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_477a80(x86::M& m);
-void f_47c570(x86::M& m);
 void f_47ef90(x86::M& m);
 void f_483c20(x86::M& m);
 void f_4924a0(x86::M& m);
@@ -1405,7 +1404,7 @@ L_477b0c: X86_PCL(0x477b0cu);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 477b11 add esp, 8
     esp += 4u; { X86_SO; return; }  // 477b14 ret 
 }
-void f_47c570(x86::M& m) {  // IDA: java_lang_Thread_start
+void t_47c570(x86::M& m) {  // IDA: java_lang_Thread_start
     X86_LOCALS;
     X86_PCL(0x47c570u);
 L_47c570: X86_PCL(0x47c570u);
@@ -1796,7 +1795,7 @@ L_492588: X86_PCL(0x492588u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 49259e pop ebx
     esp += 4u; { X86_SO; return; }  // 49259f ret 
 }
-void f_4a7a80(x86::M& m) {  // IDA: Physics_sleepBodyChain
+void t_4a7a80(x86::M& m) {  // IDA: Physics_sleepBodyChain
     X86_LOCALS;
     X86_PCL(0x4a7a80u);
 L_4a7a80: X86_PCL(0x4a7a80u);

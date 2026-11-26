@@ -75,7 +75,6 @@ void f_472b30(x86::M& m);
 void f_472e80(x86::M& m);
 void f_473230(x86::M& m);
 void f_473790(x86::M& m);
-void f_473b10(x86::M& m);
 void f_474170(x86::M& m);
 void f_474600(x86::M& m);
 void f_474db0(x86::M& m);
@@ -86,7 +85,6 @@ void f_477970(x86::M& m);
 void f_47c460(x86::M& m);
 void f_4802c0(x86::M& m);
 void f_487020(x86::M& m);
-void f_487970(x86::M& m);
 void f_48a490(x86::M& m);
 void f_48aa70(x86::M& m);
 void f_48aba0(x86::M& m);
@@ -149,7 +147,6 @@ void f_4f98a0(x86::M& m);
 void f_514460(x86::M& m);
 void f_52c2c0(x86::M& m);
 void f_52ced0(x86::M& m);
-void f_52fb10(x86::M& m);
 void f_535a70(x86::M& m);
 void f_537d10(x86::M& m);
 void f_538440(x86::M& m);
@@ -2838,7 +2835,7 @@ L_47321c: X86_PCL(0x47321cu);
     { uint32_t a_ = esp, b_ = 0x11cu, r_ = (a_ + b_);  esp = r_; }  // 473222 add esp, 0x11c
     esp += 28u; { X86_SO; return; }  // 473228 ret 0x18
 }
-void f_473b10(x86::M& m) {
+void t_473b10(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x473b10u);
 L_473b10: X86_PCL(0x473b10u);
@@ -4849,7 +4846,7 @@ L_487020: X86_PCL(0x487020u);
     x86::wr32(m, MEM, (uint32_t)(0x612c64u), edx);  // 487038 mov dword ptr [0x612c64], edx
     esp += 4u; { X86_SO; return; }  // 48703e ret 
 }
-void f_487970(x86::M& m) {  // IDA: java_io_MouseCursor_getPos
+void t_487970(x86::M& m) {  // IDA: java_io_MouseCursor_getPos
     X86_LOCALS;
     X86_PCL(0x487970u);
 L_487970: X86_PCL(0x487970u);
@@ -9190,7 +9187,7 @@ L_52c2c0: X86_PCL(0x52c2c0u);
     eax = x86::rd32(MEM, (uint32_t)(ecx + 0xd8u));  // 52c2c0 mov eax, dword ptr [ecx + 0xd8]
     esp += 4u; { X86_SO; return; }  // 52c2c6 ret 
 }
-void f_52fb10(x86::M& m) {
+void t_52fb10(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52fb10u);
 L_52fb10: X86_PCL(0x52fb10u);

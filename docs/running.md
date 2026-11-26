@@ -105,3 +105,11 @@ folder. Each run reads `SLRR_VERIFY=@checks\NAME.list`, writes its saves under
 `SLRR_WRITE_ROOT=checks\NAME` (the save folder only ever comes from there) and its
 log to `checks\NAME.log`; then `tools/gh_batch.py keep` on all the logs.
 Scripts can be given as `@FILE` (`@tools/drive_script.args`).
+
+Deterministic runs: `SLRR_DETERMINISTIC=1` schedules the engine's threads the
+same way every run (with `SLRR_FRAME_MS`, as `run_checks.bat` sets it), so a
+scripted run is repeatable to the byte; `SLRR_STATE_HASH=N` prints a hash of
+the engine's memory every N frames. `tools/gh_detcheck.py pairs|groups`
+writes the jobs (a sixth field `det` in `checks\jobs.txt`) and `diff`
+compares the runs' hashes and screenshots with the translation's.
+

@@ -83,7 +83,6 @@ void f_4b11d0(x86::M& m);
 void f_4b8a20(x86::M& m);
 void f_4ba230(x86::M& m);
 void f_4be7b0(x86::M& m);
-void f_4be950(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e6a00(x86::M& m);
 void f_4e6ad0(x86::M& m);
@@ -3159,7 +3158,7 @@ L_4be7e4: X86_PCL(0x4be7e4u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4be7e4 pop esi
     esp += 4u; { X86_SO; return; }  // 4be7e5 ret 
 }
-void f_4be950(x86::M& m) {  // IDA: GfxDevice_CreateMatFromHdr
+void t_4be950(x86::M& m) {  // IDA: GfxDevice_CreateMatFromHdr
     X86_LOCALS;
     X86_PCL(0x4be950u);
 L_4be950: X86_PCL(0x4be950u);

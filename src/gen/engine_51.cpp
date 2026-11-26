@@ -64,7 +64,6 @@ void f_45db90(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_45f5a0(x86::M& m);
 void f_464d20(x86::M& m);
-void f_477740(x86::M& m);
 void f_47bef0(x86::M& m);
 void f_486ab0(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -83,7 +82,6 @@ void f_4bd670(x86::M& m);
 void f_4be160(x86::M& m);
 void f_4c0d20(x86::M& m);
 void f_4ca300(x86::M& m);
-void f_4d09e0(x86::M& m);
 void f_4d0d20(x86::M& m);
 void f_4e6890(x86::M& m);
 void f_4e6c50(x86::M& m);
@@ -1523,7 +1521,7 @@ L_464ea1: X86_PCL(0x464ea1u);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 464ea3 add esp, 0x1c
     esp += 4u; { X86_SO; return; }  // 464ea6 ret 
 }
-void f_477740(x86::M& m) {  // IDA: java_io_Controller_user_Add
+void t_477740(x86::M& m) {  // IDA: java_io_Controller_user_Add
     X86_LOCALS;
     X86_PCL(0x477740u);
 L_477740: X86_PCL(0x477740u);
@@ -3123,7 +3121,7 @@ L_4ca389: X86_PCL(0x4ca389u);
     { uint32_t a_ = eax, b_ = 0x2u, r_ = (a_ + b_);  eax = r_; }  // 4ca398 add eax, 2
     esp += 8u; { X86_SO; return; }  // 4ca39b ret 4
 }
-void f_4d09e0(x86::M& m) {
+void t_4d09e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d09e0u);
 L_4d09e0: X86_PCL(0x4d09e0u);

@@ -79,10 +79,7 @@ void f_46b530(x86::M& m);
 void f_46e610(x86::M& m);
 void f_47be80(x86::M& m);
 void f_47c7d0(x86::M& m);
-void f_47c970(x86::M& m);
 void f_47f1f0(x86::M& m);
-void f_481600(x86::M& m);
-void f_481f50(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48ae40(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -139,7 +136,6 @@ void f_50cbd0(x86::M& m);
 void f_50d600(x86::M& m);
 void f_5168a0(x86::M& m);
 void f_5207d0(x86::M& m);
-void f_52aa40(x86::M& m);
 void f_52b390(x86::M& m);
 void f_52df50(x86::M& m);
 void f_52eb60(x86::M& m);
@@ -2733,7 +2729,7 @@ L_47c7d0: X86_PCL(0x47c7d0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 47c7e0 pop ecx
     esp += 4u; { X86_SO; return; }  // 47c7e1 ret 
 }
-void f_47c970(x86::M& m) {  // IDA: java_lang_Object_notifyAll
+void t_47c970(x86::M& m) {  // IDA: java_lang_Object_notifyAll
     X86_LOCALS;
     X86_PCL(0x47c970u);
 L_47c970: X86_PCL(0x47c970u);
@@ -2800,7 +2796,7 @@ L_47f26b: X86_PCL(0x47f26bu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 47f26c pop ecx
     esp += 4u; { X86_SO; return; }  // 47f26d ret 
 }
-void f_481600(x86::M& m) {  // IDA: java_render_Viewport_destroy
+void t_481600(x86::M& m) {  // IDA: java_render_Viewport_destroy
     X86_LOCALS;
     X86_PCL(0x481600u);
 L_481600: X86_PCL(0x481600u);
@@ -2843,7 +2839,7 @@ L_48163f: X86_PCL(0x48163fu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48167e pop esi
     esp += 4u; { X86_SO; return; }  // 48167f ret 
 }
-void f_481f50(x86::M& m) {  // IDA: java_lang_String_append
+void t_481f50(x86::M& m) {  // IDA: java_lang_String_append
     X86_LOCALS;
     X86_PCL(0x481f50u);
 L_481f50: X86_PCL(0x481f50u);
@@ -6044,7 +6040,7 @@ L_5207d0: X86_PCL(0x5207d0u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 52086a add esp, 8
     esp += 8u; { X86_SO; return; }  // 52086d ret 4
 }
-void f_52aa40(x86::M& m) {
+void t_52aa40(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52aa40u);
 L_52aa40: X86_PCL(0x52aa40u);

@@ -53,7 +53,6 @@ void f_470e20(x86::M& m);
 void f_473230(x86::M& m);
 void f_47c330(x86::M& m);
 void f_47cae0(x86::M& m);
-void f_47e260(x86::M& m);
 void f_484e20(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aaf0(x86::M& m);
@@ -108,7 +107,6 @@ void f_524ca0(x86::M& m);
 void f_52a0c0(x86::M& m);
 void f_52bff0(x86::M& m);
 void f_52ed50(x86::M& m);
-void f_530330(x86::M& m);
 void f_536f90(x86::M& m);
 void f_53bcc0(x86::M& m);
 void f_53bff0(x86::M& m);
@@ -2400,7 +2398,7 @@ L_47cae0: X86_PCL(0x47cae0u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 47cafb add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 47cafe ret 
 }
-void f_47e260(x86::M& m) {  // IDA: java_lang_GameType_removeAllTimers
+void t_47e260(x86::M& m) {  // IDA: java_lang_GameType_removeAllTimers
     X86_LOCALS;
     X86_PCL(0x47e260u);
 L_47e260: X86_PCL(0x47e260u);
@@ -5257,7 +5255,7 @@ L_52ee79: X86_PCL(0x52ee79u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 52ee7f pop ecx
     esp += 8u; { X86_SO; return; }  // 52ee80 ret 4
 }
-void f_530330(x86::M& m) {
+void t_530330(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x530330u);
 L_530330: X86_PCL(0x530330u);

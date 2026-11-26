@@ -142,8 +142,46 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-25, night): 612 decompiled rewrites are in the game (662 natives
-in all; see the progress page).
+State (2026-11-26): 723 decompiled rewrites are in the game (773 natives in
+all; see the progress page).
+
+Eighth batch: deterministic runs, and a check of the whole game's state.
+
+- **Deterministic runs** (`SLRR_DETERMINISTIC=1`, the `det` field in
+  `run_checks.bat`). The engine's threads shared one CPU, handed over by time
+  slices and in whatever order the host woke them, so two runs of the same
+  script drifted apart from frame ~900 (a pixel of camera at first, a
+  different crash by frame 3100). Now the main thread leads: the loader runs
+  only while the main thread waits (Present, a wait, a Sleep, a critical
+  section), one thread at a time, the lowest id first, each until it blocks;
+  a Sleep or timed wait of another thread ends at the next frame boundary.
+  Each thread has its own virtual clock, GetSystemTime is on the frame clock
+  and the sound cursors move by the frame. Two runs of any script now leave
+  byte-identical memory and screenshots, and run faster (a 4,000-frame drive
+  in 90 s).
+- **The whole-state check** (`SLRR_STATE_HASH=100`, `tools/gh_detcheck.py`):
+  a hash of the engine's memory (the exe's image and the heap, not the
+  stacks) every 100 frames, and a screenshot every 200. A run with rewrites
+  native has to match the translation's run at every one, on all twelve
+  scripts; where it does not, groups of eleven find the rewrite in two or
+  three rounds of a minute or two. It sees what the per-call check cannot:
+  draws, files, the dead stack, registers it does not compare.
+- **What it found in the game already**: Engine_tickTrafficCarSlot
+  (gh_44c150, in the 567 release). Ghidra shows its call to the traffic car
+  update without `this`; the rewrite passed whatever ecx held, and the check
+  replayed the translation's result for that nested call because its stack
+  looked the same. Nested calls now have to agree on ecx to be replayed.
+- **The dead stack**: the per-call check compares 1 KB below esp, because
+  some code reads stack it never wrote. Most rewrites that failed only there
+  (compiler temporaries Ghidra's C does not make: a uint-to-double
+  conversion slot, a float stored over a parameter) are harmless; the check
+  now counts them apart (`dead stack only`) and the whole-state check decides.
+  Of 109 such, 103 left the game's state unchanged and are in; 7 (among them
+  Config_hasField, Phys_velAtLocalPoint, Chassis_setupWheelContact) changed
+  it and are out.
+- 369 earlier failures restaged (`GH_RETRY_DIFFER`) against the stricter
+  check: 10 now exact, 103 dead-stack only and cleared. The store log of a
+  check is capped at 2M entries (twelve check windows on 32 GB).
 
 Seventh batch: the 1,016 converted functions no run had called yet, checked on
 the PC in 12 windows (drive, garage and the ten track scripts, each window

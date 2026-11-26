@@ -7,7 +7,8 @@
         passed (called, 0 differences); the rest go back to being translated
 
 GH_RETRY_UNCALLED=1 stages again the ones no run had called, GH_RETRY_DIFFER=1
-the ones an earlier check found different. A rewrite whose only difference is
+the ones an earlier check found different, GH_RETRY_EFFECTS=1 the ones that draw
+or call files (the check cannot see those: tools/gh_detcheck.py can). A rewrite whose only difference is
 the dead stack below esp (a compiler temporary its C does not make) is kept
 only with GH_DEADSTACK=1, and listed in src/native/gh/deadstack.txt: the end
 to end test (screenshots of the scripted runs against the translation's) is
@@ -86,6 +87,8 @@ def stage(decomp, profile, n):
         rej.update({int(l.split()[0], 16): 'uncalled' for l in open(UNCALLED) if l.strip()})
     if os.environ.get('GH_RETRY_DIFFER'):
         rej = {e: w for e, w in rej.items() if not w.startswith('check:')}
+    if os.environ.get('GH_RETRY_EFFECTS'):   # draws or file calls: for the whole-state check (gh_detcheck.py)
+        rej = {e: w for e, w in rej.items() if not w.startswith(('draws ', 'draws or touches'))}
     os.makedirs(STAGE, exist_ok=True)
     import shutil
     shutil.copy(os.path.join(GH, 'gh.h'), os.path.join(STAGE, 'gh.h'))   # what the staged files include

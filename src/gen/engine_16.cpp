@@ -51,7 +51,6 @@ void f_43ba20(x86::M& m);
 void f_45c510(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
-void f_45f880(x86::M& m);
 void f_462bf0(x86::M& m);
 void f_466d90(x86::M& m);
 void f_467ff0(x86::M& m);
@@ -67,7 +66,6 @@ void f_47c1d0(x86::M& m);
 void f_47c510(x86::M& m);
 void f_47d7b0(x86::M& m);
 void f_480e60(x86::M& m);
-void f_4817b0(x86::M& m);
 void f_486f30(x86::M& m);
 void f_48a610(x86::M& m);
 void f_48a800(x86::M& m);
@@ -2668,7 +2666,7 @@ L_45f6e0: X86_PCL(0x45f6e0u);
     eax = x86::rd32(MEM, (uint32_t)(ecx + 0x8u));  // 45f6e0 mov eax, dword ptr [ecx + 8]
     esp += 4u; { X86_SO; return; }  // 45f6e3 ret 
 }
-void f_45f880(x86::M& m) {
+void t_45f880(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x45f880u);
 L_45f880: X86_PCL(0x45f880u);
@@ -3412,7 +3410,7 @@ L_480e9a: X86_PCL(0x480e9au);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 480ed9 pop ecx
     esp += 4u; { X86_SO; return; }  // 480eda ret 
 }
-void f_4817b0(x86::M& m) {  // IDA: java_render_Viewport_getAspect
+void t_4817b0(x86::M& m) {  // IDA: java_render_Viewport_getAspect
     X86_LOCALS;
     X86_PCL(0x4817b0u);
 L_4817b0: X86_PCL(0x4817b0u);

@@ -111,11 +111,8 @@ void f_443f50(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dc70(x86::M& m);
 void f_45e520(x86::M& m);
-void f_45e7d0(x86::M& m);
 void f_45f6e0(x86::M& m);
 void f_45fb80(x86::M& m);
-void f_4691f0(x86::M& m);
-void f_46c8a0(x86::M& m);
 void f_477600(x86::M& m);
 void f_47dce0(x86::M& m);
 void f_47fdb0(x86::M& m);
@@ -141,7 +138,6 @@ void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4c11f0(x86::M& m);
 void f_4c32c0(x86::M& m);
-void f_4ca020(x86::M& m);
 void f_4de020(x86::M& m);
 void f_4e1ce0(x86::M& m);
 void f_4e5810(x86::M& m);
@@ -163,7 +159,6 @@ void f_4f9f10(x86::M& m);
 void f_4fa020(x86::M& m);
 void f_501390(x86::M& m);
 void f_5051d0(x86::M& m);
-void f_509e80(x86::M& m);
 void f_50d060(x86::M& m);
 void f_50d330(x86::M& m);
 void f_50d350(x86::M& m);
@@ -5913,7 +5908,7 @@ L_45dce0: X86_PCL(0x45dce0u);
     x86::wr32(m, MEM, (uint32_t)(eax), 0x0u);  // 45dce2 mov dword ptr [eax], 0
     esp += 4u; { X86_SO; return; }  // 45dce8 ret 
 }
-void f_45e7d0(x86::M& m) {  // IDA: Chassis_camEntryCtor
+void t_45e7d0(x86::M& m) {  // IDA: Chassis_camEntryCtor
     X86_LOCALS;
     X86_PCL(0x45e7d0u);
 L_45e7d0: X86_PCL(0x45e7d0u);
@@ -5959,7 +5954,7 @@ L_45e825: X86_PCL(0x45e825u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 45e83c pop esi
     esp += 4u; { X86_SO; return; }  // 45e83d ret 
 }
-void f_4691f0(x86::M& m) {  // IDA: Part_getWheelID
+void t_4691f0(x86::M& m) {  // IDA: Part_getWheelID
     X86_LOCALS;
     X86_PCL(0x4691f0u);
 L_4691f0: X86_PCL(0x4691f0u);
@@ -6022,7 +6017,7 @@ L_469281: X86_PCL(0x469281u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 469284 pop esi
     esp += 4u; { X86_SO; return; }  // 469285 ret 
 }
-void f_46c8a0(x86::M& m) {
+void t_46c8a0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x46c8a0u);
 L_46c8a0: X86_PCL(0x46c8a0u);
@@ -8776,7 +8771,7 @@ L_4c4a86: X86_PCL(0x4c4a86u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c4b0a pop esi
     esp += 4u; { X86_SO; return; }  // 4c4b0b ret 
 }
-void f_4ca020(x86::M& m) {
+void t_4ca020(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4ca020u);
 L_4ca020: X86_PCL(0x4ca020u);
@@ -9508,7 +9503,7 @@ L_501400: X86_PCL(0x501400u);
 L_501410: X86_PCL(0x501410u);
     esp += 4u; { X86_SO; return; }  // 501410 ret 
 }
-void f_509e80(x86::M& m) {
+void t_509e80(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x509e80u);
 L_509e80: X86_PCL(0x509e80u);

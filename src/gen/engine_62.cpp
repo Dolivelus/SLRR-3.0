@@ -69,7 +69,6 @@ void f_436880(x86::M& m);
 void f_4368f0(x86::M& m);
 void f_4369b0(x86::M& m);
 void f_445310(x86::M& m);
-void f_445e00(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_464340(x86::M& m);
@@ -1940,7 +1939,7 @@ L_4453b7: X86_PCL(0x4453b7u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4453b7 pop esi
     esp += 4u; { X86_SO; return; }  // 4453b8 ret 
 }
-void f_445e00(x86::M& m) {
+void t_445e00(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x445e00u);
 L_445e00: X86_PCL(0x445e00u);

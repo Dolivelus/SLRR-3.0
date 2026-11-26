@@ -26,10 +26,8 @@ void f_42a040(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42ba00(x86::M& m);
-void f_443a00(x86::M& m);
 void f_45d910(x86::M& m);
 void f_46a0e0(x86::M& m);
-void f_477a00(x86::M& m);
 void f_482280(x86::M& m);
 void f_4a5930(x86::M& m);
 void f_4ba420(x86::M& m);
@@ -617,7 +615,7 @@ L_43b6c0: X86_PCL(0x43b6c0u);
     x86::wr32(m, MEM, (uint32_t)(0x63c738u), 0x3f800000u);  // 43b6d4 mov dword ptr [0x63c738], 0x3f800000
     esp += 4u; { X86_SO; return; }  // 43b6de ret 
 }
-void f_443a00(x86::M& m) {
+void t_443a00(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x443a00u);
 L_443a00: X86_PCL(0x443a00u);
@@ -731,7 +729,7 @@ L_46a19f: X86_PCL(0x46a19fu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 46a1a2 pop ebx
     esp += 4u; { X86_SO; return; }  // 46a1a3 ret 
 }
-void f_477a00(x86::M& m) {  // IDA: java_io_Controller_user_Reset
+void t_477a00(x86::M& m) {  // IDA: java_io_Controller_user_Reset
     X86_LOCALS;
     X86_PCL(0x477a00u);
 L_477a00: X86_PCL(0x477a00u);

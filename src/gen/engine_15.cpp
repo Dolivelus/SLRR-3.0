@@ -98,7 +98,6 @@ void f_48a920(x86::M& m);
 void f_48ae40(x86::M& m);
 void f_48bc40(x86::M& m);
 void f_48c0f0(x86::M& m);
-void f_48c850(x86::M& m);
 void f_4986f0(x86::M& m);
 void f_4988a0(x86::M& m);
 void f_498b10(x86::M& m);
@@ -3993,7 +3992,7 @@ L_48aa65: X86_PCL(0x48aa65u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 48aa6c pop ebp
     esp += 12u; { X86_SO; return; }  // 48aa6d ret 8
 }
-void f_48c850(x86::M& m) {  // IDA: Text_formatIntoRText2
+void t_48c850(x86::M& m) {  // IDA: Text_formatIntoRText2
     X86_LOCALS;
     X86_PCL(0x48c850u);
 L_48c850: X86_PCL(0x48c850u);

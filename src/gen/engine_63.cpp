@@ -44,7 +44,6 @@ void f_420ff0(x86::M& m);
 void f_424e30(x86::M& m);
 void f_425240(x86::M& m);
 void f_4255e0(x86::M& m);
-void f_426270(x86::M& m);
 void f_426800(x86::M& m);
 void f_429010(x86::M& m);
 void f_429130(x86::M& m);
@@ -1499,7 +1498,7 @@ L_4257a4: X86_PCL(0x4257a4u);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 4257aa add esp, 0x40
     esp += 4u; { X86_SO; return; }  // 4257ad ret 
 }
-void f_426270(x86::M& m) {  // IDA: Config_getString
+void t_426270(x86::M& m) {  // IDA: Config_getString
     X86_LOCALS;
     X86_PCL(0x426270u);
 L_426270: X86_PCL(0x426270u);

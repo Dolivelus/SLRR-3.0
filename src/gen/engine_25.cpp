@@ -66,7 +66,6 @@ void f_4625c0(x86::M& m);
 void f_4627c0(x86::M& m);
 void f_46d180(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_47dad0(x86::M& m);
 void f_47f0b0(x86::M& m);
 void f_487250(x86::M& m);
 void f_48a490(x86::M& m);
@@ -78,7 +77,6 @@ void f_48d180(x86::M& m);
 void f_48f260(x86::M& m);
 void f_498010(x86::M& m);
 void f_49a050(x86::M& m);
-void f_49a760(x86::M& m);
 void f_49b0b0(x86::M& m);
 void f_49b5c0(x86::M& m);
 void f_4a63e0(x86::M& m);
@@ -2350,7 +2348,7 @@ L_46d216: X86_PCL(0x46d216u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 46d216 pop ecx
     esp += 4u; { X86_SO; return; }  // 46d217 ret 
 }
-void f_47dad0(x86::M& m) {  // IDA: java_util_resource_GameRef_getPos
+void t_47dad0(x86::M& m) {  // IDA: java_util_resource_GameRef_getPos
     X86_LOCALS;
     X86_PCL(0x47dad0u);
 L_47dad0: X86_PCL(0x47dad0u);
@@ -2617,7 +2615,7 @@ L_48d1e3: X86_PCL(0x48d1e3u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48d1e4 pop esi
     esp += 8u; { X86_SO; return; }  // 48d1e5 ret 4
 }
-void f_49a760(x86::M& m) {  // IDA: Phys_unlinkChildBody
+void t_49a760(x86::M& m) {  // IDA: Phys_unlinkChildBody
     X86_LOCALS;
     X86_PCL(0x49a760u);
 L_49a760: X86_PCL(0x49a760u);

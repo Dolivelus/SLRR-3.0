@@ -54,7 +54,6 @@ void f_4373e0(x86::M& m);
 void f_438b60(x86::M& m);
 void f_43b520(x86::M& m);
 void f_4433e0(x86::M& m);
-void f_444b60(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dfa0(x86::M& m);
 void f_45e520(x86::M& m);
@@ -67,7 +66,6 @@ void f_4733e0(x86::M& m);
 void f_475953(x86::M& m);
 void f_47bed0(x86::M& m);
 void f_47c070(x86::M& m);
-void f_47c9c0(x86::M& m);
 void f_47cd00(x86::M& m);
 void f_47d300(x86::M& m);
 void f_47d4b0(x86::M& m);
@@ -102,7 +100,6 @@ void f_4a7990(x86::M& m);
 void f_4a9650(x86::M& m);
 void f_4bb3e0(x86::M& m);
 void f_4bd650(x86::M& m);
-void f_4ca140(x86::M& m);
 void f_4d0d00(x86::M& m);
 void f_4e0070(x86::M& m);
 void f_4e0b60(x86::M& m);
@@ -2807,7 +2804,7 @@ L_4435a3: X86_PCL(0x4435a3u);
     { uint32_t a_ = esp, b_ = 0x28u, r_ = (a_ + b_);  esp = r_; }  // 4435a5 add esp, 0x28
     esp += 4u; { X86_SO; return; }  // 4435a8 ret 
 }
-void f_444b60(x86::M& m) {
+void t_444b60(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x444b60u);
 L_444b60: X86_PCL(0x444b60u);
@@ -3833,7 +3830,7 @@ L_47c070: X86_PCL(0x47c070u);
     eax = 0u;   // 47c070 xor eax, eax
     esp += 4u; { X86_SO; return; }  // 47c072 ret 
 }
-void f_47c9c0(x86::M& m) {  // IDA: java_io_Input_getDeviceName
+void t_47c9c0(x86::M& m) {  // IDA: java_io_Input_getDeviceName
     X86_LOCALS;
     X86_PCL(0x47c9c0u);
 L_47c9c0: X86_PCL(0x47c9c0u);
@@ -4227,7 +4224,7 @@ L_4c49c0: X86_PCL(0x4c49c0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x4u), 0x0u);  // 4c49ca mov dword ptr [eax + 4], 0
     esp += 8u; { X86_SO; return; }  // 4c49d1 ret 4
 }
-void f_4ca140(x86::M& m) {
+void t_4ca140(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4ca140u);
 L_4ca140: X86_PCL(0x4ca140u);

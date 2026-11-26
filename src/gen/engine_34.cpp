@@ -75,7 +75,6 @@ void f_4b6a80(x86::M& m);
 void f_4be8e0(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
-void f_4c68e0(x86::M& m);
 void f_4d6a80(x86::M& m);
 void f_4e2130(x86::M& m);
 void f_4e6890(x86::M& m);
@@ -89,7 +88,6 @@ void f_4e7a10(x86::M& m);
 void f_4e7ad0(x86::M& m);
 void f_4ea130(x86::M& m);
 void f_4f5df0(x86::M& m);
-void f_4ff710(x86::M& m);
 void f_50c9b0(x86::M& m);
 void f_513710(x86::M& m);
 void f_514b50(x86::M& m);
@@ -2976,7 +2974,7 @@ L_4be8e0: X86_PCL(0x4be8e0u);
 L_4be8ee: X86_PCL(0x4be8eeu);
     esp += 4u; { X86_SO; return; }  // 4be8ee ret 
 }
-void f_4c68e0(x86::M& m) {  // IDA: GfxMat_GetUvTexInfo
+void t_4c68e0(x86::M& m) {  // IDA: GfxMat_GetUvTexInfo
     X86_LOCALS;
     X86_PCL(0x4c68e0u);
 L_4c68e0: X86_PCL(0x4c68e0u);
@@ -5805,7 +5803,7 @@ L_4fe130: X86_PCL(0x4fe130u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x14u), eax);  // 4fe134 mov dword ptr [ecx + 0x14], eax
     esp += 8u; { X86_SO; return; }  // 4fe137 ret 4
 }
-void f_4ff710(x86::M& m) {  // IDA: GfxVb_PackVertex
+void t_4ff710(x86::M& m) {  // IDA: GfxVb_PackVertex
     X86_LOCALS;
     X86_PCL(0x4ff710u);
 L_4ff710: X86_PCL(0x4ff710u);

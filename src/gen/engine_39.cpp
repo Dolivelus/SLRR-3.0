@@ -43,7 +43,6 @@ void f_436970(x86::M& m);
 void f_43deb0(x86::M& m);
 void f_43f490(x86::M& m);
 void f_443374(x86::M& m);
-void f_443de0(x86::M& m);
 void f_4453c0(x86::M& m);
 void f_446050(x86::M& m);
 void f_45d910(x86::M& m);
@@ -2442,7 +2441,7 @@ L_443374: X86_PCL(0x443374u);
     { uint32_t a_ = x86::rd8(MEM, (uint32_t)(eax + 0xffffffe8u)), b_ = (edx & 0xffu), r_ = (a_ + b_) & 0xffu; F.setf(x86::F_ADD, a_, b_, r_, 8); x86::wr8(m, MEM, (uint32_t)(eax + 0xffffffe8u), r_); }  // 443375 add byte ptr [eax - 0x18], dl
     m.bad("falls off", 0x443375u);
 }
-void f_443de0(x86::M& m) {
+void t_443de0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x443de0u);
 L_443de0: X86_PCL(0x443de0u);

@@ -56,7 +56,6 @@ void f_477580(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_477cb0(x86::M& m);
 void f_47be50(x86::M& m);
-void f_47dbe0(x86::M& m);
 void f_47ea10(x86::M& m);
 void f_487500(x86::M& m);
 void f_487cb0(x86::M& m);
@@ -1471,7 +1470,7 @@ L_47d2bb: X86_PCL(0x47d2bbu);
     eax = 0u;   // 47d2fa xor eax, eax
     esp += 4u; { X86_SO; return; }  // 47d2fc ret 
 }
-void f_47dbe0(x86::M& m) {  // IDA: java_util_resource_GameRef_getOri
+void t_47dbe0(x86::M& m) {  // IDA: java_util_resource_GameRef_getOri
     X86_LOCALS;
     X86_PCL(0x47dbe0u);
 L_47dbe0: X86_PCL(0x47dbe0u);

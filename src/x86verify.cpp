@@ -93,7 +93,7 @@ std::map<uint32_t, uint64_t> gUnchecked;
 void countUnchecked(uint32_t addr) { std::lock_guard<std::mutex> lk(gMu); gUnchecked[addr]++; }
 CheckedLock::CheckedLock(std::mutex& m) : mu(m) { mu.lock(); tHeld.push_back(&mu); }
 CheckedLock::~CheckedLock() { tHeld.pop_back(); mu.unlock(); }
-// The rewrite's run (crash recovery armed) storing past 8M stores: it is not stopping. Handled as
+// The rewrite's run (crash recovery armed) storing past 2M stores: it is not stopping. Handled as
 // a crash (a difference); the translation's run is left alone.
 void verifyRunaway() {
     if (tRecover) { verifyRecover(); return; }

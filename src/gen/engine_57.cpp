@@ -71,7 +71,6 @@ void f_47bc70(x86::M& m);
 void f_47c760(x86::M& m);
 void f_47c900(x86::M& m);
 void f_4810b0(x86::M& m);
-void f_48be10(x86::M& m);
 void f_48bf50(x86::M& m);
 void f_48f470(x86::M& m);
 void f_496050(x86::M& m);
@@ -93,13 +92,11 @@ void f_4c11b0(x86::M& m);
 void f_4c6a10(x86::M& m);
 void f_4ca7ac(x86::M& m);
 void f_4cc8c0(x86::M& m);
-void f_4cf320(x86::M& m);
 void f_4db180(x86::M& m);
 void f_4db4d0(x86::M& m);
 void f_4dc5c0(x86::M& m);
 void f_4ddd40(x86::M& m);
 void f_4e4900(x86::M& m);
-void f_4e5250(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5830(x86::M& m);
 void f_4e5890(x86::M& m);
@@ -3039,7 +3036,7 @@ L_4811f4: X86_PCL(0x4811f4u);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 481234 add esp, 0x40
     esp += 4u; { X86_SO; return; }  // 481237 ret 
 }
-void f_48be10(x86::M& m) {  // IDA: RenderRef_LinkOrUnlinkBone
+void t_48be10(x86::M& m) {  // IDA: RenderRef_LinkOrUnlinkBone
     X86_LOCALS;
     X86_PCL(0x48be10u);
 L_48be10: X86_PCL(0x48be10u);
@@ -4554,7 +4551,7 @@ L_4cad9b: X86_PCL(0x4cad9bu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4cad9e pop ebx
     esp += 8u; { X86_SO; return; }  // 4cad9f ret 4
 }
-void f_4cf320(x86::M& m) {
+void t_4cf320(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4cf320u);
 L_4cf320: X86_PCL(0x4cf320u);
@@ -5818,7 +5815,7 @@ L_4e49cd: X86_PCL(0x4e49cdu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e49cd pop esi
     esp += 4u; { X86_SO; return; }  // 4e49ce ret 
 }
-void f_4e5250(x86::M& m) {
+void t_4e5250(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e5250u);
 L_4e5250: X86_PCL(0x4e5250u);

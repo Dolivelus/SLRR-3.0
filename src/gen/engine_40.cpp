@@ -40,7 +40,6 @@ void f_429c80(x86::M& m);
 void f_429d10(x86::M& m);
 void f_42a010(x86::M& m);
 void f_42a560(x86::M& m);
-void f_42a800(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_4367a0(x86::M& m);
 void f_436880(x86::M& m);
@@ -116,7 +115,6 @@ void f_4f2800(x86::M& m);
 void f_4f5f50(x86::M& m);
 void f_4fd560(x86::M& m);
 void f_4fd580(x86::M& m);
-void f_4fdb70(x86::M& m);
 void f_4fe540(x86::M& m);
 void f_4ffa90(x86::M& m);
 void f_4ffd30(x86::M& m);
@@ -139,7 +137,6 @@ void f_539080(x86::M& m);
 void f_539880(x86::M& m);
 void f_53c730(x86::M& m);
 void f_53e620(x86::M& m);
-void f_53efb0(x86::M& m);
 void f_5411b0(x86::M& m);
 void f_544170(x86::M& m);
 void f_5447d0(x86::M& m);
@@ -468,7 +465,7 @@ L_429d7a: X86_PCL(0x429d7au);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 429d7a pop esi
     esp += 12u; { X86_SO; return; }  // 429d7b ret 8
 }
-void f_42a800(x86::M& m) {  // IDA: JVM_Object_hasField
+void t_42a800(x86::M& m) {  // IDA: JVM_Object_hasField
     X86_LOCALS;
     X86_PCL(0x42a800u);
 L_42a800: X86_PCL(0x42a800u);
@@ -1679,7 +1676,7 @@ L_48a852: X86_PCL(0x48a852u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48a852 pop esi
     esp += 4u; { X86_SO; return; }  // 48a853 ret 
 }
-void f_48bc40(x86::M& m) {  // IDA: RenderRef_bindBone
+void t_48bc40(x86::M& m) {  // IDA: RenderRef_bindBone
     X86_LOCALS;
     X86_PCL(0x48bc40u);
 L_48bc40: X86_PCL(0x48bc40u);
@@ -6137,7 +6134,7 @@ L_4fd276: X86_PCL(0x4fd276u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4fd277 pop esi
     esp += 8u; { X86_SO; return; }  // 4fd278 ret 4
 }
-void f_4fdb70(x86::M& m) {  // IDA: Camera_unprojectVec3
+void t_4fdb70(x86::M& m) {  // IDA: Camera_unprojectVec3
     X86_LOCALS;
     X86_PCL(0x4fdb70u);
 L_4fdb70: X86_PCL(0x4fdb70u);
@@ -6870,7 +6867,7 @@ L_53c749: X86_PCL(0x53c749u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x8u), ecx);  // 53c74c mov dword ptr [eax + 8], ecx
     esp += 4u; { X86_SO; return; }  // 53c74f ret 
 }
-void f_53efb0(x86::M& m) {  // IDA: ResNode_wantUnloadFrame
+void t_53efb0(x86::M& m) {  // IDA: ResNode_wantUnloadFrame
     X86_LOCALS;
     X86_PCL(0x53efb0u);
 L_53efb0: X86_PCL(0x53efb0u);

@@ -55,7 +55,6 @@ void f_45fb80(x86::M& m);
 void f_463ac0(x86::M& m);
 void f_4666c0(x86::M& m);
 void f_467170(x86::M& m);
-void f_4690a0(x86::M& m);
 void f_46a680(x86::M& m);
 void f_473b10(x86::M& m);
 void f_477e00(x86::M& m);
@@ -112,9 +111,7 @@ void f_5050a0(x86::M& m);
 void f_50bac0(x86::M& m);
 void f_5145b0(x86::M& m);
 void f_5150a0(x86::M& m);
-void f_5159f0(x86::M& m);
 void f_5264e0(x86::M& m);
-void f_52a4e0(x86::M& m);
 void f_52ca30(x86::M& m);
 void f_531950(x86::M& m);
 void f_5359f0(x86::M& m);
@@ -1580,7 +1577,7 @@ L_4673ee: X86_PCL(0x4673eeu);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 4673f2 add esp, 0x1c
     esp += 20u; { X86_SO; return; }  // 4673f5 ret 0x10
 }
-void f_4690a0(x86::M& m) {  // IDA: Part_getCar
+void t_4690a0(x86::M& m) {  // IDA: Part_getCar
     X86_LOCALS;
     X86_PCL(0x4690a0u);
 L_4690a0: X86_PCL(0x4690a0u);
@@ -8424,7 +8421,7 @@ L_5150a0: X86_PCL(0x5150a0u);
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(edx + 0x114u)); esp -= 4; m.site = 0x5150c1u; X86_SO; m.icall(t_); X86_SI; }  // 5150c1 call dword ptr [edx + 0x114]
     esp += 4u; { X86_SO; return; }  // 5150c7 ret 
 }
-void f_5159f0(x86::M& m) {
+void t_5159f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5159f0u);
 L_5159f0: X86_PCL(0x5159f0u);
@@ -8584,7 +8581,7 @@ L_526605: X86_PCL(0x526605u);
     { uint32_t a_ = esp, b_ = 0x2cu, r_ = (a_ + b_);  esp = r_; }  // 52660b add esp, 0x2c
     esp += 4u; { X86_SO; return; }  // 52660e ret 
 }
-void f_52a4e0(x86::M& m) {
+void t_52a4e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52a4e0u);
 L_52a4e0: X86_PCL(0x52a4e0u);

@@ -52,15 +52,12 @@ void f_4369b0(x86::M& m);
 void f_43bee0(x86::M& m);
 void f_4409d0(x86::M& m);
 void f_440b70(x86::M& m);
-void f_444080(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_45f590(x86::M& m);
 void f_479fb0(x86::M& m);
 void f_47c080(x86::M& m);
-void f_47c220(x86::M& m);
 void f_47fee0(x86::M& m);
-void f_480220(x86::M& m);
 void f_482c40(x86::M& m);
 void f_486150(x86::M& m);
 void f_48a860(x86::M& m);
@@ -116,7 +113,6 @@ void f_506440(x86::M& m);
 void f_508220(x86::M& m);
 void f_50d350(x86::M& m);
 void f_50d5d0(x86::M& m);
-void f_5109d0(x86::M& m);
 void f_515800(x86::M& m);
 void f_51f730(x86::M& m);
 void f_520b70(x86::M& m);
@@ -1118,7 +1114,7 @@ L_440bed: X86_PCL(0x440bedu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 440bee pop ecx
     esp += 4u; { X86_SO; return; }  // 440bef ret 
 }
-void f_444080(x86::M& m) {
+void t_444080(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x444080u);
 L_444080: X86_PCL(0x444080u);
@@ -1781,7 +1777,7 @@ L_47c080: X86_PCL(0x47c080u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47c0a1 pop esi
     esp += 4u; { X86_SO; return; }  // 47c0a2 ret 
 }
-void f_47c220(x86::M& m) {  // IDA: java_render_GfxEngine_setGlobalEnvmap
+void t_47c220(x86::M& m) {  // IDA: java_render_GfxEngine_setGlobalEnvmap
     X86_LOCALS;
     X86_PCL(0x47c220u);
 L_47c220: X86_PCL(0x47c220u);
@@ -1943,7 +1939,7 @@ L_47ffcf: X86_PCL(0x47ffcfu);
     { uint32_t a_ = esp, b_ = 0x28u, r_ = (a_ + b_);  esp = r_; }  // 47ffd0 add esp, 0x28
     esp += 4u; { X86_SO; return; }  // 47ffd3 ret 
 }
-void f_480220(x86::M& m) {  // IDA: java_util_resource_RenderRef_changeResource
+void t_480220(x86::M& m) {  // IDA: java_util_resource_RenderRef_changeResource
     X86_LOCALS;
     X86_PCL(0x480220u);
 L_480220: X86_PCL(0x480220u);
@@ -4068,7 +4064,7 @@ L_50dfb0: X86_PCL(0x50dfb0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 50dfcb pop ecx
     esp += 4u; { X86_SO; return; }  // 50dfcc ret 
 }
-void f_5109d0(x86::M& m) {
+void t_5109d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5109d0u);
 L_5109d0: X86_PCL(0x5109d0u);

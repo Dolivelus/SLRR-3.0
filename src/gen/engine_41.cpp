@@ -78,7 +78,6 @@ void f_46e320(x86::M& m);
 void f_46e400(x86::M& m);
 void f_46f900(x86::M& m);
 void f_47cd40(x86::M& m);
-void f_480d40(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48cfb0(x86::M& m);
 void f_48d1f0(x86::M& m);
@@ -4116,7 +4115,7 @@ L_47ce77: X86_PCL(0x47ce77u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 47ce7c pop ebp
     esp += 4u; { X86_SO; return; }  // 47ce7d ret 
 }
-void f_480d40(x86::M& m) {  // IDA: java_util_resource_SfxRef_nplay
+void t_480d40(x86::M& m) {  // IDA: java_util_resource_SfxRef_nplay
     X86_LOCALS;
     X86_PCL(0x480d40u);
 L_480d40: X86_PCL(0x480d40u);

@@ -38,7 +38,6 @@ void f_42ab50(x86::M& m);
 void f_42bd20(x86::M& m);
 void f_42c810(x86::M& m);
 void f_436a90(x86::M& m);
-void f_444810(x86::M& m);
 void f_444fc0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
@@ -79,7 +78,6 @@ void f_49a840(x86::M& m);
 void f_49a990(x86::M& m);
 void f_49ab60(x86::M& m);
 void f_49b0b0(x86::M& m);
-void f_49b230(x86::M& m);
 void f_49b670(x86::M& m);
 void f_4a1c50(x86::M& m);
 void f_4a63e0(x86::M& m);
@@ -88,7 +86,6 @@ void f_4aa740(x86::M& m);
 void f_4ab8d0(x86::M& m);
 void f_4b6480(x86::M& m);
 void f_4b6520(x86::M& m);
-void f_4beef0(x86::M& m);
 void f_4dfd20(x86::M& m);
 void f_4e5c50(x86::M& m);
 void f_4e6890(x86::M& m);
@@ -726,7 +723,7 @@ L_42c874: X86_PCL(0x42c874u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42c874 pop esi
     esp += 4u; { X86_SO; return; }  // 42c875 ret 
 }
-void f_444810(x86::M& m) {
+void t_444810(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x444810u);
 L_444810: X86_PCL(0x444810u);
@@ -3189,7 +3186,7 @@ L_498890: X86_PCL(0x498890u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 498890 pop ebx
     esp += 4u; { X86_SO; return; }  // 498891 ret 
 }
-void f_49b230(x86::M& m) {  // IDA: Phys_allocChildBody
+void t_49b230(x86::M& m) {  // IDA: Phys_allocChildBody
     X86_LOCALS;
     X86_PCL(0x49b230u);
 L_49b230: X86_PCL(0x49b230u);
@@ -4035,7 +4032,7 @@ L_4b5af4: X86_PCL(0x4b5af4u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4b5af6 pop esi
     esp += 8u; { X86_SO; return; }  // 4b5af7 ret 4
 }
-void f_4beef0(x86::M& m) {  // IDA: GfxDevice_CreateVB
+void t_4beef0(x86::M& m) {  // IDA: GfxDevice_CreateVB
     X86_LOCALS;
     X86_PCL(0x4beef0u);
 L_4beef0: X86_PCL(0x4beef0u);
@@ -5728,7 +5725,7 @@ L_5433ae: X86_PCL(0x5433aeu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 5433c8 pop ecx
     esp += 12u; { X86_SO; return; }  // 5433c9 ret 8
 }
-void f_5439e0(x86::M& m) {
+void t_5439e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5439e0u);
 L_5439e0: X86_PCL(0x5439e0u);

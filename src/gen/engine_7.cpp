@@ -2028,7 +2028,7 @@ L_48a8ea: X86_PCL(0x48a8eau);
 L_48a8eb: X86_PCL(0x48a8ebu);
     esp += 4u; { X86_SO; return; }  // 48a8eb ret 
 }
-void f_48aa70(x86::M& m) {  // IDA: ResourceRef_getWTRootNode
+void t_48aa70(x86::M& m) {  // IDA: ResourceRef_getWTRootNode
     X86_LOCALS;
     X86_PCL(0x48aa70u);
 L_48aa70: X86_PCL(0x48aa70u);

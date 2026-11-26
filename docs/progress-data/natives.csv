@@ -443,7 +443,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x4479D0,gh_4479d0,Chassis_forceUpdate_tail,Decompiled,95,0.0,1,0,
 0x448D10,gh_448d10,GameRef_findCamIndexByMatchId,Decompiled,40,0.0,1,0,
 0x448E60,gh_448e60,Chassis_camCountHelper,Decompiled,63,0.0,1,0,
-0x44C150,gh_44c150,Engine_tickTrafficCarSlot,Decompiled,6,0.0,2048,0,
 0x45DE50,gh_45de50,,Decompiled,1,0.04,262144,0,
 0x45E560,gh_45e560,,Decompiled,49,0.0,1,0,
 0x45EEA0,gh_45eea0,,Decompiled,134,0.0,1,0,
@@ -661,3 +660,115 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x543B50,gh_543b50,,Decompiled,61,0.0,140,0,
 0x545FA0,gh_545fa0,,Decompiled,9,0.0,1,0,
 0x5474E0,gh_5474e0,,Decompiled,2,0.0,2888,0,
+0x426170,gh_426170,,Decompiled,43,0.0,132,0,differs only on the dead stack: cleared by the whole-state check
+0x426270,gh_426270,,Decompiled,48,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x42A170,gh_42a170,,Decompiled,77,0.0,1199307,0,differs only on the dead stack: cleared by the whole-state check
+0x42A800,gh_42a800,,Decompiled,47,0.0,82,0,differs only on the dead stack: cleared by the whole-state check
+0x443A00,gh_443a00,,Decompiled,31,0.0,2304,0,differs only on the dead stack: cleared by the whole-state check
+0x443DE0,gh_443de0,,Decompiled,50,0.0,473,0,
+0x443EA0,gh_443ea0,,Decompiled,22,0.0,289,0,
+0x443F90,gh_443f90,,Decompiled,62,0.0,298,0,differs only on the dead stack: cleared by the whole-state check
+0x444080,gh_444080,,Decompiled,36,0.0,298,0,differs only on the dead stack: cleared by the whole-state check
+0x444150,gh_444150,,Decompiled,22,0.0,298,0,differs only on the dead stack: cleared by the whole-state check
+0x444260,gh_444260,,Decompiled,24,0.0,298,0,differs only on the dead stack: cleared by the whole-state check
+0x4445F0,gh_4445f0,,Decompiled,84,0.0,298,0,differs only on the dead stack: cleared by the whole-state check
+0x444740,gh_444740,,Decompiled,59,0.0,289,0,differs only on the dead stack: cleared by the whole-state check
+0x444810,gh_444810,,Decompiled,99,0.0,289,0,differs only on the dead stack: cleared by the whole-state check
+0x444B60,gh_444b60,,Decompiled,89,0.0,288,0,differs only on the dead stack: cleared by the whole-state check
+0x444CB0,gh_444cb0,,Decompiled,89,0.0,288,0,differs only on the dead stack: cleared by the whole-state check
+0x445E00,gh_445e00,,Decompiled,71,0.0,310,0,differs only on the dead stack: cleared by the whole-state check
+0x4460A0,gh_4460a0,,Decompiled,31,0.0,293,0,differs only on the dead stack: cleared by the whole-state check
+0x45E7D0,gh_45e7d0,,Decompiled,40,0.0,228,0,differs only on the dead stack: cleared by the whole-state check
+0x45F880,gh_45f880,,Decompiled,16,0.0,46,0,differs only on the dead stack: cleared by the whole-state check
+0x4690A0,gh_4690a0,,Decompiled,47,0.0,1416,0,differs only on the dead stack: cleared by the whole-state check
+0x4691F0,gh_4691f0,,Decompiled,56,0.0,1485,0,differs only on the dead stack: cleared by the whole-state check
+0x469B80,gh_469b80,,Decompiled,107,0.0,1344,0,differs only on the dead stack: cleared by the whole-state check
+0x46C3A0,gh_46c3a0,,Decompiled,95,0.0,22824,0,differs only on the dead stack: cleared by the whole-state check
+0x46C6A0,gh_46c6a0,,Decompiled,62,0.0,13854,0,differs only on the dead stack: cleared by the whole-state check
+0x46C770,gh_46c770,,Decompiled,62,0.0,4224,0,differs only on the dead stack: cleared by the whole-state check
+0x46C840,gh_46c840,,Decompiled,33,0.0,4932,0,differs only on the dead stack: cleared by the whole-state check
+0x46C8A0,gh_46c8a0,,Decompiled,28,0.0,648,0,differs only on the dead stack: cleared by the whole-state check
+0x46CED0,gh_46ced0,,Decompiled,21,0.0,306,0,differs only on the dead stack: cleared by the whole-state check
+0x46D0C0,gh_46d0c0,,Decompiled,36,0.0,139,0,differs only on the dead stack: cleared by the whole-state check
+0x46D330,gh_46d330,,Decompiled,64,0.0,144,0,differs only on the dead stack: cleared by the whole-state check
+0x46F890,gh_46f890,,Decompiled,42,0.0,49,0,differs only on the dead stack: cleared by the whole-state check
+0x473B10,gh_473b10,,Decompiled,403,0.0,803,0,differs only on the dead stack: cleared by the whole-state check
+0x477740,gh_477740,,Decompiled,79,0.0,5536,0,differs only on the dead stack: cleared by the whole-state check
+0x477A00,gh_477a00,,Decompiled,42,0.0,170,0,differs only on the dead stack: cleared by the whole-state check
+0x47A5F0,gh_47a5f0,,Decompiled,121,0.0,53976,0,differs only on the dead stack: cleared by the whole-state check
+0x47B220,gh_47b220,,Decompiled,168,0.0,179328,0,differs only on the dead stack: cleared by the whole-state check
+0x47C220,gh_47c220,,Decompiled,70,0.0,48,0,differs only on the dead stack: cleared by the whole-state check
+0x47C570,gh_47c570,,Decompiled,48,0.0,120,0,differs only on the dead stack: cleared by the whole-state check
+0x47C870,gh_47c870,,Decompiled,25,0.0,23,0,differs only on the dead stack: cleared by the whole-state check
+0x47C920,gh_47c920,,Decompiled,13,0.0,1526,0,differs only on the dead stack: cleared by the whole-state check
+0x47C970,gh_47c970,,Decompiled,8,0.0,96,0,differs only on the dead stack: cleared by the whole-state check
+0x47C9C0,gh_47c9c0,,Decompiled,16,0.0,1640,0,differs only on the dead stack: cleared by the whole-state check
+0x47D1E0,gh_47d1e0,,Decompiled,16,0.0,25247,0,differs only on the dead stack: cleared by the whole-state check
+0x47DAD0,gh_47dad0,,Decompiled,79,0.0,22290,0,differs only on the dead stack: cleared by the whole-state check
+0x47DBE0,gh_47dbe0,,Decompiled,76,0.0,10588,0,differs only on the dead stack: cleared by the whole-state check
+0x47E260,gh_47e260,,Decompiled,77,0.0,49,0,differs only on the dead stack: cleared by the whole-state check
+0x480220,gh_480220,,Decompiled,53,0.0,4254,0,
+0x480D40,gh_480d40,,Decompiled,104,0.0,102,0,
+0x481600,gh_481600,,Decompiled,37,0.0,1379,0,differs only on the dead stack: cleared by the whole-state check
+0x4817B0,gh_4817b0,,Decompiled,18,0.0,739,0,differs only on the dead stack: cleared by the whole-state check
+0x481F50,gh_481f50,,Decompiled,46,0.0,36,0,differs only on the dead stack: cleared by the whole-state check
+0x486190,gh_486190,,Decompiled,28,0.0,48513,0,differs only on the dead stack: cleared by the whole-state check
+0x487970,gh_487970,,Decompiled,72,0.0,3,0,differs only on the dead stack: cleared by the whole-state check
+0x487DA0,gh_487da0,,Decompiled,73,0.0,789,0,differs only on the dead stack: cleared by the whole-state check
+0x48A1E0,gh_48a1e0,,Decompiled,179,0.0,12729,0,
+0x48AA70,gh_48aa70,,Decompiled,44,0.0,9120,0,differs only on the dead stack: cleared by the whole-state check
+0x48B300,gh_48b300,,Decompiled,104,0.0,10588,0,differs only on the dead stack: cleared by the whole-state check
+0x48BC40,gh_48bc40,,Decompiled,88,0.0,209720,0,
+0x48BE10,gh_48be10,,Decompiled,102,0.0,113935,0,differs only on the dead stack: cleared by the whole-state check
+0x48C850,gh_48c850,,Decompiled,41,0.0,88701,0,differs only on the dead stack: cleared by the whole-state check
+0x48D860,gh_48d860,,Decompiled,179,0.0,607,0,differs only on the dead stack: cleared by the whole-state check
+0x49A760,gh_49a760,,Decompiled,59,0.0,57,0,
+0x49B230,gh_49b230,,Decompiled,74,0.0,2880,0,differs only on the dead stack: cleared by the whole-state check
+0x49B300,gh_49b300,,Decompiled,79,0.0,57,0,differs only on the dead stack: cleared by the whole-state check
+0x4A7A80,gh_4a7a80,,Decompiled,66,0.0,12797,0,differs only on the dead stack: cleared by the whole-state check
+0x4BE950,gh_4be950,,Decompiled,537,0.0,2639,0,differs only on the dead stack: cleared by the whole-state check
+0x4BEEF0,gh_4beef0,,Decompiled,74,0.0,5165,0,differs only on the dead stack: cleared by the whole-state check
+0x4BEFC0,gh_4befc0,,Decompiled,576,0.0,84,0,differs only on the dead stack: cleared by the whole-state check
+0x4C1330,gh_4c1330,,Decompiled,117,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4C41C0,gh_4c41c0,,Decompiled,51,0.0,306,0,differs only on the dead stack: cleared by the whole-state check
+0x4C68E0,gh_4c68e0,,Decompiled,58,0.0,2212,0,differs only on the dead stack: cleared by the whole-state check
+0x4CA020,gh_4ca020,,Decompiled,64,0.0,504,0,differs only on the dead stack: cleared by the whole-state check
+0x4CA140,gh_4ca140,,Decompiled,121,0.0,36,0,differs only on the dead stack: cleared by the whole-state check
+0x4CC780,gh_4cc780,,Decompiled,64,0.0,72,0,differs only on the dead stack: cleared by the whole-state check
+0x4CC8C0,gh_4cc8c0,,Decompiled,112,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4CEF70,gh_4cef70,,Decompiled,110,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4CF320,gh_4cf320,,Decompiled,200,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4D09E0,gh_4d09e0,,Decompiled,35,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4D0F80,gh_4d0f80,,Decompiled,12,0.0,720,0,differs only on the dead stack: cleared by the whole-state check
+0x4D5020,gh_4d5020,,Decompiled,58,0.0,128,0,differs only on the dead stack: cleared by the whole-state check
+0x4D6430,gh_4d6430,,Decompiled,22,0.0,1362,0,differs only on the dead stack: cleared by the whole-state check
+0x4D6520,gh_4d6520,,Decompiled,196,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4DBCD0,gh_4dbcd0,,Decompiled,13,0.0,1287,0,differs only on the dead stack: cleared by the whole-state check
+0x4E1400,gh_4e1400,,Decompiled,103,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4E1570,gh_4e1570,,Decompiled,174,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4E4310,gh_4e4310,,Decompiled,133,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4E5250,gh_4e5250,,Decompiled,90,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4E9BD0,gh_4e9bd0,,Decompiled,16,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
+0x4FDB70,gh_4fdb70,,Decompiled,14,0.0,103256,0,
+0x4FF710,gh_4ff710,,Decompiled,122,0.0,9800897,0,differs only on the dead stack: cleared by the whole-state check
+0x509940,gh_509940,,Decompiled,60,0.0,11724,0,differs only on the dead stack: cleared by the whole-state check
+0x509E80,gh_509e80,,Decompiled,205,0.0,102,0,differs only on the dead stack: cleared by the whole-state check
+0x50CBD0,gh_50cbd0,,Decompiled,240,0.0,19183,0,differs only on the dead stack: cleared by the whole-state check
+0x5109D0,gh_5109d0,,Decompiled,237,0.0,6323,0,differs only on the dead stack: cleared by the whole-state check
+0x5159F0,gh_5159f0,,Decompiled,49,0.0,114990,0,differs only on the dead stack: cleared by the whole-state check
+0x516B70,gh_516b70,,Decompiled,58,0.0,1045696,0,differs only on the dead stack: cleared by the whole-state check
+0x52A4E0,gh_52a4e0,,Decompiled,46,0.0,228970,0,differs only on the dead stack: cleared by the whole-state check
+0x52AA40,gh_52aa40,,Decompiled,49,0.0,396182,0,differs only on the dead stack: cleared by the whole-state check
+0x52C260,gh_52c260,,Decompiled,28,0.0,20826,0,differs only on the dead stack: cleared by the whole-state check
+0x52EA50,gh_52ea50,,Decompiled,48,0.0,4777454,0,differs only on the dead stack: cleared by the whole-state check
+0x52EEE0,gh_52eee0,,Decompiled,86,0.0,5727,0,differs only on the dead stack: cleared by the whole-state check
+0x52EFF0,gh_52eff0,,Decompiled,48,0.0,193390,0,differs only on the dead stack: cleared by the whole-state check
+0x52F5B0,gh_52f5b0,,Decompiled,40,0.0,26381,0,differs only on the dead stack: cleared by the whole-state check
+0x52FB10,gh_52fb10,,Decompiled,40,0.0,23279,0,differs only on the dead stack: cleared by the whole-state check
+0x5301C0,gh_5301c0,,Decompiled,42,0.0,1312,0,differs only on the dead stack: cleared by the whole-state check
+0x530310,gh_530310,,Decompiled,11,0.0,122031,0,
+0x530330,gh_530330,,Decompiled,55,0.0,141,0,differs only on the dead stack: cleared by the whole-state check
+0x53EFB0,gh_53efb0,,Decompiled,17,0.0,1637,0,
+0x5439E0,gh_5439e0,,Decompiled,72,0.0,607,0,differs only on the dead stack: cleared by the whole-state check
+0x54A450,gh_54a450,,Decompiled,139,0.0,607,0,differs only on the dead stack: cleared by the whole-state check
+0x54C0D0,gh_54c0d0,,Decompiled,21,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
