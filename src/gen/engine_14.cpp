@@ -41,7 +41,6 @@ void f_436970(x86::M& m);
 void f_43b750(x86::M& m);
 void f_43c0a0(x86::M& m);
 void f_441fd0(x86::M& m);
-void f_442310(x86::M& m);
 void f_4435b0(x86::M& m);
 void f_448f20(x86::M& m);
 void f_449680(x86::M& m);
@@ -1314,7 +1313,7 @@ L_442088: X86_PCL(0x442088u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 44208b add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 44208e ret 
 }
-void f_442310(x86::M& m) {  // IDA: java_game_parts_SfxTable_getItems
+void t_442310(x86::M& m) {  // IDA: java_game_parts_SfxTable_getItems
     X86_LOCALS;
     X86_PCL(0x442310u);
 L_442310: X86_PCL(0x442310u);

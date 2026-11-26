@@ -63,7 +63,6 @@ void f_48d860(x86::M& m);
 void f_4a5910(x86::M& m);
 void f_4a6f30(x86::M& m);
 void f_4ab8d0(x86::M& m);
-void f_4ac330(x86::M& m);
 void f_4ace20(x86::M& m);
 void f_4b13b0(x86::M& m);
 void f_4bc510(x86::M& m);
@@ -2538,7 +2537,7 @@ L_4a5910: X86_PCL(0x4a5910u);
     x86::wrf(m, MEM, (uint32_t)(ecx + 0x8u), m.ST(0)); m.fpop();  // 4a5923 fstp dword ptr [ecx + 8]
     esp += 4u; { X86_SO; return; }  // 4a5926 ret 
 }
-void f_4ac330(x86::M& m) {
+void t_4ac330(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4ac330u);
 L_4ac330: X86_PCL(0x4ac330u);

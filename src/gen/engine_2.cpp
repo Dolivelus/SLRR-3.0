@@ -91,7 +91,6 @@ void f_475ec0(x86::M& m);
 void f_477df0(x86::M& m);
 void f_47c8e0(x86::M& m);
 void f_47d300(x86::M& m);
-void f_47d570(x86::M& m);
 void f_486060(x86::M& m);
 void f_487640(x86::M& m);
 void f_48aa70(x86::M& m);
@@ -3579,7 +3578,7 @@ L_47c8e0: X86_PCL(0x47c8e0u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 47c8f3 add esp, 8
     X86_SOF; f_408780(m); X86_SIF; { X86_SO; return; }  // 47c8f6 jmp 0x408780
 }
-void f_47d570(x86::M& m) {  // IDA: java_util_resource_ResourceRef_getWTRoot
+void t_47d570(x86::M& m) {  // IDA: java_util_resource_ResourceRef_getWTRoot
     X86_LOCALS;
     X86_PCL(0x47d570u);
 L_47d570: X86_PCL(0x47d570u);

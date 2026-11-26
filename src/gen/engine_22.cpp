@@ -114,7 +114,6 @@ void f_45e520(x86::M& m);
 void f_45f6e0(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_477600(x86::M& m);
-void f_47dce0(x86::M& m);
 void f_47fdb0(x86::M& m);
 void f_481e80(x86::M& m);
 void f_482020(x86::M& m);
@@ -6065,7 +6064,7 @@ L_477613: X86_PCL(0x477613u);
     eax = 0x1u;  // 477613 mov eax, 1
     esp += 8u; { X86_SO; return; }  // 477618 ret 4
 }
-void f_47dce0(x86::M& m) {  // IDA: java_util_resource_GameRef_getVel
+void t_47dce0(x86::M& m) {  // IDA: java_util_resource_GameRef_getVel
     X86_LOCALS;
     X86_PCL(0x47dce0u);
 L_47dce0: X86_PCL(0x47dce0u);

@@ -123,6 +123,7 @@ void f_526b80(x86::M& m);
 void f_52b060(x86::M& m);
 void f_5363d0(x86::M& m);
 void f_538440(x86::M& m);
+void f_5444a0(x86::M& m);
 void f_544590(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_5458e0(x86::M& m);
@@ -5415,7 +5416,7 @@ L_543bee: X86_PCL(0x543beeu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 543bf1 pop esi
     esp += 8u; { X86_SO; return; }  // 543bf2 ret 4
 }
-void t_5444a0(x86::M& m) {  // IDA: LodSlot_StartRead
+void f_5444a0(x86::M& m) {  // IDA: LodSlot_StartRead
     X86_LOCALS;
     X86_PCL(0x5444a0u);
 L_5444a0: X86_PCL(0x5444a0u);

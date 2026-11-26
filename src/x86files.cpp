@@ -12,6 +12,7 @@
 #include <map>
 #include <mutex>
 #include <string>
+#include <set>
 #include <vector>
 #include <strings.h>
 #include <sys/stat.h>
@@ -271,19 +272,27 @@ bool fileImport(M& m, const char* name) {
         const size_t sl = pat.find_last_of('/');
         const std::string dir = sl == std::string::npos ? "" : pat.substr(0, sl);
         const std::string mask = sl == std::string::npos ? pat : pat.substr(sl + 1);
-        std::string path;
         Find f;
-        if (resolve(dir, path)) {
-            if (DIR* d = opendir(path.c_str())) {
+        // the game's folder and, with SLRR_WRITE_ROOT, the run's own: both listed (a run template that
+        // carries one patched script in sl/Scripts/game must not hide the package's other classes)
+        std::vector<std::string> paths;
+        std::string path;
+        if (resolveIn(gRoot, dir, path, false)) paths.push_back(path);
+        if (!writeRoot().empty() && resolveIn(writeRoot(), dir, path, false) && (paths.empty() || path != paths[0])) paths.push_back(path);
+        std::set<std::string> seen;
+        for (const std::string& pth : paths)
+            if (DIR* d = opendir(pth.c_str())) {
                 while (dirent* de = readdir(d)) {
                     if (!wildMatch(mask.c_str(), de->d_name)) continue;
-                    struct stat st; const std::string full = path + "/" + de->d_name;
+                    std::string low = de->d_name;
+                    for (char& c : low) c = (char)std::tolower((unsigned char)c);
+                    if (!seen.insert(low).second) continue;
+                    struct stat st; const std::string full = pth + "/" + de->d_name;
                     const bool isDir = stat(full.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
                     f.names.push_back(de->d_name); f.dirs.push_back(isDir);
                 }
                 closedir(d);
             }
-        }
         if (f.names.empty()) return done(0xffffffffu, 2);
         const uint32_t h = gNextHandle += 4;
         fillFind(m, arg(1), f);

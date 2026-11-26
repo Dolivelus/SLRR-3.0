@@ -22,6 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = [('drive', 'drive_script.args', 4800), ('garage', 'garage_script.args', 3300)]
 # the other tracks (tools/tracks/*.args: the career, then that map from the track selector, then
 # the drive): GH_TRACKS=1 runs every share on them too
+TPL = os.environ.get('GH_TPL', '')
 TRACKS = sorted(f[:-5] for f in os.listdir(os.path.join(ROOT, 'tools', 'tracks')) if f.endswith('.args'))
 
 
@@ -45,7 +46,8 @@ def jobs(out, n, names):
         for tag, script, frames in scripts:
             job = '%s%02d' % (tag, k)
             open(os.path.join(out, job + '.list'), 'w').write('\n'.join(share) + '\n')
-            lines.append('%s %s %d' % (job, script, frames))
+            # GH_TPL=FOLDER: start every run from that template in checks\\ (tpl-harness: the test harness)
+            lines.append('%s %s %d' % (job, script, frames) + (' check 0 - %s' % TPL if TPL else ''))
     natv = os.environ.get('GH_NATIVE_GROUPS')   # FILE of names: also run them natively, in groups of 10
     if natv:
         nn = [l.strip() for l in open(natv) if l.strip()]

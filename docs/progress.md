@@ -142,8 +142,23 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-26, evening): 814 decompiled rewrites are in the game (864
+State (2026-11-26, night): 840 decompiled rewrites are in the game (893
 natives in all; see the progress page).
+
+Twelfth batch: the test harness. 1,746 functions had never been called in
+any scripted run. A patched GameLogic.class (tools/harness, carried by the
+run template checks\tpl-harness, so it changes only those runs) calls the
+script natives the scripted runs never reach when the garage or a track
+opens (wheel and chassis getters and setters, the car's mass and torque,
+the track's route and start, File writes) and writes save\harness_car.txt
+and harness_track.txt as a sign it ran. The 890 uncalled ones that convert
+were restaged and checked on all 12 scripts with the harness: 43 called,
+27 passed, all clean in the whole-state check with and without the harness.
+The harness also showed one already kept rewrite going wrong:
+LodSlot_StartRead (5444a0, queues an async read) leaves the engine's memory
+different for a while on the drive (frame 3600); dropped. 847 are still
+never called: most need parts of the game no script reaches yet (dyno,
+the parts shop, routes, particles).
 
 Eleventh batch: a converter fix for byte and short returns (Ghidra says
 `char`, but every return of the original sets all of eax: the rewrite now

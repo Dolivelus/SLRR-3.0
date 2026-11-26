@@ -68,7 +68,6 @@ void f_47bed0(x86::M& m);
 void f_47c070(x86::M& m);
 void f_47cd00(x86::M& m);
 void f_47d300(x86::M& m);
-void f_47d4b0(x86::M& m);
 void f_483720(x86::M& m);
 void f_48a1e0(x86::M& m);
 void f_48a8d0(x86::M& m);
@@ -3876,7 +3875,7 @@ L_47cd2f: X86_PCL(0x47cd2fu);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x63c890u), 0x0u);  // 47cd32 mov dword ptr [ecx + 0x63c890], 0
     esp += 4u; { X86_SO; return; }  // 47cd3c ret 
 }
-void f_47d4b0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_getParent
+void t_47d4b0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_getParent
     X86_LOCALS;
     X86_PCL(0x47d4b0u);
 L_47d4b0: X86_PCL(0x47d4b0u);

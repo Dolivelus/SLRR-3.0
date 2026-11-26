@@ -64,7 +64,6 @@ void f_45db90(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_45f5a0(x86::M& m);
 void f_464d20(x86::M& m);
-void f_47bef0(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48c9d0(x86::M& m);
 void f_491f80(x86::M& m);
@@ -1604,7 +1603,7 @@ L_477804: X86_PCL(0x477804u);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 477808 add esp, 0x1c
     esp += 4u; { X86_SO; return; }  // 47780b ret 
 }
-void f_47bef0(x86::M& m) {  // IDA: java_lang_System_analyze__F_V
+void t_47bef0(x86::M& m) {  // IDA: java_lang_System_analyze__F_V
     X86_LOCALS;
     X86_PCL(0x47bef0u);
 L_47bef0: X86_PCL(0x47bef0u);

@@ -51,7 +51,6 @@ void f_42b000(x86::M& m);
 void f_431640(x86::M& m);
 void f_4369e0(x86::M& m);
 void f_43f490(x86::M& m);
-void f_43f710(x86::M& m);
 void f_441640(x86::M& m);
 void f_444200(x86::M& m);
 void f_445640(x86::M& m);
@@ -1306,7 +1305,7 @@ L_4317bd: X86_PCL(0x4317bdu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4317ed pop ebx
     esp += 16u; { X86_SO; return; }  // 4317ee ret 0xc
 }
-void f_43f710(x86::M& m) {  // IDA: Chassis_detachPartSlot
+void t_43f710(x86::M& m) {  // IDA: Chassis_detachPartSlot
     X86_LOCALS;
     X86_PCL(0x43f710u);
 L_43f710: X86_PCL(0x43f710u);

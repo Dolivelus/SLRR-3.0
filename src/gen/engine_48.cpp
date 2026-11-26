@@ -123,7 +123,6 @@ void f_539880(x86::M& m);
 void f_53ab00(x86::M& m);
 void f_53d6e0(x86::M& m);
 void f_53f7e0(x86::M& m);
-void f_540440(x86::M& m);
 void f_5404d0(x86::M& m);
 void f_5411b0(x86::M& m);
 void f_5413c0(x86::M& m);
@@ -8469,7 +8468,7 @@ L_53d81b: X86_PCL(0x53d81bu);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 53d81e add esp, 0x40
     esp += 16u; { X86_SO; return; }  // 53d821 ret 0xc
 }
-void f_540440(x86::M& m) {  // IDA: Animation_handleCtor
+void t_540440(x86::M& m) {  // IDA: Animation_handleCtor
     X86_LOCALS;
     X86_PCL(0x540440u);
 L_540440: X86_PCL(0x540440u);

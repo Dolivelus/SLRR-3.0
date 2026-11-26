@@ -1227,6 +1227,22 @@ public class GameLogic extends GameType implements Runnable
 		System.analyze( mass );
 		System.analyze( flags );
 		System.log( "harness: car " + mass + " " + tq );
+		harnessFile( "harness_car", mass, flags, player.car.chassis );
+	}
+
+	// the File natives (write int, float, String, ResourceRef), and a sign the harness ran
+	public static void harnessFile( String what, float f, int i, ResourceRef r )
+	{
+		File out = new File( "save/" + what + ".txt" );
+		if( out.open( File.MODE_WRITE ) )
+		{
+			out.write( what );
+			out.write( f );
+			out.write( i );
+			if( r )
+				out.write( r );
+			out.close();
+		}
 	}
 
 	public static void harnessTrack( GameState s )
@@ -1244,5 +1260,6 @@ public class GameLogic extends GameType implements Runnable
 		ResourceRef wt = g.getWTRoot();
 		ResourceRef par = g.getParent();
 		System.log( "harness: track " + len );
+		harnessFile( "harness_track", len, 1, wt );
 	}
 }

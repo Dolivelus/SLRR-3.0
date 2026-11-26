@@ -18,6 +18,7 @@ Runs are named RUN_TAG; the translation's run of test TAG is b_TAG.
     gh_detcheck.py singles OUTDIR TAG LIST
         the translation's run of TAG and one run per name, native alone: with the PC's runner
         (tools/watch.ps1, a dozen slots, a drive in under a minute) a whole batch in one round
+    GH_TPL=FOLDER starts every run from that template in checks\\ (tpl-harness)
     GH_WITH=FILE adds those names to every run but the translation's: a candidate together with
     what is already kept (one that only goes wrong next to other rewrites)
     gh_detcheck.py diff LOGDIR
@@ -33,6 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = re.compile(r'\[state\] frame (\d+) ([0-9a-f]{16})')
 SHOT = re.compile(r'\[shot\] frame (\d+) ([0-9a-f]{16})')   # SLRR_SHOT_HASH: a screenshot as its hash
 SHOTS = int(os.environ.get('GH_SHOTS', '200'))
+TPL = os.environ.get('GH_TPL', '')   # a run template in checks\\ (tpl-harness: the test harness)
 
 
 def script(tag):
@@ -61,7 +63,7 @@ def add(out, lines, run, tag, ns):
     sc, frames = script(tag)
     if ns and WITH: ns = list(ns) + [n for n in WITH if n not in ns]
     open(os.path.join(out, run + '.list'), 'w').write('\n'.join(ns or ['none']) + '\n')
-    lines.append('%s %s %d shots %d det' % (run, sc, frames, SHOTS))
+    lines.append('%s %s %d shots %d det' % (run, sc, frames, SHOTS) + (' ' + TPL if TPL else ''))
     src = os.path.join(ROOT, 'tools', sc)
     if not os.path.exists(src): src = os.path.join(ROOT, 'tools', 'tracks', sc)
     shutil.copy(src, out)

@@ -2233,3 +2233,20 @@
 551c90 check: 768 of 768 calls differ
 552010 check: 256 of 256 calls differ
 5522a0 check: 525 of 56287 calls differ
+43d600 check: 11 of 11 calls differ
+440e90 check: 44 of 44 calls differ
+448030 check: 175 of 175 calls differ
+483400 check: 1 of 11 calls differ
+483750 check: 1 of 11 calls differ
+49c540 check: 673 of 673 calls differ
+4a69e0 check: 704 of 704 calls differ
+4b02e0 check: 349 of 349 calls differ
+4b1280 check: 39 of 39 calls differ
+4ff910 check: 760 of 760 calls differ
+50cef0 check: 120 of 7406 calls differ
+515220 check: 48 of 48 calls differ
+518ed0 check: 768 of 785 calls differ
+518f60 check: 768 of 768 calls differ
+52a800 check: 599 of 599 calls differ
+541370 check: 768 of 768 calls differ
+5444a0 det: the engine's memory differs for a while with it native (the harness's drive, frame 3600; LodSlot_StartRead queues an async read)

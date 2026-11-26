@@ -65,7 +65,6 @@ void f_473230(x86::M& m);
 void f_474b00(x86::M& m);
 void f_47bcd0(x86::M& m);
 void f_47cb00(x86::M& m);
-void f_47df40(x86::M& m);
 void f_47fcd0(x86::M& m);
 void f_47fe70(x86::M& m);
 void f_480b00(x86::M& m);
@@ -1759,7 +1758,7 @@ L_47cb00: X86_PCL(0x47cb00u);
     { uint32_t a_ = esp, b_ = 0x108u, r_ = (a_ + b_);  esp = r_; }  // 47cb44 add esp, 0x108
     esp += 4u; { X86_SO; return; }  // 47cb4a ret 
 }
-void f_47df40(x86::M& m) {  // IDA: java_util_resource_GameRef_getFlags
+void t_47df40(x86::M& m) {  // IDA: java_util_resource_GameRef_getFlags
     X86_LOCALS;
     X86_PCL(0x47df40u);
 L_47df40: X86_PCL(0x47df40u);

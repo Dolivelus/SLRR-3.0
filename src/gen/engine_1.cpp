@@ -79,7 +79,6 @@ void f_436990(x86::M& m);
 void f_43b520(x86::M& m);
 void f_43b7e0(x86::M& m);
 void f_43d8b0(x86::M& m);
-void f_440dc0(x86::M& m);
 void f_4427e0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45db6c(x86::M& m);
@@ -6634,7 +6633,7 @@ L_43db1d: X86_PCL(0x43db1du);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 43db55 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 43db58 ret 
 }
-void f_440dc0(x86::M& m) {  // IDA: java_game_parts_WheelRef_getDrive
+void t_440dc0(x86::M& m) {  // IDA: java_game_parts_WheelRef_getDrive
     X86_LOCALS;
     X86_PCL(0x440dc0u);
 L_440dc0: X86_PCL(0x440dc0u);
