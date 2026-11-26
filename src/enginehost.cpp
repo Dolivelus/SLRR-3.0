@@ -38,6 +38,12 @@
 #include <map>
 #include <thread>
 
+namespace slrr { namespace x86 {
+void detFrame();   // SLRR_DETERMINISTIC: the end of a frame, the other engine threads run (x86threads.cpp)
+bool detMode();    // SLRR_DETERMINISTIC is on
+std::vector<std::pair<uint32_t, uint32_t>> threadStacks();   // the other engine threads' stacks
+} }
+
 namespace slrr {
 namespace x86 { void semStatsDump(); }
 void engineExitDump();
@@ -487,6 +493,35 @@ void onPresent(uint64_t frame, void*) {
         h.last = std::max(next, now - period);
     } else h.last = std::chrono::steady_clock::now();
     if (loading) std::this_thread::yield();   // the loader thread's turn
+    // SLRR_STATE_HASH=N: every N frames a hash of the engine's memory (the exe's image and the heap,
+    // not the stacks): with SLRR_DETERMINISTIC two runs that do the same have the same hashes, so a
+    // run with rewrites native can be held against the translation's, all of its state at once
+    static const long stateEvery = std::getenv("SLRR_STATE_HASH") ? std::atol(std::getenv("SLRR_STATE_HASH")) : 0;
+    if (stateEvery > 0 && frame % (uint64_t)stateEvery == 0) {
+        auto stacks = x86::threadStacks();
+        std::sort(stacks.begin(), stacks.end());
+        const uint8_t* base = x86::space().base;
+        uint64_t hsh = 1469598103934665603ull;
+        auto mixRange = [&](uint32_t lo, uint32_t hi) {
+            for (uint32_t a = lo; a + 8 <= hi; a += 8) { uint64_t v; std::memcpy(&v, base + a, 8); hsh = (hsh ^ v) * 1099511628211ull; hsh ^= hsh >> 29; }
+        };
+        mixRange(0x400000u, 0x7c0000u);   // the exe's image (3.75 MB in both exes)
+        uint32_t at = 0x10000000u;
+        const uint32_t end = x86::space().heapNext & ~7u;
+        for (const auto& st : stacks) { if (st.first > at && st.first <= end) mixRange(at, st.first); at = std::max(at, st.second); }
+        if (at < end) mixRange(at, end);
+        std::fprintf(stderr, "[state] frame %llu %016llx heap %08x\n", (unsigned long long)frame, (unsigned long long)hsh, end);
+    }
+    if (x86::detMode()) {
+        x86::detFrame();   // the loader's turn, decided by the objects' state alone
+        // the sound buffers' play cursors move by the frame clock, not by the sound card's
+        static std::vector<float> scratch;
+        static double carry = 0;
+        const double fms = std::getenv("SLRR_FRAME_MS") ? std::atof(std::getenv("SLRR_FRAME_MS")) : 1000.0 / 60.0;
+        carry += fms * 44.1;
+        const int n = (int)carry; carry -= n;
+        if (n > 0) { scratch.resize((size_t)n * 2); x86::dsMix(scratch.data(), n, 44100); }
+    }
     const double w1 = x86::cpuWaitedMs();
     x86::cpuResume(cpu);
     gPerf.resumeWait += x86::cpuWaitedMs() - w1;
@@ -678,7 +713,10 @@ int runEngine(const std::string& root, const EngineOptions& o) {
 
     // sound: the engine's DirectSound buffers, mixed into the host's device
     audioSetRoot(root);
-    audioSetExternalSource([](float* out, int frames) { x86::dsMix(out, frames, 44100); });
+    audioSetExternalSource([](float* out, int frames) {
+        if (x86::detMode()) return;   // the cursors move by the frame (onPresent); the sound card gets silence
+        x86::dsMix(out, frames, 44100);
+    });
     if (!o.wavPath.empty()) audioDumpTo(o.wavPath);
     else { std::string why; if (!audioOpen(&why)) std::fprintf(stderr, "engine: no sound (%s)\n", why.c_str()); }
 

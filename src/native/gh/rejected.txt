@@ -1615,3 +1615,46 @@
 54bed0 draws or touches files: the check cannot see it
 54e7e0 check: 4815 of 4815 calls differ
 54f6a0 check: 3507777 of 3507777 calls differ
+426470 convert: call through a pointer left untranslated
+426fd0 convert: call through a pointer left untranslated
+428450 convert: global DAT_00636474 of unknown type, indexed
+429010 convert: returns nothing, but callers read eax
+429060 convert: returns nothing, but callers read eax
+4291e0 convert: call through a pointer left untranslated
+47cd40 convert: global DAT_0063c898 of unknown type, indexed
+48b440 convert: call through a pointer left untranslated
+48fcd0 convert: returns nothing, but callers read eax
+4a6520 convert: returns nothing, but callers read eax
+4b8560 convert: global DAT_00644850 of unknown type, indexed
+4bb4b0 convert: call through a pointer left untranslated
+4bb5f0 convert: call through a pointer left untranslated
+4bbe80 convert: call through a pointer left untranslated
+4be5d0 convert: call through a pointer left untranslated
+4c4330 convert: call through a pointer left untranslated
+4d12b0 convert: call through a pointer left untranslated
+4d5430 convert: call through a pointer left untranslated
+4d74b0 convert: call through a pointer left untranslated
+4d7e60 convert: call through a pointer left untranslated
+4d9b40 convert: call through a pointer left untranslated
+4db520 convert: call through a pointer left untranslated
+4e0120 convert: call through a pointer left untranslated
+4f6000 convert: call through a pointer left untranslated
+4f6230 convert: call through a pointer left untranslated
+4f6830 convert: call through a pointer left untranslated
+4f6880 convert: call through a pointer left untranslated
+4fca30 convert: call through a pointer left untranslated
+4fd5c0 convert: call through a pointer left untranslated
+4fd5e0 convert: call through a pointer left untranslated
+501680 convert: global DAT_0065b134 of unknown type, indexed
+5018b0 convert: call through a pointer left untranslated
+51b3b0 convert: call through a pointer left untranslated
+521d70 convert: call through a pointer left untranslated
+527c40 convert: call through a pointer left untranslated
+52cd40 convert: global DAT_0065c694 of unknown type, indexed
+5378d0 convert: global DAT_00765e8c of unknown type, indexed
+53e860 convert: call through a pointer left untranslated
+53ec20 convert: call through a pointer left untranslated
+54f580 convert: returns nothing, but callers read eax
+5505e0 convert: global DAT_00768a68 of unknown type, indexed
+551120 convert: returns nothing, but callers read eax
+44c150 det: the game diverges with it native (a call Ghidra shows without this: the traffic car update got whatever ecx held)

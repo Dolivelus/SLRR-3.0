@@ -38,6 +38,9 @@ uint64_t gCpuNext = 0, gCpuServing = 0;
 thread_local int tCpuHeld = 0;
 thread_local std::chrono::steady_clock::time_point tCpuSince;
 bool cpuOn() { static const bool on = !std::getenv("SLRR_ENGINE_SMP"); return on; }
+// SLRR_DETERMINISTIC=1: the same run every time (see "deterministic scheduling" below). The ticket
+// lock and its time slices are not used then: the main thread hands the CPU over itself.
+bool detOn() { static const bool on = std::getenv("SLRR_DETERMINISTIC") && cpuOn(); return on; }
 }
 thread_local double tCpuWaitMs = 0;
 // while a native rewrite is checked against its translation (x86verify) the
@@ -49,6 +52,7 @@ thread_local bool tCpuMain = false;
 double cpuWaitedMs() { return tCpuWaitMs; }
 void cpuSetMain() { tCpuMain = true; }
 void cpuAcquire() {
+    if (detOn()) return;
     if (!cpuOn() || tCpuHeld++) return;
     const auto t0 = std::chrono::steady_clock::now();
     std::unique_lock<std::mutex> lk(gCpuMu);
@@ -65,6 +69,7 @@ void cpuAcquire() {
 M* volatile gCpuOwner = nullptr;
 M* cpuOwner() { return gCpuOwner; }
 void cpuRelease() {
+    if (detOn()) return;
     if (!cpuOn() || !tCpuHeld || --tCpuHeld) return;
     gCpuOwner = nullptr;
     std::lock_guard<std::mutex> lk(gCpuMu);
@@ -74,7 +79,7 @@ void cpuRelease() {
 // give it up entirely (however deeply held) for a blocking call; returns the depth to restore
 void verifyAbortBlocking();   // x86verify.cpp
 int cpuSuspend() {
-    if (!cpuOn() || !tCpuHeld) return 0;
+    if (detOn() || !cpuOn() || !tCpuHeld) return 0;
     if (tNoYield) verifyAbortBlocking();   // a check cannot let other threads in: it gives up first
     const int d = tCpuHeld;
     tCpuHeld = 1;
@@ -97,7 +102,7 @@ void cpuSetLoading(bool on) { gCpuLoading = on; }
 // see, or change, state the check is about to undo
 
 void cpuMaybeYield() {
-    if (!cpuOn() || !tCpuHeld || !gCpuWanted || tNoYield) return;
+    if (detOn() || !cpuOn() || !tCpuHeld || !gCpuWanted || tNoYield) return;
     const auto slice = tCpuMain ? std::chrono::microseconds(4000) : std::chrono::microseconds(gCpuLoading ? 8000 : 1000);
     if (std::chrono::steady_clock::now() - tCpuSince < slice) return;
     cpuResume(cpuSuspend());
@@ -163,20 +168,20 @@ uint32_t add(std::shared_ptr<Obj> o) {
     return h;
 }
 
-// Can the calling thread take o now? (called with gMu held)
-bool ready(Obj& o) {
+// Can thread tid (the calling one) take o now? (called with gMu held)
+bool ready(Obj& o, uint32_t tid = tTid) {
     switch (o.kind) {
     case K_SEM: return o.count > 0;
     case K_EVENT: case K_THREAD: return o.set;
-    case K_MUTEX: return o.rec == 0 || o.owner == tTid;
+    case K_MUTEX: return o.rec == 0 || o.owner == tid;
     }
     return false;
 }
-void take(Obj& o) {
+void take(Obj& o, uint32_t tid = tTid) {
     switch (o.kind) {
     case K_SEM: o.count--; break;
     case K_EVENT: if (!o.manual) o.set = false; break;
-    case K_MUTEX: o.owner = tTid; o.rec++; break;
+    case K_MUTEX: o.owner = tid; o.rec++; break;
     case K_THREAD: break;
     }
 }
@@ -186,7 +191,118 @@ void take(Obj& o) {
 std::atomic<int> gEngineThreads{0}, gBlockedThreads{0};
 struct Blocked { Blocked() { if (!tCpuMain) gBlockedThreads++; } ~Blocked() { if (!tCpuMain) gBlockedThreads--; } };
 
+
+// ---- deterministic scheduling (SLRR_DETERMINISTIC=1) ----
+// With the ticket lock, who runs when depends on the host's timing (time slices, which host thread
+// woke first), so two runs of the same script drift apart. Here the main thread leads: the other
+// engine threads (the loader) only run while it waits (in Present, a wait, a Sleep, a critical
+// section), one at a time, the lowest thread id first, each until it blocks; the main thread goes on
+// once none can run. A Sleep or a timed wait of another thread ends at the next frame boundary.
+// Every decision is taken here, under gMu, from the objects' state: none from the host's timing.
+enum DetSt { D_RUN, D_WANT, D_WAIT, D_SLEEP, D_CRIT, D_DONE };
+struct DetT { DetSt st = D_WANT; std::vector<uint32_t> hs; bool all = false, timed = false; uint64_t gen = 0; uint32_t cs = 0, result = 0; };
+std::map<uint32_t, DetT> gDet;    // the engine threads but the main one, by thread id
+uint32_t gGrant = 0;              // the one running (0: the main thread)
+uint64_t gGen = 0;                // frame boundaries so far
+struct DetCs { uint32_t owner = 0; int rec = 0; };
+std::map<uint32_t, DetCs> gDetCs;  // critical sections, by address
+
+// is the wait on hs satisfied for tid? which handle (gMu held)
+bool detCond(const std::vector<uint32_t>& hs, bool all, uint32_t tid, uint32_t& idx) {
+    std::vector<Obj*> os;
+    for (uint32_t h : hs) { auto it = gObjs.find(h); os.push_back(it == gObjs.end() ? nullptr : it->second.get()); }
+    if (all) {
+        for (Obj* o : os) if (o && !ready(*o, tid)) return false;
+        idx = 0; return true;
+    }
+    for (size_t i = 0; i < os.size(); ++i) if (!os[i] || ready(*os[i], tid)) { idx = (uint32_t)i; return true; }
+    return false;
+}
+void detTake(const std::vector<uint32_t>& hs, bool all, uint32_t tid, uint32_t idx) {
+    for (size_t i = 0; i < hs.size(); ++i) {
+        if (!all && i != idx) continue;
+        auto it = gObjs.find(hs[i]);
+        if (it != gObjs.end()) take(*it->second, tid);
+    }
+}
+// can thread tid go on now? (and if so, it has what it waited for)
+bool detEligible(uint32_t tid, DetT& t) {
+    switch (t.st) {
+    case D_WANT: return true;
+    case D_WAIT: {
+        uint32_t i = 0;
+        if (detCond(t.hs, t.all, tid, i)) { detTake(t.hs, t.all, tid, i); t.result = i; return true; }
+        if (t.timed && t.gen < gGen) { t.result = 0x102; return true; }
+        return false;
+    }
+    case D_SLEEP: return t.gen < gGen;
+    case D_CRIT: { DetCs& c = gDetCs[t.cs]; if (c.owner == 0) { c.owner = tid; c.rec = 1; return true; } return false; }
+    default: return false;
+    }
+}
+// the main thread: let the others run until none can; true if pred() holds then (else the ones in
+// a Sleep or a timed wait are let go, as at a frame boundary, and it goes round again)
+template <class P> bool detSchedule(std::unique_lock<std::mutex>& lk, P pred, bool boundary) {
+    if (boundary) gGen++;
+    for (long rounds = 0;; ++rounds) {
+        for (;;) {
+            uint32_t pick = 0;
+            for (auto& kv : gDet) if (detEligible(kv.first, kv.second)) { pick = kv.first; break; }
+            if (!pick) break;
+            gGrant = pick; gDet[pick].st = D_RUN; gCv.notify_all();
+            gCv.wait(lk, [] { return gGrant == 0; });
+        }
+        if (pred()) return true;
+        bool sleepers = false;
+        for (auto& kv : gDet) if (kv.second.st == D_SLEEP || (kv.second.st == D_WAIT && kv.second.timed)) sleepers = true;
+        if (!sleepers || rounds > 100000) return false;
+        gGen++;
+    }
+}
+// another thread: give the CPU back (its state already set) and wait for its turn
+void detPark(std::unique_lock<std::mutex>& lk) {
+    gGrant = 0; gCv.notify_all();
+    gCv.wait(lk, [] { return gGrant == tTid; });
+}
+uint32_t detWait(const std::vector<uint32_t>& hs, bool all, uint32_t ms) {
+    {
+        std::unique_lock<std::mutex> lk(gMu);
+        uint32_t i = 0;
+        if (detCond(hs, all, tTid, i)) { detTake(hs, all, tTid, i); return i; }
+    }
+    if (ms == 0) return 0x102;
+    if (tNoYield) verifyAbortBlocking();   // a check cannot let other threads in: it gives up first
+    std::unique_lock<std::mutex> lk(gMu);
+    uint32_t i = 0;
+    if (tCpuMain) {
+        auto pred = [&] { return detCond(hs, all, tTid, i); };
+        while (!detSchedule(lk, pred, false)) {
+            if (ms != 0xffffffffu) return 0x102;
+            static bool said = false;
+            if (!said) { said = true; std::fprintf(stderr, "[x86] deterministic: the main thread waits for ever\n"); }
+            gCv.wait_for(lk, std::chrono::milliseconds(10));
+        }
+        detTake(hs, all, tTid, i);
+        return i;
+    }
+    DetT& t = gDet[tTid];
+    t.st = D_WAIT; t.hs = hs; t.all = all; t.timed = ms != 0xffffffffu; t.gen = gGen;
+    detPark(lk);
+    return gDet[tTid].result;
+}
+} // namespace
+// the main thread at the end of a frame (Present): the other threads run until they all wait
+void detFrame() {
+    if (!detOn() || !tCpuMain) return;
+    std::unique_lock<std::mutex> lk(gMu);
+    detSchedule(lk, [] { return true; }, true);
+}
+bool detMode() { return detOn(); }
+std::vector<std::pair<uint32_t, uint32_t>> threadStacks();
+namespace {
+
 uint32_t wait(const std::vector<uint32_t>& hs, bool all, uint32_t ms) {
+    if (detOn()) return detWait(hs, all, ms);
     std::unique_lock<std::mutex> lk(gMu);
     auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
     bool lastLook = false;
@@ -228,15 +344,18 @@ uint32_t wait(const std::vector<uint32_t>& hs, bool all, uint32_t ms) {
     }
 }
 
-struct ThreadStart { uint32_t fn, param, handle; };
+struct ThreadStart { uint32_t fn, param, handle, tid; };
+std::vector<std::pair<uint32_t, uint32_t>> gThreadStacks;   // the other threads' stacks (SLRR_STATE_HASH leaves them out)
 } // namespace
 bool engineThreadsIdle() { return gBlockedThreads.load() >= gEngineThreads.load(); }
 namespace {
 void threadBody(ThreadStart st) {
-    tTid = gNextTid++;
+    tTid = st.tid;
     gEngineThreads++;
+    if (detOn()) { std::unique_lock<std::mutex> lk(gMu); gCv.wait(lk, [] { return gGrant == tTid; }); }
     M m;
     const uint32_t stack = space().alloc(1u << 20, 4096);
+    { std::lock_guard<std::mutex> lk(gMu); gThreadStacks.push_back({stack, stack + (1u << 20)}); }
     initMachine(m, stack + (1u << 20) - 64);
     cpuAcquire();
     Fn f = lookup(st.fn);
@@ -253,6 +372,7 @@ void threadBody(ThreadStart st) {
     std::lock_guard<std::mutex> lk(gMu);
     auto it = gObjs.find(st.handle);
     if (it != gObjs.end()) it->second->set = true;
+    if (detOn()) { gDet[tTid].st = D_DONE; gGrant = 0; }
     gCv.notify_all();
 }
 } // namespace
@@ -338,7 +458,8 @@ bool threadImport(M& m, const char* name) {
     if (!std::strcmp(name, "CreateThread")) {
         auto o = std::make_shared<Obj>(); o->kind = K_THREAD;
         const uint32_t h = add(o);
-        ThreadStart st{arg(2), arg(3), h};
+        ThreadStart st{arg(2), arg(3), h, gNextTid++};
+        if (detOn()) { std::lock_guard<std::mutex> lk(gMu); gDet[st.tid].st = D_WANT; }   // runs when the main thread next waits
         if (arg(5)) m.w32(arg(5), h);
         std::thread(threadBody, st).detach();
         return done(h, 6);
@@ -346,7 +467,16 @@ bool threadImport(M& m, const char* name) {
     if (!std::strcmp(name, "ExitThread")) {
         // unwinding a translated thread is not supported; park it
         while (tCpuHeld) cpuRelease();
+        if (detOn()) { std::lock_guard<std::mutex> lk(gMu); gDet[tTid].st = D_DONE; gGrant = 0; gCv.notify_all(); }
         for (;;) std::this_thread::sleep_for(std::chrono::hours(1));
+    }
+    if (!std::strcmp(name, "Sleep") && detOn()) {
+        // the main thread: as at the end of a frame; another: until the next frame boundary
+        if (tNoYield) verifyAbortBlocking();
+        std::unique_lock<std::mutex> lk(gMu);
+        if (tCpuMain) detSchedule(lk, [] { return true; }, true);
+        else { DetT& t = gDet[tTid]; t.st = D_SLEEP; t.gen = gGen; detPark(lk); }
+        return done(0, 1);
     }
     if (!std::strcmp(name, "Sleep")) {
         const uint32_t ms = arg(0);
@@ -356,6 +486,26 @@ bool threadImport(M& m, const char* name) {
         return done(0, 1);
     }
     if (!std::strcmp(name, "GetCurrentThreadId")) return done(tTid, 0);
+    if (!std::strcmp(name, "EnterCriticalSection") && detOn()) {
+        const uint32_t a = arg(0);
+        std::unique_lock<std::mutex> lk(gMu);
+        DetCs& c = gDetCs[a];
+        if (c.owner == 0 || c.owner == tTid) { c.owner = tTid; c.rec++; return done(0, 1); }
+        lk.unlock();
+        if (tNoYield) verifyAbortBlocking();
+        lk.lock();
+        if (tCpuMain) {
+            while (!detSchedule(lk, [&] { return gDetCs[a].owner == 0; }, false)) gCv.wait_for(lk, std::chrono::milliseconds(10));
+            DetCs& c2 = gDetCs[a]; c2.owner = tTid; c2.rec = 1;
+        } else { DetT& t = gDet[tTid]; t.st = D_CRIT; t.cs = a; detPark(lk); }
+        return done(0, 1);
+    }
+    if (!std::strcmp(name, "LeaveCriticalSection") && detOn()) {
+        std::lock_guard<std::mutex> lk(gMu);
+        DetCs& c = gDetCs[arg(0)];
+        if (c.owner == tTid && c.rec > 0 && --c.rec == 0) c.owner = 0;
+        return done(0, 1);
+    }
     if (!std::strcmp(name, "EnterCriticalSection")) {
         CritSec& c = cs(arg(0));
         if (!c.mu.try_lock()) { const int d = cpuSuspend(); c.mu.lock(); cpuResume(d); }
@@ -385,6 +535,8 @@ bool threadImport(M& m, const char* name) {
     }
     return false;
 }
+
+std::vector<std::pair<uint32_t, uint32_t>> threadStacks() { std::lock_guard<std::mutex> lk(gMu); return gThreadStacks; }
 
 } // namespace x86
 } // namespace slrr

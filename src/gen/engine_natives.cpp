@@ -82,7 +82,6 @@ void h_gh_446160(x86::M& m);
 void h_gh_4479d0(x86::M& m);
 void h_gh_448d10(x86::M& m);
 void h_gh_448e60(x86::M& m);
-void h_gh_44c150(x86::M& m);
 void h_gh_44dc30(x86::M& m);
 void h_gh_45dc30(x86::M& m);
 void h_gh_45dc70(x86::M& m);
@@ -747,7 +746,6 @@ void f_446160(x86::M& m) { h_gh_446160(m); }
 void f_4479d0(x86::M& m) { h_gh_4479d0(m); }
 void f_448d10(x86::M& m) { h_gh_448d10(m); }
 void f_448e60(x86::M& m) { h_gh_448e60(m); }
-void f_44c150(x86::M& m) { h_gh_44c150(m); }
 void f_44dc30(x86::M& m) { h_gh_44dc30(m); }
 void f_45dc30(x86::M& m) { h_gh_45dc30(m); }
 void f_45dc70(x86::M& m) { h_gh_45dc70(m); }

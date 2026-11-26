@@ -22,7 +22,9 @@ namespace slrr {
 namespace x86 {
 
 namespace {
-struct Tally { uint64_t calls = 0, bad = 0, replayed = 0, missed = 0, skipped = 0, effects = 0; };
+// stack: calls whose only difference was the dead stack below esp (a compiler temporary the C rewrite
+// does not make); counted apart from bad, so that tools/gh_batch.py can decide on them
+struct Tally { uint64_t calls = 0, bad = 0, replayed = 0, missed = 0, skipped = 0, effects = 0, stack = 0; };
 std::mutex gMu;
 std::map<std::string, Tally> gTally;
 
@@ -137,14 +139,17 @@ void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
         s->recs.push_back(std::move(r));
         return;
     }
-    // the same call: the arguments the callee pops all equal; for one that
-    // pops none (cdecl, or a method without arguments) the first argument
-    // or `this`. A few records may be skipped (calls the rewrite does not make).
+    // the same call: the arguments the callee pops all equal (for one that pops none, cdecl or a
+    // method without arguments, the first) and ecx too: a method called on another object (a call
+    // Ghidra shows without `this`) is not the same call however its stack looks. A callee that does
+    // not read ecx is then run again rather than replayed (Engine_tickTrafficCarSlot passed the
+    // traffic car's update whatever ecx held: replayed from the translation, it looked right).
+    // A few records may be skipped (calls the rewrite does not make).
     auto same = [&](const NestRec& r) {
-        if (r.addr != addr) return false;
+        if (r.addr != addr || r.self != m.ecx) return false;
         const uint32_t n = (r.exitEsp - r.entryEsp - 4) / 4;
         if (n) { for (uint32_t k = 0; k < n && k < 4; ++k) if (r.args[k] != m.r32(m.esp + 4 + 4 * k)) return false; return true; }
-        return r.args[0] == m.r32(m.esp + 4) || r.self == m.ecx;
+        return r.args[0] == m.r32(m.esp + 4);
     };
     size_t hit = s->recs.size();
     for (size_t k = s->next; k < s->recs.size() && k < s->next + 8; ++k) if (same(s->recs[k])) { hit = k; break; }
@@ -184,6 +189,7 @@ const char* envList(const char* var) {
         }
         std::fclose(f);
     }
+    if (out.empty()) out = "-";   // an empty or missing list names nothing (a bare empty value means all)
     return out.c_str();
 }
 
@@ -208,8 +214,9 @@ void verifyTotals() {
     if (!std::getenv("SLRR_VERIFY")) return;
     std::lock_guard<std::mutex> lk(gMu);
     for (const auto& [n, t] : gTally)
-        std::fprintf(stderr, "[verify-total] %s: %llu calls, %llu differ, %llu blocked, %llu with effects\n", n.c_str(),
-                     (unsigned long long)t.calls, (unsigned long long)t.bad, (unsigned long long)t.skipped, (unsigned long long)t.effects);
+        std::fprintf(stderr, "[verify-total] %s: %llu calls, %llu differ, %llu blocked, %llu with effects, %llu dead stack only\n", n.c_str(),
+                     (unsigned long long)t.calls, (unsigned long long)t.bad, (unsigned long long)t.skipped, (unsigned long long)t.effects,
+                     (unsigned long long)t.stack);
     for (const auto& [a, n] : gUnchecked)
         std::fprintf(stderr, "[verify-unchecked] %08x: %llu runs inside another rewrite's run\n", a, (unsigned long long)n);
 }
@@ -305,7 +312,7 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
 
     // 3. compare
     std::string diff;
-    int shown = 0;
+    int shown = 0, stackNotes = 0;
     auto note = [&](const char* what, uint32_t a, uint32_t want, uint32_t got) {
         if (shown++ < 8) { char b[96]; std::snprintf(b, sizeof b, " %s %08x want %08x got %08x;", what, a, want, got); diff += b; }
     };
@@ -342,7 +349,7 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
     for (const auto& kv : postT)
         if (!deadStack(kv.first, esp) && m.mem[kv.first] != kv.second) note("byte", kv.first, kv.second, m.mem[kv.first]);
         else if ((flags & kStack) && kv.first < esp && esp - kv.first <= 0x400 && m.mem[kv.first] != kv.second)
-            note("stack below esp", esp - kv.first, kv.second, m.mem[kv.first]);
+            { note("stack below esp", esp - kv.first, kv.second, m.mem[kv.first]); ++stackNotes; }
     for (const WriteRec& r : logN)
         for (uint32_t i = 0; i < r.size; ++i) {
             const uint32_t a = r.addr + i;
@@ -386,7 +393,9 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
     Tally& t = gTally[name];
     t.calls++;
     t.replayed += nest.replayed; t.missed += nest.missed;
-    if (shown) {
+    if (shown && shown == stackNotes) {
+        if (++t.stack <= 4) std::fprintf(stderr, "[verify] %s (%08x) differs on the dead stack only (%d):%s\n", name, addr, shown, diff.c_str());
+    } else if (shown) {
         t.bad++;
         if (t.bad <= 20) std::fprintf(stderr, "[verify] %s (%08x) differs (%d):%s\n", name, addr, shown, diff.c_str());
     }

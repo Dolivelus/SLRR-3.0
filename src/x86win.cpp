@@ -66,16 +66,15 @@ std::deque<Msg> gMsgs;
 // it is read, so a wait for time to pass still ends), not the real clock. A scripted run then plays
 // the same on a slow machine and a fast one: the menus open, the physics steps and the clicks land
 // at the same frames (tools/*_script.args were timed on the cloud machine's ~8 frames a second).
-std::atomic<uint64_t> gFrameNo{0}, gVirtUs{0};
+// Each thread counts its own reads: the main thread's time does not depend on how often the loader
+// thread happened to look at the clock meanwhile.
+std::atomic<uint64_t> gFrameNo{0};
+thread_local uint64_t tVirtUs = 0;
 double frameMs() { static const double v = std::getenv("SLRR_FRAME_MS") ? std::atof(std::getenv("SLRR_FRAME_MS")) : 0.0; return v; }
 uint64_t usNow() {
     if (frameMs() <= 0) return (uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - kStart).count();
     const uint64_t base = (uint64_t)((double)gFrameNo.load() * frameMs() * 1000.0);
-    uint64_t v = gVirtUs.load();
-    for (;;) {
-        const uint64_t n = std::max(v + 20, base);
-        if (gVirtUs.compare_exchange_weak(v, n)) return n;
-    }
+    return tVirtUs = std::max(tVirtUs + 20, base);
 }
 }
 
@@ -232,8 +231,9 @@ bool winImport(M& m, const char* name) {
     if (!std::strcmp(name, "SetEnvironmentVariableA")) return done(1, 2);
     if (!std::strcmp(name, "GetUserDefaultLCID")) return done(0x409, 0);
     if (!std::strcmp(name, "GetLocalTime") || !std::strcmp(name, "GetSystemTime")) {
-        // the real clock: the game takes the time of day for a race from it
-        const std::time_t now = std::time(nullptr);
+        // the real clock: the game takes the time of day for a race from it (a scripted run on the
+        // frame clock: noon on 1 June 2026 plus the frame clock, the same on every run)
+        const std::time_t now = frameMs() > 0 ? (std::time_t)1780315200 + (std::time_t)(usNow() / 1000000) : std::time(nullptr);
         std::tm t = {};
 #if defined(_WIN32)
         if (name[3] == 'L') localtime_s(&t, &now); else gmtime_s(&t, &now);

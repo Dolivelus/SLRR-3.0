@@ -38,6 +38,7 @@ void f_4368f0(x86::M& m);
 void f_43caa0(x86::M& m);
 void f_43e080(x86::M& m);
 void f_444150(x86::M& m);
+void f_44c150(x86::M& m);
 void f_451730(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
@@ -1361,7 +1362,7 @@ L_444150: X86_PCL(0x444150u);
 L_44418c: X86_PCL(0x44418cu);
     esp += 4u; { X86_SO; return; }  // 44418c ret 
 }
-void t_44c150(x86::M& m) {  // IDA: Engine_tickTrafficCarSlot
+void f_44c150(x86::M& m) {  // IDA: Engine_tickTrafficCarSlot
     X86_LOCALS;
     X86_PCL(0x44c150u);
 L_44c150: X86_PCL(0x44c150u);
