@@ -123,3 +123,11 @@ small and draw only the frames they save (`windowed size 400 300 nodraw`),
 and a run on the frame clock (`SLRR_FRAME_MS`) is not held to 60 fps or vsync:
 a 4,800-frame drive takes 45 s, Nevada 22 s.
 
+Builds on the PC: `tools/pc_build.sh` compiles both Windows exes in WSL (as
+root, with `mingw-w64`, `cmake` and `git` installed there), from a git bundle
+dropped in the project folder, into `/root/slrr-src` and `/root/slrr-build-*`
+on the WSL disk, and strips them into `bin\`. The runner starts it as a job
+`NAME wsl` (`checks\NAME.sh`). With the PC's cores a full build of both takes
+under two minutes (a quarter of an hour on the cloud machine), and the exes
+it makes leave the same memory as the cloud's.
+
