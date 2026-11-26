@@ -77,7 +77,6 @@ void f_45f270(x86::M& m);
 void f_45f5a0(x86::M& m);
 void f_45faf0(x86::M& m);
 void f_465340(x86::M& m);
-void f_469340(x86::M& m);
 void f_470910(x86::M& m);
 void f_471c90(x86::M& m);
 void f_4776f0(x86::M& m);
@@ -2018,7 +2017,7 @@ L_465340: X86_PCL(0x465340u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 465401 add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 465404 ret 
 }
-void f_469340(x86::M& m) {  // IDA: Part_getWear
+void t_469340(x86::M& m) {  // IDA: Part_getWear
     X86_LOCALS;
     X86_PCL(0x469340u);
 L_469340: X86_PCL(0x469340u);

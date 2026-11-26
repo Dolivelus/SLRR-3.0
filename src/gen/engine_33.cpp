@@ -55,7 +55,6 @@ void f_465030(x86::M& m);
 void f_46e610(x86::M& m);
 void f_477100(x86::M& m);
 void f_47c3a0(x86::M& m);
-void f_47e2d0(x86::M& m);
 void f_485b20(x86::M& m);
 void f_48aba0(x86::M& m);
 void f_49b5c0(x86::M& m);
@@ -2386,7 +2385,7 @@ L_5378b0: X86_PCL(0x5378b0u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5378ca pop edi
     esp += 4u; { X86_SO; return; }  // 5378cb ret 
 }
-void f_47e2d0(x86::M& m) {  // IDA: java_util_resource_GameRef_setParent
+void t_47e2d0(x86::M& m) {  // IDA: java_util_resource_GameRef_setParent
     X86_LOCALS;
     X86_PCL(0x47e2d0u);
 L_47e2d0: X86_PCL(0x47e2d0u);

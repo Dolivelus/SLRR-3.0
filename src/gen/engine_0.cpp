@@ -64,7 +64,6 @@ void f_47c950(x86::M& m);
 void f_483e60(x86::M& m);
 void f_485190(x86::M& m);
 void f_485440(x86::M& m);
-void f_4871d0(x86::M& m);
 void f_487510(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -2709,7 +2708,7 @@ L_486aa3: X86_PCL(0x486aa3u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 486aa4 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 486aa7 ret 
 }
-void f_4871d0(x86::M& m) {  // IDA: java_render_Text_changeAlign
+void t_4871d0(x86::M& m) {  // IDA: java_render_Text_changeAlign
     X86_LOCALS;
     X86_PCL(0x4871d0u);
 L_4871d0: X86_PCL(0x4871d0u);

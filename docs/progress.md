@@ -142,8 +142,23 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-26, night): 862 decompiled rewrites are in the game (915
+State (2026-11-26, night): 893 decompiled rewrites are in the game (946
 natives in all; see the progress page).
+
+Fifteenth batch: two converter bugs behind most of the rewrites that
+crashed in the check.
+- **A __thiscall function whose first parameter Ghidra calls param_1**
+  (the script natives, java_*: our prototypes make them __thiscall, and
+  Ghidra then takes param_1 as ecx): the converter only treated a parameter
+  named "this" as ecx, so it put every stack parameter one slot too high.
+  122 functions; none had ever passed.
+- **Two string labels on one line**, the first with dots in it
+  (`s_java.game.parts.bodypart.Chassis_0060e6e0,s_getTorque_0060e6d4`): the
+  first naming pass made it `s_0060e6e0`, and the second took
+  `s_0060e6e0,s_getTorque_0060e6d4` for one label and lost an argument (the
+  class name in every JVM_RegisterNative call).
+Everything that had failed the check or the conversion restaged: 138 compile,
+31 pass the check, all 31 clean in the whole-state check on the first round.
 
 Fourteenth batch: the 181 earlier check failures that still convert,
 restaged against today's converter and checked with the harness. 10 pass

@@ -147,7 +147,9 @@ def wrapper(f):
         if fp: return 'inline double %s(%s) {\n    %s\n    call(0x%xu);\n    return fpResult();\n}' % (f.fname, ps, pushes, f.addr)
         return 'inline CallR %s(%s) {\n    %s\n    return call(0x%xu);\n}' % (f.fname, ps, pushes, f.addr)
     rt = ctype(f.ret)
-    this = f.cc == '__thiscall' and f.params and f.params[0][1] == 'this'
+    # __thiscall: Ghidra's first parameter is ecx whatever it calls it (this, or param_1 where the
+    # prototype says __thiscall and the code never names the object)
+    this = f.cc == '__thiscall' and bool(f.params)
     fp = rt in ('double', 'gfloat')
     if this:
         rt_ = 'double' if fp else 'CallR'
@@ -434,13 +436,13 @@ def convert(f, funcs, natives_names):
     subst = {}        # names replaced in the statements
     frame = 0          # deepest stack variable
     # parameters on the stack, this in ecx
-    this = f.cc == '__thiscall' and f.params and f.params[0][1] == 'this'
+    this = f.cc == '__thiscall' and bool(f.params)   # the first parameter is ecx (named this or not)
     off = 4
     for idx, (t, n) in enumerate(f.params):
         ct = ctype(t)
         if ct is None: return None, 'param type ' + t
         if idx == 0 and this:
-            pre.append('    %s this_ = reg<%s>(e.ecx);' % (ct, ct)); continue
+            pre.append('    %s %s = reg<%s>(e.ecx);' % (ct, 'this_' if n == 'this' else n, ct)); continue
         pre.append('    Ref<%s> %s{esp0 + 0x%xu};' % (ct, n, off))
         off += 8 if ct in ('double', 'U8', 'int64_t', 'uint64_t') else 4
     for d in decls:
@@ -496,7 +498,8 @@ def convert(f, funcs, natives_names):
         pre.append('    Ref<%s> %sRam%s{0x%su};' % (t, mo[0], mo[1], mo[1]))
     # a string's label with punctuation in it (s_%f,%f,%f_0060d6b8, s_Gametype_destructor_(ID_%08X):_s_0060cf40):
     # one name for its address
-    stmts = re.sub(r'\b([su])_(\S*?)_(00[0-9a-f]{6})(?![0-9A-Za-z_])',
+    # (not one the step above already named by address: s_0060e6e0,s_getTorque_0060e6d4 is two labels)
+    stmts = re.sub(r'\b([su])_(?![0-9a-f]{8}(?![0-9A-Za-z_]))(\S*?)_(00[0-9a-f]{6})(?![0-9A-Za-z_])',
                    lambda mo: mo.group(0) if re.fullmatch(r'\w*', mo.group(2)) else '%s_str_%s' % (mo.group(1), mo.group(3)), stmts)
     for mo in sorted(set(re.findall(r'\b((?:s|u)_(?:\w*?_)?([0-9a-f]{8})|_?DAT_([0-9a-f]{8})|PTR_\w*?_([0-9a-f]{8})|LAB_([0-9a-f]{8}))\b', stmts))):
         n = mo[0]

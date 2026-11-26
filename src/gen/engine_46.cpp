@@ -59,7 +59,6 @@ void f_4720a0(x86::M& m);
 void f_474000(x86::M& m);
 void f_474170(x86::M& m);
 void f_47bfd0(x86::M& m);
-void f_480310(x86::M& m);
 void f_482c40(x86::M& m);
 void f_482d30(x86::M& m);
 void f_48a8d0(x86::M& m);
@@ -1675,7 +1674,7 @@ L_47bfd0: X86_PCL(0x47bfd0u);
     m.fpush((double)x86::rdf(MEM, (uint32_t)(eax)));  // 47bfd5 fld dword ptr [eax]
     esp += 4u; { X86_SO; return; }  // 47bfd7 ret 
 }
-void f_480310(x86::M& m) {  // IDA: java_util_resource_RenderRef_setColor
+void t_480310(x86::M& m) {  // IDA: java_util_resource_RenderRef_setColor
     X86_LOCALS;
     X86_PCL(0x480310u);
 L_480310: X86_PCL(0x480310u);

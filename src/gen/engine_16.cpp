@@ -63,7 +63,6 @@ void f_470cc0(x86::M& m);
 void f_4720a0(x86::M& m);
 void f_472370(x86::M& m);
 void f_47c1d0(x86::M& m);
-void f_47c510(x86::M& m);
 void f_47d7b0(x86::M& m);
 void f_480e60(x86::M& m);
 void f_486f30(x86::M& m);
@@ -3194,7 +3193,7 @@ L_47c1d6: X86_PCL(0x47c1d6u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47c211 pop esi
     esp += 4u; { X86_SO; return; }  // 47c212 ret 
 }
-void f_47c510(x86::M& m) {  // IDA: java_lang_Thread_init
+void t_47c510(x86::M& m) {  // IDA: java_lang_Thread_init
     X86_LOCALS;
     X86_PCL(0x47c510u);
 L_47c510: X86_PCL(0x47c510u);

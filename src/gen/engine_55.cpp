@@ -44,7 +44,6 @@ void f_45e520(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_479a70(x86::M& m);
 void f_47b428(x86::M& m);
-void f_47cf80(x86::M& m);
 void f_47f050(x86::M& m);
 void f_481a70(x86::M& m);
 void f_485c10(x86::M& m);
@@ -1109,7 +1108,7 @@ L_47b517: X86_PCL(0x47b517u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47b51a pop esi
     esp += 8u; { X86_SO; return; }  // 47b51b ret 4
 }
-void f_47cf80(x86::M& m) {  // IDA: java_util_resource_ResourceRef_set__I_V
+void t_47cf80(x86::M& m) {  // IDA: java_util_resource_ResourceRef_set__I_V
     X86_LOCALS;
     X86_PCL(0x47cf80u);
 L_47cf80: X86_PCL(0x47cf80u);

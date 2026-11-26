@@ -94,7 +94,6 @@ void f_535560(x86::M& m);
 void f_53dca0(x86::M& m);
 void f_53fbd0(x86::M& m);
 void f_540270(x86::M& m);
-void f_5411b0(x86::M& m);
 void f_5413c0(x86::M& m);
 void f_544590(x86::M& m);
 void f_544700(x86::M& m);
@@ -6090,7 +6089,7 @@ L_53fc5a: X86_PCL(0x53fc5au);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 53fc78 pop edi
     esp += 8u; { X86_SO; return; }  // 53fc79 ret 4
 }
-void f_5411b0(x86::M& m) {  // IDA: RenderInst_findOrInsertBone
+void t_5411b0(x86::M& m) {  // IDA: RenderInst_findOrInsertBone
     X86_LOCALS;
     X86_PCL(0x5411b0u);
 L_5411b0: X86_PCL(0x5411b0u);

@@ -52,7 +52,6 @@ void f_462e00(x86::M& m);
 void f_46cb90(x86::M& m);
 void f_47c9f0(x86::M& m);
 void f_47d3c4(x86::M& m);
-void f_481680(x86::M& m);
 void f_483750(x86::M& m);
 void f_484d30(x86::M& m);
 void f_485fd0(x86::M& m);
@@ -2642,7 +2641,7 @@ L_4815f5: X86_PCL(0x4815f5u);
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 4815f8 add esp, 0x14
     esp += 4u; { X86_SO; return; }  // 4815fb ret 
 }
-void f_481680(x86::M& m) {  // IDA: java_render_Viewport_activate
+void t_481680(x86::M& m) {  // IDA: java_render_Viewport_activate
     X86_LOCALS;
     X86_PCL(0x481680u);
 L_481680: X86_PCL(0x481680u);

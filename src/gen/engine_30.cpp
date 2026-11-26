@@ -60,8 +60,6 @@ void f_473b10(x86::M& m);
 void f_477e00(x86::M& m);
 void f_47d0a0(x86::M& m);
 void f_4805b0(x86::M& m);
-void f_481240(x86::M& m);
-void f_4819f0(x86::M& m);
 void f_48a1e0(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48af20(x86::M& m);
@@ -4076,7 +4074,7 @@ L_48069e: X86_PCL(0x48069eu);
     { uint32_t a_ = esp, b_ = 0x5cu, r_ = (a_ + b_);  esp = r_; }  // 4806de add esp, 0x5c
     esp += 4u; { X86_SO; return; }  // 4806e1 ret 
 }
-void f_481240(x86::M& m) {  // IDA: java_util_resource_RenderRef_setMatrix__Ljava_lang_Vector3Ljava_lang_Ypr_V
+void t_481240(x86::M& m) {  // IDA: java_util_resource_RenderRef_setMatrix__Ljava_lang_Vector3Ljava_lang_Ypr_V
     X86_LOCALS;
     X86_PCL(0x481240u);
 L_481240: X86_PCL(0x481240u);
@@ -4190,7 +4188,7 @@ L_481380: X86_PCL(0x481380u);
     { uint32_t a_ = esp, b_ = 0x38u, r_ = (a_ + b_);  esp = r_; }  // 4813c0 add esp, 0x38
     esp += 4u; { X86_SO; return; }  // 4813c3 ret 
 }
-void f_4819f0(x86::M& m) {  // IDA: java_lang_GameType_setEventMask
+void t_4819f0(x86::M& m) {  // IDA: java_lang_GameType_setEventMask
     X86_LOCALS;
     X86_PCL(0x4819f0u);
 L_4819f0: X86_PCL(0x4819f0u);

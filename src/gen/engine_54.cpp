@@ -75,7 +75,6 @@ void f_443390(x86::M& m);
 void f_447530(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
-void f_46b530(x86::M& m);
 void f_46e610(x86::M& m);
 void f_47c7d0(x86::M& m);
 void f_47f1f0(x86::M& m);
@@ -2437,7 +2436,7 @@ L_463212: X86_PCL(0x463212u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 463214 pop esi
     esp += 4u; { X86_SO; return; }  // 463215 ret 
 }
-void f_46b530(x86::M& m) {  // IDA: Natives_Register_PartDyno
+void t_46b530(x86::M& m) {  // IDA: Natives_Register_PartDyno
     X86_LOCALS;
     X86_PCL(0x46b530u);
 L_46b530: X86_PCL(0x46b530u);

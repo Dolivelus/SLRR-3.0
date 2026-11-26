@@ -70,7 +70,6 @@ void f_477320(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_47bb70(x86::M& m);
 void f_47eee0(x86::M& m);
-void f_481c40(x86::M& m);
 void f_48a1e0(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aaf0(x86::M& m);
@@ -3151,7 +3150,7 @@ L_47ef87: X86_PCL(0x47ef87u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47ef87 pop esi
     esp += 4u; { X86_SO; return; }  // 47ef88 ret 
 }
-void f_481c40(x86::M& m) {  // IDA: java_lang_GameType_registerCallback
+void t_481c40(x86::M& m) {  // IDA: java_lang_GameType_registerCallback
     X86_LOCALS;
     X86_PCL(0x481c40u);
 L_481c40: X86_PCL(0x481c40u);

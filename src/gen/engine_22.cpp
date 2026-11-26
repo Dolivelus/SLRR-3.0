@@ -116,7 +116,6 @@ void f_45fb80(x86::M& m);
 void f_477600(x86::M& m);
 void f_47fdb0(x86::M& m);
 void f_4827d0(x86::M& m);
-void f_487460(x86::M& m);
 void f_48a020(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48be10(x86::M& m);
@@ -6484,7 +6483,7 @@ L_482951: X86_PCL(0x482951u);
     { uint32_t a_ = esp, b_ = 0x8cu, r_ = (a_ + b_);  esp = r_; }  // 482952 add esp, 0x8c
     esp += 4u; { X86_SO; return; }  // 482958 ret 
 }
-void f_487460(x86::M& m) {  // IDA: java_sound_Sound_changeMusicSet
+void t_487460(x86::M& m) {  // IDA: java_sound_Sound_changeMusicSet
     X86_LOCALS;
     X86_PCL(0x487460u);
 L_487460: X86_PCL(0x487460u);

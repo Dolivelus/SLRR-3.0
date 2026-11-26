@@ -62,7 +62,6 @@ void f_45f1b0(x86::M& m);
 void f_465bd0(x86::M& m);
 void f_4661b0(x86::M& m);
 void f_4666c0(x86::M& m);
-void f_469420(x86::M& m);
 void f_4707d0(x86::M& m);
 void f_470e20(x86::M& m);
 void f_471f10(x86::M& m);
@@ -5575,7 +5574,7 @@ L_466b70: X86_PCL(0x466b70u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 466b75 pop ebp
     esp += 8u; { X86_SO; return; }  // 466b76 ret 4
 }
-void f_469420(x86::M& m) {  // IDA: java_game_parts_Part_setWear
+void t_469420(x86::M& m) {  // IDA: java_game_parts_Part_setWear
     X86_LOCALS;
     X86_PCL(0x469420u);
 L_469420: X86_PCL(0x469420u);

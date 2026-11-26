@@ -57,10 +57,7 @@ void f_46da30(x86::M& m);
 void f_47d300(x86::M& m);
 void f_47d6f0(x86::M& m);
 void f_47da30(x86::M& m);
-void f_481a30(x86::M& m);
 void f_483960(x86::M& m);
-void f_4861e0(x86::M& m);
-void f_486cd0(x86::M& m);
 void f_48a670(x86::M& m);
 void f_48a860(x86::M& m);
 void f_48a920(x86::M& m);
@@ -2261,7 +2258,7 @@ L_47da89: X86_PCL(0x47da89u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 47dac8 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 47dacb ret 
 }
-void f_481a30(x86::M& m) {  // IDA: java_lang_GameType_clearEventMask
+void t_481a30(x86::M& m) {  // IDA: java_lang_GameType_clearEventMask
     X86_LOCALS;
     X86_PCL(0x481a30u);
 L_481a30: X86_PCL(0x481a30u);
@@ -2420,7 +2417,7 @@ L_483b24: X86_PCL(0x483b24u);
     { uint32_t a_ = esp, b_ = 0x50u, r_ = (a_ + b_);  esp = r_; }  // 483b27 add esp, 0x50
     esp += 4u; { X86_SO; return; }  // 483b2a ret 
 }
-void f_4861e0(x86::M& m) {  // IDA: java_render_Camera_create
+void t_4861e0(x86::M& m) {  // IDA: java_render_Camera_create
     X86_LOCALS;
     X86_PCL(0x4861e0u);
 L_4861e0: X86_PCL(0x4861e0u);
@@ -2643,7 +2640,7 @@ L_48641c: X86_PCL(0x48641cu);
     { uint32_t a_ = esp, b_ = 0x78u, r_ = (a_ + b_);  esp = r_; }  // 48641f add esp, 0x78
     esp += 4u; { X86_SO; return; }  // 486422 ret 
 }
-void f_486cd0(x86::M& m) {  // IDA: java_util_resource_GameRef_clearFlags
+void t_486cd0(x86::M& m) {  // IDA: java_util_resource_GameRef_clearFlags
     X86_LOCALS;
     X86_PCL(0x486cd0u);
 L_486cd0: X86_PCL(0x486cd0u);

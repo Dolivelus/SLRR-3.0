@@ -62,7 +62,6 @@ void f_47f150(x86::M& m);
 void f_480ee0(x86::M& m);
 void f_484730(x86::M& m);
 void f_485b70(x86::M& m);
-void f_487150(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aba0(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -1588,7 +1587,7 @@ L_48652d: X86_PCL(0x48652du);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48656c pop esi
     esp += 4u; { X86_SO; return; }  // 48656d ret 
 }
-void f_487150(x86::M& m) {  // IDA: java_render_Text_changeColor
+void t_487150(x86::M& m) {  // IDA: java_render_Text_changeColor
     X86_LOCALS;
     X86_PCL(0x487150u);
 L_487150: X86_PCL(0x487150u);

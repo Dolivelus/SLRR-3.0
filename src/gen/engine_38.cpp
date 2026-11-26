@@ -28,7 +28,6 @@ void f_41f780(x86::M& m);
 void f_41f7d0(x86::M& m);
 void f_423e30(x86::M& m);
 void f_424f50(x86::M& m);
-void f_4261f0(x86::M& m);
 void f_426470(x86::M& m);
 void f_4282c0(x86::M& m);
 void f_428fc0(x86::M& m);
@@ -83,7 +82,6 @@ void f_477580(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_477970(x86::M& m);
 void f_47c460(x86::M& m);
-void f_4802c0(x86::M& m);
 void f_487020(x86::M& m);
 void f_48a490(x86::M& m);
 void f_48aa70(x86::M& m);
@@ -685,7 +683,7 @@ L_424f5c: X86_PCL(0x424f5cu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 424f77 pop ecx
     esp += 4u; { X86_SO; return; }  // 424f78 ret 
 }
-void f_4261f0(x86::M& m) {  // IDA: Config_getFloat
+void t_4261f0(x86::M& m) {  // IDA: Config_getFloat
     X86_LOCALS;
     X86_PCL(0x4261f0u);
 L_4261f0: X86_PCL(0x4261f0u);
@@ -4799,7 +4797,7 @@ L_47c64e: X86_PCL(0x47c64eu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47c64e pop esi
     esp += 4u; { X86_SO; return; }  // 47c64f ret 
 }
-void f_4802c0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_duplicate
+void t_4802c0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_duplicate
     X86_LOCALS;
     X86_PCL(0x4802c0u);
 L_4802c0: X86_PCL(0x4802c0u);

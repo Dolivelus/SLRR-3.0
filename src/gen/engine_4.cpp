@@ -39,13 +39,11 @@ void f_43dff0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_45fb80(x86::M& m);
-void f_4696a0(x86::M& m);
 void f_46d840(x86::M& m);
 void f_46eae0(x86::M& m);
 void f_475887(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_47c0c0(x86::M& m);
-void f_486c80(x86::M& m);
 void f_48a1e0(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -1897,7 +1895,7 @@ L_444260: X86_PCL(0x444260u);
 L_4442a5: X86_PCL(0x4442a5u);
     esp += 4u; { X86_SO; return; }  // 4442a5 ret 
 }
-void f_4696a0(x86::M& m) {  // IDA: java_game_parts_Part_setTear
+void t_4696a0(x86::M& m) {  // IDA: java_game_parts_Part_setTear
     X86_LOCALS;
     X86_PCL(0x4696a0u);
 L_4696a0: X86_PCL(0x4696a0u);
@@ -3148,7 +3146,7 @@ L_4861d3: X86_PCL(0x4861d3u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4861d4 pop esi
     esp += 4u; { X86_SO; return; }  // 4861d5 ret 
 }
-void f_486c80(x86::M& m) {  // IDA: java_util_resource_GameRef_setFlags
+void t_486c80(x86::M& m) {  // IDA: java_util_resource_GameRef_setFlags
     X86_LOCALS;
     X86_PCL(0x486c80u);
 L_486c80: X86_PCL(0x486c80u);

@@ -45,12 +45,10 @@ void f_45e520(x86::M& m);
 void f_4627a0(x86::M& m);
 void f_467d30(x86::M& m);
 void f_467f20(x86::M& m);
-void f_469500(x86::M& m);
 void f_46b0f0(x86::M& m);
 void f_47bbe0(x86::M& m);
 void f_47bd80(x86::M& m);
 void f_487be0(x86::M& m);
-void f_487f20(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48d860(x86::M& m);
 void f_491f80(x86::M& m);
@@ -2723,7 +2721,7 @@ L_467fde: X86_PCL(0x467fdeu);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 467fe5 add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 467fe8 ret 
 }
-void f_469500(x86::M& m) {  // IDA: java_game_parts_Part_setMaxWear
+void t_469500(x86::M& m) {  // IDA: java_game_parts_Part_setMaxWear
     X86_LOCALS;
     X86_PCL(0x469500u);
 L_469500: X86_PCL(0x469500u);
@@ -3072,7 +3070,7 @@ L_487c9b: X86_PCL(0x487c9bu);
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 487ca1 add esp, 0x14
     esp += 4u; { X86_SO; return; }  // 487ca4 ret 
 }
-void f_487f20(x86::M& m) {  // IDA: Natives_RegisterAll
+void t_487f20(x86::M& m) {  // IDA: Natives_RegisterAll
     X86_LOCALS;
     X86_PCL(0x487f20u);
 L_487f20: X86_PCL(0x487f20u);
