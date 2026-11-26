@@ -11,22 +11,33 @@
 #         native the list run natively, unchecked
 #         shots  the list native, a screenshot every EVERY frames in checks\NAME\shots
 #         record the normal build, screenshots every EVERY frames
+#   NAME wsl  runs checks\NAME.sh in WSL as root (builds: tools/pc_build.sh), log checks\NAME.log
 #   det   the threads scheduled the same way every run and a hash of the engine's memory every
 #         100 frames (SLRR_DETERMINISTIC, SLRR_STATE_HASH): runs to hold against each other
 # Logs: checks\NAME.log; saves: checks\NAME\ (a copy of checks\save-template).
-# checks\stop.txt ends the runner.
+# checks\stop.txt ends the runner. A new watch.ps1 (Claude sends updates) restarts it by itself.
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not (Test-Path (Join-Path $root 'bin'))) { $root = Split-Path -Parent $root }   # tools\watch.ps1 in the repo
 Set-Location $root
 $checks = Join-Path $root 'checks'
+$self = $MyInvocation.MyCommand.Path
+$selfTime = (Get-Item $self).LastWriteTime
+# the project folder as WSL sees it (C:\Hry\SLRR 3 project -> /mnt/c/Hry/SLRR 3 project)
+$wslRoot = '/mnt/' + $root.Substring(0, 1).ToLower() + ($root.Substring(2) -replace '\\', '/')
 $last = ''
 if (Test-Path "$checks\done.txt") { $last = (Get-Content "$checks\done.txt" -Raw).Trim() }
 Write-Host "SLRR test runner in $root. Waiting for rounds (checks\go.txt). Close this window or write checks\stop.txt to end it."
 
 function Start-Job1($j) {
     $name = $j.Name
+    if ($j.Mode -eq 'wsl') {
+        Remove-Item -Force "$checks\$name.done" -ErrorAction SilentlyContinue
+        $cmd = "wsl.exe -u root -- bash `"$wslRoot/checks/$name.sh`" > checks\$name.log 2>&1"
+        $p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', $cmd -WindowStyle Minimized -PassThru
+        return [pscustomobject]@{ Name = $name; Proc = $p; Start = Get-Date }
+    }
     $dir = Join-Path $checks $name
     if (Test-Path $dir) { Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue }
     Copy-Item -Recurse -Force (Join-Path $checks 'save-template') $dir
@@ -51,6 +62,11 @@ function Start-Job1($j) {
 
 while ($true) {
     if (Test-Path "$checks\stop.txt") { Write-Host 'stop.txt: ending.'; Remove-Item -Force "$checks\stop.txt"; break }
+    if ((Get-Item $self).LastWriteTime -ne $selfTime) {   # updated: start the new one in its own window, end this one
+        Write-Host 'watch.ps1 changed: restarting.'
+        Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$self`""
+        break
+    }
     $go = ''
     if (Test-Path "$checks\go.txt") { $go = (Get-Content "$checks\go.txt" -Raw).Trim() }
     if ($go -eq '' -or $go -eq $last) { Start-Sleep -Seconds 2; continue }
@@ -60,6 +76,7 @@ while ($true) {
     $queue = New-Object System.Collections.Queue
     foreach ($l in Get-Content "$checks\jobs.txt") {
         $t = ($l.Trim() -split '\s+')
+        if ($t.Count -ge 2 -and $t[1] -eq 'wsl') { $queue.Enqueue([pscustomobject]@{ Name = $t[0]; Mode = 'wsl' }); continue }
         if ($t.Count -lt 3 -or $t[0] -eq '') { continue }
         $queue.Enqueue([pscustomobject]@{
             Name = $t[0]; Script = $t[1]; Frames = $t[2]
