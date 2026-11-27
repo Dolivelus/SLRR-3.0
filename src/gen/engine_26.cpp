@@ -154,7 +154,6 @@ void f_5d940b(x86::M& m);
 void f_5d945b(x86::M& m);
 void f_5d963d(x86::M& m);
 void f_5d96e8(x86::M& m);
-void f_5da0e0(x86::M& m);
 void f_5da9ac(x86::M& m);
 void f_5dab42(x86::M& m);
 void f_5de260(x86::M& m);
@@ -7657,7 +7656,7 @@ L_5d93e6: X86_PCL(0x5d93e6u);
 L_5d940a: X86_PCL(0x5d940au);
     esp += 4u; { X86_SO; return; }  // 5d940a ret 
 }
-void f_5da0e0(x86::M& m) {
+void t_5da0e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5da0e0u);
     goto L_5da0e0;

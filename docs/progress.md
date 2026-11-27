@@ -142,8 +142,20 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,956 decompiled rewrites are in the game (2,009
+State (2026-11-27): 1,956 decompiled rewrites are in the game (2,020
 natives in all; see the progress page).
+
+The C runtime, written by hand (src/native/crt.cpp): strlen, strchr,
+strrchr, strncpy, strncmp, memcpy (as memmove), the forward Memcpy D3DX
+uses, __aulldiv, __aullrem, __frnd, _stricmp. Read from the machine code for
+what they return (the comparisons -1/0/1, Memcpy's dword-then-byte forward
+copy); no caller reads ecx or edx after them. Checked on the 12 scripts,
+the races and the shop: no difference in 18 million calls (_stricmp alone
+16 million), and the whole-state check passes.
+
+To play with coverage logging: PLAY-coverage.bat (bin/slrr_vm_trace.exe,
+traced at the 3,130 functions no scripted run reaches, listed in
+tools/ghidra/never_run.txt); a log per session in logs/coverage/.
 
 Twenty-fourth batch (2026-11-27): everything the tests run that is not a
 rewrite yet, restaged. The coverage build listed 1,410 such functions; most

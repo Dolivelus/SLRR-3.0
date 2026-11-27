@@ -2010,3 +2010,14 @@
 5b0029=gh_5b0029
 5c041a=gh_5c041a
 5c91a0=gh_5c91a0
+5e1050=crtStrlen
+5da0e0=crtStrchr
+5d8390=crtStrrchr
+5d6600=crtStrncpy
+5d6530=crtStrncmp
+5d6780=crtMemcpy
+5bfc6e=crtMemcpyFwd
+5d9bd0=crtAulldiv
+5d9b50=crtAullrem
+5dd2bb=crtFrnd
+5d7190=crtStricmp

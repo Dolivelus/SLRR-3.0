@@ -290,7 +290,6 @@ void f_5dd241(x86::M& m);
 void f_5dd656(x86::M& m);
 void f_5df0bb(x86::M& m);
 void f_5dfe90(x86::M& m);
-void f_5e1050(x86::M& m);
 void f_5e1abc(x86::M& m);
 void f_5e1b9c(x86::M& m);
 void f_5e3917(x86::M& m);
@@ -12273,7 +12272,7 @@ L_5dd670: X86_PCL(0x5dd670u);
     { uint32_t r_ = (ecx & 0xffu) | (ecx & 0xffu);  x86::M::setlo8(ecx, r_); }  // 5dd670 or cl, cl
     esp += 4u; { X86_SO; return; }  // 5dd672 ret 
 }
-void f_5e1050(x86::M& m) {
+void t_5e1050(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5e1050u);
 L_5e1050: X86_PCL(0x5e1050u);

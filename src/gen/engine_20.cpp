@@ -10060,7 +10060,7 @@ L_5d6ac3: X86_PCL(0x5d6ac3u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5d6ae4 pop esi
     esp += 4u; { X86_SO; return; }  // 5d6ae5 ret 
 }
-void f_5d7190(x86::M& m) {  // IDA: Util_stricmp
+void t_5d7190(x86::M& m) {  // IDA: Util_stricmp
     X86_LOCALS;
     X86_PCL(0x5d7190u);
 L_5d7190: X86_PCL(0x5d7190u);

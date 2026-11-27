@@ -234,7 +234,6 @@ void f_5d5430(x86::M& m);
 void f_5d5af0(x86::M& m);
 void f_5d5c90(x86::M& m);
 void f_5d6250(x86::M& m);
-void f_5d6780(x86::M& m);
 void f_5d6fd0(x86::M& m);
 void f_5d7190(x86::M& m);
 void f_5d831f(x86::M& m);
@@ -11023,7 +11022,7 @@ L_5d5c90: X86_PCL(0x5d5c90u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5d5ce3 pop esi
     esp += 20u; { X86_SO; return; }  // 5d5ce4 ret 0x10
 }
-void f_5d6780(x86::M& m) {  // IDA: Engine_memcpy
+void t_5d6780(x86::M& m) {  // IDA: Engine_memcpy
     X86_LOCALS;
     X86_PCL(0x5d6780u);
 L_5d6780: X86_PCL(0x5d6780u);
