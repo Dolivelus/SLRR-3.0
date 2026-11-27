@@ -184,6 +184,69 @@ void fillCaps(M& m, uint32_t p) {
 // the device CreateDevice made: what a resource's GetDevice hands back
 uint32_t gDevice = 0;
 
+// A surface's pixels as host memory: a texture level's store, or a plain surface's memory in
+// the 4 GB. Fills w/h/format/pitch; null if the surface is not one we hold.
+uint8_t* surfacePixels(uint32_t surf, uint32_t& w, uint32_t& h, uint32_t& fmt, uint32_t& pitch, ComInfo*& owner) {
+    auto it = gObjs.find(surf);
+    if (it == gObjs.end()) return nullptr;
+    ComInfo& ci = it->second;
+    w = ci.width; h = ci.height; fmt = ci.format;
+    auto pt = ci.parent ? gObjs.find(ci.parent) : gObjs.end();
+    if (pt != gObjs.end()) {
+        ComInfo& ti = pt->second;
+        const uint32_t n = levelBytes(ti, ci.sub & 31, pitch);
+        owner = &ti;
+        return levelStore(ti, ci.sub, n).data();
+    }
+    const uint32_t n = levelBytes(ci, 0, pitch);
+    if (!ci.data) ci.data = space().alloc(n ? n : 4);
+    owner = &ci;
+    return space().base + ci.data;
+}
+
+// StretchRect / UpdateSurface between surfaces we hold: a copy, scaled nearest-pixel when the
+// rectangles differ (D3DXLoadSurfaceFromSurface uses StretchRect: the garage's paint mode).
+// Block-compressed formats only whole blocks at the same size.
+bool copySurface(M& m, uint32_t src, uint32_t srcRect, uint32_t dst, uint32_t dstRect, bool point) {
+    uint32_t sw, sh, sf, sp, dw, dh, df, dp; ComInfo *so = nullptr, *dO = nullptr;
+    uint8_t* S = surfacePixels(src, sw, sh, sf, sp, so);
+    uint8_t* D = surfacePixels(dst, dw, dh, df, dp, dO);
+    if (!S || !D || sf != df) return false;
+    int sl = 0, st = 0, sr = (int)sw, sb = (int)sh;
+    if (srcRect) { sl = (int)m.r32(srcRect); st = (int)m.r32(srcRect + 4); sr = (int)m.r32(srcRect + 8); sb = (int)m.r32(srcRect + 12); }
+    int dl = 0, dt = 0, dr = (int)dw, db = (int)dh;
+    if (dstRect) {
+        dl = (int)m.r32(dstRect); dt = (int)m.r32(dstRect + 4);
+        if (point) { dr = dl + (sr - sl); db = dt + (sb - st); }   // UpdateSurface: a POINT, the source's size
+        else { dr = (int)m.r32(dstRect + 8); db = (int)m.r32(dstRect + 12); }
+    } else if (point) { dr = sr - sl; db = sb - st; }
+    sl = std::max(sl, 0); st = std::max(st, 0); sr = std::min(sr, (int)sw); sb = std::min(sb, (int)sh);
+    dl = std::max(dl, 0); dt = std::max(dt, 0); dr = std::min(dr, (int)dw); db = std::min(db, (int)dh);
+    if (sr <= sl || sb <= st || dr <= dl || db <= dt) return true;
+    if (isDxt(sf)) {
+        if (sr - sl != dr - dl || sb - st != db - dt) return false;
+        const uint32_t bs = sf == 0x31545844 ? 8 : 16;
+        for (int y = st / 4, yd = dt / 4; y < (sb + 3) / 4; ++y, ++yd)
+            std::memcpy(D + yd * dp + (dl / 4) * bs, S + y * sp + (sl / 4) * bs, ((sr - sl + 3) / 4) * bs);
+    } else {
+        const uint32_t bpp = bytesPerPixel(sf);
+        if (!bpp) return false;
+        const int w = dr - dl, h = db - dt, swd = sr - sl, sht = sb - st;
+        std::vector<uint8_t> tmp;   // the same surface both ways: copy the source first
+        const uint8_t* Sx = S;
+        if (S == D) { tmp.assign(S, S + sp * sh); Sx = tmp.data(); }
+        for (int y = 0; y < h; ++y) {
+            const int sy = st + (int)((int64_t)y * sht / h);
+            uint8_t* drow = D + (dt + y) * dp + dl * bpp;
+            const uint8_t* srow = Sx + sy * sp;
+            if (w == swd) { std::memcpy(drow, srow + sl * bpp, (size_t)w * bpp); continue; }
+            for (int x = 0; x < w; ++x) std::memcpy(drow + x * bpp, srow + (sl + (int)((int64_t)x * swd / w)) * bpp, bpp);
+        }
+    }
+    dO->gen++;
+    return true;
+}
+
 // returns true if handled specially; otherwise the default applies
 bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
     const std::string mn = me.name;
@@ -223,6 +286,11 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
     }
     if (in == "IDirect3DDevice9") {
         if (mn == "GetDeviceCaps") { fillCaps(m, a[0]); m.eax = 0; return true; }
+        if (mn == "StretchRect" || mn == "UpdateSurface") {
+            // StretchRect(src, srcRect, dst, dstRect, filter); UpdateSurface(src, srcRect, dst, dstPoint)
+            m.eax = copySurface(m, a[0], a[1], a[2], a[3], mn == "UpdateSurface") ? 0 : 0x8876086cu;   // D3DERR_INVALIDCALL
+            return true;
+        }
         if (mn == "GetAvailableTextureMem") { m.eax = 512u << 20; return true; }
         if (mn == "GetDirect3D") { give(a[0], "IDirect3D9"); m.eax = 0; return true; }
         if (mn == "GetDisplayMode") { m.w32(a[1], ci.width ? ci.width : 800); m.w32(a[1] + 4, ci.height ? ci.height : 600); m.w32(a[1] + 8, 60); m.w32(a[1] + 12, 22); m.eax = 0; return true; }
@@ -455,7 +523,8 @@ bool maySpecial(const Iface& ifc, const Method& me) {
         "EnumAdapterModes","EnumDevices","GetAdapterCount","GetAdapterDisplayMode","GetAdapterIdentifier","GetAdapterModeCount",
         "GetAvailableTextureMem","GetBackBuffer","GetCaps","GetCubeMapSurface","GetDC","GetDepthStencilSurface","GetDesc","GetDevice","GetDeviceCaps",
         "GetDeviceData","GetDeviceState","GetDirect3D","GetDisplayMode","GetFormat","GetFrontBufferData","GetLevelCount","GetLevelDesc",
-        "GetRenderTarget","GetSurfaceLevel","Lock","LockRect","Reset","SetDataFormat","TestCooperativeLevel","Unlock","UnlockRect"};
+        "GetRenderTarget","GetSurfaceLevel","Lock","LockRect","Reset","SetDataFormat","StretchRect","TestCooperativeLevel","Unlock","UnlockRect",
+        "UpdateSurface"};
     for (const char* n : kNames) if (!std::strcmp(n, me.name)) return true;
     return false;
 }
