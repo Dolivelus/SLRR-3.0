@@ -9179,7 +9179,7 @@ L_551590: X86_PCL(0x551590u);
     esp -= 4; X86_SO; f_559720(m); X86_SI;  // 5515e0 call 0x559720
     X86_SOF; x86::import(m, 0x5e7324u, "CoUninitialize"); X86_SIF; { X86_SO; return; }  // 5515e5 jmp dword ptr [0x5e7324]
 }
-void t_551730(x86::M& m) {  // IDA: Engine_SleepMs
+void f_551730(x86::M& m) {  // IDA: Engine_SleepMs
     X86_LOCALS;
     X86_PCL(0x551730u);
 L_551730: X86_PCL(0x551730u);

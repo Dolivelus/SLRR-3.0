@@ -10392,7 +10392,7 @@ L_5d5b89: X86_PCL(0x5d5b89u);
 L_5d5bc2: X86_PCL(0x5d5bc2u);
     esp += 16u; { X86_SO; return; }  // 5d5bc2 ret 0xc
 }
-void t_5d782b(x86::M& m) {
+void f_5d782b(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5d782bu);
 L_5d782b: X86_PCL(0x5d782bu);

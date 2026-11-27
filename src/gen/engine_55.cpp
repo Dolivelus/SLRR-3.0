@@ -18,6 +18,7 @@ void f_40e5ee(x86::M& m);
 void f_40e78e(x86::M& m);
 void f_40e9c6(x86::M& m);
 void f_410430(x86::M& m);
+void f_410630(x86::M& m);
 void f_41a700(x86::M& m);
 void f_41d290(x86::M& m);
 void f_41f300(x86::M& m);
@@ -280,7 +281,7 @@ L_40e9c6: X86_PCL(0x40e9c6u);
     { uint32_t a_ = esp, b_ = 0x198u, r_ = (a_ + b_);  esp = r_; }  // 40e9cf add esp, 0x198
     esp += 4u; { X86_SO; return; }  // 40e9d5 ret 
 }
-void t_410630(x86::M& m) {  // IDA: JVM_loadClassByFqn
+void f_410630(x86::M& m) {  // IDA: JVM_loadClassByFqn
     X86_LOCALS;
     X86_PCL(0x410630u);
 L_410630: X86_PCL(0x410630u);

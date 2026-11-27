@@ -630,6 +630,18 @@ def convert(f, funcs, natives_names):
         w = wrapper(g)
         if w is None: return None, 'callee ' + n
         wraps.append(w)
+    # a call given fewer arguments than the callee takes: Ghidra lost them (0x42D6A0's
+    # `GameRef_queueActiveCollision();` for `push edi; call 0x498810`): the callee would read
+    # whatever was on the stack. The quick race and the demo crashed on it.
+    for mo in re.finditer(r'\b([A-Za-z_]\w*)\s*\(', s):
+        g = by_name.get(mo.group(1))
+        if g is None or g.varargs or not g.params: continue
+        end = match_paren(s, mo.end() - 1)
+        if end < 0: continue
+        inner = re.sub(r'^\s*Site\{[^}]*\}\s*,?', '', s[mo.end():end])
+        need = len(g.params) - (1 if g.conv == '__thiscall' else 0)   # a this passed on in ecx Ghidra leaves out
+        if len(split_args(inner) if inner.strip() else []) < need:
+            return None, 'call to %s with fewer arguments than it takes' % g.fname
     flags = 'x86::kStack | x86::kNoEax' if rt == 'void' else 'x86::kStack'
     regs = retlive().get(f.addr, '')
     # Ghidra says it returns nothing, but a caller reads eax after the call (DynArray_PushGrow

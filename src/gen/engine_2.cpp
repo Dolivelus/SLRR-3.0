@@ -47,6 +47,7 @@ void f_41e800(x86::M& m);
 void f_41eb70(x86::M& m);
 void f_41ecd0(x86::M& m);
 void f_41f4d0(x86::M& m);
+void f_4208e0(x86::M& m);
 void f_423b34(x86::M& m);
 void f_423c00(x86::M& m);
 void f_423d40(x86::M& m);
@@ -719,7 +720,7 @@ L_41c752: X86_PCL(0x41c752u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41c767 pop esi
     esp += 12u; { X86_SO; return; }  // 41c768 ret 8
 }
-void t_4208e0(x86::M& m) {  // IDA: Thread_evalName
+void f_4208e0(x86::M& m) {  // IDA: Thread_evalName
     X86_LOCALS;
     X86_PCL(0x4208e0u);
 L_4208e0: X86_PCL(0x4208e0u);

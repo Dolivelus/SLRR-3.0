@@ -27,6 +27,7 @@ void f_42a800(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42c140(x86::M& m);
 void f_42cec0(x86::M& m);
+void f_42d6a0(x86::M& m);
 void f_42f770(x86::M& m);
 void f_436210(x86::M& m);
 void f_4367a0(x86::M& m);
@@ -557,7 +558,7 @@ L_42b9eb: X86_PCL(0x42b9ebu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 42b9f3 pop ebx
     esp += 12u; { X86_SO; return; }  // 42b9f4 ret 8
 }
-void t_42d6a0(x86::M& m) {  // IDA: Chassis_lookDebugOverlay
+void f_42d6a0(x86::M& m) {  // IDA: Chassis_lookDebugOverlay
     X86_LOCALS;
     X86_PCL(0x42d6a0u);
 L_42d6a0: X86_PCL(0x42d6a0u);

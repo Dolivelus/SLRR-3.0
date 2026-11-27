@@ -70,6 +70,7 @@ void f_46b210(x86::M& m);
 void f_470650(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_47c650(x86::M& m);
+void f_484fa0(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48c0f0(x86::M& m);
 void f_48cfb0(x86::M& m);
@@ -98,6 +99,7 @@ void f_5447d0(x86::M& m);
 void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
 void f_54c300(x86::M& m);
+void f_54c650(x86::M& m);
 void f_54cf00(x86::M& m);
 void f_54e1b0(x86::M& m);
 void f_54e1d0(x86::M& m);
@@ -2923,7 +2925,7 @@ L_483e4f: X86_PCL(0x483e4fu);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 483e54 add esp, 0x1c
     esp += 4u; { X86_SO; return; }  // 483e57 ret 
 }
-void t_484fa0(x86::M& m) {  // IDA: File_SdatType2_WriteUnsavedList
+void f_484fa0(x86::M& m) {  // IDA: File_SdatType2_WriteUnsavedList
     X86_LOCALS;
     X86_PCL(0x484fa0u);
 L_484fa0: X86_PCL(0x484fa0u);
@@ -4928,7 +4930,7 @@ L_536f78: X86_PCL(0x536f78u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 536f85 pop esi
     esp += 4u; { X86_SO; return; }  // 536f86 ret 
 }
-void t_54c650(x86::M& m) {  // IDA: File_movePaths
+void f_54c650(x86::M& m) {  // IDA: File_movePaths
     X86_LOCALS;
     X86_PCL(0x54c650u);
 L_54c650: X86_PCL(0x54c650u);

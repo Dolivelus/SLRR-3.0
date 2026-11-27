@@ -572,6 +572,23 @@ void printMachine(int fd) {
         if (l > 0) { if (fd >= 0) { ssize_t w = write(fd, b, (size_t)l); (void)w; } else std::fputs(b, stderr); }
     }
     if (fd >= 0) { ssize_t w = write(fd, "\n", 1); (void)w; } else std::fputs("\n", stderr);
+    // the thread's SEH chain (fs:[0]): where the original would have gone with this fault. An
+    // MSVC frame (_except_handler3) is {prev, handler, scope table, try level} below the frame's
+    // ebp; each scope entry is {enclosing level, filter, handler}.
+    const uint32_t lim = 0x40000000u;   // the stacks and the heap
+    uint32_t rec = m->fsbase ? m->r32(m->fsbase) : 0xffffffffu;
+    l = std::snprintf(b, sizeof b, "[engine] seh:");
+    if (l > 0) { if (fd >= 0) { ssize_t w = write(fd, b, (size_t)l); (void)w; } else std::fputs(b, stderr); }
+    for (int n = 0; n < 8 && rec != 0xffffffffu && rec >= 0x10000u && rec + 16 < lim; ++n) {
+        const uint32_t h = m->r32(rec + 4), st = m->r32(rec + 8), lvl = m->r32(rec + 12);
+        l = std::snprintf(b, sizeof b, " [%08x handler %08x level %d", rec, h, (int)lvl);
+        if ((int)lvl >= 0 && lvl < 64 && st > 0x400000 && st < 0x7a0000)
+            l += std::snprintf(b + l, sizeof b - (size_t)l, " filter %08x at %08x", m->r32(st + lvl * 12 + 4), m->r32(st + lvl * 12 + 8));
+        l += std::snprintf(b + l, sizeof b - (size_t)l, "]");
+        if (l > 0) { if (fd >= 0) { ssize_t w = write(fd, b, (size_t)l); (void)w; } else std::fputs(b, stderr); }
+        rec = m->r32(rec);
+    }
+    if (fd >= 0) { ssize_t w = write(fd, "\n", 1); (void)w; } else std::fputs("\n", stderr);
 }
 
 // A crash in the translated engine: say where, so a log from a machine with
