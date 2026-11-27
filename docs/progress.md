@@ -142,8 +142,17 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,641 decompiled rewrites are in the game (1,694
+State (2026-11-27): 1,775 decompiled rewrites are in the game (1,828
 natives in all; see the progress page).
+
+Twenty-second batch: the libraries (0x590000-0x5f0000: D3DX, the
+DirectInput/DirectSound glue, the C runtime). Check runs draw nothing, and
+D3DX runs only when something draws: runner mode checkdraw checks with a
+frame drawn every EVERY frames (screenshots as hashes). A rewrite in the C
+runtime looped forever at boot; the check now abandons a rewrite's run
+after 2^28 memory reads (gh.h load() counts in a check build;
+x86::verifyLoopGuard), like a crash. 971 compiled, 142 passed the check
+(most of the rest are never called by the tests), 134 the whole-state check.
 
 Twenty-first batch: past the engine's range. Staging had kept to
 0x426000-0x553000 ("the script VM and the layers around it depend on

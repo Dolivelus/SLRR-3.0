@@ -242,7 +242,6 @@ void f_58f1e8(x86::M& m);
 void f_58f276(x86::M& m);
 void f_591135(x86::M& m);
 void f_5911d0(x86::M& m);
-void f_5914a9(x86::M& m);
 void f_59253c(x86::M& m);
 void f_5925dc(x86::M& m);
 void f_592feb(x86::M& m);
@@ -13749,7 +13748,7 @@ void f_58f276(x86::M& m) {
 L_58f276: X86_PCL(0x58f276u);
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(0x6203c8u)); m.site = 0x58f276u; X86_SOF; m.ijump(t_); X86_SIF; { X86_SO; return; } }  // 58f276 jmp dword ptr [0x6203c8]
 }
-void f_5914a9(x86::M& m) {
+void t_5914a9(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5914a9u);
 L_5914a9: X86_PCL(0x5914a9u);

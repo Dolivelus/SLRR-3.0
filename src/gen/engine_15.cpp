@@ -205,7 +205,6 @@ void f_5976cc(x86::M& m);
 void f_5a1f3c(x86::M& m);
 void f_5a222e(x86::M& m);
 void f_5a5340(x86::M& m);
-void f_5a88de(x86::M& m);
 void f_5a951f(x86::M& m);
 void f_5a9706(x86::M& m);
 void f_5a9a96(x86::M& m);
@@ -9748,7 +9747,7 @@ L_5a53f0: X86_PCL(0x5a53f0u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 5a53f1 pop ebp
     esp += 16u; { X86_SO; return; }  // 5a53f2 ret 0xc
 }
-void f_5a88de(x86::M& m) {  // IDA: D3DX_MappedFile_Close
+void t_5a88de(x86::M& m) {  // IDA: D3DX_MappedFile_Close
     X86_LOCALS;
     X86_PCL(0x5a88deu);
     goto L_5a88de;

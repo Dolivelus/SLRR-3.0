@@ -15107,7 +15107,7 @@ L_59915f: X86_PCL(0x59915fu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 599161 pop esi
     esp += 8u; { X86_SO; return; }  // 599162 ret 4
 }
-void f_59abcc(x86::M& m) {
+void t_59abcc(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x59abccu);
 L_59abcc: X86_PCL(0x59abccu);

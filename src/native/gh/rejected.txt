@@ -4259,3 +4259,867 @@
 57bf80 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
 584c60 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
 587680 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+590f2e convert: signature
+591099 compile: error: ‘UNK_005f6748’ was not declared in this scope
+5924ff convert: returns nothing, but callers read eax
+59253c convert: returns nothing, but callers read eax
+592e14 convert: param type LPBYTE
+592e71 compile: error: ‘cpuid_Version_info’ was not declared in this scope
+592e96 convert: local type LSTATUS
+592f46 convert: purge unknown (a tail jump Ghidra could not follow)
+592f80 convert: signature
+592f92 convert: ExceptionList
+592feb compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [12])’
+5930e7 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [9])’
+593292 convert: returns nothing, but callers read eax
+593358 convert: returns nothing, but callers read eax
+5933d9 convert: purge unknown (a tail jump Ghidra could not follow)
+59344a compile: error: ‘LPBOOL’ was not declared in this scope
+593625 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [2]’)
+5936ca convert: purge unknown (a tail jump Ghidra could not follow)
+59380c compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [8]’)
+593b3e compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [13]’)
+593c13 convert: local type CHAR
+593ddb convert: int3
+593f09 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [17]’)
+593f7c compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [17]’)
+593fde compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [18])’
+5945e3 convert: returns nothing, but callers read eax
+594648 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [34])’
+59467b compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [2]’)
+594957 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [12]’)
+594a37 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [2]’)
+595108 compile: error: no matching function for call to ‘slrr::gh::U4::U4(const char [9])’
+59532f compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [6])’
+59577a convert: global DAT_00621310 of unknown type, indexed
+595bd1 convert: return type void switchD_005958c3::
+595cf6 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [9]’)
+5960b2 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+596794 convert: returns nothing, but callers read eax
+5967fc compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [7])’
+5968c5 compile: error: no matching function for call to ‘slrr::gh::P<char>::P(const char [6])’
+596a26 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [12]’)
+596b69 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [35])’
+596c99 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [30])’
+596d3e compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [32])’
+596dba compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [34])’
+596e5b compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [37])’
+597133 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [32]’)
+597216 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+597382 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [9])’
+5976cc compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [13]’)
+5977f6 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [34])’
+59782b convert: global DAT_005f7bbc of unknown type, indexed
+5981bf compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [18])’
+598272 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [21])’
+59841e compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [80]’)
+5992b5 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [47])’
+5994fc compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [11]’)
+5995d8 convert: global DAT_005f929c of unknown type, indexed
+599b2e compile: error: no matching function for call to ‘FUN_005967fc()’
+59a134 convert: purge unknown (a tail jump Ghidra could not follow)
+59a174 convert: global DAT_00621c00 of unknown type, indexed
+59a64a convert: return type void switchD_0059a2bb::
+59a742 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [24]’)
+59abb3 convert: returns nothing, but callers read eax
+59ac41 convert: int3
+59b76d convert: purge unknown (a tail jump Ghidra could not follow)
+59c249 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [11])’
+59c28a convert: purge unknown (a tail jump Ghidra could not follow)
+59c297 compile: error: ‘struct slrr::gh::P<unsigned char>’ has no member named ‘_0_4_’
+59cdbe convert: register extraout_ST1
+59d330 convert: returns nothing, but callers read eax
+59d448 compile: error: ‘CONCAT24’ was not declared in this scope; did you mean ‘CONCAT44’?
+59d560 convert: purge unknown (a tail jump Ghidra could not follow)
+59d598 convert: purge unknown (a tail jump Ghidra could not follow)
+59d5c7 convert: returns nothing, but callers read eax
+59e31a compile: error: stray ‘`’ in program
+59e3f8 compile: error: stray ‘`’ in program
+59e5ed compile: error: stray ‘`’ in program
+59e7e6 compile: error: stray ‘`’ in program
+59ebd1 convert: purge unknown (a tail jump Ghidra could not follow)
+59ebf5 compile: error: stray ‘`’ in program
+59f02a convert: register in_FPUControlWord
+59f11c compile: error: stray ‘`’ in program
+59f4ab compile: error: stray ‘`’ in program
+59fb76 compile: error: stray ‘`’ in program
+5a023a compile: error: stray ‘`’ in program
+5a1b6f compile: error: stray ‘`’ in program
+5a1de0 compile: error: stray ‘`’ in program
+5a1fac convert: register in_FPUControlWord
+5a222e convert: register in_FPUControlWord
+5a2364 convert: register in_FPUControlWord
+5a2475 convert: register in_FPUControlWord
+5a25be convert: register in_FPUControlWord
+5a26e3 convert: register in_FPUControlWord
+5a2808 convert: register in_FPUControlWord
+5a292d convert: register in_FPUControlWord
+5a2a70 convert: register in_FPUControlWord
+5a2bb9 convert: register in_FPUControlWord
+5a2cde convert: register in_FPUControlWord
+5a2daa convert: register in_FPUControlWord
+5a2ef3 convert: register in_FPUControlWord
+5a3018 convert: register in_FPUControlWord
+5a3161 convert: register in_FPUControlWord
+5a32aa convert: register in_FPUControlWord
+5a33cf convert: register in_FPUControlWord
+5a34c6 convert: register in_FPUControlWord
+5a360f convert: register in_FPUControlWord
+5a3790 convert: register in_FPUControlWord
+5a39b1 convert: register in_FPUControlWord
+5a3a99 convert: register in_FPUControlWord
+5a3bb4 convert: register in_FPUControlWord
+5a3cc4 convert: register in_FPUControlWord
+5a3dae convert: register in_FPUControlWord
+5a3ea9 convert: register in_FPUControlWord
+5a3fd3 convert: register in_FPUControlWord
+5a4105 convert: register in_FPUControlWord
+5a4264 convert: register in_FPUControlWord
+5a435f convert: register in_FPUControlWord
+5a44be convert: register in_FPUControlWord
+5a4655 convert: register in_FPUControlWord
+5a475a convert: register in_FPUControlWord
+5a4a56 convert: register in_FPUControlWord
+5a4b6c convert: register in_FPUControlWord
+5a558f convert: int3
+5a6425 compile: error: ‘struct slrr::gh::Ref<slrr::gh::P<slrr::gh::gfloat> >’ has no member named ‘_0_2_’
+5a6b91 compile: error: stray ‘`’ in program
+5a6cd7 convert: register in_FPUControlWord
+5a77e7 convert: call through a pointer left untranslated
+5a7c2c convert: register in_FPUControlWord
+5a877c convert: local type _OSVERSIONINFOA
+5a88f6 compile: error: ‘HGDIOBJ’ was not declared in this scope
+5a8bd6 compile: error: ‘builtin_strncpy’ was not declared in this scope
+5a8cba convert: register extraout_AH
+5a91ae compile: error: ‘ffree’ was not declared in this scope; did you mean ‘free’?
+5a9278 compile: error: ‘ffree’ was not declared in this scope; did you mean ‘free’?
+5a935b compile: error: ‘ffree’ was not declared in this scope; did you mean ‘free’?
+5a9504 convert: returns nothing, but callers read eax
+5a951f convert: returns nothing, but callers read eax
+5a96ee convert: returns nothing, but callers read eax
+5a9706 convert: returns nothing, but callers read eax
+5a9781 convert: returns nothing, but callers read eax
+5a97ac convert: returns nothing, but callers read eax
+5a9873 convert: returns nothing, but callers read eax
+5a9ad0 convert: returns nothing, but callers read eax
+5aa039 convert: int3
+5aa1f0 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [74])’
+5aa895 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [29])’
+5aa903 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [29])’
+5aa975 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [29])’
+5aaaac compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [29])’
+5ab446 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [3]’)
+5abbf0 convert: call through a pointer left untranslated
+5abc60 convert: call through a pointer left untranslated
+5abcf0 convert: call through a pointer left untranslated
+5abeb0 convert: call through a pointer left untranslated
+5ac020 convert: call through a pointer left untranslated
+5ac0c4 convert: purge unknown (a tail jump Ghidra could not follow)
+5ac0d0 convert: call through a pointer left untranslated
+5ac200 convert: call through a pointer left untranslated
+5ac2b0 convert: call through a pointer left untranslated
+5ac570 convert: call through a pointer left untranslated
+5ac830 convert: call through a pointer left untranslated
+5acb00 convert: call through a pointer left untranslated
+5acd40 convert: call through a pointer left untranslated
+5ace10 convert: call through a pointer left untranslated
+5acff0 convert: call through a pointer left untranslated
+5ad090 convert: call through a pointer left untranslated
+5ad1d0 convert: call through a pointer left untranslated
+5ad270 convert: call through a pointer left untranslated
+5ad380 convert: unaff_retaddr
+5ad410 convert: call through a pointer left untranslated
+5ad618 convert: purge unknown (a tail jump Ghidra could not follow)
+5ad720 convert: call through a pointer left untranslated
+5ad7a0 convert: call through a pointer left untranslated
+5ad950 convert: purge unknown (a tail jump Ghidra could not follow)
+5ad990 convert: call through a pointer left untranslated
+5adaa0 convert: returns nothing, but callers read eax
+5adb95 convert: purge unknown (a tail jump Ghidra could not follow)
+5adbb3 convert: call through a pointer left untranslated
+5adc12 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [19]’)
+5add06 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [15]’)
+5ade93 convert: int3
+5ae49c compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [50])’
+5af795 compile: error: ‘struct slrr::gh::Ref<unsigned int>’ has no member named ‘_0_2_’
+5afbac compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [16])’
+5afd65 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [63])’
+5afec9 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [27])’
+5afef2 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [65])’
+5b0061 convert: returns nothing, but callers read eax
+5b015b convert: register in_FPUControlWord
+5b0264 convert: register in_FPUControlWord
+5b057f convert: register in_FPUControlWord
+5b0afe convert: register in_FPUControlWord
+5b14e8 convert: int3
+5b1624 convert: register in_FPUControlWord
+5b173c convert: register in_FPUControlWord
+5b1862 convert: register in_FPUControlWord
+5b1d99 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b1e12 convert: register array in_register_00001304
+5b1eac convert: register array auVar9
+5b2290 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b2496 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b2624 convert: register array auVar11
+5b278a compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b289a compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b2ad8 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b2ca8 convert: register array auVar18
+5b2ed9 convert: register array auVar6
+5b3431 convert: returns nothing, but callers read eax
+5b355b convert: register in_XMM0_Qa
+5b366d convert: register array in_XMM0
+5b36c4 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b36fb convert: register array auVar14
+5b3ab7 convert: register array in_register_00001304
+5b3b51 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b3c03 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b3d2d compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b3e7a compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b3f00 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b3fa6 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b3ff8 convert: register array auVar3
+5b41b1 convert: register array auVar10
+5b42b1 convert: register array auVar10
+5b43bd compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b4492 convert: register array auVar7
+5b4595 convert: register array in_XMM5
+5b475c compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b4962 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b4af0 convert: register array auVar11
+5b4c56 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b4d66 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b4fa4 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b5174 convert: register array auVar18
+5b53a5 convert: register in_XMM0_Wa
+5b5496 convert: register in_XMM3_Qa
+5b5634 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b5828 convert: register array auVar10
+5b5928 convert: register array auVar10
+5b5b08 convert: register array auVar6
+5b5bf8 convert: register array auVar6
+5b5d0d compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b5f41 convert: register array in_XMM5
+5b66e0 convert: register array auVar17
+5b6940 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b6ba0 convert: register array auVar28
+5b6ec0 compile: error: call of overloaded ‘bits(double&)’ is ambiguous
+5b713c compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5b71d5 convert: register in_MM4
+5b7232 compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5b7276 compile: error: ‘PackedFloatingADD’ was not declared in this scope
+5b7492 compile: error: ‘PackedFloatingADD’ was not declared in this scope
+5b76a7 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b776c compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b77d8 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b790f convert: register in_MM2
+5b799c compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5b7a2e convert: register in_MM4
+5b7a92 convert: register in_MM4
+5b7b39 compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5b7bde compile: error: ‘PackedFloatingADD’ was not declared in this scope
+5b8617 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8849 compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5b8918 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8968 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8a53 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8b2f compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8b92 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8bf0 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8c49 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8c90 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8cff compile: error: ‘FastExitMediaState’ was not declared in this scope
+5b8d38 compile: error: ‘PackedFloatingADD’ was not declared in this scope
+5b8e0a convert: register in_MM3
+5b8ebf compile: error: ‘PackedFloatingADD’ was not declared in this scope
+5ba057 compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5ba1fc compile: error: ‘PackedFloatingADD’ was not declared in this scope
+5ba730 compile: error: ‘PackedFloatingSUBR’ was not declared in this scope
+5ba849 convert: register in_MM2
+5bb99d convert: register in_MM4
+5bbc7f compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bc077 compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5bc3ab compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bc3c7 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bc438 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bc49f convert: register in_MM4
+5bc4fe compile: error: ‘PackedFloatingSUB’ was not declared in this scope
+5bc56f compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bc643 compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5bc72d compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bc7b8 compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5bc97f compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bc984 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bcb0c convert: register in_MM5
+5bcd32 convert: register in_MM5
+5bcec0 compile: error: ‘CONCAT24’ was not declared in this scope; did you mean ‘CONCAT44’?
+5bd000 compile: error: ‘packssdw’ was not declared in this scope
+5bd17b compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bd1d0 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bd209 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bd26d compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bd305 compile: error: ‘PackedFloatingSUB’ was not declared in this scope
+5bd34e convert: register in_MM4
+5bd391 compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5bd43c compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bd4be convert: register in_MM4
+5bd51d compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bd64f compile: error: ‘PackedFloatingSUB’ was not declared in this scope
+5bd6c0 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bd788 compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5bd866 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bd8a9 compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bd98d compile: error: ‘PackedFloatingMUL’ was not declared in this scope
+5bda4b convert: register in_MM4
+5bdaaf compile: error: ‘FastExitMediaState’ was not declared in this scope
+5bdb8b compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_2_2_’
+5be170 convert: call through a pointer left untranslated
+5be310 convert: call through a pointer left untranslated
+5be820 convert: call through a pointer left untranslated
+5be900 convert: call through a pointer left untranslated
+5bf390 convert: call through a pointer left untranslated
+5bf5d0 convert: returns nothing, but callers read eax
+5bf5f0 convert: returns nothing, but callers read eax
+5bf84b convert: returns nothing, but callers read eax
+5bf861 compile: error: cast from ‘const char*’ to ‘int32_t’ {aka ‘int’} loses precision [-fpermissive]
+5bfc1c compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [14])’
+5bfc6e convert: signature
+5bfceb convert: returns nothing, but callers read eax
+5bfd5e compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [19])’
+5c02a1 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [34])’
+5c05b4 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [10])’
+5c0639 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [18])’
+5c0819 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [25]’)
+5c0932 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [17])’
+5c0978 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [24]’)
+5c0a79 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [24]’)
+5c0b5b compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [24]’)
+5c0cfc compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [23])’
+5c0d42 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [20]’)
+5c1440 convert: register in_MM0
+5c1540 convert: register in_MM0
+5c1b20 convert: register in_MM0
+5c1c20 convert: register in_MM0
+5c2580 convert: call through a pointer left untranslated
+5c3540 convert: call through a pointer left untranslated
+5c3680 convert: call through a pointer left untranslated
+5c3950 convert: call through a pointer left untranslated
+5c3a70 convert: call through a pointer left untranslated
+5c3b50 convert: call through a pointer left untranslated
+5c3bc0 compile: error: ‘sbyte’ was not declared in this scope
+5c3fd0 convert: call through a pointer left untranslated
+5c4150 convert: call through a pointer left untranslated
+5c43e0 compile: error: ‘sbyte’ was not declared in this scope
+5c4720 convert: call through a pointer left untranslated
+5c4b10 convert: call through a pointer left untranslated
+5c52c0 convert: call through a pointer left untranslated
+5c5340 convert: call through a pointer left untranslated
+5c53d0 convert: call through a pointer left untranslated
+5c5770 compile: error: ‘uint7’ was not declared in this scope; did you mean ‘uint’?
+5c5b60 convert: int3
+5c6130 convert: call through a pointer left untranslated
+5c61b0 convert: call through a pointer left untranslated
+5c6230 convert: call through a pointer left untranslated
+5c7aa0 convert: call through a pointer left untranslated
+5c7d60 convert: call through a pointer left untranslated
+5c81f0 convert: int3
+5c8740 convert: call through a pointer left untranslated
+5c87c0 convert: returns nothing, but callers read eax
+5c8910 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [1])’
+5c8970 convert: call through a pointer left untranslated
+5c89d6 convert: call through a pointer left untranslated
+5c8a54 convert: returns nothing, but callers read eax
+5c9320 convert: register extraout_ST0
+5cc030 compile: error: ‘CONCAT24’ was not declared in this scope; did you mean ‘CONCAT44’?
+5cd020 convert: int3
+5cd160 convert: returns nothing, but callers read eax
+5cd193 convert: returns nothing, but callers read eax
+5cd6fb compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_2_2_’
+5cda7a compile: error: no matching function for call to ‘slrr::gh::P<char>::P(const char [40])’
+5cdaf3 compile: error: no matching function for call to ‘slrr::gh::P<char>::P(const char [33])’
+5cdd2f compile: error: ‘sbyte’ was not declared in this scope
+5ce000 convert: purge unknown (a tail jump Ghidra could not follow)
+5ce070 convert: int3
+5cf070 convert: purge unknown (a tail jump Ghidra could not follow)
+5cf080 convert: purge unknown (a tail jump Ghidra could not follow)
+5cfac0 convert: purge unknown (a tail jump Ghidra could not follow)
+5cfad0 convert: ExceptionList
+5cfbf0 convert: ExceptionList
+5cfcd0 convert: ExceptionList
+5cff00 convert: local type tagMSG
+5d0040 convert: ExceptionList
+5d0130 convert: ExceptionList
+5d0220 convert: ExceptionList
+5d0340 convert: ExceptionList
+5d0450 convert: call through a pointer left untranslated
+5d07e0 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d0810 convert: ExceptionList
+5d0870 convert: ExceptionList
+5d0a00 convert: unaff_retaddr
+5d0b60 convert: ExceptionList
+5d0be0 convert: ExceptionList
+5d0d00 convert: ExceptionList
+5d0db0 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d0e10 convert: ExceptionList
+5d0ec0 convert: ExceptionList
+5d0f30 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d0fe0 convert: ExceptionList
+5d0ff0 convert: ExceptionList
+5d1090 convert: ExceptionList
+5d1130 convert: ExceptionList
+5d11e0 convert: ExceptionList
+5d13b0 convert: purge unknown (a tail jump Ghidra could not follow)
+5d13c0 convert: purge unknown (a tail jump Ghidra could not follow)
+5d1400 convert: ExceptionList
+5d1880 convert: call through a pointer left untranslated
+5d1eb0 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d1ef0 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d1f30 convert: local type LPCRITICAL_SECTION
+5d1fb0 convert: local type LPCRITICAL_SECTION
+5d20b0 convert: ExceptionList
+5d2310 convert: returns nothing, but callers read eax
+5d2440 convert: ExceptionList
+5d24f0 convert: ExceptionList
+5d2560 convert: ExceptionList
+5d2600 convert: ExceptionList
+5d26b0 convert: ExceptionList
+5d2760 convert: ExceptionList
+5d2890 convert: ExceptionList
+5d2970 convert: ExceptionList
+5d2ad0 convert: call through a pointer left untranslated
+5d2b40 convert: call through a pointer left untranslated
+5d2bc0 convert: ExceptionList
+5d2cb0 convert: ExceptionList
+5d2dc0 convert: ExceptionList
+5d3170 convert: ExceptionList
+5d3220 convert: ExceptionList
+5d33a0 convert: ExceptionList
+5d3490 convert: ExceptionList
+5d3580 convert: ExceptionList
+5d36c0 convert: ExceptionList
+5d3ab0 convert: unaff_retaddr
+5d3c10 convert: ExceptionList
+5d3d10 convert: ExceptionList
+5d3e80 convert: ExceptionList
+5d3f40 convert: local type LPCRITICAL_SECTION
+5d40d0 convert: ExceptionList
+5d4160 convert: ExceptionList
+5d4490 convert: local type LPCRITICAL_SECTION
+5d44c0 convert: local type LPCRITICAL_SECTION
+5d4770 convert: returns nothing, but callers read eax
+5d48b0 compile: error: ‘LPSECURITY_ATTRIBUTES’ was not declared in this scope
+5d4d70 convert: local type tagMSG
+5d4fa0 convert: param type LPTIMECALLBACK
+5d5000 convert: unaff_retaddr
+5d5360 convert: ExceptionList
+5d5430 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+5d54a0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+5d5c90 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d5d30 convert: ExceptionList
+5d5db0 convert: ExceptionList
+5d5e60 convert: ExceptionList
+5d5f20 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d5f50 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d5fb0 convert: purge unknown (a tail jump Ghidra could not follow)
+5d5fc0 convert: purge unknown (a tail jump Ghidra could not follow)
+5d5fd0 convert: purge unknown (a tail jump Ghidra could not follow)
+5d5fe0 convert: purge unknown (a tail jump Ghidra could not follow)
+5d6040 convert: ExceptionList
+5d6170 convert: returns nothing, but callers read eax
+5d6270 convert: returns nothing, but callers read eax
+5d6530 convert: return type _strncmp  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  int
+5d6600 convert: return type _strncpy  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
+5d6840 convert: return type void __thiscall switchD_005d67cd::
+5d68d8 convert: return type undefined4 __cdecl switchD_005d67b5::
+5d68e0 convert: return type undefined4 __cdecl switchD_005d67b5::
+5d68ec convert: return type undefined4 __cdecl switchD_005d67b5::
+5d69c0 convert: return type void __thiscall switchD_005d695d::
+5d6a78 convert: return type undefined4 __cdecl switchD_005d6937::
+5d6a9c convert: return type undefined4 __cdecl switchD_005d6937::
+5d6ae6 convert: returns nothing, but callers read eax
+5d6b2a convert: return type __fclose_lk  Library: Visual Studio 2003 Release */  undefined4
+5d6e1e convert: purge unknown (a tail jump Ghidra could not follow)
+5d6f6e convert: purge unknown (a tail jump Ghidra could not follow)
+5d6fd0 convert: unaff_retaddr
+5d70be compile: error: ‘struct slrr::gh::Ref<double>’ has no member named ‘_6_2_’
+5d7190 compile: error: ‘LOCK’ was not declared in this scope
+5d78aa convert: returns nothing, but callers read eax
+5d78bb convert: return type __exit  Library: Visual Studio 2003 Release */  void
+5d78cc convert: returns nothing, but callers read eax
+5d797a convert: returns nothing, but callers read eax
+5d7aea convert: purge unknown (a tail jump Ghidra could not follow)
+5d7af4 convert: in_ST0
+5d7c13 convert: purge unknown (a tail jump Ghidra could not follow)
+5d7c50 convert: return type __alldiv  Library: Visual Studio */  undefined8
+5d7d00 convert: return type __allmul  Library: Visual Studio */  longlong
+5d7d34 convert: ExceptionList
+5d7dc8 convert: purge unknown (a tail jump Ghidra could not follow)
+5d7e51 convert: purge unknown (a tail jump Ghidra could not follow)
+5d7f4c convert: global DAT_007a0580 of unknown type, indexed
+5d8333 convert: purge unknown (a tail jump Ghidra could not follow)
+5d833e convert: return type __amsg_exit  Library: Visual Studio 2003 Release */  void
+5d8390 convert: return type _strrchr  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
+5d83b7 convert: global DAT_007a0580 of unknown type, indexed
+5d8473 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d84a2 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d84c5 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d84f4 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5d85ed convert: return type _init_namebuf  Library: Visual Studio 2003 Release */  void
+5d8694 convert: returns nothing, but callers read eax
+5d8766 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_2_2_’
+5d8841 convert: returns nothing, but callers read eax
+5d8972 convert: purge unknown (a tail jump Ghidra could not follow)
+5d89a6 convert: purge unknown (a tail jump Ghidra could not follow)
+5d89ad convert: purge unknown (a tail jump Ghidra could not follow)
+5d89b4 convert: purge unknown (a tail jump Ghidra could not follow)
+5d89dc convert: ExceptionList
+5d8a39 convert: ExceptionList
+5d8ab2 convert: purge unknown (a tail jump Ghidra could not follow)
+5d8b3a convert: ExceptionList
+5d8b68 convert: call through a pointer left untranslated
+5d8c58 convert: purge unknown (a tail jump Ghidra could not follow)
+5d8c9a convert: return type __local_unwind2  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  void
+5d8d02 convert: return type __abnormal_termination  Library: Visual Studio */  int
+5d8d25 convert: return type __NLG_Notify1  Libraries: Visual Studio 2017 Debug, Visual Studio 2017 Release, Visual Studio 2019 Debug, Visual Studio 2019 Release */  void
+5d8d48 convert: ExceptionList
+5d8fd8 convert: global DAT_0062a4e4 of unknown type, indexed
+5d9503 compile: error: no matching function for call to ‘FUN_005d9c61()’
+5d9572 convert: int3
+5d9716 compile: error: no matching function for call to ‘FUN_005d9c61()’
+5d9785 convert: int3
+5d98dc convert: returns nothing, but callers read eax
+5d99e0 convert: return type __aullshr  Library: Visual Studio */  ulonglong
+5d9a08 convert: return type __except_handler3  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  undefined4
+5d9b30 convert: return type __allshl  Library: Visual Studio */  longlong
+5d9b50 convert: return type __aullrem  Library: Visual Studio */  undefined8
+5d9bd0 convert: return type __aulldiv  Library: Visual Studio */  undefined8
+5d9c61 convert: local type LPCRITICAL_SECTION
+5d9cc2 convert: returns nothing, but callers read eax
+5d9cd7 convert: local type _cpinfo
+5d9f2a convert: local type _cpinfo
+5da0e0 convert: return type _strchr  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
+5da1ec convert: returns nothing, but callers read eax
+5da2d5 convert: return type __fassign  Library: Visual Studio 2003 Release */  void
+5da374 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [6])’
+5da5c5 convert: return type __cfltcvt  Library: Visual Studio 2003 Release */  errno_t
+5da7ab compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
+5da873 convert: global DAT_007a0580 of unknown type, indexed
+5da8d0 convert: global DAT_007a0580 of unknown type, indexed
+5da953 convert: return type __freebuf  Library: Visual Studio 2003 Release */  void
+5daab5 convert: global DAT_0079d694 of unknown type, indexed
+5dab6c convert: global DAT_00603c80 of unknown type, indexed
+5db2ea convert: return type void __thiscall switchD_005dabe8::
+5db33f compile: error: ‘func_0x005db30a’ was not declared in this scope
+5db370 compile: error: ‘func_0x005db30a’ was not declared in this scope
+5dc8a0 convert: return type void __thiscall switchD_005dc82d::
+5dc938 convert: return type undefined4 __cdecl switchD_005dc815::
+5dc940 convert: return type undefined4 __cdecl switchD_005dc815::
+5dc94c convert: return type undefined4 __cdecl switchD_005dc815::
+5dca20 convert: return type void __thiscall switchD_005dc9bd::
+5dcad8 convert: return type undefined4 __cdecl switchD_005dc997::
+5dcafc convert: return type undefined4 __cdecl switchD_005dc997::
+5dcb7c convert: purge unknown (a tail jump Ghidra could not follow)
+5dcbf7 convert: purge unknown (a tail jump Ghidra could not follow)
+5dccef compile: error: ‘ULONG_PTR’ was not declared in this scope
+5dcfa2 compile: error: ‘SUB87’ was not declared in this scope; did you mean ‘SUB84’?
+5dd2bb convert: return type __frnd  Libraries: Visual Studio 2008 Release, Visual Studio 2010 Release, Visual Studio 2012 Release, Visual Studio 2019 Release */  float10
+5dd2cd compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_6_2_’
+5dd2f6 compile: error: ‘struct slrr::gh::Ref<unsigned int>’ has no member named ‘_2_2_’
+5dd350 compile: error: ‘struct slrr::gh::Ref<unsigned int>’ has no member named ‘_3_1_’
+5dd411 convert: register in_FPUStatusWord
+5dd41f convert: register in_FPUStatusWord
+5dd42e convert: register in_FPUControlWord
+5dd517 convert: purge unknown (a tail jump Ghidra could not follow)
+5dd5c2 convert: in_ST0
+5dd5ed convert: purge unknown (a tail jump Ghidra could not follow)
+5dd5ef convert: in_ST0
+5dd617 convert: return type __nan2  Library: Visual Studio 2019 Release */  float10
+5dd656 convert: return type unkbyte10
+5dd8d3 compile: error: no matching function for call to ‘FUN_005d7d34()’
+5dd951 convert: purge unknown (a tail jump Ghidra could not follow)
+5dda81 convert: return type unkbyte10
+5dda9e convert: return type undefined5
+5ddcdc convert: global DAT_007a0580 of unknown type, indexed
+5dddf4 convert: global DAT_007a0580 of unknown type, indexed
+5dde59 compile: error: ‘LPOVERLAPPED’ was not declared in this scope
+5de0ba convert: in_ST0
+5de260 convert: global DAT_0062c900 of unknown type, indexed
+5de384 convert: in_ST0
+5de38a convert: purge unknown (a tail jump Ghidra could not follow)
+5de38f convert: in_ST0
+5de395 convert: purge unknown (a tail jump Ghidra could not follow)
+5de39a convert: in_ST0
+5de3a6 convert: in_ST0
+5de3ce convert: purge unknown (a tail jump Ghidra could not follow)
+5de3e9 convert: purge unknown (a tail jump Ghidra could not follow)
+5de3ee convert: return type unkbyte10
+5de41a convert: return type unkbyte10
+5de43e convert: return type unkbyte10
+5de45e convert: purge unknown (a tail jump Ghidra could not follow)
+5de463 convert: return type unkbyte10
+5de47d convert: purge unknown (a tail jump Ghidra could not follow)
+5de482 convert: return type unkbyte10
+5de4b6 convert: return type unkbyte10
+5de4e2 convert: return type unkbyte10
+5de502 convert: purge unknown (a tail jump Ghidra could not follow)
+5de507 convert: return type unkbyte10
+5de521 convert: purge unknown (a tail jump Ghidra could not follow)
+5de526 convert: return type unkbyte10
+5de55a convert: return type unkbyte10
+5de586 convert: return type unkbyte10
+5de5a6 convert: purge unknown (a tail jump Ghidra could not follow)
+5de5ab convert: return type unkbyte10
+5de5c5 convert: purge unknown (a tail jump Ghidra could not follow)
+5de5ca convert: return type unkbyte10
+5de5fe convert: return type unkbyte10
+5de62a convert: return type unkbyte10
+5de64a convert: purge unknown (a tail jump Ghidra could not follow)
+5de64f convert: return type unkbyte10
+5de669 convert: purge unknown (a tail jump Ghidra could not follow)
+5de66e convert: return type unkbyte10
+5de6a2 convert: return type unkbyte10
+5de6ce convert: return type unkbyte10
+5de6ee convert: purge unknown (a tail jump Ghidra could not follow)
+5de6f3 convert: return type unkbyte10
+5de70d convert: purge unknown (a tail jump Ghidra could not follow)
+5de712 convert: return type unkbyte10
+5de746 convert: return type unkbyte10
+5de772 convert: return type unkbyte10
+5de792 convert: purge unknown (a tail jump Ghidra could not follow)
+5de797 convert: return type unkbyte10
+5de7b1 convert: purge unknown (a tail jump Ghidra could not follow)
+5de7b6 convert: return type unkbyte10
+5de7ea convert: return type unkbyte10
+5dea66 convert: global DAT_0062c91c of unknown type, indexed
+5dec6c convert: in_ST0
+5deff0 convert: return type _memset  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  void *
+5df048 convert: returns nothing, but callers read eax
+5df0cd convert: global DAT_007a0580 of unknown type, indexed
+5df132 convert: global DAT_007a0580 of unknown type, indexed
+5df361 convert: global DAT_007a0580 of unknown type, indexed
+5df43d convert: global DAT_007a0580 of unknown type, indexed
+5df4a2 convert: global DAT_007a0580 of unknown type, indexed
+5df67b convert: param type _EXCEPTION_POINTERS *
+5dfcbc convert: register array acStackY_1e3
+5dff80 convert: int3
+5e0515 convert: returns nothing, but callers read eax
+5e0599 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_4_4_’
+5e1050 convert: return type _strlen  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  size_t
+5e10cb convert: return type __mbsnbicoll  Library: Visual Studio 2003 Release */  int
+5e110a compile: error: ‘LPBOOL’ was not declared in this scope
+5e1337 convert: call through a pointer left untranslated
+5e168c convert: ExceptionList
+5e16fd convert: ExceptionList
+5e17bb convert: ExceptionList
+5e186a convert: ExceptionList
+5e1882 convert: purge unknown (a tail jump Ghidra could not follow)
+5e1900 convert: ExceptionList
+5e1abc convert: purge unknown (a tail jump Ghidra could not follow)
+5e1ac4 convert: ExceptionList
+5e1b23 convert: purge unknown (a tail jump Ghidra could not follow)
+5e1b50 convert: signature
+5e1b9c convert: purge unknown (a tail jump Ghidra could not follow)
+5e1be8 convert: purge unknown (a tail jump Ghidra could not follow)
+5e1bf8 convert: purge unknown (a tail jump Ghidra could not follow)
+5e1bfd convert: purge unknown (a tail jump Ghidra could not follow)
+5e1c3e convert: purge unknown (a tail jump Ghidra could not follow)
+5e1c4e convert: purge unknown (a tail jump Ghidra could not follow)
+5e2032 convert: return type ___free_lc_time  Libraries: Visual Studio 2003 Release, Visual Studio 2005 Release */  void
+5e2609 convert: local type _cpinfo
+5e2850 convert: return type _strcmp  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  int
+5e295a convert: global type DAT_0079d830 LCID
+5e2bb6 compile: error: no matching function for call to ‘Util_stricmp()’
+5e2e10 compile: error: no matching function for call to ‘Util_stricmp()’
+5e2f04 compile: error: no matching function for call to ‘Util_stricmp()’
+5e2f8a convert: global type DAT_0079d830 LCID
+5e2fa4 convert: returns nothing, but callers read eax
+5e3029 compile: error: no matching function for call to ‘FUN_005e31a7()’
+5e308b convert: local type _OSVERSIONINFOA
+5e30c1 convert: param type LCTYPE
+5e3201 convert: returns nothing, but callers read eax
+5e3280 convert: int3
+5e32f5 convert: ExceptionList
+5e3409 convert: ExceptionList
+5e34bd convert: ExceptionList
+5e3564 convert: ExceptionList
+5e3580 convert: register unaff_BL
+5e3599 convert: in_ST0
+5e35d2 convert: register unaff_BL
+5e3601 convert: return type unkbyte10
+5e3628 convert: purge unknown (a tail jump Ghidra could not follow)
+5e3659 convert: register unaff_BH
+5e366b convert: in_ST0
+5e367c convert: ExceptionList
+5e3779 convert: ExceptionList
+5e380e convert: returns nothing, but callers read eax
+5e3b2b convert: returns nothing, but callers read eax
+5e3d43 convert: global DAT_007a0580 of unknown type, indexed
+5e3e66 convert: global DAT_007a0580 of unknown type, indexed
+5e3ee2 convert: global DAT_007a0580 of unknown type, indexed
+5e3f61 convert: global DAT_007a0580 of unknown type, indexed
+5e3fa3 convert: global DAT_007a0580 of unknown type, indexed
+5e4002 convert: global DAT_007a0580 of unknown type, indexed
+5e4024 convert: global DAT_007a0580 of unknown type, indexed
+5e40b7 convert: global DAT_007a0580 of unknown type, indexed
+5e40e0 compile: error: no matching function for call to ‘FUN_005d9c61()’
+5e4139 compile: error: ‘CHAR’ was not declared in this scope
+5e4386 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [11])’
+5e4534 compile: error: no matching function for call to ‘FUN_005d9c61()’
+5e46c8 convert: ExceptionList
+5e4883 convert: ExceptionList
+5e48f2 convert: ExceptionList
+5e4bfc convert: global type DAT_0079d870 LPTOP_LEVEL_EXCEPTION_FILTER
+5e4c0d convert: global type DAT_0079d870 LPTOP_LEVEL_EXCEPTION_FILTER
+5e4c1a convert: param type UINT_PTR
+5e4c36 convert: param type UINT_PTR
+5e4c81 compile: error: no matching function for call to ‘FUN_005e5afa()’
+5e4db9 convert: ExceptionList
+5e4ea9 convert: ExceptionList
+5e4f06 convert: ExceptionList
+5e4f80 convert: int3
+5e5573 convert: purge unknown (a tail jump Ghidra could not follow)
+5e56f3 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [6]’)
+5e5986 convert: global DAT_007a0580 of unknown type, indexed
+5e59e7 convert: ExceptionList
+5e5aa4 convert: ExceptionList
+5e5afa convert: ExceptionList
+5e5bbd convert: ExceptionList
+5e5c18 compile: error: ‘struct slrr::gh::Ref<slrr::gh::P<int> >’ has no member named ‘_0_2_’
+5e5e38 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
+5e5ec0 convert: unaff_retaddr
+5e5ece convert: purge unknown (a tail jump Ghidra could not follow)
+5e5ef6 compile: error: ‘Ordinal_9’ was not declared in this scope
+5e5f0c convert: register array aUStackY_28
+5e5fdd convert: purge unknown (a tail jump Ghidra could not follow)
+5e607c compile: error: ‘HLOCAL’ was not declared in this scope
+5e60a2 convert: param type PEXCEPTION_RECORD
+5e60a8 compile: error: ‘type_info’ has not been declared
+5e60ed convert: signature
+5e6140 convert: signature
+5e6148 convert: signature
+5e6153 convert: signature
+5e6170 convert: signature
+5e6178 convert: signature
+5e6183 convert: signature
+5e618e convert: signature
+5e6199 convert: signature
+5e61a4 convert: signature
+5e61b2 convert: signature
+5e61d0 convert: signature
+5e61d8 convert: signature
+5e61f0 convert: signature
+5e6210 convert: signature
+5e6230 convert: signature
+5e6250 convert: signature
+5e6258 convert: signature
+5e6270 convert: signature
+5e6290 convert: signature
+5e6298 convert: signature
+5e62b0 convert: signature
+5e62b8 convert: signature
+5e62c0 convert: signature
+5e62c8 convert: signature
+5e62e0 convert: signature
+5e6300 convert: signature
+5e6320 convert: signature
+5e6340 convert: signature
+5e6360 convert: signature
+5e6380 convert: signature
+5e6388 convert: signature
+5e63a0 convert: signature
+5e63a8 convert: signature
+5e63c0 convert: signature
+5e63c8 convert: signature
+5e63e0 convert: signature
+5e63e8 convert: signature
+5e6400 convert: signature
+5e6420 convert: signature
+5e6440 convert: signature
+5e6460 convert: signature
+5e6480 convert: signature
+5e64a0 convert: signature
+5e64c0 convert: signature
+5e64e0 convert: signature
+5e6500 convert: signature
+5e6520 convert: signature
+5e6540 convert: signature
+5e6560 convert: signature
+5e6580 convert: signature
+5e65a0 convert: signature
+5e65c0 convert: signature
+5e65e0 convert: signature
+5e6600 convert: signature
+5e6608 convert: signature
+5e6620 convert: signature
+5e6628 convert: signature
+5e6640 convert: signature
+5e6660 convert: signature
+5e6680 convert: signature
+5e66a0 convert: signature
+5e66c0 convert: signature
+5e66e0 convert: signature
+5e6700 convert: signature
+5e6720 convert: signature
+5e6740 convert: signature
+5e6780 convert: signature
+5e67c0 convert: signature
+5e67e0 convert: signature
+5e6800 convert: signature
+596222 check: 48 of 48 calls differ
+59b7d3 check: 768 of 768 calls differ
+59cb84 check: 768 of 768 calls differ
+59cd95 check: 768 of 768 calls differ
+5abea0 check: 62 of 62 calls differ
+5ae216 check: 9 of 42 calls differ
+5afe2c check: 1 of 2 calls differ
+5bdee0 check: 8 of 8 calls differ
+5be8c0 check: 8 of 8 calls differ
+5bea80 check: 8 of 382 calls differ
+5bfd02 check: 768 of 768 calls differ
+5c0f52 check: 768 of 1112 calls differ
+5c23e0 check: 6 of 1162 calls differ
+5c2510 check: 3 of 8 calls differ
+5c6420 check: 8 of 8 calls differ
+5d64b0 check: 12 of 12 calls differ
+5d6568 check: 12 of 12 calls differ
+5d6780 check: 768 of 768 calls differ
+5d765d check: 768 of 1236 calls differ
+5d77ff check: 768 of 3600 calls differ
+5dfe90 check: 48 of 48 calls differ
+591d85 check: 167 of 167 calls differ
+596070 check: 96 of 96 calls differ
+596222 check: 48 of 48 calls differ
+59b7d3 check: 1536 of 1536 calls differ
+59cb84 check: 780 of 780 calls differ
+59cd95 check: 1536 of 1536 calls differ
+5abea0 check: 62 of 892 calls differ
+5ae216 check: 85 of 756 calls differ
+5afe2c check: 1 of 2 calls differ
+5b1325 check: 321 of 321 calls differ
+5bdee0 check: 10 of 10 calls differ
+5be8c0 check: 16 of 16 calls differ
+5bea30 check: 10 of 10 calls differ
+5bea80 check: 8 of 382 calls differ
+5bfd02 check: 1536 of 1536 calls differ
+5c0f52 check: 1536 of 2264 calls differ
+5c1fe0 check: 2 of 2 calls differ
+5c23e0 check: 12 of 2324 calls differ
+5c2510 check: 6 of 16 calls differ
+5c26a0 check: 2 of 2 calls differ
+5c6420 check: 16 of 16 calls differ
+5d64b0 check: 24 of 24 calls differ
+5d6568 check: 24 of 24 calls differ
+5d6780 check: 1536 of 1536 calls differ
+5d765d check: 1536 of 2472 calls differ
+5d77b1 check: 768 of 768 calls differ
+5d77ff check: 1488 of 6672 calls differ
+5d880c check: 12 of 12 calls differ
+5dfe90 check: 60 of 60 calls differ
+5912e8 det: the game's memory differs or it crashes with it native (the whole-state check)
+59d07a det: the game's memory differs or it crashes with it native (the whole-state check)
+59e1dd det: the game's memory differs or it crashes with it native (the whole-state check)
+5a0828 det: the game's memory differs or it crashes with it native (the whole-state check)
+5a0b20 det: the game's memory differs or it crashes with it native (the whole-state check)
+5a195d det: the game's memory differs or it crashes with it native (the whole-state check)
+5b0039 det: the game's memory differs or it crashes with it native (the whole-state check)
+5d8d92 det: the game's memory differs or it crashes with it native (the whole-state check)

@@ -145,7 +145,6 @@ void f_5b5496(x86::M& m);
 void f_5b71d5(x86::M& m);
 void f_5b8918(x86::M& m);
 void f_5be170(x86::M& m);
-void f_5be470(x86::M& m);
 void f_5c1b20(x86::M& m);
 void f_5cd193(x86::M& m);
 void f_5cdc1e(x86::M& m);
@@ -6666,7 +6665,7 @@ L_5b8918: X86_PCL(0x5b8918u);
     m.bad("unhandled femms", 0x5b8963u);  // 5b8963 femms 
     esp += 20u; { X86_SO; return; }  // 5b8965 ret 0x10
 }
-void f_5be470(x86::M& m) {
+void t_5be470(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5be470u);
 L_5be470: X86_PCL(0x5be470u);

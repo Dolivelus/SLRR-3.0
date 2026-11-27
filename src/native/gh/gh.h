@@ -20,6 +20,9 @@
 
 namespace slrr {
 namespace x86 { void import(M& m, uint32_t slot, const char* name); }   // (x86host.h: a Win32 import by its slot)
+#ifdef X86_WLOG
+namespace x86 { extern thread_local uint64_t tGuardLoads; void verifyLoopGuard(); }   // (x86verify.cpp)
+#endif
 namespace gh {
 using x86::M;
 
@@ -96,6 +99,10 @@ template <class T> T fromMem(typename Mem<T>::type raw);
 template <class T> typename Mem<T>::type toMem(const T& v);
 
 template <class T> inline T load(uint32_t a) {
+#ifdef X86_WLOG
+    // a check build: a rewrite looping forever without storing is caught (verifyLoopGuard)
+    if (++x86::tGuardLoads > (1ull << 28)) x86::verifyLoopGuard();
+#endif
     typename Mem<T>::type raw;
     std::memcpy(&raw, mm().base() + a, sizeof raw);
     return fromMem<T>(raw);

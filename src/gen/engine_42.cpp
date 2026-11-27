@@ -137,7 +137,6 @@ void f_59338a(x86::M& m);
 void f_5933d9(x86::M& m);
 void f_59376a(x86::M& m);
 void f_5a096a(x86::M& m);
-void f_5a0a47(x86::M& m);
 void f_5a1b6f(x86::M& m);
 void f_5a1f3c(x86::M& m);
 void f_5a222e(x86::M& m);
@@ -7953,7 +7952,7 @@ L_5937aa: X86_PCL(0x5937aau);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5937aa pop esi
     esp += 8u; { X86_SO; return; }  // 5937ab ret 4
 }
-void f_5a0a47(x86::M& m) {
+void t_5a0a47(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5a0a47u);
 L_5a0a47: X86_PCL(0x5a0a47u);

@@ -169,7 +169,6 @@ void f_5d78bb(x86::M& m);
 void f_5d799d(x86::M& m);
 void f_5d7d00(x86::M& m);
 void f_5d7e71(x86::M& m);
-void f_5d8d67(x86::M& m);
 void f_5d92c4(x86::M& m);
 void f_5d940b(x86::M& m);
 void f_5d9b30(x86::M& m);
@@ -7052,7 +7051,7 @@ L_5d5fc0: X86_PCL(0x5d5fc0u);
     eax = x86::rd32(MEM, (uint32_t)(eax));  // 5d5fc4 mov eax, dword ptr [eax]
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x4cu)); m.site = 0x5d5fc6u; X86_SOF; m.ijump(t_); X86_SIF; { X86_SO; return; } }  // 5d5fc6 jmp dword ptr [eax + 0x4c]
 }
-void f_5d8d67(x86::M& m) {
+void t_5d8d67(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5d8d67u);
 L_5d8d67: X86_PCL(0x5d8d67u);

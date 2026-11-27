@@ -106,6 +106,14 @@ void verifyRunaway() {
     }
 }
 void verifyRecover() { if (tRecover) { sigjmp_buf* j = tRecover; tRecover = nullptr; siglongjmp(*j, 1); } }
+// A rewrite's run that reads engine memory 2^28 times (a loop that never ends and never stores, so
+// the runaway guard on stores does not fire): abandoned like a crash. Outside a rewrite's run the
+// count just starts over.
+thread_local uint64_t tGuardLoads = 0;
+void verifyLoopGuard() {
+    tGuardLoads = 0;
+    if (tRecover) { std::fprintf(stderr, "[verify] %s: still running after 2^28 loads: abandoned\n", tCurrent); verifyRecover(); }
+}
 const char* verifyCurrent() { return tCurrent; }
 
 // the functions that read ecx before writing it (methods): only for those does a nested call's
@@ -318,7 +326,7 @@ bool verifyCall(M& m, uint32_t addr, Fn native, const char* name, unsigned flags
     {
         sigjmp_buf jb;
         const size_t held = tHeld.size();
-        if (sigsetjmp(jb, 1) == 0) { tRecover = &jb; native(m); }
+        if (sigsetjmp(jb, 1) == 0) { tRecover = &jb; tGuardLoads = 0; native(m); }
         else {
             crashed = true;
             while (tHeld.size() > held) { tHeld.back()->unlock(); tHeld.pop_back(); }   // locks the crash left held

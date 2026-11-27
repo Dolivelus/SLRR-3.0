@@ -1690,3 +1690,137 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x58C0B0,gh_58c0b0,,Decompiled,8,0.0,0,0,GI / engine layer
 0x58DBA7,gh_58dba7,,Decompiled,37,0.0,144004,0,GI / engine layer
 0x58EB6F,gh_58eb6f,,Decompiled,41,0.0,69477,0,GI / engine layer
+0x590F50,gh_590f50,,Decompiled,77,0.0,8580,0,D3DX
+0x590FFB,gh_590ffb,,Decompiled,52,0.0,0,0,D3DX
+0x591135,gh_591135,,Decompiled,12,0.0,828,0,D3DX
+0x5911D0,gh_5911d0,,Decompiled,99,0.0,0,0,D3DX
+0x5913CD,gh_5913cd,,Decompiled,2,0.0,6378420,0,D3DX
+0x5914A9,gh_5914a9,,Decompiled,325,0.0,0,0,D3DX
+0x5933A6,gh_5933a6,,Decompiled,18,0.0,48,0,D3DX
+0x59342E,gh_59342e,,Decompiled,11,0.0,0,0,D3DX
+0x595C8D,gh_595c8d,,Decompiled,42,0.0,0,0,D3DX
+0x596092,gh_596092,,Decompiled,11,0.0,48,0,D3DX
+0x5962E5,gh_5962e5,,Decompiled,9,0.0,0,0,D3DX
+0x59ABCC,gh_59abcc,,Decompiled,38,0.0,830,0,D3DX
+0x59B7A8,gh_59b7a8,,Decompiled,9,0.0,62,0,D3DX
+0x59BA4B,gh_59ba4b,,Decompiled,454,0.0,23,0,D3DX
+0x59BFC3,gh_59bfc3,,Decompiled,215,0.0,62,0,D3DX
+0x59C7E8,gh_59c7e8,,Decompiled,292,0.0,828,0,D3DX
+0x59CB54,gh_59cb54,,Decompiled,16,0.0,830,0,D3DX
+0x59CD6D,gh_59cd6d,,Decompiled,4,0.0,24101,0,D3DX
+0x59CD77,gh_59cd77,,Decompiled,16,0.0,25070,0,D3DX
+0x59CDA8,gh_59cda8,,Decompiled,6,0.0,40928,0,D3DX
+0x59CDB5,gh_59cdb5,,Decompiled,4,0.0,0,0,D3DX
+0x59FB2A,gh_59fb2a,,Decompiled,33,0.0,232,0,D3DX
+0x5A0957,gh_5a0957,,Decompiled,8,0.0,24879,0,D3DX
+0x5A0A47,gh_5a0a47,,Decompiled,77,0.0,0,0,D3DX
+0x5A0B25,gh_5a0b25,,Decompiled,473,0.0,0,0,D3DX
+0x5A1383,gh_5a1383,,Decompiled,5,0.0,50054,0,D3DX
+0x5A4D24,gh_5a4d24,,Decompiled,64,0.0,36532,0,D3DX
+0x5A4DE3,gh_5a4de3,,Decompiled,61,0.0,51492,0,D3DX
+0x5A596F,gh_5a596f,,Decompiled,10,0.0,4983,0,D3DX
+0x5A5A28,gh_5a5a28,,Decompiled,10,0.0,1751,0,D3DX
+0x5A5B9B,gh_5a5b9b,,Decompiled,55,0.0,15744,0,D3DX
+0x5A5D0F,gh_5a5d0f,,Decompiled,11,0.0,7008,0,D3DX
+0x5A7783,gh_5a7783,,Decompiled,8,0.0,5426,0,D3DX
+0x5A77B3,gh_5a77b3,,Decompiled,8,0.0,4678,0,D3DX
+0x5A77CB,gh_5a77cb,,Decompiled,11,0.0,42530,0,D3DX
+0x5A7F72,gh_5a7f72,,Decompiled,8,0.0,32764,0,D3DX
+0x5A7FA2,gh_5a7fa2,,Decompiled,542,0.0,0,0,D3DX
+0x5A876A,gh_5a876a,D3DX_MappedFile_Init,Decompiled,6,0.0,48,0,D3DX
+0x5A88DE,gh_5a88de,D3DX_MappedFile_Close,Decompiled,31,0.0,48,0,D3DX
+0x5A88E9,gh_5a88e9,,Decompiled,6,0.0,48,0,D3DX
+0x5A90D0,gh_5a90d0,,Decompiled,57,0.0,101472,0,D3DX
+0x5A93E9,gh_5a93e9,,Decompiled,12,0.0,12,0,D3DX
+0x5ABDD0,gh_5abdd0,,Decompiled,62,0.0,830,0,D3DX
+0x5AC190,gh_5ac190,,Decompiled,34,0.0,0,0,D3DX
+0x5AD8A0,gh_5ad8a0,,Decompiled,11,0.0,60,0,D3DX
+0x5ADA80,gh_5ada80,,Decompiled,6,0.0,60,0,D3DX
+0x5ADB79,gh_5adb79,,Decompiled,8,0.0,42,0,D3DX
+0x5ADE74,gh_5ade74,,Decompiled,11,0.0,799,0,D3DX
+0x5AE261,gh_5ae261,,Decompiled,97,0.0,0,0,D3DX
+0x5AE376,gh_5ae376,,Decompiled,52,0.0,797,0,D3DX
+0x5AE3F3,gh_5ae3f3,,Decompiled,10,0.0,799,0,D3DX
+0x5AE410,gh_5ae410,,Decompiled,9,0.0,42,0,D3DX
+0x5AE442,gh_5ae442,,Decompiled,17,0.0,796,0,D3DX
+0x5AE46E,gh_5ae46e,,Decompiled,16,0.0,799,0,D3DX
+0x5AE60C,gh_5ae60c,,Decompiled,3,0.0,722,0,D3DX
+0x5AE646,gh_5ae646,,Decompiled,10,0.0,799,0,D3DX
+0x5AE662,gh_5ae662,,Decompiled,19,0.0,261,0,D3DX
+0x5AE6E0,gh_5ae6e0,,Decompiled,81,0.0,32594,0,D3DX
+0x5AE7D9,gh_5ae7d9,,Decompiled,3,0.0,1,0,D3DX
+0x5AEBA1,gh_5aeba1,,Decompiled,261,0.0,68274,0,D3DX
+0x5AEDDA,gh_5aedda,,Decompiled,310,0.0,2763,0,D3DX
+0x5AF333,gh_5af333,,Decompiled,334,0.0,230,0,D3DX
+0x5AFA98,gh_5afa98,,Decompiled,91,0.0,42,0,D3DX
+0x5AFD48,gh_5afd48,,Decompiled,9,0.0,614,0,D3DX
+0x5AFE49,gh_5afe49,,Decompiled,19,0.0,1,0,D3DX
+0x5AFE80,gh_5afe80,,Decompiled,30,0.0,1,0,D3DX
+0x5AFF30,gh_5aff30,,Decompiled,32,0.0,1617,0,D3DX
+0x5AFF7B,gh_5aff7b,,Decompiled,30,0.0,191404,0,D3DX
+0x5AFFCE,gh_5affce,,Decompiled,1,0.0,12897,0,D3DX
+0x5AFFD3,gh_5affd3,,Decompiled,8,0.0,5741,0,D3DX
+0x5B1465,gh_5b1465,,Decompiled,55,0.0,227,0,D3DX
+0x5BDE60,gh_5bde60,,Decompiled,42,0.0,16,0,D3DX
+0x5BE440,gh_5be440,,Decompiled,12,0.0,8,0,D3DX
+0x5BE470,gh_5be470,,Decompiled,14,0.0,8,0,D3DX
+0x5BE4B0,gh_5be4b0,,Decompiled,138,0.0,8,0,D3DX
+0x5BE690,gh_5be690,,Decompiled,122,0.0,8,0,D3DX
+0x5BE9C0,gh_5be9c0,,Decompiled,16,0.0,830,0,D3DX
+0x5BEA10,gh_5bea10,,Decompiled,4,0.0,8,0,D3DX
+0x5BEBB0,gh_5bebb0,,Decompiled,58,0.0,8,0,D3DX
+0x5BEC60,gh_5bec60,,Decompiled,63,0.0,38,0,D3DX
+0x5BEE80,gh_5bee80,,Decompiled,154,0.0,8,0,D3DX
+0x5BF470,gh_5bf470,,Decompiled,21,0.0,6,0,D3DX
+0x5BF4B0,gh_5bf4b0,,Decompiled,52,0.0,60,0,D3DX
+0x5BF570,gh_5bf570,,Decompiled,18,0.0,8,0,D3DX
+0x5BF5B0,gh_5bf5b0,,Decompiled,14,0.0,62,0,D3DX
+0x5BF610,gh_5bf610,,Decompiled,6,0.0,152,0,D3DX
+0x5BF630,gh_5bf630,,Decompiled,11,0.0,6,0,D3DX
+0x5BF6D0,gh_5bf6d0,,Decompiled,12,0.0,19180,0,D3DX
+0x5BF6F0,gh_5bf6f0,,Decompiled,27,0.0,1594,0,D3DX
+0x5BF72F,gh_5bf72f,,Decompiled,24,0.0,799,0,D3DX
+0x5BF76C,gh_5bf76c,,Decompiled,84,0.0,42,0,D3DX
+0x5BFBC4,gh_5bfbc4,,Decompiled,30,0.0,1598,0,D3DX
+0x5BFC08,gh_5bfc08,,Decompiled,6,0.0,0,0,D3DX
+0x5BFC53,gh_5bfc53,,Decompiled,8,0.0,29742,0,D3DX
+0x5BFC93,gh_5bfc93,,Decompiled,23,0.0,42,0,D3DX
+0x5BFCC6,gh_5bfcc6,,Decompiled,12,0.0,3742,0,D3DX
+0x5BFDC0,gh_5bfdc0,,Decompiled,197,0.0,132458,0,D3DX
+0x5C2090,gh_5c2090,,Decompiled,113,0.0,3,0,DirectX glue / C runtime
+0x5C21E0,gh_5c21e0,,Decompiled,73,0.0,3,0,DirectX glue / C runtime
+0x5C22C0,gh_5c22c0,,Decompiled,65,0.0,3,0,DirectX glue / C runtime
+0x5C2370,gh_5c2370,,Decompiled,41,0.0,1414,0,DirectX glue / C runtime
+0x5C2650,gh_5c2650,,Decompiled,26,0.0,8,0,DirectX glue / C runtime
+0x5C26C0,gh_5c26c0,,Decompiled,209,0.0,258,0,DirectX glue / C runtime
+0x5C34F0,gh_5c34f0,,Decompiled,23,0.0,8,0,DirectX glue / C runtime
+0x5C4110,gh_5c4110,,Decompiled,20,0.0,8,0,DirectX glue / C runtime
+0x5C4DB0,gh_5c4db0,,Decompiled,255,0.0,8,0,DirectX glue / C runtime
+0x5C51C0,gh_5c51c0,,Decompiled,45,0.0,8,0,DirectX glue / C runtime
+0x5C53B0,gh_5c53b0,,Decompiled,7,0.0,8,0,DirectX glue / C runtime
+0x5C54B0,gh_5c54b0,,Decompiled,4,0.0,0,0,DirectX glue / C runtime
+0x5C5A00,gh_5c5a00,,Decompiled,115,0.0,1162,0,DirectX glue / C runtime
+0x5C64F0,gh_5c64f0,,Decompiled,96,0.0,3226,0,DirectX glue / C runtime
+0x5C7A90,gh_5c7a90,,Decompiled,1,0.0,8,0,DirectX glue / C runtime
+0x5C87F0,gh_5c87f0,,Decompiled,9,0.0,54,0,DirectX glue / C runtime
+0x5C8960,gh_5c8960,,Decompiled,2,0.0,830,0,DirectX glue / C runtime
+0x5C91D3,gh_5c91d3,,Decompiled,109,0.0,132282,0,DirectX glue / C runtime
+0x5CA430,gh_5ca430,,Decompiled,769,0.0,71538,0,DirectX glue / C runtime
+0x5CD6EA,gh_5cd6ea,,Decompiled,5,0.0,163260,0,DirectX glue / C runtime
+0x5CDBED,gh_5cdbed,,Decompiled,12,0.0,3005,0,DirectX glue / C runtime
+0x5CDC1E,gh_5cdc1e,,Decompiled,112,0.0,796679,0,DirectX glue / C runtime
+0x5D0F60,gh_5d0f60,,Decompiled,1,0.0,60,0,DirectX glue / C runtime
+0x5D1A00,gh_5d1a00,,Decompiled,2,0.0,4401906,0,DirectX glue / C runtime
+0x5D1A10,gh_5d1a10,,Decompiled,1,0.0,0,0,DirectX glue / C runtime
+0x5D73FB,gh_5d73fb,CRT_srand,Decompiled,4,0.0,0,0,DirectX glue / C runtime
+0x5D782B,gh_5d782b,,Decompiled,32,0.0,71,0,DirectX glue / C runtime
+0x5D86C8,gh_5d86c8,,Decompiled,12,0.0,0,0,DirectX glue / C runtime
+0x5D86E9,gh_5d86e9,,Decompiled,51,0.0,1616,0,DirectX glue / C runtime
+0x5D8857,gh_5d8857,,Decompiled,58,0.0,144,0,DirectX glue / C runtime
+0x5D88E9,gh_5d88e9,,Decompiled,53,0.0,144,0,DirectX glue / C runtime
+0x5D8D67,gh_5d8d67,,Decompiled,23,0.0,48,0,DirectX glue / C runtime
+0x5D945B,gh_5d945b,,Decompiled,33,0.0,48,0,DirectX glue / C runtime
+0x5DB3A8,gh_5db3a8,,Decompiled,5,0.0,249,0,DirectX glue / C runtime
+0x5DD8C0,gh_5dd8c0,,Decompiled,4,0.0,12,0,DirectX glue / C runtime
+0x5E5ED8,gh_5e5ed8,,Decompiled,5,0.0,12,0,DirectX glue / C runtime
+0x5E5F81,gh_5e5f81,,Decompiled,31,0.0,12,0,DirectX glue / C runtime

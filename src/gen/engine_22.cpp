@@ -233,7 +233,6 @@ void f_5aaf4b(x86::M& m);
 void f_5ab279(x86::M& m);
 void f_5adbca(x86::M& m);
 void f_5b1325(x86::M& m);
-void f_5b1465(x86::M& m);
 void f_5b5768(x86::M& m);
 void f_5b61ca(x86::M& m);
 void f_5b7232(x86::M& m);
@@ -12736,7 +12735,7 @@ L_5ab43f: X86_PCL(0x5ab43fu);
     esp = ebp; ebp = x86::popL(MEM, esp);  // 5ab442 leave 
     esp += 20u; { X86_SO; return; }  // 5ab443 ret 0x10
 }
-void f_5b1465(x86::M& m) {
+void t_5b1465(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5b1465u);
 L_5b1465: X86_PCL(0x5b1465u);

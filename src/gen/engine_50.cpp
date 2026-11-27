@@ -118,7 +118,6 @@ void f_58cda4(x86::M& m);
 void f_58cfd2(x86::M& m);
 void f_58d958(x86::M& m);
 void f_58de64(x86::M& m);
-void f_591135(x86::M& m);
 void f_592feb(x86::M& m);
 void f_5967fc(x86::M& m);
 void f_5992b5(x86::M& m);
@@ -4715,7 +4714,7 @@ L_58cfd2: X86_PCL(0x58cfd2u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 58cffd pop ebp
     esp += 28u; { X86_SO; return; }  // 58cffe ret 0x18
 }
-void f_591135(x86::M& m) {
+void t_591135(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x591135u);
 L_591135: X86_PCL(0x591135u);

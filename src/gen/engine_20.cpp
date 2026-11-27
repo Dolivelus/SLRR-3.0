@@ -150,7 +150,6 @@ void f_596367(x86::M& m);
 void f_596794(x86::M& m);
 void f_597216(x86::M& m);
 void f_59ebd1(x86::M& m);
-void f_5a0957(x86::M& m);
 void f_5a1399(x86::M& m);
 void f_5a1f3c(x86::M& m);
 void f_5a1fac(x86::M& m);
@@ -8584,7 +8583,7 @@ L_59ebd1: X86_PCL(0x59ebd1u);
     goto L_e9afec30;  // 59ebd2 jmp 0xe9afec30
 L_e9afec30: m.bad("undecodable", 0xe9afec30u);
 }
-void f_5a0957(x86::M& m) {
+void t_5a0957(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5a0957u);
 L_5a0957: X86_PCL(0x5a0957u);
