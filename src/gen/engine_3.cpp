@@ -48,11 +48,9 @@ void f_48bc40(x86::M& m);
 void f_48c0f0(x86::M& m);
 void f_48c8c0(x86::M& m);
 void f_496fc0(x86::M& m);
-void f_49a810(x86::M& m);
 void f_49a840(x86::M& m);
 void f_49b0b0(x86::M& m);
 void f_4a63e0(x86::M& m);
-void f_4b6670(x86::M& m);
 void f_4b68c0(x86::M& m);
 void f_4b7bd0(x86::M& m);
 void f_4b7c50(x86::M& m);
@@ -2634,7 +2632,7 @@ L_496fc0: X86_PCL(0x496fc0u);
     eax = 0x1u;  // 496fc0 mov eax, 1
     esp += 4u; { X86_SO; return; }  // 496fc5 ret 
 }
-void f_49a810(x86::M& m) {  // IDA: Phys_linkChildBody
+void t_49a810(x86::M& m) {  // IDA: Phys_linkChildBody
     X86_LOCALS;
     X86_PCL(0x49a810u);
 L_49a810: X86_PCL(0x49a810u);
@@ -2894,7 +2892,7 @@ L_4b5bb8: X86_PCL(0x4b5bb8u);
 L_4b5bcd: X86_PCL(0x4b5bcdu);
     esp += 20u; { X86_SO; return; }  // 4b5bcd ret 0x10
 }
-void f_4b6670(x86::M& m) {  // IDA: DynoSim_resetDefaults
+void t_4b6670(x86::M& m) {  // IDA: DynoSim_resetDefaults
     X86_LOCALS;
     X86_PCL(0x4b6670u);
 L_4b6670: X86_PCL(0x4b6670u);
@@ -4859,7 +4857,7 @@ L_5453f2: X86_PCL(0x5453f2u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 5453f7 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 5453fa ret 
 }
-void f_545d20(x86::M& m) {  // IDA: ResNode_InvalidateOnClassChange
+void t_545d20(x86::M& m) {  // IDA: ResNode_InvalidateOnClassChange
     X86_LOCALS;
     X86_PCL(0x545d20u);
 L_545d20: X86_PCL(0x545d20u);

@@ -35,7 +35,6 @@ void f_424d40(x86::M& m);
 void f_425a90(x86::M& m);
 void f_426470(x86::M& m);
 void f_426800(x86::M& m);
-void f_426e10(x86::M& m);
 void f_428fc0(x86::M& m);
 void f_428fd0(x86::M& m);
 void f_429010(x86::M& m);
@@ -225,16 +224,13 @@ void f_56c310(x86::M& m);
 void f_570620(x86::M& m);
 void f_573760(x86::M& m);
 void f_575710(x86::M& m);
-void f_575830(x86::M& m);
 void f_576180(x86::M& m);
 void f_57aa60(x86::M& m);
 void f_57bd40(x86::M& m);
 void f_57c430(x86::M& m);
 void f_57f3c0(x86::M& m);
-void f_57f5c0(x86::M& m);
 void f_580250(x86::M& m);
 void f_5804f0(x86::M& m);
-void f_584ba0(x86::M& m);
 void f_585290(x86::M& m);
 void f_58cacb(x86::M& m);
 void f_58ee9e(x86::M& m);
@@ -1302,7 +1298,7 @@ L_424d92: X86_PCL(0x424d92u);
     x86::wr32(m, MEM, (uint32_t)(0x636320u), edx);  // 424d92 mov dword ptr [0x636320], edx
     esp += 4u; { X86_SO; return; }  // 424d98 ret 
 }
-void f_426e10(x86::M& m) {  // IDA: Engine_TickDriveObject
+void t_426e10(x86::M& m) {  // IDA: Engine_TickDriveObject
     X86_LOCALS;
     X86_PCL(0x426e10u);
 L_426e10: X86_PCL(0x426e10u);
@@ -12769,7 +12765,7 @@ L_575690: X86_PCL(0x575690u);
     x86::wrf(m, MEM, (uint32_t)(0x798a00u), m.ST(0)); m.fpop();  // 57569c fstp dword ptr [0x798a00]
     esp += 4u; { X86_SO; return; }  // 5756a2 ret 
 }
-void f_575830(x86::M& m) {  // IDA: Traffic_path_entry_link_head
+void t_575830(x86::M& m) {  // IDA: Traffic_path_entry_link_head
     X86_LOCALS;
     X86_PCL(0x575830u);
 L_575830: X86_PCL(0x575830u);
@@ -12960,7 +12956,7 @@ L_57633d: X86_PCL(0x57633du);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 576340 pop ebp
     esp += 8u; { X86_SO; return; }  // 576341 ret 4
 }
-void f_57f5c0(x86::M& m) {
+void t_57f5c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57f5c0u);
 L_57f5c0: X86_PCL(0x57f5c0u);
@@ -13390,7 +13386,7 @@ L_5804a6: X86_PCL(0x5804a6u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 5804df pop ebp
     esp += 4u; { X86_SO; return; }  // 5804e0 ret 
 }
-void f_584ba0(x86::M& m) {  // IDA: Traffic_pathnode_unlink_by_rh
+void t_584ba0(x86::M& m) {  // IDA: Traffic_pathnode_unlink_by_rh
     X86_LOCALS;
     X86_PCL(0x584ba0u);
 L_584ba0: X86_PCL(0x584ba0u);

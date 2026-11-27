@@ -10,7 +10,6 @@ using namespace x86;
 void f_401840(x86::M& m);
 void f_4044e0(x86::M& m);
 void f_404ea0(x86::M& m);
-void f_4070f0(x86::M& m);
 void f_40d1c0(x86::M& m);
 void f_416940(x86::M& m);
 void f_416b00(x86::M& m);
@@ -135,7 +134,6 @@ void f_57edf0(x86::M& m);
 void f_57ee70(x86::M& m);
 void f_57ef20(x86::M& m);
 void f_57f0f0(x86::M& m);
-void f_57fd80(x86::M& m);
 void f_583b20(x86::M& m);
 void f_586220(x86::M& m);
 void f_586cd0(x86::M& m);
@@ -198,7 +196,7 @@ void f_5e4945(x86::M& m);
 void f_5e6153(x86::M& m);
 void f_5e63c8(x86::M& m);
 void f_5e66cb(x86::M& m);
-void f_4070f0(x86::M& m) {
+void t_4070f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4070f0u);
 L_4070f0: X86_PCL(0x4070f0u);
@@ -7553,7 +7551,7 @@ L_57f153: X86_PCL(0x57f153u);
     { double A = m.ST(1), B = m.ST(0); m.ST(1) = A + B; m.fpop(); }  // 57f17a faddp st(1)
     esp += 8u; { X86_SO; return; }  // 57f17c ret 4
 }
-void f_57fd80(x86::M& m) {
+void t_57fd80(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57fd80u);
 L_57fd80: X86_PCL(0x57fd80u);

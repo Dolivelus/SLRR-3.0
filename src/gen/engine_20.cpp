@@ -141,7 +141,6 @@ void f_57fb90(x86::M& m);
 void f_5804f0(x86::M& m);
 void f_580910(x86::M& m);
 void f_581a00(x86::M& m);
-void f_5850c0(x86::M& m);
 void f_58eb6f(x86::M& m);
 void f_5924ff(x86::M& m);
 void f_594957(x86::M& m);
@@ -7766,7 +7765,7 @@ L_580ca4: X86_PCL(0x580ca4u);
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 580cb1 add esp, 0x14
     esp += 8u; { X86_SO; return; }  // 580cb4 ret 4
 }
-void f_5850c0(x86::M& m) {
+void t_5850c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5850c0u);
 L_5850c0: X86_PCL(0x5850c0u);

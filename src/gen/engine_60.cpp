@@ -88,7 +88,6 @@ void f_4f6230(x86::M& m);
 void f_4f8670(x86::M& m);
 void f_4f9450(x86::M& m);
 void f_4fd220(x86::M& m);
-void f_4fd990(x86::M& m);
 void f_4fdb70(x86::M& m);
 void f_4fdc80(x86::M& m);
 void f_4fdca0(x86::M& m);
@@ -106,7 +105,6 @@ void f_506c70(x86::M& m);
 void f_507110(x86::M& m);
 void f_50cea0(x86::M& m);
 void f_50d040(x86::M& m);
-void f_514ea0(x86::M& m);
 void f_51cea0(x86::M& m);
 void f_51e480(x86::M& m);
 void f_5222e0(x86::M& m);
@@ -167,13 +165,11 @@ void f_570340(x86::M& m);
 void f_5703b0(x86::M& m);
 void f_571990(x86::M& m);
 void f_579040(x86::M& m);
-void f_57b8c0(x86::M& m);
 void f_57e960(x86::M& m);
 void f_57ef20(x86::M& m);
 void f_5810a0(x86::M& m);
 void f_584c60(x86::M& m);
 void f_5862e0(x86::M& m);
-void f_58af70(x86::M& m);
 void f_58c550(x86::M& m);
 void f_58cd3d(x86::M& m);
 void f_58d874(x86::M& m);
@@ -3383,7 +3379,7 @@ L_4fb8c0: X86_PCL(0x4fb8c0u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4fb9e3 pop ebx
     esp += 4u; { X86_SO; return; }  // 4fb9e4 ret 
 }
-void f_4fd990(x86::M& m) {
+void t_4fd990(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4fd990u);
 L_4fd990: X86_PCL(0x4fd990u);
@@ -3947,7 +3943,7 @@ L_50d058: X86_PCL(0x50d058u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 50d05a pop esi
     esp += 8u; { X86_SO; return; }  // 50d05b ret 4
 }
-void f_514ea0(x86::M& m) {
+void t_514ea0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x514ea0u);
 L_514ea0: X86_PCL(0x514ea0u);
@@ -7282,7 +7278,7 @@ L_5791b1: X86_PCL(0x5791b1u);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 5791b5 add esp, 0x40
     esp += 8u; { X86_SO; return; }  // 5791b8 ret 4
 }
-void f_57b8c0(x86::M& m) {
+void t_57b8c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57b8c0u);
 L_57b8c0: X86_PCL(0x57b8c0u);
@@ -7488,7 +7484,7 @@ L_58639e: X86_PCL(0x58639eu);
     { uint32_t a_ = esp, b_ = 0x28u, r_ = (a_ + b_);  esp = r_; }  // 5863ca add esp, 0x28
     esp += 12u; { X86_SO; return; }  // 5863cd ret 8
 }
-void f_58af70(x86::M& m) {
+void t_58af70(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x58af70u);
 L_58af70: X86_PCL(0x58af70u);

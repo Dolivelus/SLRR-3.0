@@ -100,7 +100,6 @@ void f_4e7a10(x86::M& m);
 void f_4e7ad0(x86::M& m);
 void f_4ec5c0(x86::M& m);
 void f_4ec770(x86::M& m);
-void f_4ed080(x86::M& m);
 void f_4ed3c0(x86::M& m);
 void f_4ed440(x86::M& m);
 void f_4f1ea0(x86::M& m);
@@ -5400,7 +5399,7 @@ L_4df1ab: X86_PCL(0x4df1abu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4df1ad pop esi
     esp += 4u; { X86_SO; return; }  // 4df1ae ret 
 }
-void f_4ed080(x86::M& m) {  // IDA: GfxDevice_DrawIndexedTris
+void t_4ed080(x86::M& m) {  // IDA: GfxDevice_DrawIndexedTris
     X86_LOCALS;
     X86_PCL(0x4ed080u);
 L_4ed080: X86_PCL(0x4ed080u);

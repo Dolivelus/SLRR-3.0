@@ -76,7 +76,6 @@ void f_464340(x86::M& m);
 void f_465bd0(x86::M& m);
 void f_469ed0(x86::M& m);
 void f_46bfa0(x86::M& m);
-void f_46c8f0(x86::M& m);
 void f_473230(x86::M& m);
 void f_4748f0(x86::M& m);
 void f_477560(x86::M& m);
@@ -147,7 +146,6 @@ void f_4fcf10(x86::M& m);
 void f_4fcfa0(x86::M& m);
 void f_4fd150(x86::M& m);
 void f_4fd1a0(x86::M& m);
-void f_4fd580(x86::M& m);
 void f_4fe070(x86::M& m);
 void f_4fe980(x86::M& m);
 void f_4ff710(x86::M& m);
@@ -5847,7 +5845,7 @@ L_46c194: X86_PCL(0x46c194u);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 46c195 add esp, 0x1c
     esp += 4u; { X86_SO; return; }  // 46c198 ret 
 }
-void f_46c8f0(x86::M& m) {
+void t_46c8f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x46c8f0u);
 L_46c8f0: X86_PCL(0x46c8f0u);
@@ -10732,7 +10730,7 @@ L_4f57ca: X86_PCL(0x4f57cau);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4f57cf add esp, 8
     esp += 12u; { X86_SO; return; }  // 4f57d2 ret 8
 }
-void f_4fd580(x86::M& m) {  // IDA: GfxEngine_GetViewport
+void t_4fd580(x86::M& m) {  // IDA: GfxEngine_GetViewport
     X86_LOCALS;
     X86_PCL(0x4fd580u);
 L_4fd580: X86_PCL(0x4fd580u);
@@ -12599,7 +12597,7 @@ L_535786: X86_PCL(0x535786u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 53578c pop ebx
     esp += 8u; { X86_SO; return; }  // 53578d ret 4
 }
-void f_546070(x86::M& m) {  // IDA: ResHandle_Bind
+void t_546070(x86::M& m) {  // IDA: ResHandle_Bind
     X86_LOCALS;
     X86_PCL(0x546070u);
 L_546070: X86_PCL(0x546070u);

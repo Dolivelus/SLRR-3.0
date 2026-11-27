@@ -6829,7 +6829,7 @@ L_5716dc: X86_PCL(0x5716dcu);
 L_5716ef: X86_PCL(0x5716efu);
     esp += 4u; { X86_SO; return; }  // 5716ef ret 
 }
-void f_5756d0(x86::M& m) {
+void t_5756d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5756d0u);
 L_5756d0: X86_PCL(0x5756d0u);

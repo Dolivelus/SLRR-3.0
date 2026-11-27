@@ -49,7 +49,6 @@ void f_43bb30(x86::M& m);
 void f_43bbd0(x86::M& m);
 void f_43c260(x86::M& m);
 void f_43c930(x86::M& m);
-void f_43d280(x86::M& m);
 void f_43dd70(x86::M& m);
 void f_43f850(x86::M& m);
 void f_4450e0(x86::M& m);
@@ -642,7 +641,7 @@ L_43ca99: X86_PCL(0x43ca99u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 43ca9b pop ecx
     esp += 4u; { X86_SO; return; }  // 43ca9c ret 
 }
-void f_43d280(x86::M& m) {  // IDA: java_game_parts_bodypart_Chassis_setWheelDamage
+void t_43d280(x86::M& m) {  // IDA: java_game_parts_bodypart_Chassis_setWheelDamage
     X86_LOCALS;
     X86_PCL(0x43d280u);
 L_43d280: X86_PCL(0x43d280u);

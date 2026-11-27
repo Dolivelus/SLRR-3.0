@@ -42,7 +42,6 @@ void f_42a9e0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42d430(x86::M& m);
 void f_42fcb0(x86::M& m);
-void f_4431c0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_45e5f0(x86::M& m);
@@ -86,7 +85,6 @@ void f_50dbe0(x86::M& m);
 void f_50e520(x86::M& m);
 void f_5140a0(x86::M& m);
 void f_514150(x86::M& m);
-void f_5150f0(x86::M& m);
 void f_515430(x86::M& m);
 void f_516a10(x86::M& m);
 void f_520940(x86::M& m);
@@ -455,7 +453,7 @@ L_41a870: X86_PCL(0x41a870u);
     x86::wr16(m, MEM, (uint32_t)(ecx + 0x14u), (eax & 0xffffu));  // 41a875 mov word ptr [ecx + 0x14], ax
     esp += 8u; { X86_SO; return; }  // 41a879 ret 4
 }
-void f_41d290(x86::M& m) {  // IDA: Classpath_resolvePackageDir
+void t_41d290(x86::M& m) {  // IDA: Classpath_resolvePackageDir
     X86_LOCALS;
     X86_PCL(0x41d290u);
 L_41d290: X86_PCL(0x41d290u);
@@ -946,7 +944,7 @@ L_42fe32: X86_PCL(0x42fe32u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 42fe36 pop ebx
     esp += 16u; { X86_SO; return; }  // 42fe37 ret 0xc
 }
-void f_4431c0(x86::M& m) {
+void t_4431c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4431c0u);
 L_4431c0: X86_PCL(0x4431c0u);
@@ -4579,7 +4577,7 @@ void t_50fcb0(x86::M& m) {
 L_50fcb0: X86_PCL(0x50fcb0u);
     esp += 4u; { X86_SO; return; }  // 50fcb0 ret 
 }
-void f_5150f0(x86::M& m) {
+void t_5150f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5150f0u);
 L_5150f0: X86_PCL(0x5150f0u);

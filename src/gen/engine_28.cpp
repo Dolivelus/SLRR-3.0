@@ -48,7 +48,6 @@ void f_43a3b0(x86::M& m);
 void f_43b990(x86::M& m);
 void f_43bb30(x86::M& m);
 void f_43c0a0(x86::M& m);
-void f_441110(x86::M& m);
 void f_447b30(x86::M& m);
 void f_448430(x86::M& m);
 void f_44fa70(x86::M& m);
@@ -62,7 +61,6 @@ void f_4707d0(x86::M& m);
 void f_482550(x86::M& m);
 void f_483b30(x86::M& m);
 void f_487040(x86::M& m);
-void f_48a3b0(x86::M& m);
 void f_48a490(x86::M& m);
 void f_48a610(x86::M& m);
 void f_48a670(x86::M& m);
@@ -124,7 +122,6 @@ void f_4f8dd0(x86::M& m);
 void f_4f9320(x86::M& m);
 void f_4f9800(x86::M& m);
 void f_4f9960(x86::M& m);
-void f_4fda60(x86::M& m);
 void f_5063b0(x86::M& m);
 void f_509110(x86::M& m);
 void f_50d8c0(x86::M& m);
@@ -1064,7 +1061,7 @@ L_43dd68: X86_PCL(0x43dd68u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 43dd6b add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 43dd6e ret 
 }
-void f_441110(x86::M& m) {  // IDA: java_game_parts_WheelRef_setRollRes
+void t_441110(x86::M& m) {  // IDA: java_game_parts_WheelRef_setRollRes
     X86_LOCALS;
     X86_PCL(0x441110u);
 L_441110: X86_PCL(0x441110u);
@@ -5204,7 +5201,7 @@ L_487040: X86_PCL(0x487040u);
     eax = x86::rd32(MEM, (uint32_t)(0x612c64u));  // 487040 mov eax, dword ptr [0x612c64]
     esp += 4u; { X86_SO; return; }  // 487045 ret 
 }
-void f_48a3b0(x86::M& m) {  // IDA: ResHandle_bindNamedChild
+void t_48a3b0(x86::M& m) {  // IDA: ResHandle_bindNamedChild
     X86_LOCALS;
     X86_PCL(0x48a3b0u);
 L_48a3b0: X86_PCL(0x48a3b0u);
@@ -9671,7 +9668,7 @@ L_4f9311: X86_PCL(0x4f9311u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 4f9315 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 4f9318 ret 
 }
-void f_4fda60(x86::M& m) {
+void t_4fda60(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4fda60u);
 L_4fda60: X86_PCL(0x4fda60u);

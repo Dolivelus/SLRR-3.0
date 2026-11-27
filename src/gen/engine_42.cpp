@@ -63,7 +63,6 @@ void f_4ead40(x86::M& m);
 void f_4ec5c0(x86::M& m);
 void f_4ec600(x86::M& m);
 void f_4ec770(x86::M& m);
-void f_4ef280(x86::M& m);
 void f_4ef4c0(x86::M& m);
 void f_4f0073(x86::M& m);
 void f_4f12f0(x86::M& m);
@@ -2697,7 +2696,7 @@ L_4e7f45: X86_PCL(0x4e7f45u);
     { uint32_t a_ = esp, b_ = 0x2cu, r_ = (a_ + b_);  esp = r_; }  // 4e7fd3 add esp, 0x2c
     esp += 4u; { X86_SO; return; }  // 4e7fd6 ret 
 }
-void f_4ef280(x86::M& m) {  // IDA: Skidmark_UploadVerts
+void t_4ef280(x86::M& m) {  // IDA: Skidmark_UploadVerts
     X86_LOCALS;
     X86_PCL(0x4ef280u);
 L_4ef280: X86_PCL(0x4ef280u);

@@ -43,7 +43,6 @@ void f_48f440(x86::M& m);
 void f_48fcd0(x86::M& m);
 void f_4944a0(x86::M& m);
 void f_49b5c0(x86::M& m);
-void f_4a6600(x86::M& m);
 void f_4b13b0(x86::M& m);
 void f_4b2460(x86::M& m);
 void f_4b2b20(x86::M& m);
@@ -62,7 +61,6 @@ void f_4e6930(x86::M& m);
 void f_4e7760(x86::M& m);
 void f_4e7800(x86::M& m);
 void f_4eaf70(x86::M& m);
-void f_4ec530(x86::M& m);
 void f_4f1b10(x86::M& m);
 void f_4f6000(x86::M& m);
 void f_4f6580(x86::M& m);
@@ -121,7 +119,6 @@ void f_56ef50(x86::M& m);
 void f_570330(x86::M& m);
 void f_570360(x86::M& m);
 void f_5797d0(x86::M& m);
-void f_57d970(x86::M& m);
 void f_57da40(x86::M& m);
 void f_58cb7d(x86::M& m);
 void f_58e60a(x86::M& m);
@@ -1345,7 +1342,7 @@ L_48adbb: X86_PCL(0x48adbbu);
     eax = 0u;   // 48adbb xor eax, eax
     esp += 4u; { X86_SO; return; }  // 48adbd ret 
 }
-void f_4a6600(x86::M& m) {
+void t_4a6600(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4a6600u);
 L_4a6600: X86_PCL(0x4a6600u);
@@ -3322,7 +3319,7 @@ L_4dcec6: X86_PCL(0x4dcec6u);
     { uint32_t r_ = eax & 0x4u;  eax = r_; }  // 4dcec9 and eax, 4
     esp += 8u; { X86_SO; return; }  // 4dcecc ret 4
 }
-void f_4ec530(x86::M& m) {  // IDA: GfxVb_CreateDeviceVB
+void t_4ec530(x86::M& m) {  // IDA: GfxVb_CreateDeviceVB
     X86_LOCALS;
     X86_PCL(0x4ec530u);
 L_4ec530: X86_PCL(0x4ec530u);
@@ -4958,7 +4955,7 @@ L_5797d0: X86_PCL(0x5797d0u);
     { uint32_t a_ = ecx, b_ = 0x3cu, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); ecx = r_; }  // 5797ea add ecx, 0x3c
     X86_SOF; f_57da40(m); X86_SIF; { X86_SO; return; }  // 5797ed jmp 0x57da40
 }
-void f_57d970(x86::M& m) {
+void t_57d970(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57d970u);
 L_57d970: X86_PCL(0x57d970u);

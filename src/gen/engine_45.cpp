@@ -5157,7 +5157,7 @@ L_5504b0: X86_PCL(0x5504b0u);
 L_5504be: X86_PCL(0x5504beu);
     esp += 4u; { X86_SO; return; }  // 5504be ret 
 }
-void f_551140(x86::M& m) {  // IDA: Engine_strcat_cap
+void t_551140(x86::M& m) {  // IDA: Engine_strcat_cap
     X86_LOCALS;
     X86_PCL(0x551140u);
 L_551140: X86_PCL(0x551140u);

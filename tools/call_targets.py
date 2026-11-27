@@ -10,13 +10,15 @@ of 0x47E260) has no entry of its own: the rewrite's call found nothing, the host
 GameType.removeAllTimers: timers outlived their objects and the quick race and the demo
 crashed loading. --add appends the missing ones to tools/lift_engine_extra.txt (relift after).
 """
-import glob, re, sys
+import glob, os, re, sys
 
 table = open('src/gen/engine_table.cpp').read()
 body = table[table.index('Fn lookup(uint32_t a)'):table.index('Fn translated(uint32_t a)')]
 have = {int(x, 16) for x in re.findall(r'case 0x([0-9a-f]+)u', body)}
+# the rewrites in use (tools/natives.txt): a gh_ file not listed there is not called
+listed = {l.split('=', 1)[1].strip() for l in open('tools/natives.txt') if '=' in l and not l.startswith('#')}
 want = {}
-for f in glob.glob('src/native/gh/*.cpp') + glob.glob('src/native/*.cpp'):
+for f in [g for g in glob.glob('src/native/gh/*.cpp') if os.path.basename(g)[:-4] in listed] + glob.glob('src/native/*.cpp'):
     for a in re.findall(r'\bcall(?:This)?\(0x([0-9a-f]+)u', open(f).read()):
         want.setdefault(int(a, 16), set()).add(f)
 missing = sorted(a for a in want if a not in have)

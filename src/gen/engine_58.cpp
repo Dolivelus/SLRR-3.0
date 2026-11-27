@@ -34,7 +34,6 @@ void f_429860(x86::M& m);
 void f_429a00(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
-void f_42b790(x86::M& m);
 void f_42c000(x86::M& m);
 void f_42c140(x86::M& m);
 void f_42cf10(x86::M& m);
@@ -691,7 +690,7 @@ L_429aac: X86_PCL(0x429aacu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 429ab5 pop ebx
     esp += 12u; { X86_SO; return; }  // 429ab6 ret 8
 }
-void f_42b790(x86::M& m) {
+void t_42b790(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42b790u);
 L_42b790: X86_PCL(0x42b790u);

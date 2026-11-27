@@ -35,7 +35,6 @@ void f_42a040(x86::M& m);
 void f_42a430(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
-void f_42c9f0(x86::M& m);
 void f_436950(x86::M& m);
 void f_436970(x86::M& m);
 void f_43b750(x86::M& m);
@@ -43,7 +42,6 @@ void f_43c0a0(x86::M& m);
 void f_441fd0(x86::M& m);
 void f_4435b0(x86::M& m);
 void f_448f20(x86::M& m);
-void f_449680(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_45fb80(x86::M& m);
@@ -165,9 +163,7 @@ void f_56d570(x86::M& m);
 void f_56d700(x86::M& m);
 void f_56e170(x86::M& m);
 void f_56e210(x86::M& m);
-void f_56e310(x86::M& m);
 void f_5703b0(x86::M& m);
-void f_575820(x86::M& m);
 void f_57c170(x86::M& m);
 void f_57da40(x86::M& m);
 void f_57ef20(x86::M& m);
@@ -899,7 +895,7 @@ L_42a284: X86_PCL(0x42a284u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42a299 pop esi
     esp += 4u; { X86_SO; return; }  // 42a29a ret 
 }
-void f_42c9f0(x86::M& m) {
+void t_42c9f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42c9f0u);
 L_42c9f0: X86_PCL(0x42c9f0u);
@@ -1397,7 +1393,7 @@ L_44367e: X86_PCL(0x44367eu);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 44367e add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 443681 ret 
 }
-void f_449680(x86::M& m) {  // IDA: Chassis_camApplyBoundSlot
+void t_449680(x86::M& m) {  // IDA: Chassis_camApplyBoundSlot
     X86_LOCALS;
     X86_PCL(0x449680u);
 L_449680: X86_PCL(0x449680u);
@@ -8634,7 +8630,7 @@ L_56e20a: X86_PCL(0x56e20au);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 56e20d pop ebx
     esp += 4u; { X86_SO; return; }  // 56e20e ret 
 }
-void f_56e310(x86::M& m) {
+void t_56e310(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x56e310u);
 L_56e310: X86_PCL(0x56e310u);
@@ -8662,7 +8658,7 @@ L_56e31b: X86_PCL(0x56e31bu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 56e345 pop esi
     esp += 4u; { X86_SO; return; }  // 56e346 ret 
 }
-void f_575820(x86::M& m) {
+void t_575820(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x575820u);
 L_575820: X86_PCL(0x575820u);

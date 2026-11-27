@@ -33,7 +33,6 @@
 54ebc0 check: 256 of 256 calls differ
 54f580 check: 13319 of 131072 calls differ
 54ff20 check: 1024 of 1024 calls differ
-551c90 check: 1 of 1 calls differ
 552010 check: 1 of 1 calls differ
 429930 compile: error: invalid digit "8" in octal constant
 4299e0 compile: error: invalid digit "8" in octal constant
@@ -43,7 +42,6 @@
 42df70 compile: error: conversion from ‘double’ to ‘unsigned int’ in a converted constant expression
 432070 compile: error: ‘s_’ was not declared in this scope
 433be0 convert: register extraout_ST0
-436370 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
 436590 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
 436ab0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
 436bb0 compile: error: ‘s_’ was not declared in this scope
@@ -85,7 +83,6 @@
 42ab50 check: 4096 of 4096 calls differ
 45d910 check: 8166 of 8192 calls differ
 48d450 check: 1024 of 1024 calls differ
-4be5d0 check: 59 of 1024 calls differ
 539880 check: 1 of 1 calls differ
 53ec20 check: 1 of 1 calls differ
 5433e0 check: 256 of 256 calls differ
@@ -98,10 +95,8 @@
 43c692 convert: return type void __cdecl switchD_0043c541::
 43c71b convert: return type void __cdecl switchD_0043c541::
 43d080 compile: error: ‘s_’ was not declared in this scope
-43d280 compile: error: ‘s_’ was not declared in this scope
 442500 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 4427e0 compile: error: ‘FF’ was not declared in this scope
-4431c0 compile: error: ‘parame_0060f470’ was not declared in this scope
 447530 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::FUN_00401890(const A& ...) [with A = {}]’
 44a250 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
 44d260 convert: unaff_retaddr
@@ -117,12 +112,10 @@
 4433e0 check: 1 of 1 calls differ
 4438d0 check: 1 of 1 calls differ
 443b00 check: 1 of 1 calls differ
-444190 check: 1 of 1 calls differ
 4443c0 check: 1 of 1 calls differ
 447b30 check: 1 of 1 calls differ
 44c460 check: 1 of 1 calls differ
 44f6a0 check: 1 of 1 calls differ
-468df0 check: 1 of 1 calls differ
 46a250 check: 1 of 1 calls differ
 46bb80 check: 256 of 256 calls differ
 46bfa0 check: 1 of 1 calls differ
@@ -134,7 +127,6 @@
 4769e0 compile: error: wrong type argument to unary minus
 4797d0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
 479fb0 compile: error: ‘s_’ was not declared in this scope
-47c380 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 482960 compile: error: ‘s_bigdecal_’ was not declared in this scope
 482c00 compile: error: ‘s_bigdecal_0’ was not declared in this scope
 483e60 compile: error: ‘s_’ was not declared in this scope
@@ -150,7 +142,6 @@
 48ed73 convert: return type float10 __cdecl switchD_0048e925::
 491100 convert: register extraout_ST1
 492c70 convert: int3
-46c8f0 check: 1 of 1 calls differ
 46e400 check: 1 of 1 calls differ
 46f9e0 check: 1 of 1 calls differ
 470e20 check: 1 of 1 calls differ
@@ -173,7 +164,6 @@
 486b20 check: 2 of 2 calls differ
 4875f0 check: 2 of 2 calls differ
 487660 check: 257 of 257 calls differ
-48a3b0 check: 1 of 1 calls differ
 48a920 check: 16266 of 16384 calls differ
 48b940 check: 1 of 1 calls differ
 48cc70 check: 1024 of 1024 calls differ
@@ -194,7 +184,6 @@
 4cf130 draws through the device: the check cannot see its effects (white screens, wrong text)
 4d0d20 draws through the device: the check cannot see its effects (white screens, wrong text)
 499080 convert: return type void __cdecl switchD_00498f81::
-49b830 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 49ec00 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
 4a2430 convert: int3
 4a5eb8 convert: return type void __thiscall switchD_004a5e90::
@@ -240,7 +229,6 @@
 4ee1b0 convert: register extraout_ST1
 4eea40 compile: error: wrong type argument to unary minus
 4ef000 convert: register extraout_ST0
-4ef280 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4efe90 convert: register extraout_ST0
 4f1ea0 convert: int3
 4f6500 compile: error: ‘OutputDebugStringA’ was not declared in this scope
@@ -248,7 +236,6 @@
 4f6f90 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f74d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f75b0 convert: local type CHAR
-4f82d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f8db0 compile: error: ‘CoUninitialize’ was not declared in this scope
 4f8dd0 convert: local type tagRECT
 4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
@@ -271,7 +258,6 @@
 4bc9f0 draws through the device: the check cannot see its effects
 4bcaa0 draws through the device: the check cannot see its effects
 4bcd50 draws through the device: the check cannot see its effects
-4bd490 draws through the device: the check cannot see its effects
 4bd850 draws through the device: the check cannot see its effects
 4bd910 draws through the device: the check cannot see its effects
 4bd9b0 draws through the device: the check cannot see its effects
@@ -307,23 +293,17 @@
 4de5d0 draws through the device: the check cannot see its effects
 4df340 draws through the device: the check cannot see its effects
 4dfa00 draws through the device: the check cannot see its effects
-4e0b60 draws through the device: the check cannot see its effects
 4e0f40 draws through the device: the check cannot see its effects
 4e1cf0 draws through the device: the check cannot see its effects
 4e2130 draws through the device: the check cannot see its effects
 4e3660 draws through the device: the check cannot see its effects
-4e5eb0 draws through the device: the check cannot see its effects
-4e6440 draws through the device: the check cannot see its effects
 4e7160 draws through the device: the check cannot see its effects
 4e7530 draws through the device: the check cannot see its effects
 4e8d20 draws through the device: the check cannot see its effects
-4e9e70 draws through the device: the check cannot see its effects
-4ea130 draws through the device: the check cannot see its effects
 4eada0 draws through the device: the check cannot see its effects
 4eaef0 draws through the device: the check cannot see its effects
 4eb3b0 draws through the device: the check cannot see its effects
 4ec0f0 draws through the device: the check cannot see its effects
-4ed080 draws through the device: the check cannot see its effects
 4ee6f0 draws through the device: the check cannot see its effects
 4ef790 draws through the device: the check cannot see its effects
 4efb20 draws through the device: the check cannot see its effects
@@ -348,7 +328,6 @@
 4f7fe0 draws through the device: the check cannot see its effects
 4f8b30 draws through the device: the check cannot see its effects
 52ced0 crashes the check build later (with 0x5269c0/0x52ced0 both checked)
-42c340 check: 730 of 730 calls differ
 42cf20 check: 1860 of 1860 calls differ
 437ca0 check: 2 of 2 calls differ
 43c0a0 check: 19532 of 25182 calls differ
@@ -357,7 +336,6 @@
 44d720 check: 11141 of 11141 calls differ
 451280 check: 2728 of 2728 calls differ
 451730 check: 1635 of 1635 calls differ
-45dc80 check: 3658 of 3658 calls differ
 45f270 check: 38036 of 38036 calls differ
 463ac0 draws or touches files: the check cannot see it
 465b50 check: 12505 of 16018 calls differ
@@ -372,10 +350,8 @@
 49e3d0 check: 11939 of 11939 calls differ
 4a35d0 draws or touches files: the check cannot see it
 4a3bc0 check: 167746 of 321204 calls differ
-4a3f90 check: 14028 of 90832 calls differ
 4a4ed0 check: 40261 of 90887 calls differ
 4a6520 check: 38597 of 38597 calls differ
-4b3ee0 check: 582 of 2843 calls differ
 4b6ad0 check: 1829 of 1829 calls differ
 4b8560 check: 2 of 2 calls differ
 4f6830 check: 48 of 48 calls differ
@@ -445,8 +421,6 @@
 47cd00 indexes a global Ghidra gave no type: the element size is a guess
 54e220 returns nothing in Ghidra's view, but callers read eax
 54e4a0 returns nothing in Ghidra's view, but callers read eax
-551140 returns nothing in Ghidra's view, but callers read eax
-49a810 returns nothing in Ghidra's view, but callers read eax
 4fdc80 returns nothing in Ghidra's view, but callers read eax
 4ff290 returns nothing in Ghidra's view, but callers read eax
 505270 returns nothing in Ghidra's view, but callers read eax
@@ -469,9 +443,7 @@
 532b80 returns nothing in Ghidra's view, but callers read eax
 540ff0 returns nothing in Ghidra's view, but callers read eax
 541050 returns nothing in Ghidra's view, but callers read eax
-544f40 returns nothing in Ghidra's view, but callers read eax
 545fc0 returns nothing in Ghidra's view, but callers read eax
-546070 returns nothing in Ghidra's view, but callers read eax
 54c250 returns nothing in Ghidra's view, but callers read eax
 54c880 returns nothing in Ghidra's view, but callers read eax
 54caf0 returns nothing in Ghidra's view, but callers read eax
@@ -490,22 +462,17 @@
 5513b0 returns nothing in Ghidra's view, but callers read eax
 551fb0 returns nothing in Ghidra's view, but callers read eax
 4fd5c0 check: 43124 of 43124 calls differ
-4fd5e0 check: 43124 of 43124 calls differ
 505db0 draws or touches files: the check cannot see it
 50ced0 draws or touches files: the check cannot see it
 513720 check: 29996 of 29996 calls differ
-5141c0 draws or touches files: the check cannot see it
 514340 draws or touches files: the check cannot see it
-514710 draws or touches files: the check cannot see it
 514a20 draws or touches files: the check cannot see it
 515910 check: 2035 of 5270 calls differ
 51afa0 check: 671 of 671 calls differ
 51b3b0 check: 2748 of 18223 calls differ
 521d70 check: 3266 of 91678 calls differ
 527c40 check: 2239 of 2239 calls differ
-52ed50 draws or touches files: the check cannot see it
 52f650 check: 1 of 1 calls differ
-531550 check: 111 of 222 calls differ
 532790 check: 111 of 111 calls differ
 532c40 check: 93 of 93 calls differ
 533130 check: 6 of 93 calls differ
@@ -513,17 +480,14 @@
 537d80 check: 23297 of 23297 calls differ
 537de0 check: 34316 of 34316 calls differ
 539fe0 check: 14477 of 16157 calls differ
-53a1a0 check: 26 of 26 calls differ
 53a2a0 draws or touches files: the check cannot see it
 53a5e0 draws or touches files: the check cannot see it
 53dee0 draws or touches files: the check cannot see it
 53f140 check: 66885 of 66885 calls differ
-545d20 draws or touches files: the check cannot see it
 549180 check: 20 of 20 calls differ
 54a790 draws or touches files: the check cannot see it
 54e5c0 check: 473 of 475 calls differ
 54f810 check: 118073 of 118077 calls differ
-54f9e0 check: 703434 of 708462 calls differ
 54fa70 check: 2091 of 2091 calls differ
 550270 check: 11030 of 11030 calls differ
 53dca0 passes its checked calls but crashes the game run natively
@@ -538,7 +502,6 @@
 43ee70 convert: returns nothing, but callers read eax
 45f760 convert: returns nothing, but callers read eax
 470720 convert: returns nothing, but callers read eax
-4a58e0 convert: returns nothing, but callers read eax
 4ad600 convert: global DAT_006443e4 of unknown type, indexed
 4ad6c0 convert: global DAT_006443b4 of unknown type, indexed
 4ad840 convert: global DAT_006443b4 of unknown type, indexed
@@ -558,62 +521,41 @@
 515b80 convert: returns nothing, but callers read eax
 524c60 convert: returns nothing, but callers read eax
 527ba0 passes its checked calls but crashes the game run natively
-429860 check: 3306 of 3306 calls differ
-42b790 check: 17357 of 17357 calls differ
 42c7c0 check: 1 of 1 calls differ
-42c9f0 check: 352 of 63816 calls differ
 436970 check: 11289682 of 11289682 calls differ
 43ba80 check: 37876 of 37876 calls differ
 43bbd0 check: 82046 of 82046 calls differ
 43c260 check: 665812 of 665812 calls differ
-441110 check: 21 of 21 calls differ
 441880 check: 21 of 21 calls differ
 441d10 check: 21 of 21 calls differ
 4423e0 check: 21 of 21 calls differ
 448f20 draws or touches files: the check cannot see it
-449680 draws or touches files: the check cannot see it
 44d040 check: 9 of 9 calls differ
 44d4f0 check: 131 of 144 calls differ
 44d620 check: 8 of 17 calls differ
 457850 draws or touches files: the check cannot see it
 45ece0 check: 5 of 5 calls differ
-45f9d0 check: 80 of 80 calls differ
-4627c0 check: 22 of 22 calls differ
 464500 draws or touches files: the check cannot see it
-465150 check: 33 of 33 calls differ
 465340 draws or touches files: the check cannot see it
 467170 draws or touches files: the check cannot see it
 46aa20 check: 6 of 6 calls differ
-46cb30 check: 1308 of 1308 calls differ
 46d470 check: 332 of 332 calls differ
 470910 check: 85616 of 85632 calls differ
-470b60 check: 1 of 1 calls differ
 470ff0 check: 605 of 605 calls differ
 471620 check: 2260 of 2260 calls differ
-4720a0 check: 1251 of 1251 calls differ
 4723f0 check: 5 of 5 calls differ
-482c40 check: 28930 of 28930 calls differ
 48e040 check: 2500 of 2500 calls differ
-48f440 check: 5 of 5 calls differ
 498240 check: 136538 of 136538 calls differ
-49deb0 check: 18854 of 18854 calls differ
 49f7b0 check: 5463060 of 5463060 calls differ
 49fa60 check: 337195 of 337195 calls differ
 4a05f0 check: 456683 of 464742 calls differ
-4a0850 check: 4606040 of 4606040 calls differ
-4a0aa0 check: 353748 of 353839 calls differ
 4a1920 check: 2042265 of 2042265 calls differ
 4a2010 draws or touches files: the check cannot see it
-4a5910 check: 996 of 996 calls differ
 4a5c60 check: 11808 of 11808 calls differ
-4a6600 check: 106624 of 106629 calls differ
 4a66b0 check: 222403 of 222410 calls differ
 4a6e10 check: 1522 of 1522 calls differ
-4a6eb0 check: 2100 of 2100 calls differ
-4a72f0 check: 1306812 of 1306812 calls differ
 4a73c0 check: 4735812 of 5822743 calls differ
 4a7c10 check: 113026 of 113026 calls differ
-4a8f00 check: 3000 of 3000 calls differ
 4a9180 check: 3471 of 3471 calls differ
 4a9850 check: 19038 of 19038 calls differ
 4a9c80 check: 22360 of 22360 calls differ
@@ -621,7 +563,6 @@
 4aa330 check: 1074 of 1074 calls differ
 4aa740 check: 776 of 776 calls differ
 4ab8d0 check: 144 of 144 calls differ
-4ac440 check: 4 of 4 calls differ
 4ace20 check: 20526 of 20526 calls differ
 4ad220 check: 48320 of 48320 calls differ
 4ad4a0 check: 2091465 of 2105535 calls differ
@@ -634,7 +575,6 @@
 4b3120 check: 567 of 567 calls differ
 4b4250 draws or touches files: the check cannot see it
 4b6340 draws or touches files: the check cannot see it
-4b6670 check: 11 of 11 calls differ
 4b68c0 check: 12 of 12 calls differ
 4b69a0 check: 5 of 5 calls differ
 4b7020 check: 315036 of 315036 calls differ
@@ -647,26 +587,19 @@
 4ef4c0 check: 911526 of 911526 calls differ
 4f3410 check: 11307 of 11307 calls differ
 4f4d80 draws or touches files: the check cannot see it
-4fd5a0 draws or touches files: the check cannot see it
 4fd600 draws or touches files: the check cannot see it
-4ffe90 draws or touches files: the check cannot see it
 500ad0 draws or touches files: the check cannot see it
 500e90 draws or touches files: the check cannot see it
 5019f0 check: 5818 of 5818 calls differ
 503b00 check: 9 of 9 calls differ
 5045a0 check: 509 of 509 calls differ
-5050a0 check: 25 of 25 calls differ
-505f60 check: 256 of 256 calls differ
 506c70 draws or touches files: the check cannot see it
 507e50 draws or touches files: the check cannot see it
-508040 draws or touches files: the check cannot see it
 508220 draws or touches files: the check cannot see it
 508f40 draws or touches files: the check cannot see it
 509a00 check: 1078 of 1078 calls differ
 50ade0 check: 34807 of 34807 calls differ
-50b450 draws or touches files: the check cannot see it
 50b7c0 draws or touches files: the check cannot see it
-50c9b0 draws or touches files: the check cannot see it
 50e770 draws or touches files: the check cannot see it
 50fcc0 check: 26424 of 26424 calls differ
 510fc0 draws or touches files: the check cannot see it
@@ -674,14 +607,11 @@
 5121b0 check: 26424 of 26424 calls differ
 512e00 draws or touches files: the check cannot see it
 513840 check: 18540 of 18540 calls differ
-514300 check: 29822 of 29822 calls differ
 5144e0 draws or touches files: the check cannot see it
 514860 check: 841837 of 841837 calls differ
 514b50 check: 52966 of 52966 calls differ
 514e10 draws or touches files: the check cannot see it
-514ea0 draws or touches files: the check cannot see it
 5150a0 draws or touches files: the check cannot see it
-5151e0 draws or touches files: the check cannot see it
 5152d0 check: 3201 of 3201 calls differ
 516050 check: 52 of 66 calls differ
 516d60 check: 2623 of 30306 calls differ
@@ -690,19 +620,15 @@
 519110 check: 20 of 20 calls differ
 5195e0 check: 20 of 20 calls differ
 51a140 check: 11 of 11 calls differ
-51bbc0 check: 1 of 1 calls differ
 51c860 check: 1089 of 1096 calls differ
 520d60 check: 3897 of 3897 calls differ
 520dd0 check: 5362 of 5362 calls differ
 521620 check: 672 of 672 calls differ
-5256f0 draws or touches files: the check cannot see it
 525e90 draws or touches files: the check cannot see it
-5264e0 draws or touches files: the check cannot see it
 526760 check: 226 of 226 calls differ
 526da0 check: 618 of 618 calls differ
 527d40 check: 4886 of 4886 calls differ
 529800 check: 12750 of 12750 calls differ
-529c10 draws or touches files: the check cannot see it
 52a2b0 check: 434 of 434 calls differ
 52bff0 check: 61033 of 1891117 calls differ
 52d6c0 check: 53 of 2205 calls differ
@@ -717,9 +643,7 @@
 54f140 check: 993704 of 993704 calls differ
 550070 check: 4750 of 4750 calls differ
 4fd730 calls through a pointer the converter left as a plain call (no this in ecx)
-4fd990 calls through a pointer the converter left as a plain call (no this in ecx)
 526c20 calls through a pointer the converter left as a plain call (no this in ecx)
-4fda60 calls through a pointer the converter left as a plain call (no this in ecx)
 4274e0 one of six that together crash the game run natively (each passes alone)
 429330 one of six that together crash the game run natively (each passes alone)
 4293a0 one of six that together crash the game run natively (each passes alone)
@@ -750,28 +674,17 @@
 43db60 check: 1 of 1 calls differ
 443a60 check: 24 of 24 calls differ
 44d410 check: 12660 of 12660 calls differ
-4543c0 draws or touches files: the check cannot see it
-462fa0 check: 2 of 2 calls differ
-465590 check: 68 of 68 calls differ
-465630 check: 34 of 34 calls differ
-467400 draws or touches files: the check cannot see it
-46cfb0 check: 733 of 733 calls differ
-46d8a0 check: 600 of 600 calls differ
 472b30 check: 73 of 73 calls differ
 48e3b0 check: 198306 of 290560 calls differ
 496050 check: 1230183 of 1261172 calls differ
-497b20 check: 539 of 539 calls differ
 498580 check: 563297 of 563297 calls differ
-49b440 check: 3 of 3 calls differ
 49c8f0 check: 300196 of 300196 calls differ
 49dba0 check: 2669 of 2669 calls differ
 4a0030 check: 36537778 of 36537778 calls differ
 4a1c50 draws or touches files: the check cannot see it
-4a5a70 check: 4 of 4 calls differ
 4a9710 check: 4815 of 4815 calls differ
 4ac760 check: 389213 of 389213 calls differ
 4ad0a0 check: 2991458 of 2991458 calls differ
-4b13b0 check: 7611443 of 7611443 calls differ
 4b1580 check: 7002 of 7003 calls differ
 4b3ac0 check: 4 of 4 calls differ
 4b6bf0 check: 2841 of 2841 calls differ
@@ -781,8 +694,6 @@
 517450 check: 212580 of 212580 calls differ
 517a30 check: 2550729 of 2632037 calls differ
 51dea0 check: 1306 of 1306 calls differ
-51f510 check: 103007 of 103007 calls differ
-51f570 check: 74246 of 74246 calls differ
 520070 check: 103007 of 103007 calls differ
 520150 check: 74246 of 74246 calls differ
 5203d0 check: 909841 of 909841 calls differ
@@ -795,7 +706,6 @@
 47cd40 convert: global DAT_0063c898 of unknown type, indexed
 4a6520 convert: returns nothing, but callers read eax
 4b8560 convert: global DAT_00644850 of unknown type, indexed
-4be5d0 convert: call through a pointer left untranslated
 4c4330 convert: call through a pointer left untranslated
 4d12b0 convert: call through a pointer left untranslated
 4d5430 convert: call through a pointer left untranslated
@@ -807,7 +717,6 @@
 4f6830 convert: call through a pointer left untranslated
 4f6880 convert: call through a pointer left untranslated
 4fd5c0 convert: call through a pointer left untranslated
-4fd5e0 convert: call through a pointer left untranslated
 501680 convert: global DAT_0065b134 of unknown type, indexed
 51b3b0 convert: call through a pointer left untranslated
 521d70 convert: call through a pointer left untranslated
@@ -825,16 +734,13 @@
 4433e0 check: 1194 of 1194 calls differ
 4438d0 check: 1152 of 1152 calls differ
 443b00 check: 2018 of 2018 calls differ
-444190 check: 298 of 298 calls differ
 4443c0 check: 672 of 1092 calls differ
 44c460 check: 22806 of 22806 calls differ
 44fa70 check: 716559 of 716559 calls differ
 45d910 check: 438248 of 635370 calls differ
 45dbc0 check: 187 of 187 calls differ
-468df0 check: 41 of 941 calls differ
 46bb80 draws or touches files: the check cannot see it
 46bfa0 check: 303 of 322 calls differ
-46c8f0 check: 1671 of 1671 calls differ
 46e400 check: 328 of 328 calls differ
 46f9e0 draws or touches files: the check cannot see it
 470e20 check: 40 of 40 calls differ
@@ -856,7 +762,6 @@
 486b20 check: 11 of 11 calls differ
 4875f0 check: 36 of 36 calls differ
 487660 check: 1154 of 1154 calls differ
-48a3b0 draws or touches files: the check cannot see it
 48a920 draws or touches files: the check cannot see it
 48b750 check: 44026 of 44026 calls differ
 48b940 check: 8 of 8 calls differ
@@ -872,7 +777,6 @@
 513720 check: 103256 of 103256 calls differ
 515910 check: 6048 of 14971 calls differ
 52f650 draws or touches files: the check cannot see it
-531550 check: 94 of 94 calls differ
 532790 check: 47 of 47 calls differ
 533450 check: 448 of 448 calls differ
 539880 draws or touches files: the check cannot see it
@@ -890,7 +794,6 @@
 54ebc0 check: 21938 of 21938 calls differ
 54fa70 check: 65 of 65 calls differ
 54ff20 check: 1528 of 1528 calls differ
-551c90 check: 52595 of 52595 calls differ
 552010 check: 66138 of 66138 calls differ
 44f4e0 det: the game diverges with it native (differs on the dead stack only, and later code reads that stack)
 490dc0 det: the game diverges with it native (differs on the dead stack only, and later code reads that stack)
@@ -934,15 +837,11 @@
 4de2a0 convert: call through a pointer left untranslated
 4de5d0 convert: call through a pointer left untranslated
 4dfa00 convert: call through a pointer left untranslated
-4e0b60 convert: call through a pointer left untranslated
 4e0f40 convert: call through a pointer left untranslated
 4e1cf0 convert: call through a pointer left untranslated
 4e2130 convert: call through a pointer left untranslated
 4e3660 convert: call through a pointer left untranslated
-4e5eb0 convert: call through a pointer left untranslated
-4e6440 convert: call through a pointer left untranslated
 4e8d20 convert: call through a pointer left untranslated
-4e9e70 convert: call through a pointer left untranslated
 4eada0 convert: call through a pointer left untranslated
 4eaef0 convert: call through a pointer left untranslated
 4ef790 convert: call through a pointer left untranslated
@@ -957,16 +856,13 @@
 4f7d50 convert: global DAT_00618330 of unknown type, indexed
 4f7fe0 convert: global DAT_00618330 of unknown type, indexed
 50ced0 convert: call through a pointer left untranslated
-5141c0 convert: call through a pointer left untranslated
 514340 convert: call through a pointer left untranslated
-514710 convert: call through a pointer left untranslated
 514a20 convert: call through a pointer left untranslated
 4a5190 memory: differs, and checking it takes the machine's memory (the whole physics step)
 4277f0 memory: differs, and checking it takes the machine's memory (the whole physics step)
 46f9e0 check: 740 of 740 calls differ
 479cf0 check: 10 of 10 calls differ
 481a70 check: 2029 of 2029 calls differ
-48a3b0 check: 592 of 592 calls differ
 48a920 check: 128 of 128 calls differ
 4a35d0 check: 1982 of 6146 calls differ
 505db0 check: 973 of 2949 calls differ
@@ -974,7 +870,6 @@
 53a2a0 check: 576 of 576 calls differ
 53a5e0 check: 312 of 312 calls differ
 53dee0 check: 1202 of 1202 calls differ
-545d20 check: 64 of 64 calls differ
 54a790 check: 878 of 878 calls differ
 4fe940 det: the game diverges or crashes with it native
 505da0 det: the game diverges or crashes with it native
@@ -1008,7 +903,6 @@
 46e6e0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_4_4_’
 46eae0 compile: error: no matching function for call to ‘Physics_sleepBodyChain()’
 475887 convert: register extraout_ST0
-47c380 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 47cd40 convert: global DAT_0063c898 of unknown type, indexed
 48a670 convert: unaff_retaddr
 48a860 convert: unaff_retaddr
@@ -1059,7 +953,6 @@
 4bd850 convert: call through a pointer left untranslated
 4bd8f0 convert: int3
 4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
-4be5d0 convert: call through a pointer left untranslated
 4bfeb0 convert: call through a pointer left untranslated
 4c02c0 convert: call through a pointer left untranslated
 4c0d20 convert: call through a pointer left untranslated
@@ -1104,18 +997,14 @@
 4de5d0 convert: call through a pointer left untranslated
 4dfa00 convert: call through a pointer left untranslated
 4e0120 convert: call through a pointer left untranslated
-4e0b60 convert: call through a pointer left untranslated
 4e0f40 convert: call through a pointer left untranslated
 4e19a0 convert: call through a pointer left untranslated
 4e1cf0 convert: call through a pointer left untranslated
 4e2130 convert: call through a pointer left untranslated
 4e3660 convert: call through a pointer left untranslated
 4e574f convert: int3
-4e5eb0 convert: call through a pointer left untranslated
-4e6440 convert: call through a pointer left untranslated
 4e78c0 convert: int3
 4e8d20 convert: call through a pointer left untranslated
-4e9e70 convert: call through a pointer left untranslated
 4eada0 convert: call through a pointer left untranslated
 4eaef0 convert: call through a pointer left untranslated
 4eb7f0 convert: call through a pointer left untranslated
@@ -1125,7 +1014,6 @@
 4ee1b0 convert: register extraout_ST1
 4eea40 convert: call through a pointer left untranslated
 4ef000 convert: register extraout_ST0
-4ef280 convert: call through a pointer left untranslated
 4ef790 convert: call through a pointer left untranslated
 4efb20 convert: call through a pointer left untranslated
 4efe90 convert: register extraout_ST0
@@ -1144,13 +1032,11 @@
 4f7ae0 convert: global DAT_00618330 of unknown type, indexed
 4f7d50 convert: global DAT_00618330 of unknown type, indexed
 4f7fe0 convert: global DAT_00618330 of unknown type, indexed
-4f82d0 convert: call through a pointer left untranslated
 4f8dd0 convert: local type tagRECT
 4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 4f9800 compile: error: ‘Ordinal_6’ was not declared in this scope
 4fc1b0 convert: call through a pointer left untranslated
 4fd5c0 convert: call through a pointer left untranslated
-4fd5e0 convert: call through a pointer left untranslated
 4fde50 convert: register extraout_ST0
 4fef70 convert: register extraout_ST0
 4ffa90 convert: register extraout_ST0
@@ -1160,10 +1046,8 @@
 50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 50dbe0 convert: register extraout_ST0
 5100b0 convert: register extraout_ST0
-5141c0 convert: call through a pointer left untranslated
 514340 convert: call through a pointer left untranslated
 5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
-514710 convert: call through a pointer left untranslated
 514a20 convert: call through a pointer left untranslated
 514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
@@ -1221,7 +1105,6 @@
 4769e0 check: 768 of 768 calls differ
 4797d0 check: 12 of 12 calls differ
 48ce30 check: 33 of 46 calls differ
-49b830 check: 674 of 797 calls differ
 49ec00 check: 704 of 704 calls differ
 4ae9c0 check: 704 of 704 calls differ
 4bc5f0 check: 12 of 12 calls differ
@@ -1246,7 +1129,6 @@
 465bd0 check: 192 of 276 calls differ
 4674f0 check: 128 of 128 calls differ
 468ab0 check: 768 of 768 calls differ
-468df0 check: 87 of 2203 calls differ
 46f9e0 check: 768 of 768 calls differ
 470e20 check: 745 of 763 calls differ
 474600 check: 768 of 2328 calls differ
@@ -1269,7 +1151,6 @@
 486b20 check: 23 of 23 calls differ
 4875f0 check: 36 of 36 calls differ
 487660 check: 768 of 768 calls differ
-48a3b0 check: 620 of 620 calls differ
 48a920 check: 400 of 984 calls differ
 48b750 check: 768 of 768 calls differ
 48b940 check: 96 of 96 calls differ
@@ -1281,7 +1162,6 @@
 492030 check: 449 of 85585 calls differ
 498f50 check: 744 of 1008 calls differ
 49a050 check: 768 of 768 calls differ
-49b830 check: 640 of 702 calls differ
 49ec00 check: 640 of 640 calls differ
 4a35d0 check: 657 of 865 calls differ
 4ae9c0 check: 640 of 640 calls differ
@@ -1290,7 +1170,6 @@
 505db0 check: 768 of 1246 calls differ
 513720 check: 256 of 256 calls differ
 515910 check: 768 of 1342 calls differ
-531550 check: 66 of 66 calls differ
 532790 check: 65 of 65 calls differ
 533450 check: 704 of 704 calls differ
 536a10 check: 768 of 828 calls differ
@@ -1303,7 +1182,6 @@
 53dee0 check: 768 of 768 calls differ
 53f140 check: 768 of 768 calls differ
 544b90 check: 768 of 48132 calls differ
-545d20 check: 64 of 64 calls differ
 549180 check: 117 of 117 calls differ
 54a790 check: 768 of 768 calls differ
 54d830 check: 768 of 768 calls differ
@@ -1314,7 +1192,6 @@
 54ebc0 check: 768 of 768 calls differ
 54fa70 check: 768 of 768 calls differ
 54ff20 check: 768 of 768 calls differ
-551c90 check: 768 of 768 calls differ
 552010 check: 256 of 256 calls differ
 5522a0 check: 525 of 56287 calls differ
 43d600 check: 11 of 11 calls differ
@@ -1347,7 +1224,6 @@
 460140 check: 64 of 103 calls differ
 461d20 check: 26 of 26 calls differ
 468ab0 check: 64 of 64 calls differ
-468df0 check: 4 of 112 calls differ
 46f9e0 check: 64 of 64 calls differ
 470e20 check: 53 of 54 calls differ
 474600 check: 64 of 194 calls differ
@@ -1398,7 +1274,6 @@
 54ebc0 check: 64 of 64 calls differ
 54fa70 check: 64 of 64 calls differ
 54ff20 check: 75 of 75 calls differ
-551c90 check: 64 of 64 calls differ
 5522a0 check: 49 of 3332 calls differ
 44e690 det: the game diverges with it native (passed the check on a later retry)
 4a6470 det: the game diverges with it native (passed the check on a later retry)
@@ -1428,7 +1303,6 @@
 46e6e0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_4_4_’
 46eae0 compile: error: no matching function for call to ‘Physics_sleepBodyChain()’
 475887 convert: register extraout_ST0
-47c380 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 47cd40 convert: global DAT_0063c898 of unknown type, indexed
 48a670 convert: unaff_retaddr
 48a860 convert: unaff_retaddr
@@ -1479,7 +1353,6 @@
 4bd850 convert: call through a pointer left untranslated
 4bd8f0 convert: int3
 4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
-4be5d0 convert: call through a pointer left untranslated
 4bfeb0 convert: call through a pointer left untranslated
 4c02c0 convert: call through a pointer left untranslated
 4c0d20 convert: call through a pointer left untranslated
@@ -1524,18 +1397,14 @@
 4de5d0 convert: call through a pointer left untranslated
 4dfa00 convert: call through a pointer left untranslated
 4e0120 convert: call through a pointer left untranslated
-4e0b60 convert: call through a pointer left untranslated
 4e0f40 convert: call through a pointer left untranslated
 4e19a0 convert: call through a pointer left untranslated
 4e1cf0 convert: call through a pointer left untranslated
 4e2130 convert: call through a pointer left untranslated
 4e3660 convert: call through a pointer left untranslated
 4e574f convert: int3
-4e5eb0 convert: call through a pointer left untranslated
-4e6440 convert: call through a pointer left untranslated
 4e78c0 convert: int3
 4e8d20 convert: call through a pointer left untranslated
-4e9e70 convert: call through a pointer left untranslated
 4eada0 convert: call through a pointer left untranslated
 4eaef0 convert: call through a pointer left untranslated
 4eb7f0 convert: call through a pointer left untranslated
@@ -1545,7 +1414,6 @@
 4ee1b0 convert: register extraout_ST1
 4eea40 convert: call through a pointer left untranslated
 4ef000 convert: register extraout_ST0
-4ef280 convert: call through a pointer left untranslated
 4ef790 convert: call through a pointer left untranslated
 4efb20 convert: call through a pointer left untranslated
 4efe90 convert: register extraout_ST0
@@ -1564,13 +1432,11 @@
 4f7ae0 convert: global DAT_00618330 of unknown type, indexed
 4f7d50 convert: global DAT_00618330 of unknown type, indexed
 4f7fe0 convert: global DAT_00618330 of unknown type, indexed
-4f82d0 convert: call through a pointer left untranslated
 4f8dd0 convert: local type tagRECT
 4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 4f9800 compile: error: ‘Ordinal_6’ was not declared in this scope
 4fc1b0 convert: call through a pointer left untranslated
 4fd5c0 convert: call through a pointer left untranslated
-4fd5e0 convert: call through a pointer left untranslated
 4fde50 convert: register extraout_ST0
 4fef70 convert: register extraout_ST0
 4ffa90 convert: register extraout_ST0
@@ -1580,10 +1446,8 @@
 50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 50dbe0 convert: register extraout_ST0
 5100b0 convert: register extraout_ST0
-5141c0 convert: call through a pointer left untranslated
 514340 convert: call through a pointer left untranslated
 5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
-514710 convert: call through a pointer left untranslated
 514a20 convert: call through a pointer left untranslated
 514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
@@ -1639,7 +1503,6 @@
 460140 check: 768 of 1236 calls differ
 461d20 check: 123 of 343 calls differ
 468ab0 check: 768 of 768 calls differ
-468df0 check: 56 of 3332 calls differ
 46f9e0 check: 768 of 768 calls differ
 470e20 check: 768 of 768 calls differ
 474600 check: 768 of 2064 calls differ
@@ -1688,9 +1551,7 @@
 54ebc0 check: 768 of 768 calls differ
 54fa70 check: 768 of 768 calls differ
 54ff20 check: 768 of 768 calls differ
-551c90 check: 768 of 768 calls differ
 5522a0 check: 525 of 56287 calls differ
-429860 convert: call through a pointer left untranslated
 42c190 convert: returns nothing, but callers read eax
 433460 convert: global DAT_0060d6e4 of unknown type, indexed
 43b520 convert: returns nothing, but callers read eax
@@ -1700,7 +1561,6 @@
 4797d0 compile: error: no matching function for call to ‘Config_getFloat()’
 47c060 compile: error: no matching function for call to ‘Instance_fieldCount()’
 4a2010 convert: call through a pointer left untranslated
-4a58e0 convert: returns nothing, but callers read eax
 4ad600 convert: global DAT_006443e4 of unknown type, indexed
 4ad6c0 convert: global DAT_006443b4 of unknown type, indexed
 4ad840 convert: global DAT_006443b4 of unknown type, indexed
@@ -1715,16 +1575,12 @@
 4b6600 convert: returns nothing, but callers read eax
 4ba860 convert: call through a pointer left untranslated
 4bc510 convert: returns nothing, but callers read eax
-4bd490 convert: call through a pointer left untranslated
 4c6270 convert: call through a pointer left untranslated
 4c90a0 convert: call through a pointer left untranslated
 4e00d0 convert: returns nothing, but callers read eax
-4ea130 convert: call through a pointer left untranslated
 4ec6e0 convert: call through a pointer left untranslated
-4ed080 convert: call through a pointer left untranslated
 4ee6f0 convert: call through a pointer left untranslated
 4f4d80 convert: call through a pointer left untranslated
-4fd5a0 convert: call through a pointer left untranslated
 4fd600 convert: call through a pointer left untranslated
 500ad0 convert: call through a pointer left untranslated
 5019f0 convert: call through a pointer left untranslated
@@ -1733,40 +1589,28 @@
 508220 convert: call through a pointer left untranslated
 508f40 convert: call through a pointer left untranslated
 50a5d0 convert: call through a pointer left untranslated
-50b450 convert: call through a pointer left untranslated
 50b7c0 convert: call through a pointer left untranslated
-50c9b0 convert: call through a pointer left untranslated
 50cea0 convert: call through a pointer left untranslated
 50eba0 convert: call through a pointer left untranslated
 512e00 convert: call through a pointer left untranslated
-514300 convert: call through a pointer left untranslated
 5144e0 convert: call through a pointer left untranslated
 514860 convert: call through a pointer left untranslated
 514b50 convert: call through a pointer left untranslated
 514e10 convert: call through a pointer left untranslated
-514ea0 convert: call through a pointer left untranslated
 5150a0 convert: call through a pointer left untranslated
-5151e0 convert: call through a pointer left untranslated
 5152d0 convert: call through a pointer left untranslated
 515b80 convert: returns nothing, but callers read eax
 524c60 convert: returns nothing, but callers read eax
-5256f0 convert: call through a pointer left untranslated
 525e90 convert: call through a pointer left untranslated
-5264e0 convert: call through a pointer left untranslated
 527d40 convert: call through a pointer left untranslated
 528840 convert: call through a pointer left untranslated
 529800 convert: call through a pointer left untranslated
-529c10 convert: call through a pointer left untranslated
 52ced0 convert: global DAT_0065c694 of unknown type, indexed
 5461a0 convert: call through a pointer left untranslated
 427bf0 check: 12 of 12 calls differ
 4283f0 check: 182 of 182 calls differ
-42b790 check: 64 of 64 calls differ
-42c340 check: 64 of 64 calls differ
-42c9f0 check: 64 of 1535 calls differ
 42cf20 check: 47 of 591 calls differ
 42d440 check: 2 of 2 calls differ
-436370 check: 2 of 2 calls differ
 436970 check: 768 of 768 calls differ
 437ca0 check: 12 of 12 calls differ
 43ba80 check: 704 of 704 calls differ
@@ -1775,7 +1619,6 @@
 43bee0 check: 11 of 11 calls differ
 43c0a0 check: 704 of 1218 calls differ
 43c260 check: 704 of 704 calls differ
-43d280 check: 44 of 44 calls differ
 43d600 check: 11 of 11 calls differ
 441d10 check: 460 of 460 calls differ
 4423e0 check: 485 of 485 calls differ
@@ -1784,7 +1627,6 @@
 443b00 check: 768 of 768 calls differ
 447b30 check: 768 of 768 calls differ
 448f20 check: 6 of 243 calls differ
-449680 check: 11 of 12 calls differ
 44b920 check: 48 of 48 calls differ
 44c460 check: 367 of 367 calls differ
 44d040 check: 222 of 222 calls differ
@@ -1796,19 +1638,14 @@
 44f6a0 check: 768 of 768 calls differ
 451280 check: 689 of 689 calls differ
 451730 check: 704 of 704 calls differ
-4543c0 check: 36 of 113 calls differ
 457850 check: 671 of 671 calls differ
-45dc80 check: 728 of 729 calls differ
 45ece0 check: 48 of 48 calls differ
 45f270 check: 704 of 704 calls differ
-45f9d0 check: 468 of 468 calls differ
-4627c0 check: 64 of 64 calls differ
 463ac0 check: 64 of 64 calls differ
 465b50 check: 147 of 1206 calls differ
 465bd0 check: 192 of 276 calls differ
 4661b0 check: 192 of 192 calls differ
 467170 check: 4 of 94 calls differ
-467400 check: 128 of 11048 calls differ
 4674f0 check: 128 of 128 calls differ
 46a250 check: 768 of 1260 calls differ
 46aa20 check: 97 of 97 calls differ
@@ -1818,7 +1655,6 @@
 46d470 check: 768 of 768 calls differ
 46e400 check: 768 of 768 calls differ
 470910 check: 768 of 768 calls differ
-470b60 check: 92 of 329 calls differ
 470ff0 check: 768 of 768 calls differ
 471620 check: 76 of 6003 calls differ
 4723f0 check: 4 of 77 calls differ
@@ -1832,10 +1668,8 @@
 480500 check: 252 of 9679 calls differ
 482450 check: 11 of 11 calls differ
 482550 check: 11 of 11 calls differ
-482c40 check: 256 of 2555 calls differ
 482d30 check: 256 of 256 calls differ
 484730 check: 52 of 52 calls differ
-48a3b0 check: 459 of 459 calls differ
 48cc70 check: 704 of 704 calls differ
 48ce30 check: 11 of 11 calls differ
 48d450 check: 768 of 768 calls differ
@@ -1844,42 +1678,29 @@
 48e440 check: 704 of 704 calls differ
 48e880 check: 704 of 968 calls differ
 48f0e0 check: 704 of 734 calls differ
-48f440 check: 704 of 705 calls differ
 491d50 check: 704 of 1752 calls differ
 4944a0 check: 704 of 704 calls differ
 496050 check: 704 of 832 calls differ
 498240 check: 768 of 768 calls differ
 498580 check: 768 of 768 calls differ
-49b440 check: 3 of 3 calls differ
-49b830 check: 704 of 839 calls differ
 49c540 check: 640 of 640 calls differ
 49c8f0 check: 704 of 22101 calls differ
 49dba0 check: 524 of 524 calls differ
-49deb0 check: 768 of 3036 calls differ
 49e3d0 check: 768 of 768 calls differ
 49ec00 check: 704 of 704 calls differ
 49f7b0 check: 768 of 768 calls differ
 49fa60 check: 768 of 768 calls differ
 4a05f0 check: 704 of 864 calls differ
-4a0850 check: 768 of 768 calls differ
-4a0aa0 check: 768 of 768 calls differ
 4a1920 check: 768 of 17568 calls differ
 4a1c50 check: 768 of 6420 calls differ
 4a35d0 check: 704 of 3229 calls differ
 4a3bc0 check: 768 of 768 calls differ
-4a3f90 check: 768 of 780 calls differ
 4a4ed0 check: 768 of 1224 calls differ
-4a5910 check: 64 of 64 calls differ
-4a5a70 check: 3 of 3 calls differ
 4a5c60 check: 768 of 768 calls differ
-4a6600 check: 768 of 780 calls differ
 4a69e0 check: 704 of 704 calls differ
 4a6e10 check: 737 of 737 calls differ
-4a6eb0 check: 768 of 768 calls differ
-4a72f0 check: 768 of 768 calls differ
 4a73c0 check: 704 of 6892 calls differ
 4a7c10 check: 768 of 768 calls differ
-4a8f00 check: 768 of 768 calls differ
 4a9180 check: 768 of 768 calls differ
 4a9710 check: 669 of 669 calls differ
 4a9c80 check: 64 of 64 calls differ
@@ -1887,7 +1708,6 @@
 4aa330 check: 768 of 768 calls differ
 4aa740 check: 64 of 1172 calls differ
 4ab8d0 check: 704 of 704 calls differ
-4ac440 check: 20 of 20 calls differ
 4ac760 check: 704 of 704 calls differ
 4ace20 check: 704 of 704 calls differ
 4ad0a0 check: 704 of 704 calls differ
@@ -1899,12 +1719,9 @@
 4b1210 check: 704 of 704 calls differ
 4b1280 check: 39 of 39 calls differ
 4b1380 check: 64 of 64 calls differ
-4b13b0 check: 704 of 704 calls differ
 4b13d0 check: 704 of 704 calls differ
 4b2be0 check: 768 of 768 calls differ
 4b3120 check: 768 of 768 calls differ
-4b3ee0 check: 768 of 768 calls differ
-4b6670 check: 96 of 96 calls differ
 4b69a0 check: 70 of 70 calls differ
 4b6ad0 check: 704 of 704 calls differ
 4b7020 check: 768 of 768 calls differ
@@ -1917,12 +1734,9 @@
 4ed440 check: 768 of 768 calls differ
 4ef4c0 check: 704 of 704 calls differ
 4f3410 check: 768 of 768 calls differ
-4ffe90 check: 768 of 768 calls differ
 503400 check: 768 of 768 calls differ
 5045a0 check: 768 of 768 calls differ
-505f60 check: 768 of 768 calls differ
 507e50 check: 768 of 11883 calls differ
-508040 check: 38 of 38 calls differ
 509a00 check: 741 of 741 calls differ
 50ade0 check: 768 of 768 calls differ
 50fcc0 check: 768 of 768 calls differ
@@ -1945,11 +1759,8 @@
 5195e0 check: 229 of 229 calls differ
 51a140 check: 92 of 126 calls differ
 51afa0 check: 384 of 384 calls differ
-51bbc0 check: 23 of 23 calls differ
 51c860 check: 640 of 1702 calls differ
 51dea0 check: 704 of 704 calls differ
-51f510 check: 704 of 751 calls differ
-51f570 check: 704 of 1155 calls differ
 520070 check: 704 of 756 calls differ
 520150 check: 704 of 1052 calls differ
 5203d0 check: 704 of 704 calls differ
@@ -1963,10 +1774,8 @@
 52a800 check: 596 of 596 calls differ
 52bff0 check: 192 of 5200 calls differ
 52d6c0 check: 534 of 11732 calls differ
-52ed50 check: 768 of 768 calls differ
 52f650 check: 179 of 179 calls differ
 530aa0 check: 704 of 704 calls differ
-531550 check: 68 of 68 calls differ
 532790 check: 76 of 76 calls differ
 532c40 check: 64 of 64 calls differ
 532e50 check: 64 of 64 calls differ
@@ -1974,7 +1783,6 @@
 533450 check: 704 of 704 calls differ
 537d80 check: 768 of 768 calls differ
 537de0 check: 768 of 768 calls differ
-53a1a0 check: 275 of 275 calls differ
 53bab0 check: 17 of 17 calls differ
 5406a0 check: 768 of 768 calls differ
 541370 check: 768 of 768 calls differ
@@ -1982,14 +1790,12 @@
 543690 check: 768 of 2114 calls differ
 544fe0 check: 768 of 768 calls differ
 545120 check: 768 of 768 calls differ
-545d20 check: 642 of 642 calls differ
 548370 check: 104 of 104 calls differ
 54e2d0 check: 768 of 768 calls differ
 54e5c0 check: 704 of 708 calls differ
 54f140 check: 768 of 816 calls differ
 54f6a0 check: 768 of 768 calls differ
 54f810 check: 768 of 768 calls differ
-54f9e0 check: 768 of 792 calls differ
 550070 check: 488 of 488 calls differ
 550270 check: 704 of 704 calls differ
 552010 check: 478 of 478 calls differ
@@ -2078,7 +1884,6 @@
 49a02c convert: return type int __thiscall switchD_00498f81::
 49e3b0 convert: return type */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ /* WARNING: Restarted to delay deadcode elimination for space: ram */  undefined4 __thiscall switchD_0049df7b::
 4a2430 convert: int3
-4a58e0 convert: returns nothing, but callers read eax
 4a5eb8 convert: return type void __thiscall switchD_004a5e90::
 4a5ec8 convert: return type void __thiscall switchD_004a5e90::
 4a5f14 convert: return type void __thiscall switchD_004a5e90::
@@ -2123,7 +1928,6 @@
 4bc510 convert: returns nothing, but callers read eax
 4bd340 convert: local type CHAR
 4bd390 convert: local type CHAR
-4bd490 convert: call through a pointer left untranslated
 4bd500 convert: local type CHAR
 4bd670 convert: call through a pointer left untranslated
 4bd8f0 convert: int3
@@ -2181,7 +1985,6 @@
 4dfa00 convert: call through a pointer left untranslated
 4e00d0 convert: returns nothing, but callers read eax
 4e0120 convert: call through a pointer left untranslated
-4e0b60 convert: call through a pointer left untranslated
 4e0f40 convert: call through a pointer left untranslated
 4e19a0 convert: call through a pointer left untranslated
 4e1ccc convert: return type void __thiscall switchD_004e19bf::
@@ -2191,15 +1994,12 @@
 4e3660 convert: call through a pointer left untranslated
 4e574f convert: int3
 4e5d40 convert: return type void __thiscall switchD_004e5ca2::
-4e5eb0 convert: call through a pointer left untranslated
-4e6440 convert: call through a pointer left untranslated
 4e6dc4 convert: return type */  undefined4 __thiscall switchD_004e6c6a::
 4e6ef0 convert: return type bool __thiscall switchD_004e6e13::
 4e78c0 convert: int3
 4e7fd8 convert: return type */ /* WARNING: Stack frame is not setup normally: Input value of stackpointer is not used */  void __thiscall switchD_004e7dac::
 4e8734 convert: return type void __cdecl switchD_004e834c::
 4e8d20 convert: call through a pointer left untranslated
-4e9e70 convert: call through a pointer left untranslated
 4eada0 convert: call through a pointer left untranslated
 4eaef0 convert: call through a pointer left untranslated
 4eb7f0 convert: call through a pointer left untranslated
@@ -2227,7 +2027,6 @@
 4f7f74 convert: return type float10 __thiscall switchD_004f7ed3::
 4f7fe0 convert: global DAT_00618330 of unknown type, indexed
 4f81fc convert: return type uint __thiscall switchD_004f814b::
-4f82d0 convert: call through a pointer left untranslated
 4f85c8 convert: return type int __thiscall switchD_004f83bd::
 4f8614 convert: return type int __thiscall switchD_004f851e::
 4f8944 convert: return type */  int __thiscall switchD_004f8869::
@@ -2379,7 +2178,6 @@
 49a02c convert: return type int __thiscall switchD_00498f81::
 49e3b0 convert: return type */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ /* WARNING: Restarted to delay deadcode elimination for space: ram */  undefined4 __thiscall switchD_0049df7b::
 4a2430 convert: int3
-4a58e0 convert: returns nothing, but callers read eax
 4a5eb8 convert: return type void __thiscall switchD_004a5e90::
 4a5ec8 convert: return type void __thiscall switchD_004a5e90::
 4a5f14 convert: return type void __thiscall switchD_004a5e90::
@@ -2631,7 +2429,6 @@
 457850 check: 512 of 512 calls differ
 45d910 check: 768 of 1440 calls differ
 45dbc0 check: 768 of 768 calls differ
-45dc80 check: 512 of 691 calls differ
 45ece0 check: 48 of 48 calls differ
 460140 check: 768 of 1236 calls differ
 461d20 check: 123 of 343 calls differ
@@ -2640,7 +2437,6 @@
 467170 check: 8 of 163 calls differ
 4674f0 check: 64 of 64 calls differ
 468ab0 check: 768 of 768 calls differ
-468df0 check: 12 of 3696 calls differ
 46aa20 check: 38 of 38 calls differ
 46b0f0 check: 11 of 11 calls differ
 46e400 check: 768 of 768 calls differ
@@ -2671,7 +2467,6 @@
 481dd0 check: 72 of 72 calls differ
 482450 check: 8 of 8 calls differ
 482550 check: 11 of 11 calls differ
-482c40 check: 256 of 2542 calls differ
 486b20 check: 8 of 8 calls differ
 4875f0 check: 36 of 36 calls differ
 487660 check: 768 of 1524 calls differ
@@ -2685,7 +2480,6 @@
 48e880 check: 704 of 968 calls differ
 48f0e0 check: 704 of 734 calls differ
 48f3f0 check: 768 of 768 calls differ
-48f440 check: 512 of 513 calls differ
 4907e0 check: 768 of 768 calls differ
 491d50 check: 704 of 1744 calls differ
 492030 check: 48 of 96 calls differ
@@ -2693,8 +2487,6 @@
 496050 check: 704 of 831 calls differ
 498580 check: 768 of 768 calls differ
 498f50 check: 768 of 768 calls differ
-49b440 check: 3 of 3 calls differ
-49b830 check: 512 of 640 calls differ
 49c540 check: 640 of 640 calls differ
 49c8f0 check: 704 of 22099 calls differ
 49e3d0 check: 768 of 768 calls differ
@@ -2702,17 +2494,13 @@
 49fa60 check: 512 of 512 calls differ
 4a0030 check: 768 of 768 calls differ
 4a05f0 check: 704 of 864 calls differ
-4a0aa0 check: 576 of 576 calls differ
 4a1920 check: 768 of 17568 calls differ
 4a1c50 check: 768 of 6420 calls differ
 4a3bc0 check: 768 of 768 calls differ
-4a3f90 check: 768 of 780 calls differ
-4a5910 check: 19 of 19 calls differ
 4a5c60 check: 768 of 768 calls differ
 4a66b0 check: 512 of 680 calls differ
 4a69e0 check: 704 of 704 calls differ
 4a6e10 check: 738 of 738 calls differ
-4a72f0 check: 768 of 768 calls differ
 4a73c0 check: 704 of 6892 calls differ
 4a7c10 check: 768 of 768 calls differ
 4a9180 check: 768 of 768 calls differ
@@ -2726,7 +2514,6 @@
 4b02e0 check: 236 of 236 calls differ
 4b1210 check: 704 of 704 calls differ
 4b1280 check: 21 of 21 calls differ
-4b13b0 check: 512 of 512 calls differ
 4b13d0 check: 704 of 704 calls differ
 4b2be0 check: 768 of 768 calls differ
 4b2e00 check: 58 of 58 calls differ
@@ -2747,7 +2534,6 @@
 503400 check: 768 of 768 calls differ
 503b00 check: 47 of 47 calls differ
 505db0 check: 576 of 716 calls differ
-505f60 check: 25 of 4008 calls differ
 506c70 check: 240 of 276 calls differ
 507e50 check: 768 of 4480 calls differ
 508f40 check: 579 of 579 calls differ
@@ -2774,7 +2560,6 @@
 51afa0 check: 704 of 704 calls differ
 51c860 check: 473 of 1055 calls differ
 51dea0 check: 696 of 696 calls differ
-51f510 check: 704 of 752 calls differ
 520070 check: 512 of 549 calls differ
 520150 check: 704 of 1018 calls differ
 5203d0 check: 704 of 704 calls differ
@@ -2787,7 +2572,6 @@
 528840 check: 579 of 579 calls differ
 52a2b0 check: 704 of 704 calls differ
 52bff0 check: 192 of 4864 calls differ
-52ed50 check: 755 of 755 calls differ
 530aa0 check: 704 of 704 calls differ
 532790 check: 76 of 76 calls differ
 532c40 check: 64 of 64 calls differ
@@ -2826,7 +2610,6 @@
 54ebc0 check: 579 of 579 calls differ
 54f140 check: 768 of 816 calls differ
 54f6a0 check: 768 of 768 calls differ
-54f9e0 check: 576 of 597 calls differ
 54fa70 check: 768 of 768 calls differ
 54ff20 check: 768 of 768 calls differ
 550070 check: 64 of 64 calls differ
@@ -2864,7 +2647,6 @@
 4661b0 check: 192 of 195 calls differ
 467170 check: 5 of 130 calls differ
 468ab0 check: 768 of 768 calls differ
-468df0 check: 768 of 816 calls differ
 46aa20 check: 50 of 50 calls differ
 46f9e0 check: 394 of 430 calls differ
 470910 check: 768 of 768 calls differ
@@ -2890,7 +2672,6 @@
 481a70 check: 275 of 6619 calls differ
 481dd0 check: 768 of 768 calls differ
 482450 check: 11 of 11 calls differ
-482c40 check: 256 of 4421 calls differ
 486b20 check: 11 of 11 calls differ
 4875f0 check: 36 of 36 calls differ
 487660 check: 768 of 936 calls differ
@@ -2908,7 +2689,6 @@
 4944a0 check: 704 of 704 calls differ
 496050 check: 704 of 862 calls differ
 498f50 check: 768 of 1272 calls differ
-49b440 check: 3 of 3 calls differ
 49c540 check: 640 of 640 calls differ
 49c8f0 check: 704 of 22101 calls differ
 49fa60 check: 768 of 768 calls differ
@@ -2917,7 +2697,6 @@
 4a1920 check: 768 of 17568 calls differ
 4a1c50 check: 488 of 205810 calls differ
 4a3bc0 check: 768 of 768 calls differ
-4a3f90 check: 768 of 780 calls differ
 4a5c60 check: 704 of 704 calls differ
 4a69e0 check: 704 of 704 calls differ
 4a6e10 check: 738 of 738 calls differ
@@ -2930,7 +2709,6 @@
 4ae9c0 check: 704 of 704 calls differ
 4b1210 check: 704 of 704 calls differ
 4b1280 check: 21 of 21 calls differ
-4b13b0 check: 704 of 704 calls differ
 4b2be0 check: 768 of 768 calls differ
 4b4250 check: 768 of 5016 calls differ
 4b6340 check: 768 of 768 calls differ
@@ -2946,7 +2724,6 @@
 5019f0 check: 25 of 8170 calls differ
 503400 check: 768 of 768 calls differ
 505db0 check: 768 of 1395 calls differ
-505f60 check: 25 of 3508 calls differ
 506c70 check: 240 of 276 calls differ
 507e50 check: 768 of 9956 calls differ
 508f40 check: 768 of 768 calls differ
@@ -2981,7 +2758,6 @@
 527d40 check: 768 of 768 calls differ
 528840 check: 768 of 768 calls differ
 52bff0 check: 192 of 5172 calls differ
-52ed50 check: 508 of 508 calls differ
 530aa0 check: 704 of 704 calls differ
 532790 check: 13 of 13 calls differ
 533450 check: 704 of 704 calls differ
@@ -3028,10 +2804,7 @@
 446180 check: 4 of 4 calls differ
 4659b0 check: 9 of 9 calls differ
 473230 check: 768 of 1200 calls differ
-483400 check: 1 of 11 calls differ
-4835e0 check: 1 of 11 calls differ
 48a490 check: 492 of 6615 calls differ
-49b670 check: 768 of 4248 calls differ
 4a6010 check: 408 of 7101 calls differ
 507110 check: 768 of 3411 calls differ
 508890 check: 576 of 702666 calls differ
@@ -3350,7 +3123,6 @@
 4661b0 check: 192 of 195 calls differ
 467170 check: 6 of 167 calls differ
 468ab0 check: 704 of 704 calls differ
-468df0 check: 768 of 816 calls differ
 46aa20 check: 93 of 93 calls differ
 46f9e0 check: 768 of 1284 calls differ
 470910 check: 768 of 768 calls differ
@@ -3376,7 +3148,6 @@
 481a70 check: 167 of 6367 calls differ
 481dd0 check: 552 of 552 calls differ
 482450 check: 11 of 11 calls differ
-482c40 check: 256 of 7183 calls differ
 486b20 check: 11 of 11 calls differ
 4875f0 check: 36 of 36 calls differ
 487660 check: 768 of 1524 calls differ
@@ -3394,7 +3165,6 @@
 4944a0 check: 704 of 704 calls differ
 496050 check: 704 of 862 calls differ
 498f50 check: 768 of 768 calls differ
-49b440 check: 3 of 3 calls differ
 49c540 check: 640 of 640 calls differ
 49c8f0 check: 704 of 21860 calls differ
 49fa60 check: 768 of 768 calls differ
@@ -3403,8 +3173,6 @@
 4a1920 check: 768 of 17568 calls differ
 4a1c50 check: 488 of 205943 calls differ
 4a3bc0 check: 768 of 768 calls differ
-4a3f90 check: 768 of 780 calls differ
-4a58e0 check: 768 of 768 calls differ
 4a5c60 check: 768 of 768 calls differ
 4a6520 check: 768 of 768 calls differ
 4a69e0 check: 704 of 704 calls differ
@@ -3418,7 +3186,6 @@
 4ae9c0 check: 704 of 704 calls differ
 4b1210 check: 704 of 704 calls differ
 4b1280 check: 39 of 39 calls differ
-4b13b0 check: 704 of 704 calls differ
 4b2be0 check: 768 of 768 calls differ
 4b4250 check: 768 of 5016 calls differ
 4b6340 check: 267 of 267 calls differ
@@ -3434,7 +3201,6 @@
 4f6880 check: 539 of 539 calls differ
 503400 check: 768 of 768 calls differ
 505db0 check: 768 of 955 calls differ
-505f60 check: 25 of 4276 calls differ
 506c70 check: 768 of 804 calls differ
 507e50 check: 768 of 5110 calls differ
 508f40 check: 768 of 768 calls differ
@@ -3544,7 +3310,6 @@
 465b50 check: 64 of 107 calls differ
 4661b0 check: 192 of 294 calls differ
 468ab0 check: 768 of 768 calls differ
-468df0 check: 23 of 311 calls differ
 46aa20 check: 94 of 94 calls differ
 46f9e0 check: 768 of 1992 calls differ
 470910 check: 390 of 390 calls differ
@@ -3565,7 +3330,6 @@
 480500 check: 242 of 8543 calls differ
 481a70 check: 390 of 390 calls differ
 481dd0 check: 768 of 768 calls differ
-482c40 check: 256 of 6403 calls differ
 486b20 check: 23 of 23 calls differ
 4875f0 check: 36 of 36 calls differ
 487660 check: 706 of 1869 calls differ
@@ -3587,7 +3351,6 @@
 4a1920 check: 384 of 10320 calls differ
 4a1c50 check: 768 of 6420 calls differ
 4a3bc0 check: 390 of 390 calls differ
-4a3f90 check: 704 of 372538 calls differ
 4a5c60 check: 768 of 768 calls differ
 4a69e0 check: 704 of 1339 calls differ
 4a6e10 check: 25 of 11958 calls differ
@@ -3611,7 +3374,6 @@
 4f6880 check: 768 of 768 calls differ
 503400 check: 768 of 768 calls differ
 505db0 check: 384 of 483 calls differ
-505f60 check: 25 of 4039 calls differ
 506c70 check: 210 of 243 calls differ
 507e50 check: 768 of 4320 calls differ
 508f40 check: 347 of 2134 calls differ
@@ -4032,7 +3794,6 @@
 57d0a0 check: 64 of 64 calls differ
 57de20 check: 64 of 98 calls differ
 57ef20 check: 1 of 1 calls differ
-57f5c0 check: 4 of 4096 calls differ
 580910 check: 1 of 1 calls differ
 5857a0 check: 64 of 64 calls differ
 585c80 check: 1 of 1 calls differ
@@ -4210,7 +3971,6 @@
 401860 check: 768 of 3648 calls differ
 401890 check: 768 of 768 calls differ
 403840 check: 768 of 768 calls differ
-4039a0 check: 768 of 17616 calls differ
 403a90 check: 768 of 768 calls differ
 403e80 check: 768 of 1071220 calls differ
 404d40 check: 72 of 1812945 calls differ
@@ -4221,7 +3981,6 @@
 406140 check: 768 of 768 calls differ
 406170 check: 768 of 768 calls differ
 406ea0 check: 170 of 340 calls differ
-407da0 check: 768 of 4248 calls differ
 408560 check: 768 of 3492 calls differ
 408ce0 check: 754 of 42962 calls differ
 411610 check: 768 of 315402 calls differ
@@ -4236,7 +3995,6 @@
 41f630 check: 768 of 768 calls differ
 41f6f0 check: 768 of 768 calls differ
 4207c0 check: 768 of 792 calls differ
-420d20 check: 12 of 1253056 calls differ
 425c60 check: 768 of 768 calls differ
 554840 check: 289 of 289 calls differ
 554900 check: 768 of 768 calls differ
@@ -5068,7 +4826,6 @@
 59b7d3 check: 768 of 768 calls differ
 59cb84 check: 768 of 768 calls differ
 59cd95 check: 768 of 768 calls differ
-5abea0 check: 62 of 62 calls differ
 5ae216 check: 9 of 42 calls differ
 5afe2c check: 1 of 2 calls differ
 5bdee0 check: 8 of 8 calls differ
@@ -5091,7 +4848,6 @@
 59b7d3 check: 1536 of 1536 calls differ
 59cb84 check: 780 of 780 calls differ
 59cd95 check: 1536 of 1536 calls differ
-5abea0 check: 62 of 892 calls differ
 5ae216 check: 85 of 756 calls differ
 5afe2c check: 1 of 2 calls differ
 5b1325 check: 321 of 321 calls differ
@@ -5159,3 +4915,973 @@
 536900 det: the demo/quick race/ROC state differs (whole-state check on races)
 48c270 det: the quick race's state differs (whole-state check on races)
 4a1da0 det: the quick race's state differs (whole-state check on races)
+401260 convert: local type CHAR
+4013f0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_3_1_’
+401840 convert: returns nothing, but callers read eax
+4038c0 convert: int3
+4044e0 convert: returns nothing, but callers read eax
+404800 convert: returns nothing, but callers read eax
+404820 convert: returns nothing, but callers read eax
+404910 convert: returns nothing, but callers read eax
+405d20 convert: returns nothing, but callers read eax
+4087e0 convert: returns nothing, but callers read eax
+408800 convert: returns nothing, but callers read eax
+408a30 convert: returns nothing, but callers read eax
+408a70 convert: returns nothing, but callers read eax
+408f20 convert: purge unknown (a tail jump Ghidra could not follow)
+40fb30 convert: purge unknown (a tail jump Ghidra could not follow)
+410630 convert: call to Util_strncpy_n with fewer arguments than it takes
+410750 convert: returns nothing, but callers read eax
+411600 convert: returns nothing, but callers read eax
+4117a0 convert: returns nothing, but callers read eax
+4122b0 convert: returns nothing, but callers read eax
+412a70 convert: returns nothing, but callers read eax
+412ab0 convert: returns nothing, but callers read eax
+417d80 convert: returns nothing, but callers read eax
+4190d0 convert: returns nothing, but callers read eax
+419450 convert: returns nothing, but callers read eax
+419470 convert: returns nothing, but callers read eax
+419c60 convert: returns nothing, but callers read eax
+41a570 convert: returns nothing, but callers read eax
+41ab50 convert: returns nothing, but callers read eax
+41d9c0 convert: call to Engine_malloc with fewer arguments than it takes
+41def0 convert: returns nothing, but callers read eax
+41dfd0 convert: returns nothing, but callers read eax
+41e800 convert: returns nothing, but callers read eax
+41fbc0 convert: purge unknown (a tail jump Ghidra could not follow)
+4207c0 convert: call to JVM_ScriptError with fewer arguments than it takes
+4208e0 convert: call to JVM_ScriptError with fewer arguments than it takes
+420ff0 convert: purge unknown (a tail jump Ghidra could not follow)
+423e30 convert: returns nothing, but callers read eax
+423e60 convert: returns nothing, but callers read eax
+423ea0 convert: returns nothing, but callers read eax
+423ec0 convert: returns nothing, but callers read eax
+424fe0 convert: global DAT_00636474 of unknown type, indexed
+4250b0 convert: global DAT_00636474 of unknown type, indexed
+4255e0 convert: call to Engine_strcat_cap with fewer arguments than it takes
+425a90 convert: returns nothing, but callers read eax
+425c60 convert: call to Engine_malloc with fewer arguments than it takes
+427bf0 convert: call to Config_getFloat with fewer arguments than it takes
+428450 convert: global DAT_00636474 of unknown type, indexed
+428960 convert: global DAT_0062f14c of unknown type, indexed
+429010 convert: returns nothing, but callers read eax
+42c190 convert: returns nothing, but callers read eax
+42d6a0 convert: call to GameRef_queueActiveCollision with fewer arguments than it takes
+42df70 convert: call to Util_stricmp with fewer arguments than it takes
+430ba0 convert: purge unknown (a tail jump Ghidra could not follow)
+432070 convert: call to GameInstance_orEventMask with fewer arguments than it takes
+433460 convert: global DAT_0060d6e4 of unknown type, indexed
+433670 convert: global DAT_0060d6e4 of unknown type, indexed
+433be0 convert: register extraout_ST0
+435070 convert: global DAT_0060d6e4 of unknown type, indexed
+437690 convert: call to Util_stricmp with fewer arguments than it takes
+437ca0 convert: call to Config_getFloat with fewer arguments than it takes
+438b60 convert: register extraout_ST0
+43a4b0 convert: call to Config_getFloat with fewer arguments than it takes
+43b520 convert: returns nothing, but callers read eax
+43ba80 convert: purge unknown (a tail jump Ghidra could not follow)
+43d080 convert: call to JVM_vm_get_int_field with fewer arguments than it takes
+43ee70 convert: returns nothing, but callers read eax
+4423e0 convert: purge unknown (a tail jump Ghidra could not follow)
+442500 convert: call to Config_getFloat with fewer arguments than it takes
+4427e0 convert: purge unknown (a tail jump Ghidra could not follow)
+442f90 convert: call to Util_stricmp with fewer arguments than it takes
+44a250 compile: error: no matching function for call to ‘Chassis_forceUpdate_cloneHdr()’
+44c460 convert: purge unknown (a tail jump Ghidra could not follow)
+44d260 convert: unaff_retaddr
+44d330 convert: purge unknown (a tail jump Ghidra could not follow)
+44fa70 convert: purge unknown (a tail jump Ghidra could not follow)
+451280 convert: call to Util_stricmp with fewer arguments than it takes
+451730 convert: call to Util_stricmp with fewer arguments than it takes
+4518c0 convert: purge unknown (a tail jump Ghidra could not follow)
+454500 convert: purge unknown (a tail jump Ghidra could not follow)
+457850 convert: purge unknown (a tail jump Ghidra could not follow)
+457d5b convert: purge unknown (a tail jump Ghidra could not follow)
+458c00 convert: param type IMAGE_DOS_HEADER *
+45c510 compile: error: call to non-‘constexpr’ function ‘slrr::gh::P<T>::P(I) [with I = int; <template-parameter-2-2> = void; T = slrr::gh::gfloat]’
+45f190 convert: signature
+45fdf0 convert: call to Config_getFloat with fewer arguments than it takes
+460140 convert: call to Text_formatIntoRText2 with fewer arguments than it takes
+461d20 convert: call to Util_stricmp with fewer arguments than it takes
+463ac0 convert: call to Engine_PerfTimerEnd with fewer arguments than it takes
+468ab0 convert: call to JVM_UnboxArg with fewer arguments than it takes
+46bb80 convert: call to Util_stricmp with fewer arguments than it takes
+46bfa0 convert: call to Util_stricmp with fewer arguments than it takes
+46e6e0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_4_4_’
+46eae0 compile: error: no matching function for call to ‘Physics_sleepBodyChain()’
+470720 convert: returns nothing, but callers read eax
+470ff0 convert: call to Util_Sprintf with fewer arguments than it takes
+471620 convert: call to Util_Sprintf with fewer arguments than it takes
+474db0 convert: purge unknown (a tail jump Ghidra could not follow)
+475ec0 convert: call to Util_sscanf with fewer arguments than it takes
+4797d0 convert: call to Config_getFloat with fewer arguments than it takes
+479cf0 convert: call to FUN_00479ba0 with fewer arguments than it takes
+47a920 convert: call to Util_stricmp with fewer arguments than it takes
+47c060 compile: error: no matching function for call to ‘Instance_fieldCount()’
+47c3a0 convert: purge unknown (a tail jump Ghidra could not follow)
+47cc50 convert: global DAT_0063c890 of unknown type, indexed
+47cd00 convert: global DAT_0063c890 of unknown type, indexed
+47cd40 convert: global DAT_0063c898 of unknown type, indexed
+47e350 convert: call to JVM_UnboxArg with fewer arguments than it takes
+47e490 convert: call to JVM_vm_get_float_field with fewer arguments than it takes
+484fa0 convert: call to Util_stricmp with fewer arguments than it takes
+486b20 convert: call to JVM_UnboxArg with fewer arguments than it takes
+48a670 convert: unaff_retaddr
+48a860 convert: unaff_retaddr
+48b940 convert: call to Config_getFloat with fewer arguments than it takes
+48ce30 convert: call to Util_Sprintf with fewer arguments than it takes
+48eb3c convert: return type float10 __cdecl switchD_0048e925::
+491100 convert: register extraout_ST1
+499080 convert: return type void __cdecl switchD_00498f81::
+4a2430 convert: int3
+4a5190 convert: call to Engine_PerfTimerBegin with fewer arguments than it takes
+4a6237 convert: return type void __cdecl switchD_004a6054::
+4a62f1 convert: return type void __cdecl switchD_004a6054::
+4ad600 convert: global DAT_006443e4 of unknown type, indexed
+4ad6c0 convert: global DAT_006443b4 of unknown type, indexed
+4ad840 convert: global DAT_006443b4 of unknown type, indexed
+4adbb0 convert: global DAT_006443b4 of unknown type, indexed
+4adec0 convert: global DAT_006443b4 of unknown type, indexed
+4ae300 convert: global DAT_006443b4 of unknown type, indexed
+4af3a0 convert: global DAT_006443b4 of unknown type, indexed
+4af4f0 convert: global DAT_006443b4 of unknown type, indexed
+4af630 convert: global DAT_006443b4 of unknown type, indexed
+4b6340 convert: call to Util_stricmp with fewer arguments than it takes
+4b6600 convert: returns nothing, but callers read eax
+4b7bd0 convert: global type DAT_006495ac HCURSOR
+4b8000 convert: global type DAT_006495ac HCURSOR
+4b82e0 convert: local type tagRECT
+4b8560 convert: global DAT_00644850 of unknown type, indexed
+4b86b0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_1_’
+4b9180 convert: local type tagRECT
+4b9a40 convert: local type CHAR
+4ba230 convert: local type CHAR
+4baa60 convert: call to FUN_005d78aa with fewer arguments than it takes
+4bad30 convert: local type CHAR
+4bb7f0 convert: unaff_retaddr
+4bc140 convert: call to thunk_FUN_0058cdec with fewer arguments than it takes
+4bd340 convert: local type CHAR
+4bd500 convert: local type CHAR
+4bd670 convert: call through a pointer left untranslated
+4bd8f0 convert: int3
+4bfeb0 convert: call through a pointer left untranslated
+4c02c0 convert: call through a pointer left untranslated
+4c0d20 convert: call through a pointer left untranslated
+4c11f0 convert: call through a pointer left untranslated
+4c15a0 convert: call through a pointer left untranslated
+4c1d50 convert: call through a pointer left untranslated
+4c32c0 convert: call through a pointer left untranslated
+4c4330 convert: call through a pointer left untranslated
+4c4b90 convert: call through a pointer left untranslated
+4c52b0 convert: call through a pointer left untranslated
+4c6270 convert: call through a pointer left untranslated
+4c6af0 convert: call through a pointer left untranslated
+4c74d0 convert: call through a pointer left untranslated
+4c7d10 convert: call through a pointer left untranslated
+4c90a0 convert: call through a pointer left untranslated
+4ca3a0 convert: call through a pointer left untranslated
+4ca7c0 convert: call through a pointer left untranslated
+4cadb0 convert: call through a pointer left untranslated
+4cbba0 convert: call through a pointer left untranslated
+4ccb00 convert: call through a pointer left untranslated
+4cd110 convert: call through a pointer left untranslated
+4ce380 convert: call through a pointer left untranslated
+4cf130 convert: call through a pointer left untranslated
+4cf660 convert: call through a pointer left untranslated
+4d0580 convert: call through a pointer left untranslated
+4d0d20 convert: call through a pointer left untranslated
+4d12b0 convert: call through a pointer left untranslated
+4d19c0 convert: call through a pointer left untranslated
+4d23a0 convert: call through a pointer left untranslated
+4d3c40 convert: call through a pointer left untranslated
+4d5430 convert: call through a pointer left untranslated
+4d6a80 convert: call through a pointer left untranslated
+4d74b0 convert: call through a pointer left untranslated
+4d7e60 convert: call through a pointer left untranslated
+4d9b40 convert: call through a pointer left untranslated
+4db520 convert: call through a pointer left untranslated
+4e00d0 convert: returns nothing, but callers read eax
+4e0120 convert: call through a pointer left untranslated
+4e19a0 convert: call through a pointer left untranslated
+4e1cf0 convert: call through a pointer left untranslated
+4e2130 convert: call through a pointer left untranslated
+4e3660 convert: call through a pointer left untranslated
+4e4e60 convert: call to FUN_004eada0 with fewer arguments than it takes
+4e5040 convert: call to FUN_004eada0 with fewer arguments than it takes
+4e5250 convert: call to FUN_004eada0 with fewer arguments than it takes
+4e78c0 convert: int3
+4eada0 convert: call through a pointer left untranslated
+4eaef0 convert: call through a pointer left untranslated
+4eb7f0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+4eb830 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+4eb910 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+4ec6e0 convert: returns nothing, but callers read eax
+4ed510 convert: register extraout_ST0
+4ee1b0 convert: register extraout_ST1
+4ef000 convert: register extraout_ST0
+4efe90 convert: register extraout_ST0
+4f14c0 compile: error: call of overloaded ‘bits(slrr::gh::gfloat)’ is ambiguous
+4f3410 convert: call to thunk_FUN_0058de57 with fewer arguments than it takes
+4f4de0 convert: register extraout_ST0
+4f6700 convert: returns nothing, but callers read eax
+4f8dd0 convert: local type tagRECT
+4fc1b0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_1_3_’
+4fdc80 convert: returns nothing, but callers read eax
+4fde50 convert: register extraout_ST0
+4fef70 convert: register extraout_ST0
+4ffa90 convert: register extraout_ST0
+501680 convert: global DAT_0065b134 of unknown type, indexed
+502070 convert: register extraout_ST0
+504a00 convert: global DAT_0065b624 of unknown type, indexed
+504c70 convert: global DAT_0065b624 of unknown type, indexed
+504d00 convert: purge unknown (a tail jump Ghidra could not follow)
+504d70 convert: global DAT_0065bb6c of unknown type, indexed
+504fe0 convert: global DAT_0065bb6c of unknown type, indexed
+5052a0 convert: returns nothing, but callers read eax
+5052d0 convert: returns nothing, but callers read eax
+506750 convert: call through a pointer left untranslated
+506c70 convert: call to Jpeg_destroy_decompress with fewer arguments than it takes
+50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+50d5a0 convert: returns nothing, but callers read eax
+50dbe0 convert: register extraout_ST0
+50eba0 convert: purge unknown (a tail jump Ghidra could not follow)
+5100b0 convert: register extraout_ST0
+5141e0 convert: purge unknown (a tail jump Ghidra could not follow)
+514340 convert: purge unknown (a tail jump Ghidra could not follow)
+5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+515210 convert: purge unknown (a tail jump Ghidra could not follow)
+515520 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+515930 convert: returns nothing, but callers read eax
+515b80 convert: returns nothing, but callers read eax
+515bb0 convert: returns nothing, but callers read eax
+516ca0 convert: returns nothing, but callers read eax
+518bf0 convert: int3
+518df0 convert: returns nothing, but callers read eax
+519110 convert: call to Util_stricmp with fewer arguments than it takes
+5195e0 convert: call to Util_stricmp with fewer arguments than it takes
+51a140 convert: call to Util_stricmp with fewer arguments than it takes
+51b3b0 convert: call through a pointer left untranslated
+51c050 convert: register extraout_ST0
+51ec70 convert: register extraout_ST0
+51ef40 convert: register extraout_ST0
+520ed0 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521050 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+5211b0 convert: returns nothing, but callers read eax
+521d70 convert: call through a pointer left untranslated
+524c60 convert: returns nothing, but callers read eax
+528840 convert: call to Engine_PerfTimerBegin with fewer arguments than it takes
+52bd10 convert: global DAT_0065b134 of unknown type, indexed
+52ca70 convert: returns nothing, but callers read eax
+52caa0 convert: returns nothing, but callers read eax
+52cd40 convert: global DAT_0065c694 of unknown type, indexed
+52d2a0 convert: global DAT_0065c694 of unknown type, indexed
+530520 convert: returns nothing, but callers read eax
+5310b0 convert: returns nothing, but callers read eax
+532770 convert: returns nothing, but callers read eax
+532b80 convert: returns nothing, but callers read eax
+533450 convert: purge unknown (a tail jump Ghidra could not follow)
+5378d0 convert: global DAT_00765e8c of unknown type, indexed
+53bab0 convert: call to Engine_PerfTimerEnd with fewer arguments than it takes
+53cc70 convert: int3
+53dee0 convert: call to Util_stricmp with fewer arguments than it takes
+540120 convert: register extraout_ST0
+540ff0 convert: returns nothing, but callers read eax
+541050 convert: returns nothing, but callers read eax
+541370 convert: call to Util_stricmp with fewer arguments than it takes
+541fe0 convert: register extraout_ST0
+5433e0 convert: call to Util_stricmp with fewer arguments than it takes
+544170 compile: error: ‘struct slrr::gh::P<unsigned char>’ has no member named ‘_2_2_’
+545fc0 convert: returns nothing, but callers read eax
+5461a0 convert: call to Util_stricmp with fewer arguments than it takes
+548370 convert: call to Util_stricmp with fewer arguments than it takes
+549720 convert: call to Util_stricmp with fewer arguments than it takes
+54c170 convert: call to File_Win32Exists with fewer arguments than it takes
+54c250 convert: call to FUN_00558740 with fewer arguments than it takes
+54c650 convert: call to Path_CopyCstr with fewer arguments than it takes
+54c880 convert: returns nothing, but callers read eax
+54c8d0 convert: global DAT_00766460 of unknown type, indexed
+54caf0 convert: call to File_Win32Save with fewer arguments than it takes
+54cca0 convert: global DAT_00766460 of unknown type, indexed
+54cdd0 convert: global DAT_00766460 of unknown type, indexed
+54ce40 convert: global DAT_00766460 of unknown type, indexed
+54cec0 convert: global DAT_00766460 of unknown type, indexed
+54cf00 convert: global DAT_00766460 of unknown type, indexed
+54cf50 convert: global DAT_007663d8 of unknown type, indexed
+54d1c0 convert: global DAT_007663d8 of unknown type, indexed
+54d240 convert: global DAT_007663d8 of unknown type, indexed
+54d290 convert: returns nothing, but callers read eax
+54d300 convert: returns nothing, but callers read eax
+54de20 convert: returns nothing, but callers read eax
+54e220 convert: returns nothing, but callers read eax
+54e4a0 convert: returns nothing, but callers read eax
+54e8a0 convert: returns nothing, but callers read eax
+54f580 convert: returns nothing, but callers read eax
+54f680 convert: returns nothing, but callers read eax
+54f690 convert: returns nothing, but callers read eax
+5505e0 convert: global DAT_00768a68 of unknown type, indexed
+550980 convert: global DAT_00768768 of unknown type, indexed
+550b30 convert: global DAT_00768a7c of unknown type, indexed
+551160 convert: returns nothing, but callers read eax
+551180 convert: returns nothing, but callers read eax
+5511c0 convert: returns nothing, but callers read eax
+5511e0 convert: returns nothing, but callers read eax
+551200 convert: returns nothing, but callers read eax
+551240 convert: returns nothing, but callers read eax
+5513b0 convert: call to ErrorLog_ShowFatal with fewer arguments than it takes
+551690 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+5516c0 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+551730 convert: call to Win32_Sleep with fewer arguments than it takes
+551fb0 convert: returns nothing, but callers read eax
+552310 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+552330 convert: local type LARGE_INTEGER
+553d70 convert: register extraout_ST0
+554480 convert: global DAT_0076a928 of unknown type, indexed
+554e10 compile: error: ‘LPSECURITY_ATTRIBUTES’ was not declared in this scope
+554ea0 convert: global DAT_0076aa30 of unknown type, indexed
+5553b0 convert: global DAT_0076aa30 of unknown type, indexed
+555470 convert: global DAT_0076aa30 of unknown type, indexed
+556150 convert: global type DAT_00777430 HKL
+556bc0 convert: local type LARGE_INTEGER
+556e00 convert: register array aBStack_100
+556ec0 convert: global DAT_0076f000 of unknown type, indexed
+557430 convert: global DAT_0076f9e0 of unknown type, indexed
+557990 convert: global DAT_0076f9e0 of unknown type, indexed
+5579f0 convert: global DAT_0076f9e0 of unknown type, indexed
+557aa0 convert: global DAT_0076f9e0 of unknown type, indexed
+558130 convert: global DAT_0076f9e0 of unknown type, indexed
+5582b0 convert: local type _SYSTEMTIME
+558510 convert: call to FilePool_Seek with fewer arguments than it takes
+5585e0 convert: call to FilePool_Seek with fewer arguments than it takes
+5586b0 compile: error: ‘LPSECURITY_ATTRIBUTES’ was not declared in this scope
+558740 convert: local type _FILETIME
+558890 convert: local type CHAR
+558a50 convert: local type CHAR
+558ba0 convert: local type CHAR
+558cf0 compile: error: no matching function for call to ‘slrr::gh::Args::put(__va_list_tag (* const&)[1])’
+558d80 convert: global DAT_00777558 of unknown type, indexed
+558e40 convert: local type CHAR
+559090 convert: global DAT_00777558 of unknown type, indexed
+559100 convert: global DAT_00777558 of unknown type, indexed
+559120 convert: global DAT_00777558 of unknown type, indexed
+559150 convert: global DAT_00777558 of unknown type, indexed
+5591d0 convert: global DAT_00777558 of unknown type, indexed
+559270 convert: global DAT_00777558 of unknown type, indexed
+559340 convert: global DAT_00777458 of unknown type, indexed
+5593f0 convert: global DAT_00777458 of unknown type, indexed
+559480 convert: global DAT_00777458 of unknown type, indexed
+559500 convert: returns nothing, but callers read eax
+559510 convert: returns nothing, but callers read eax
+559530 convert: returns nothing, but callers read eax
+559760 convert: local type CHAR*
+559830 convert: global DAT_0077c758 of unknown type, indexed
+559880 convert: global DAT_0077c758 of unknown type, indexed
+5598c0 compile: error: ‘LPSECURITY_ATTRIBUTES’ was not declared in this scope
+559d30 convert: global DAT_0077dc60 of unknown type, indexed
+55af00 convert: global type DAT_00782c20 HGLOBAL
+55b490 convert: unaff_retaddr
+55b900 convert: global DAT_0077e088 of unknown type, indexed
+55b920 convert: global DAT_00782c88 of unknown type, indexed
+55b950 convert: global DAT_00782c88 of unknown type, indexed
+55b9a0 convert: global DAT_0077dc60 of unknown type, indexed
+55bb20 convert: global DAT_0077e288 of unknown type, indexed
+55bfc0 compile: error: ‘register0x00000010’ was not declared in this scope
+55c120 convert: global DAT_0077dc60 of unknown type, indexed
+55c1d0 convert: global DAT_00782c88 of unknown type, indexed
+560a10 convert: returns nothing, but callers read eax
+560a30 convert: returns nothing, but callers read eax
+564190 convert: call to FUN_00567000 with fewer arguments than it takes
+564350 convert: call through a pointer left untranslated
+564680 convert: call to FUN_005609c0 with fewer arguments than it takes
+564740 convert: call through a pointer left untranslated
+5648f0 convert: call through a pointer left untranslated
+564e50 convert: call through a pointer left untranslated
+565150 convert: call to FUN_005703e0 with fewer arguments than it takes
+566a10 compile: error: ‘func_0x005665f0’ was not declared in this scope
+566b60 convert: global DAT_005f4290 of unknown type, indexed
+5672e0 convert: call through a pointer left untranslated
+567c40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+568220 convert: call through a pointer left untranslated
+568740 convert: call through a pointer left untranslated
+568bae convert: return type undefined4 __cdecl switchD_00568825::
+569e50 convert: call to FUN_0056e350 with fewer arguments than it takes
+56a0d0 convert: call through a pointer left untranslated
+56b710 convert: call through a pointer left untranslated
+56b7a0 convert: call through a pointer left untranslated
+56c310 convert: returns nothing, but callers read eax
+56c3d0 convert: call through a pointer left untranslated
+56d560 convert: returns nothing, but callers read eax
+56d580 convert: returns nothing, but callers read eax
+56d710 compile: error: ‘struct slrr::gh::Ref<slrr::gh::P<int> >’ has no member named ‘_1_3_’
+56e210 convert: call through a pointer left untranslated
+575a20 convert: unaff_retaddr
+575ac0 convert: returns nothing, but callers read eax
+575b40 convert: int3
+575c30 convert: returns nothing, but callers read eax
+576040 convert: returns nothing, but callers read eax
+576350 convert: register extraout_ST0
+577fa0 convert: returns nothing, but callers read eax
+578510 convert: returns nothing, but callers read eax
+5786f0 convert: int3
+5789e0 convert: unaff_retaddr
+579040 convert: returns nothing, but callers read eax
+5797d0 convert: purge unknown (a tail jump Ghidra could not follow)
+579800 convert: call to FUN_005789e0 with fewer arguments than it takes
+579b00 convert: call to FUN_005789e0 with fewer arguments than it takes
+579d60 convert: call through a pointer left untranslated
+57a190 convert: call to FUN_005789e0 with fewer arguments than it takes
+57a350 convert: unaff_retaddr
+57a5c0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_1_1_’
+57ab00 convert: call to FUN_005789e0 with fewer arguments than it takes
+57acb0 convert: register extraout_ST0
+57bbf0 convert: int3
+57cbc0 convert: returns nothing, but callers read eax
+57cd20 convert: returns nothing, but callers read eax
+57cda0 convert: returns nothing, but callers read eax
+57cf10 convert: returns nothing, but callers read eax
+57da30 convert: returns nothing, but callers read eax
+57e060 convert: returns nothing, but callers read eax
+57e960 convert: register extraout_ST0
+57ea00 convert: register extraout_ST0
+57eb00 convert: register extraout_ST0
+57eba0 convert: register extraout_ST0
+57ec40 convert: register extraout_ST0
+57ecf0 convert: register extraout_ST0
+57ed70 convert: register extraout_ST0
+57edf0 convert: register extraout_ST0
+57f3c0 convert: returns nothing, but callers read eax
+57f910 convert: int3
+57fe80 convert: returns nothing, but callers read eax
+580e70 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+5810a0 convert: returns nothing, but callers read eax
+581b70 convert: int3
+5826f0 convert: int3
+583840 convert: call to Engine_free with fewer arguments than it takes
+583fd0 convert: int3
+5862e0 convert: returns nothing, but callers read eax
+586c30 convert: returns nothing, but callers read eax
+586cd0 convert: unaff_retaddr
+586e40 convert: returns nothing, but callers read eax
+588080 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_1_’
+588a60 convert: returns nothing, but callers read eax
+589550 convert: register extraout_ST0
+589cb0 convert: register extraout_ST0
+58a520 convert: returns nothing, but callers read eax
+58b9d0 convert: returns nothing, but callers read eax
+58c570 convert: returns nothing, but callers read eax
+58c700 convert: call to Engine_CheckDiskCached with fewer arguments than it takes
+58c9e0 convert: purge unknown (a tail jump Ghidra could not follow)
+58cdf9 convert: purge unknown (a tail jump Ghidra could not follow)
+58d6ff convert: purge unknown (a tail jump Ghidra could not follow)
+58d958 convert: purge unknown (a tail jump Ghidra could not follow)
+58dba1 convert: purge unknown (a tail jump Ghidra could not follow)
+58de57 convert: purge unknown (a tail jump Ghidra could not follow)
+58de64 convert: purge unknown (a tail jump Ghidra could not follow)
+58de6a convert: call to FUN_005d8766 with fewer arguments than it takes
+590f2e convert: signature
+5924ff convert: returns nothing, but callers read eax
+592e14 convert: param type LPBYTE
+592e96 convert: local type LSTATUS
+592f46 convert: purge unknown (a tail jump Ghidra could not follow)
+592feb compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [12])’
+5930e7 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [9])’
+5933d9 convert: purge unknown (a tail jump Ghidra could not follow)
+59344a convert: call to FUN_005967fc with fewer arguments than it takes
+593625 convert: call to FUN_005d8d92 with fewer arguments than it takes
+5936ca convert: purge unknown (a tail jump Ghidra could not follow)
+5960b2 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+5967fc compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [7])’
+59abb3 convert: returns nothing, but callers read eax
+59b76d convert: purge unknown (a tail jump Ghidra could not follow)
+59b7d3 convert: call to __setjmp3 with fewer arguments than it takes
+59c249 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [11])’
+59c297 convert: call to __setjmp3 with fewer arguments than it takes
+59cdbe convert: register extraout_ST1
+59e31a compile: error: stray ‘`’ in program
+59e3f8 compile: error: stray ‘`’ in program
+59e5ed compile: error: stray ‘`’ in program
+59e7e6 compile: error: stray ‘`’ in program
+59ebf5 compile: error: stray ‘`’ in program
+59f11c compile: error: stray ‘`’ in program
+59f4ab compile: error: stray ‘`’ in program
+5a023a compile: error: stray ‘`’ in program
+5a1b6f compile: error: stray ‘`’ in program
+5a1de0 compile: error: stray ‘`’ in program
+5a2475 convert: register in_FPUControlWord
+5a77e7 convert: call through a pointer left untranslated
+5a7c2c convert: register in_FPUControlWord
+5a877c convert: local type _OSVERSIONINFOA
+5a88f6 compile: error: ‘HGDIOBJ’ was not declared in this scope
+5a91ae compile: error: ‘ffree’ was not declared in this scope; did you mean ‘free’?
+5a9278 compile: error: ‘ffree’ was not declared in this scope; did you mean ‘free’?
+5abbf0 convert: call through a pointer left untranslated
+5abc60 convert: call through a pointer left untranslated
+5abcf0 convert: call through a pointer left untranslated
+5abeb0 convert: call through a pointer left untranslated
+5ac020 convert: call through a pointer left untranslated
+5ac0d0 convert: call through a pointer left untranslated
+5ac200 convert: call through a pointer left untranslated
+5ac2b0 convert: call through a pointer left untranslated
+5ac570 convert: call through a pointer left untranslated
+5ac830 convert: call through a pointer left untranslated
+5acb00 convert: call through a pointer left untranslated
+5acd40 convert: call through a pointer left untranslated
+5ace10 convert: call through a pointer left untranslated
+5acff0 convert: call through a pointer left untranslated
+5ad090 convert: call through a pointer left untranslated
+5ad1d0 convert: call through a pointer left untranslated
+5ad270 convert: call through a pointer left untranslated
+5ad380 convert: unaff_retaddr
+5ad410 convert: call through a pointer left untranslated
+5ad720 convert: call through a pointer left untranslated
+5ad990 convert: call through a pointer left untranslated
+5adaa0 convert: returns nothing, but callers read eax
+5adc12 convert: call to __setjmp3 with fewer arguments than it takes
+5add06 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [15]’)
+5ade93 convert: int3
+5ae49c compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [50])’
+5af795 compile: error: ‘struct slrr::gh::Ref<unsigned int>’ has no member named ‘_0_2_’
+5afbac compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [16])’
+5afd65 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [63])’
+5afec9 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [27])’
+5afef2 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [65])’
+5b0061 convert: returns nothing, but callers read eax
+5b015b convert: register in_FPUControlWord
+5b0264 convert: register in_FPUControlWord
+5b057f convert: register in_FPUControlWord
+5b0afe convert: register in_FPUControlWord
+5b14e8 convert: int3
+5b1624 convert: register in_FPUControlWord
+5b173c convert: register in_FPUControlWord
+5b1862 convert: register in_FPUControlWord
+5be170 convert: call through a pointer left untranslated
+5be310 convert: call through a pointer left untranslated
+5be820 convert: call through a pointer left untranslated
+5be900 convert: call through a pointer left untranslated
+5bf390 convert: call through a pointer left untranslated
+5bf5d0 convert: returns nothing, but callers read eax
+5bf5f0 convert: returns nothing, but callers read eax
+5bf84b convert: returns nothing, but callers read eax
+5bf861 compile: error: cast from ‘const char*’ to ‘int32_t’ {aka ‘int’} loses precision [-fpermissive]
+5bfc1c compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [14])’
+5bfc6e convert: signature
+5bfceb convert: call to FUN_005affea with fewer arguments than it takes
+5bfd5e compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [19])’
+5c02a1 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [34])’
+5c05b4 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [10])’
+5c0639 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [18])’
+5c0978 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [24]’)
+5c0a79 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [24]’)
+5c0b5b compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [24]’)
+5c0cfc compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [23])’
+5c0d42 compile: error: no match for ‘operator=’ (operand types are ‘slrr::gh::P<char>’ and ‘const char [20]’)
+5c2580 convert: call through a pointer left untranslated
+5c3540 convert: call through a pointer left untranslated
+5c3680 convert: call through a pointer left untranslated
+5c3950 convert: call through a pointer left untranslated
+5c3a70 convert: call through a pointer left untranslated
+5c3b50 convert: call through a pointer left untranslated
+5c3bc0 compile: error: ‘sbyte’ was not declared in this scope
+5c3fd0 convert: call through a pointer left untranslated
+5c52c0 convert: call through a pointer left untranslated
+5c5340 convert: call through a pointer left untranslated
+5c53d0 convert: call through a pointer left untranslated
+5c61b0 convert: call through a pointer left untranslated
+5c6230 convert: call through a pointer left untranslated
+5c7aa0 convert: call through a pointer left untranslated
+5c87c0 convert: returns nothing, but callers read eax
+5c8970 convert: call through a pointer left untranslated
+5c89d6 convert: call through a pointer left untranslated
+5c8a54 convert: returns nothing, but callers read eax
+5cd160 convert: returns nothing, but callers read eax
+5cd193 convert: returns nothing, but callers read eax
+5cd6fb compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_2_2_’
+5cda7a compile: error: no matching function for call to ‘slrr::gh::P<char>::P(const char [40])’
+5cdaf3 compile: error: no matching function for call to ‘slrr::gh::P<char>::P(const char [33])’
+5cdd2f compile: error: ‘sbyte’ was not declared in this scope
+5cf070 convert: purge unknown (a tail jump Ghidra could not follow)
+5cfac0 convert: purge unknown (a tail jump Ghidra could not follow)
+5d6530 convert: return type _strncmp  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  int
+5d6568 convert: call to FUN_005d9c61 with fewer arguments than it takes
+5d6600 convert: return type _strncpy  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
+5d68d8 convert: return type undefined4 __cdecl switchD_005d67b5::
+5d68e0 convert: return type undefined4 __cdecl switchD_005d67b5::
+5d68ec convert: return type undefined4 __cdecl switchD_005d67b5::
+5d6fd0 convert: unaff_retaddr
+5d70be convert: call to FUN_005dd2f6 with fewer arguments than it takes
+5d7190 convert: call to FUN_005d9572 with fewer arguments than it takes
+5d782b convert: call to FUN_005ddcdc with fewer arguments than it takes
+5d7d34 convert: ExceptionList
+5d8390 convert: return type _strrchr  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
+5d8766 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_2_2_’
+5d880c convert: call to FUN_005d8857 with fewer arguments than it takes
+5d8841 convert: returns nothing, but callers read eax
+5d8d48 convert: ExceptionList
+5d940b convert: call to FUN_005ddcdc with fewer arguments than it takes
+5d945b convert: call to FUN_005ddcdc with fewer arguments than it takes
+5d9b50 convert: return type __aullrem  Library: Visual Studio */  undefined8
+5d9bd0 convert: return type __aulldiv  Library: Visual Studio */  undefined8
+5d9c61 convert: local type LPCRITICAL_SECTION
+5d9cc2 convert: returns nothing, but callers read eax
+5da0e0 convert: return type _strchr  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
+5dab6c convert: global DAT_00603c80 of unknown type, indexed
+5db33f compile: error: ‘func_0x005db30a’ was not declared in this scope
+5db370 compile: error: ‘func_0x005db30a’ was not declared in this scope
+5dd2bb convert: return type __frnd  Libraries: Visual Studio 2008 Release, Visual Studio 2010 Release, Visual Studio 2012 Release, Visual Studio 2019 Release */  float10
+5dd42e convert: register in_FPUControlWord
+5dd8d3 convert: call to FUN_005d7d34 with fewer arguments than it takes
+5e1050 convert: return type _strlen  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  size_t
+5e5ece convert: purge unknown (a tail jump Ghidra could not follow)
+401850 check: 768 of 816 calls differ
+401860 check: 741 of 3600 calls differ
+401890 check: 768 of 768 calls differ
+403840 check: 768 of 768 calls differ
+403a90 check: 705 of 705 calls differ
+403e80 check: 768 of 157596 calls differ
+404d40 check: 48 of 1812082 calls differ
+404e20 check: 4 of 274920 calls differ
+405690 check: 704 of 1464 calls differ
+405920 check: 768 of 1260 calls differ
+406010 check: 768 of 768 calls differ
+406140 check: 768 of 768 calls differ
+406170 check: 705 of 705 calls differ
+406ea0 check: 192 of 384 calls differ
+408560 check: 705 of 1266 calls differ
+408ce0 check: 754 of 42967 calls differ
+411610 check: 768 of 81264 calls differ
+411b20 check: 768 of 768 calls differ
+416940 check: 768 of 768 calls differ
+4173d0 check: 12 of 118067 calls differ
+418c20 check: 704 of 771 calls differ
+418d10 check: 768 of 2411 calls differ
+41a5f0 check: 705 of 705 calls differ
+41e2f0 check: 768 of 768 calls differ
+41e610 check: 705 of 705 calls differ
+41f630 check: 768 of 768 calls differ
+41f6f0 check: 761 of 761 calls differ
+426fd0 check: 50 of 50 calls differ
+427210 check: 768 of 1776 calls differ
+4277f0 check: 768 of 768 calls differ
+429060 check: 768 of 768 calls differ
+42ab50 check: 705 of 705 calls differ
+42cf20 check: 64 of 64 calls differ
+42d440 check: 2 of 2 calls differ
+436970 check: 768 of 768 calls differ
+437ea0 check: 36 of 36 calls differ
+43a3b0 check: 768 of 13476 calls differ
+43bbd0 check: 704 of 704 calls differ
+43be70 check: 704 of 704 calls differ
+43bee0 check: 11 of 11 calls differ
+43c0a0 check: 674 of 3928 calls differ
+43c260 check: 704 of 704 calls differ
+43d600 check: 11 of 11 calls differ
+441880 check: 228 of 456 calls differ
+441d10 check: 174 of 452 calls differ
+4433e0 check: 768 of 768 calls differ
+4438d0 check: 768 of 768 calls differ
+443b00 check: 705 of 705 calls differ
+4443c0 check: 672 of 1092 calls differ
+446180 check: 4 of 4 calls differ
+447b30 check: 705 of 705 calls differ
+448f20 check: 24 of 164 calls differ
+44b920 check: 48 of 48 calls differ
+44d410 check: 704 of 704 calls differ
+44d4f0 check: 356 of 3748 calls differ
+44d620 check: 590 of 915 calls differ
+44f6a0 check: 768 of 768 calls differ
+45d910 check: 768 of 1668 calls differ
+45dbc0 check: 2 of 76955703 calls differ
+45f270 check: 704 of 704 calls differ
+4659b0 check: 1 of 1 calls differ
+465b50 check: 147 of 1193 calls differ
+465bd0 check: 192 of 279 calls differ
+4661b0 check: 128 of 190 calls differ
+4674f0 check: 128 of 138 calls differ
+46a250 check: 546 of 726 calls differ
+46aa20 check: 94 of 94 calls differ
+46b0f0 check: 11 of 11 calls differ
+46d470 check: 705 of 705 calls differ
+46e400 check: 768 of 768 calls differ
+46f9e0 check: 768 of 1512 calls differ
+470910 check: 705 of 705 calls differ
+470e20 check: 296 of 11521 calls differ
+4723f0 check: 2 of 26 calls differ
+472b30 check: 5 of 88 calls differ
+473230 check: 768 of 1056 calls differ
+474170 check: 768 of 768 calls differ
+474600 check: 705 of 1893 calls differ
+4769e0 check: 768 of 768 calls differ
+47bb70 check: 141 of 141 calls differ
+47bf80 check: 64 of 232 calls differ
+47bfd0 check: 82 of 82 calls differ
+47bfe0 check: 768 of 768 calls differ
+47c650 check: 705 of 705 calls differ
+47c820 check: 768 of 768 calls differ
+47c950 check: 729 of 729 calls differ
+47c990 check: 48 of 48 calls differ
+47d170 check: 34 of 34 calls differ
+480500 check: 229 of 8543 calls differ
+481a70 check: 768 of 768 calls differ
+481dd0 check: 705 of 705 calls differ
+482450 check: 11 of 11 calls differ
+482550 check: 11 of 11 calls differ
+482d30 check: 193 of 193 calls differ
+483750 check: 1 of 11 calls differ
+484730 check: 1 of 1 calls differ
+4875f0 check: 36 of 36 calls differ
+487660 check: 765 of 1957 calls differ
+48a490 check: 22 of 4664 calls differ
+48a920 check: 400 of 1104 calls differ
+48b750 check: 705 of 705 calls differ
+48cc70 check: 704 of 704 calls differ
+48d3d0 check: 102 of 7231 calls differ
+48d450 check: 705 of 705 calls differ
+48e040 check: 704 of 704 calls differ
+48e3b0 check: 704 of 5158 calls differ
+48e440 check: 512 of 517 calls differ
+48e880 check: 704 of 968 calls differ
+48f0e0 check: 704 of 781 calls differ
+48f3f0 check: 768 of 768 calls differ
+4907e0 check: 768 of 768 calls differ
+492030 check: 50 of 49142 calls differ
+4944a0 check: 704 of 942 calls differ
+498580 check: 768 of 768 calls differ
+498f50 check: 768 of 768 calls differ
+49a050 check: 705 of 892 calls differ
+49c540 check: 640 of 640 calls differ
+49c8f0 check: 704 of 22628 calls differ
+49dba0 check: 547 of 547 calls differ
+49ec00 check: 704 of 704 calls differ
+49f7b0 check: 768 of 768 calls differ
+49fa60 check: 705 of 705 calls differ
+4a0030 check: 768 of 768 calls differ
+4a05f0 check: 704 of 2500 calls differ
+4a1920 check: 768 of 17568 calls differ
+4a1c50 check: 768 of 6420 calls differ
+4a2010 check: 768 of 18096 calls differ
+4a35d0 check: 593 of 5715 calls differ
+4a3bc0 check: 768 of 768 calls differ
+4a4ed0 check: 609 of 1045517 calls differ
+4a5c60 check: 768 of 768 calls differ
+4a6010 check: 704 of 1574 calls differ
+4a6520 check: 704 of 10583 calls differ
+4a66b0 check: 704 of 4257 calls differ
+4a69e0 check: 512 of 925 calls differ
+4a6e10 check: 25 of 18205 calls differ
+4a73c0 check: 693 of 13125 calls differ
+4a7c10 check: 768 of 768 calls differ
+4a9180 check: 768 of 900 calls differ
+4a9710 check: 705 of 705 calls differ
+4a9850 check: 768 of 768 calls differ
+4a9c80 check: 768 of 768 calls differ
+4a9fe0 check: 557 of 557 calls differ
+4aa330 check: 705 of 705 calls differ
+4aa740 check: 64 of 1508 calls differ
+4ab8d0 check: 704 of 704 calls differ
+4ac760 check: 641 of 641 calls differ
+4ace20 check: 704 of 704 calls differ
+4ad0a0 check: 704 of 704 calls differ
+4ad220 check: 704 of 704 calls differ
+4ad4a0 check: 641 of 875 calls differ
+4af970 check: 704 of 714 calls differ
+4b02e0 check: 358 of 358 calls differ
+4b1210 check: 704 of 704 calls differ
+4b1280 check: 36 of 36 calls differ
+4b1380 check: 64 of 64 calls differ
+4b13d0 check: 47 of 1455417 calls differ
+4b2be0 check: 768 of 768 calls differ
+4b2e00 check: 58 of 58 calls differ
+4b3120 check: 705 of 705 calls differ
+4b4250 check: 768 of 5004 calls differ
+4b68c0 check: 644 of 644 calls differ
+4b6ad0 check: 704 of 704 calls differ
+4b6bf0 check: 542 of 2785 calls differ
+4b7020 check: 704 of 704 calls differ
+4b77f0 check: 93 of 93 calls differ
+4e5b00 check: 705 of 705 calls differ
+4e5c50 check: 66 of 2758 calls differ
+4e8290 check: 704 of 704 calls differ
+4ea350 check: 682 of 4156 calls differ
+4ed440 check: 705 of 705 calls differ
+4ef4c0 check: 641 of 641 calls differ
+4f6830 check: 762 of 762 calls differ
+4f6880 check: 705 of 705 calls differ
+503400 check: 768 of 768 calls differ
+503b00 check: 50 of 50 calls differ
+5045a0 check: 25 of 6053 calls differ
+505db0 check: 768 of 1692 calls differ
+507110 check: 346 of 2381 calls differ
+507e50 check: 316 of 16857 calls differ
+508220 check: 23 of 1292 calls differ
+508f40 check: 304 of 55883 calls differ
+50a5d0 check: 768 of 549597 calls differ
+50fcc0 check: 768 of 828 calls differ
+510fc0 check: 768 of 972 calls differ
+512e00 check: 768 of 1008 calls differ
+513720 check: 256 of 356 calls differ
+513840 check: 768 of 15924 calls differ
+514860 check: 768 of 768 calls differ
+514b50 check: 705 of 705 calls differ
+515220 check: 48 of 48 calls differ
+516050 check: 636 of 636 calls differ
+516d60 check: 768 of 5400 calls differ
+517a30 check: 768 of 128897 calls differ
+518e40 check: 768 of 768 calls differ
+518f60 check: 768 of 768 calls differ
+51afa0 check: 633 of 633 calls differ
+51c860 check: 576 of 1538 calls differ
+51dea0 check: 704 of 704 calls differ
+520070 check: 704 of 778 calls differ
+520150 check: 704 of 1143 calls differ
+5203d0 check: 641 of 641 calls differ
+520d60 check: 679 of 2324 calls differ
+520dd0 check: 638 of 40162 calls differ
+521620 check: 625 of 4455 calls differ
+526760 check: 768 of 768 calls differ
+5275e0 check: 681 of 681 calls differ
+527d40 check: 768 of 768 calls differ
+52a800 check: 593 of 593 calls differ
+530aa0 check: 704 of 6985 calls differ
+532790 check: 65 of 65 calls differ
+532c40 check: 1 of 1 calls differ
+532e50 check: 64 of 64 calls differ
+533130 check: 6 of 111 calls differ
+535560 check: 64 of 429 calls differ
+537d80 check: 705 of 705 calls differ
+537de0 check: 768 of 768 calls differ
+537ed0 check: 768 of 828 calls differ
+539880 check: 768 of 768 calls differ
+539fe0 check: 704 of 9433 calls differ
+53a2a0 check: 768 of 768 calls differ
+53a5e0 check: 768 of 768 calls differ
+53d460 check: 768 of 768 calls differ
+53d470 check: 768 of 768 calls differ
+53e860 check: 128 of 11100 calls differ
+53ec20 check: 705 of 1376 calls differ
+53f140 check: 768 of 768 calls differ
+53f530 check: 768 of 768 calls differ
+5406a0 check: 768 of 768 calls differ
+543690 check: 768 of 4838 calls differ
+544b90 check: 705 of 173280 calls differ
+544fe0 check: 768 of 876 calls differ
+545120 check: 768 of 768 calls differ
+549180 check: 116 of 116 calls differ
+54a790 check: 768 of 768 calls differ
+54d650 check: 3 of 6756 calls differ
+54d830 check: 768 of 768 calls differ
+54e2d0 check: 768 of 768 calls differ
+54e510 check: 768 of 1044 calls differ
+54e5c0 check: 512 of 778 calls differ
+54e9c0 check: 768 of 158468 calls differ
+54eab0 check: 768 of 768 calls differ
+54ebc0 check: 768 of 768 calls differ
+54f140 check: 705 of 749 calls differ
+54f6a0 check: 768 of 768 calls differ
+54f810 check: 768 of 768 calls differ
+54fa70 check: 583 of 30220 calls differ
+54ff20 check: 768 of 20328 calls differ
+550270 check: 704 of 704 calls differ
+552010 check: 478 of 478 calls differ
+5522a0 check: 525 of 56210 calls differ
+553890 check: 704 of 2355 calls differ
+553ce0 check: 768 of 768 calls differ
+554170 check: 768 of 768 calls differ
+554840 check: 355 of 355 calls differ
+554860 check: 704 of 716 calls differ
+554890 check: 48 of 48 calls differ
+5548c0 check: 768 of 768 calls differ
+554900 check: 768 of 768 calls differ
+554950 check: 705 of 705 calls differ
+554980 check: 768 of 768 calls differ
+5549b0 check: 768 of 768 calls differ
+554a10 check: 768 of 768 calls differ
+554c20 check: 705 of 705 calls differ
+554c70 check: 768 of 768 calls differ
+554d60 check: 768 of 768 calls differ
+556550 check: 84 of 84 calls differ
+558100 check: 704 of 1761 calls differ
+559540 check: 416 of 416 calls differ
+5596c0 check: 768 of 768 calls differ
+5609f0 check: 768 of 768 calls differ
+566040 check: 762 of 762 calls differ
+566460 check: 768 of 768 calls differ
+5668e0 check: 768 of 768 calls differ
+567000 check: 768 of 768 calls differ
+567880 check: 768 of 768 calls differ
+568060 check: 768 of 768 calls differ
+568d30 check: 768 of 768 calls differ
+569380 check: 768 of 2860 calls differ
+56ba60 check: 768 of 768 calls differ
+56bc70 check: 768 of 768 calls differ
+56d9a0 check: 342 of 10738 calls differ
+5703e0 check: 768 of 768 calls differ
+577ac0 check: 5 of 41 calls differ
+578810 check: 64 of 65 calls differ
+5791e0 check: 1 of 1 calls differ
+57aa60 check: 64 of 64 calls differ
+57b420 check: 64 of 64 calls differ
+57bdc0 check: 64 of 89 calls differ
+57bfa0 check: 3 of 11 calls differ
+57c590 check: 1 of 1 calls differ
+57d0a0 check: 64 of 64 calls differ
+57d520 check: 64 of 64 calls differ
+57de20 check: 64 of 92 calls differ
+57e1a0 check: 4 of 4 calls differ
+57ee70 check: 64 of 64 calls differ
+57ef20 check: 1 of 1 calls differ
+57f060 check: 22 of 22 calls differ
+57f1a0 check: 64 of 73 calls differ
+57f590 check: 1 of 1 calls differ
+57fbb0 check: 64 of 44016 calls differ
+580910 check: 1 of 1 calls differ
+580cc0 check: 1 of 1 calls differ
+584370 check: 64 of 1830 calls differ
+584760 check: 64 of 64 calls differ
+5857a0 check: 1 of 1 calls differ
+585b20 check: 64 of 64 calls differ
+585c80 check: 64 of 64 calls differ
+5860a0 check: 64 of 64 calls differ
+586580 check: 64 of 64 calls differ
+587530 check: 64 of 64 calls differ
+587820 check: 1 of 1 calls differ
+588820 check: 64 of 64 calls differ
+588d10 check: 56 of 430159 calls differ
+589860 check: 64 of 1188 calls differ
+589be0 check: 1 of 1 calls differ
+58a4c0 check: 64 of 64 calls differ
+58eadb check: 704 of 259827 calls differ
+591d85 check: 151 of 151 calls differ
+596070 check: 89 of 89 calls differ
+596222 check: 48 of 48 calls differ
+59cd95 check: 705 of 705 calls differ
+5ae429 check: 384 of 384 calls differ
+5be8c0 check: 8 of 8 calls differ
+5bea30 check: 768 of 768 calls differ
+5bfd02 check: 768 of 768 calls differ
+5c0f52 check: 768 of 1116 calls differ
+5c23e0 check: 2 of 628 calls differ
+5c2510 check: 3 of 8 calls differ
+5c26a0 check: 8 of 8 calls differ
+5d64b0 check: 12 of 12 calls differ
+5d6780 check: 768 of 780 calls differ
+5d765d check: 768 of 1152 calls differ
+5d77b1 check: 768 of 768 calls differ
+5d77ff check: 764 of 3556 calls differ
+5dfe90 check: 48 of 48 calls differ
+407da0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+429860 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+4fca30 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+502de0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+507840 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+4b3ee0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+4ed770 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+50bac0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+57c8c0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+5851a0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+5804f0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+482c40 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+4a3f90 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+4a0aa0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+50c9b0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+525930 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)

@@ -65,11 +65,9 @@ void f_479ba0(x86::M& m);
 void f_47c6e0(x86::M& m);
 void f_48a920(x86::M& m);
 void f_48aa70(x86::M& m);
-void f_48b440(x86::M& m);
 void f_48b670(x86::M& m);
 void f_48ce30(x86::M& m);
 void f_48d1f0(x86::M& m);
-void f_48f440(x86::M& m);
 void f_496000(x86::M& m);
 void f_49b440(x86::M& m);
 void f_4b11d0(x86::M& m);
@@ -2172,7 +2170,7 @@ L_486917: X86_PCL(0x486917u);
     { uint32_t a_ = esp, b_ = 0x28u, r_ = (a_ + b_);  esp = r_; }  // 486917 add esp, 0x28
     esp += 4u; { X86_SO; return; }  // 48691a ret 
 }
-void f_48b440(x86::M& m) {  // IDA: GameRef_applyWorldXform
+void t_48b440(x86::M& m) {  // IDA: GameRef_applyWorldXform
     X86_LOCALS;
     X86_PCL(0x48b440u);
 L_48b440: X86_PCL(0x48b440u);
@@ -2249,7 +2247,7 @@ L_48b4f4: X86_PCL(0x48b4f4u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48b4f7 pop esi
     esp += 8u; { X86_SO; return; }  // 48b4f8 ret 4
 }
-void f_48f440(x86::M& m) {
+void t_48f440(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x48f440u);
 L_48f440: X86_PCL(0x48f440u);
@@ -2275,7 +2273,7 @@ L_496000: X86_PCL(0x496000u);
     x86::M::setlo8(eax, 0u);   // 496000 xor al, al
     esp += 12u; { X86_SO; return; }  // 496002 ret 8
 }
-void f_49b440(x86::M& m) {
+void t_49b440(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x49b440u);
 L_49b440: X86_PCL(0x49b440u);

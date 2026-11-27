@@ -106,10 +106,8 @@ void f_50b7c0(x86::M& m);
 void f_50bac0(x86::M& m);
 void f_50cbd0(x86::M& m);
 void f_50d5a0(x86::M& m);
-void f_50e9e0(x86::M& m);
 void f_5100b0(x86::M& m);
 void f_510fc0(x86::M& m);
-void f_514300(x86::M& m);
 void f_52ced0(x86::M& m);
 void f_532b80(x86::M& m);
 void f_544590(x86::M& m);
@@ -2964,7 +2962,7 @@ L_48b71c: X86_PCL(0x48b71cu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48b73f pop esi
     esp += 12u; { X86_SO; return; }  // 48b740 ret 8
 }
-void f_49b670(x86::M& m) {
+void t_49b670(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x49b670u);
 L_49b670: X86_PCL(0x49b670u);
@@ -6175,7 +6173,7 @@ L_4f7ce1: X86_PCL(0x4f7ce1u);
     { uint32_t a_ = esp, b_ = 0x4cu, r_ = (a_ + b_);  esp = r_; }  // 4f7cf7 add esp, 0x4c
     esp += 20u; { X86_SO; return; }  // 4f7cfa ret 0x10
 }
-void f_4fd5a0(x86::M& m) {
+void t_4fd5a0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4fd5a0u);
 L_4fd5a0: X86_PCL(0x4fd5a0u);
@@ -6413,7 +6411,7 @@ L_50d740: X86_PCL(0x50d740u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 50d75b pop ecx
     esp += 4u; { X86_SO; return; }  // 50d75c ret 
 }
-void f_50e9e0(x86::M& m) {  // IDA: GfxCamera_SetupFrame
+void t_50e9e0(x86::M& m) {  // IDA: GfxCamera_SetupFrame
     X86_LOCALS;
     X86_PCL(0x50e9e0u);
 L_50e9e0: X86_PCL(0x50e9e0u);
@@ -6487,7 +6485,7 @@ L_50ea33: X86_PCL(0x50ea33u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 50eafa pop esi
     esp += 8u; { X86_SO; return; }  // 50eafb ret 4
 }
-void f_514300(x86::M& m) {
+void t_514300(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x514300u);
 L_514300: X86_PCL(0x514300u);

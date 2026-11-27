@@ -88,7 +88,6 @@ void f_49a810(x86::M& m);
 void f_49ab60(x86::M& m);
 void f_49b230(x86::M& m);
 void f_49b300(x86::M& m);
-void f_49b830(x86::M& m);
 void f_4a5d00(x86::M& m);
 void f_4a69e0(x86::M& m);
 void f_4a6f30(x86::M& m);
@@ -123,7 +122,6 @@ void f_4ff290(x86::M& m);
 void f_4ff380(x86::M& m);
 void f_4ff4f0(x86::M& m);
 void f_4ffd30(x86::M& m);
-void f_4fffe0(x86::M& m);
 void f_500ad0(x86::M& m);
 void f_504c70(x86::M& m);
 void f_5052d0(x86::M& m);
@@ -4007,7 +4005,7 @@ void f_497fe0(x86::M& m) {  // IDA: Engine_BootPreShutdownStub
 L_497fe0: X86_PCL(0x497fe0u);
     esp += 4u; { X86_SO; return; }  // 497fe0 ret   ; Engine_BootPreShutdownStub: empty; sole xref Engine_boot teardown before ResourceEngine_Shutdown.
 }
-void f_49b830(x86::M& m) {
+void t_49b830(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x49b830u);
 L_49b830: X86_PCL(0x49b830u);
@@ -5283,7 +5281,7 @@ L_4ff57e: X86_PCL(0x4ff57eu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4ff581 pop ebx
     esp += 12u; { X86_SO; return; }  // 4ff582 ret 8
 }
-void f_4fffe0(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatObj_PostLoop
+void t_4fffe0(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatObj_PostLoop
     X86_LOCALS;
     X86_PCL(0x4fffe0u);
 L_4fffe0: X86_PCL(0x4fffe0u);

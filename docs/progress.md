@@ -142,8 +142,32 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,782 decompiled rewrites are in the game (1,835
+State (2026-11-27): 1,956 decompiled rewrites are in the game (2,009
 natives in all; see the progress page).
+
+Twenty-fourth batch (2026-11-27): everything the tests run that is not a
+rewrite yet, restaged. The coverage build listed 1,410 such functions; most
+had failed in earlier batches, before the converter fixes since. 1,296
+converted again, 678 compile, 471 were called in the check, 145 exact (190
+kept with the dead-stack and effects ones). The whole-state check (now also
+on the demo, the quick race, the ROC garage and the new car dealer) dropped
+16 more, found by splitting in twelve and then one at a time, four rounds
+(the first difference moved later each round: boot, the car bought at
+frame 1400, the demo at 400, the tracks past 2100). 174 new rewrites; all 28
+whole-state runs match the translation and the release build runs the 12
+validation scripts (races, ROC, paint) without a crash.
+
+Two things to know when redoing this. The whole-state baselines (the b_
+runs) have to come from the same build: the COM changes of this session
+(GetDevice, StretchRect) change memory at boot, and every run differed from
+the old baselines at frame 100. And a run is compared against the baseline
+of the same template (the harness or not): mixing them differs from the
+start too.
+
+What the 326 that still differ have in common, from the check's reports:
+memory (most), the x87 stack left one deeper than the original's (44; a
+function that loads a float Ghidra does not show, such as 0x53D470's
+`fld` before `ret`), and registers only (31).
 
 Twenty-third batch (2026-11-27): new scripted runs, and what they found.
 The garage's every button, the main menu's every entry, the quick race, the

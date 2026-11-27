@@ -100,6 +100,7 @@ void f_4fd580(x86::M& m);
 void f_4fe1e0(x86::M& m);
 void f_500260(x86::M& m);
 void f_503b00(x86::M& m);
+void f_5042b0(x86::M& m);
 void f_504753(x86::M& m);
 void f_5052a0(x86::M& m);
 void f_505310(x86::M& m);
@@ -118,7 +119,6 @@ void f_513fb0(x86::M& m);
 void f_514f40(x86::M& m);
 void f_51fb00(x86::M& m);
 void f_524ca0(x86::M& m);
-void f_5256f0(x86::M& m);
 void f_526c70(x86::M& m);
 void f_535790(x86::M& m);
 void f_537790(x86::M& m);
@@ -129,7 +129,6 @@ void f_53fb00(x86::M& m);
 void f_544590(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
-void f_544f40(x86::M& m);
 void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
 void f_5477c0(x86::M& m);
@@ -5909,6 +5908,20 @@ L_503e1d: X86_PCL(0x503e1du);
     { uint32_t a_ = esp, b_ = 0x90u, r_ = (a_ + b_);  esp = r_; }  // 503e81 add esp, 0x90
     esp += 4u; { X86_SO; return; }  // 503e87 ret 
 }
+void f_5042b0(x86::M& m) {
+    X86_LOCALS;
+    X86_PCL(0x5042b0u);
+L_5042b0: X86_PCL(0x5042b0u);
+    eax = x86::rd32(MEM, (uint32_t)(0x65c660u));  // 5042b0 mov eax, dword ptr [0x65c660]
+    { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ecx + 0xcu)), b_ = eax, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5042b5 cmp dword ptr [ecx + 0xc], eax
+    if (F.c_e()) goto L_5042c1;  // 5042b8 je 0x5042c1
+    x86::wr32(m, MEM, (uint32_t)(ecx + 0xcu), eax);  // 5042ba mov dword ptr [ecx + 0xc], eax
+    eax = x86::rd32(MEM, (uint32_t)(ecx + 0x20u));  // 5042bd mov eax, dword ptr [ecx + 0x20]
+    esp += 4u; { X86_SO; return; }  // 5042c0 ret 
+L_5042c1: X86_PCL(0x5042c1u);
+    eax = 0u;   // 5042c1 xor eax, eax
+    esp += 4u; { X86_SO; return; }  // 5042c3 ret 
+}
 void f_504753(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x504753u);
@@ -6930,7 +6943,7 @@ L_51fcbe: X86_PCL(0x51fcbeu);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 51fcc0 add esp, 0x40
     esp += 8u; { X86_SO; return; }  // 51fcc3 ret 4
 }
-void f_5256f0(x86::M& m) {
+void t_5256f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5256f0u);
 L_5256f0: X86_PCL(0x5256f0u);
@@ -7504,7 +7517,7 @@ L_53fbb9: X86_PCL(0x53fbb9u);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 53fbc3 add esp, 0x40
     esp += 12u; { X86_SO; return; }  // 53fbc6 ret 8
 }
-void f_544f40(x86::M& m) {  // IDA: GameRef_worldTreeLink
+void t_544f40(x86::M& m) {  // IDA: GameRef_worldTreeLink
     X86_LOCALS;
     X86_PCL(0x544f40u);
 L_544f40: X86_PCL(0x544f40u);
