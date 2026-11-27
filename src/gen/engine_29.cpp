@@ -138,7 +138,6 @@ void f_4b1580(x86::M& m);
 void f_4b1b60(x86::M& m);
 void f_4b5c30(x86::M& m);
 void f_4b6630(x86::M& m);
-void f_4ba9c0(x86::M& m);
 void f_4bb4b0(x86::M& m);
 void f_4bc140(x86::M& m);
 void f_4bd340(x86::M& m);
@@ -9695,7 +9694,7 @@ L_4b1b4a: X86_PCL(0x4b1b4au);
     { uint32_t a_ = esp, b_ = 0x60u, r_ = (a_ + b_);  esp = r_; }  // 4b1b4e add esp, 0x60
     esp += 16u; { X86_SO; return; }  // 4b1b51 ret 0xc
 }
-void f_4ba9c0(x86::M& m) {  // IDA: GfxDevice_ClearMultiPass
+void t_4ba9c0(x86::M& m) {  // IDA: GfxDevice_ClearMultiPass
     X86_LOCALS;
     X86_PCL(0x4ba9c0u);
 L_4ba9c0: X86_PCL(0x4ba9c0u);

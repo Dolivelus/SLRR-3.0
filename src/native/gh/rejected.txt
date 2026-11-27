@@ -6,14 +6,12 @@
 4277f0 check: 2048 of 2048 calls differ
 429010 check: 1024 of 1024 calls differ
 429060 check: 2040 of 2048 calls differ
-4291e0 check: 16384 of 16384 calls differ
 44fa70 check: 1 of 1 calls differ
 45dbc0 check: 1 of 1 calls differ
 45e520 check: 736 of 2048 calls differ
 477560 check: 1 of 1 calls differ
 47cd40 check: 512 of 512 calls differ
 48aea0 check: 512 of 512 calls differ
-48b440 check: 1 of 1 calls differ
 48b750 check: 1 of 1 calls differ
 48bf50 check: 512 of 512 calls differ
 492030 check: 1 of 1 calls differ
@@ -22,9 +20,6 @@
 4a5190 check: 2048 of 2048 calls differ
 4a6f30 check: 1 of 1 calls differ
 4a7880 check: 1 of 1 calls differ
-4bb4b0 check: 476 of 512 calls differ
-4bb5f0 check: 978 of 1024 calls differ
-4bbe80 check: 1 of 1 calls differ
 4c4330 check: 1 of 1 calls differ
 4d12b0 check: 1 of 1 calls differ
 4d5430 check: 1 of 1 calls differ
@@ -33,7 +28,6 @@
 4d9b40 check: 1 of 1 calls differ
 4db520 check: 1 of 1 calls differ
 4e0120 check: 1 of 1 calls differ
-4fca30 check: 1 of 1 calls differ
 52cd40 check: 843 of 1024 calls differ
 536ed0 check: 1024 of 1024 calls differ
 537000 check: 8192 of 8192 calls differ
@@ -87,7 +81,6 @@
 4e78c0 convert: int3
 4ed510 convert: register extraout_ST0
 4f14c0 compile: error: wrong type argument to unary minus
-4f3190 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f4de0 convert: register extraout_ST0
 5100b0 convert: register extraout_ST0
 518bf0 convert: int3
@@ -241,10 +234,6 @@
 4ce380 draws through the device: the check cannot see its effects (white screens, wrong text)
 4cf130 draws through the device: the check cannot see its effects (white screens, wrong text)
 4d0d20 draws through the device: the check cannot see its effects (white screens, wrong text)
-4e7730 draws through the device: the check cannot see its effects (white screens, wrong text)
-4e7950 draws through the device: the check cannot see its effects (white screens, wrong text)
-4ec770 draws through the device: the check cannot see its effects (white screens, wrong text)
-47ddf0 draws through the device: the check cannot see its effects (white screens, wrong text)
 47da30 draws or touches files: the check cannot see it
 499080 convert: return type void __cdecl switchD_00498f81::
 49b830 compile: error: ‘Chassis_hdr_pod_noop’ was not declared in this scope
@@ -268,7 +257,6 @@
 4b8000 convert: global type DAT_006495ac HCURSOR
 4b82e0 convert: local type tagRECT
 4b86b0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_1_’
-4b8a20 compile: error: ‘MessageBoxA’ was not declared in this scope
 4b9180 convert: local type tagRECT
 4b9810 convert: int3
 4b9a40 convert: local type CHAR
@@ -281,62 +269,45 @@
 4bd670 compile: error: no matching function for call to ‘FUN_004f57e0()’
 4bd7f0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
-4be840 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4c15a0 compile: error: ‘switchD_004c15bf’ has not been declared
 4cf660 compile: error: ‘switchD_004cf683’ has not been declared
 4dced0 compile: error: ‘CRect’ is not a class, namespace, or enumeration
 4ddae0 convert: return type public: __thiscall CRect::
 4e19a0 compile: error: ‘switchD_004e19bf’ has not been declared
 4e574f convert: int3
-4eb730 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4eb7f0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 4eb830 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 4eb910 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 4eb9d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
-4ebdf0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4ebf40 compile: error: ‘OutputDebugStringA’ was not declared in this scope
-4ec4e0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
-4ec530 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4ec7e0 compile: error: ‘Warning’ was not declared in this scope
 4ecba0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
-4ecdb0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
-4ed770 compile: error: wrong type argument to unary minus
 4ee1b0 convert: register extraout_ST1
 4eea40 compile: error: wrong type argument to unary minus
 4ef000 convert: register extraout_ST0
 4ef280 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4efe90 convert: register extraout_ST0
 4f1ea0 convert: int3
-4f5f50 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f6500 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f6db0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f6f90 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f74d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f75b0 convert: local type CHAR
-4f8240 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f82d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f8db0 compile: error: ‘CoUninitialize’ was not declared in this scope
 4f8dd0 convert: local type tagRECT
 4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 4f9800 compile: error: ‘InterlockedDecrement’ was not declared in this scope
 4f9aa0 compile: error: ‘s_Ljava’ was not declared in this scope
-4ba380 draws through the device: the check cannot see its effects
 4ba420 draws through the device: the check cannot see its effects
 4ba460 draws through the device: the check cannot see its effects
 4ba860 draws through the device: the check cannot see its effects
-4ba980 draws through the device: the check cannot see its effects
-4ba9c0 draws through the device: the check cannot see its effects
 4badd0 draws through the device: the check cannot see its effects
 4bafd0 draws through the device: the check cannot see its effects
-4bb050 draws through the device: the check cannot see its effects
-4bb120 draws through the device: the check cannot see its effects
-4bb180 draws through the device: the check cannot see its effects
 4bb330 draws through the device: the check cannot see its effects
 4bb390 draws through the device: the check cannot see its effects
 4bb3b0 draws through the device: the check cannot see its effects
 4bb3e0 draws through the device: the check cannot see its effects
-4bb410 draws through the device: the check cannot see its effects
-4bb470 draws through the device: the check cannot see its effects
 4bbfd0 draws through the device: the check cannot see its effects
 4bc2e0 draws through the device: the check cannot see its effects
 4bc3a0 draws through the device: the check cannot see its effects
@@ -346,7 +317,6 @@
 4bcaa0 draws through the device: the check cannot see its effects
 4bcd50 draws through the device: the check cannot see its effects
 4bd490 draws through the device: the check cannot see its effects
-4bd6f0 draws through the device: the check cannot see its effects
 4bd850 draws through the device: the check cannot see its effects
 4bd910 draws through the device: the check cannot see its effects
 4bd9b0 draws through the device: the check cannot see its effects
@@ -355,8 +325,6 @@
 4be100 draws through the device: the check cannot see its effects
 4be160 draws through the device: the check cannot see its effects
 4be2b0 draws through the device: the check cannot see its effects
-4be540 draws through the device: the check cannot see its effects
-4bf800 draws through the device: the check cannot see its effects
 4c02c0 draws through the device: the check cannot see its effects
 4c0d20 draws through the device: the check cannot see its effects
 4c1d50 draws through the device: the check cannot see its effects
@@ -392,16 +360,8 @@
 4e5eb0 draws through the device: the check cannot see its effects
 4e6440 draws through the device: the check cannot see its effects
 4e7160 draws through the device: the check cannot see its effects
-4e72c0 draws through the device: the check cannot see its effects
-4e7380 draws through the device: the check cannot see its effects
 4e7530 draws through the device: the check cannot see its effects
-4e75d0 draws through the device: the check cannot see its effects
-4e7660 draws through the device: the check cannot see its effects
-4e7760 draws through the device: the check cannot see its effects
-4e7800 draws through the device: the check cannot see its effects
-4e7a10 draws through the device: the check cannot see its effects
 4e8d20 draws through the device: the check cannot see its effects
-4e9c20 draws through the device: the check cannot see its effects
 4e9e70 draws through the device: the check cannot see its effects
 4ea130 draws through the device: the check cannot see its effects
 4eada0 draws through the device: the check cannot see its effects
@@ -410,21 +370,13 @@
 4ebb50 draws through the device: the check cannot see its effects
 4ec0f0 draws through the device: the check cannot see its effects
 4ed080 draws through the device: the check cannot see its effects
-4ed0e0 draws through the device: the check cannot see its effects
-4ed370 draws through the device: the check cannot see its effects
 4ee6f0 draws through the device: the check cannot see its effects
-4eee30 draws through the device: the check cannot see its effects
-4ef590 draws through the device: the check cannot see its effects
 4ef790 draws through the device: the check cannot see its effects
 4efb20 draws through the device: the check cannot see its effects
-4efce0 draws through the device: the check cannot see its effects
 4f12f0 draws through the device: the check cannot see its effects
-4f1430 draws through the device: the check cannot see its effects
 4f20d0 draws through the device: the check cannot see its effects
 4f24a0 draws through the device: the check cannot see its effects
 4f2800 draws through the device: the check cannot see its effects
-4f2fe0 draws through the device: the check cannot see its effects
-4f3310 draws through the device: the check cannot see its effects
 4f35b0 draws through the device: the check cannot see its effects
 4f3dd0 draws through the device: the check cannot see its effects
 4f3e90 draws through the device: the check cannot see its effects
@@ -433,9 +385,7 @@
 4f4500 draws through the device: the check cannot see its effects
 4f4810 draws through the device: the check cannot see its effects
 4f49a0 draws through the device: the check cannot see its effects
-4f57e0 draws through the device: the check cannot see its effects
 4f5ab0 draws through the device: the check cannot see its effects
-4f5e70 draws through the device: the check cannot see its effects
 4f6360 draws through the device: the check cannot see its effects
 4f6580 draws through the device: the check cannot see its effects
 4f6e30 draws through the device: the check cannot see its effects
@@ -445,7 +395,6 @@
 4f7fe0 draws through the device: the check cannot see its effects
 4f8b30 draws through the device: the check cannot see its effects
 52ced0 crashes the check build later (with 0x5269c0/0x52ced0 both checked)
-426e10 check: 629868 of 629868 calls differ
 42a040 check: 33963 of 33963 calls differ
 42c340 check: 730 of 730 calls differ
 42cf20 check: 1860 of 1860 calls differ
@@ -494,20 +443,10 @@
 4b3ee0 check: 582 of 2843 calls differ
 4b6480 draws or touches files: the check cannot see it
 4b6ad0 check: 1829 of 1829 calls differ
-4b8450 draws or touches files: the check cannot see it
 4b8560 check: 2 of 2 calls differ
-4b8970 draws or touches files: the check cannot see it
-4ec5c0 draws or touches files: the check cannot see it
-4ec600 draws or touches files: the check cannot see it
-4f5df0 draws or touches files: the check cannot see it
-4f6000 check: 3281 of 3281 calls differ
-4f6230 check: 1665 of 1665 calls differ
-4f6710 draws or touches files: the check cannot see it
 4f6830 check: 48 of 48 calls differ
 4f6880 check: 3162 of 3162 calls differ
-4f68d0 draws or touches files: the check cannot see it
 4f9320 draws or touches files: the check cannot see it
-50e9e0 draws or touches files: the check cannot see it
 50eba0 draws or touches files: the check cannot see it
 5311d0 check: 124 of 73291 calls differ
 532e50 check: 56649 of 56649 calls differ
@@ -626,9 +565,7 @@
 429190 draws or touches files: the check cannot see it
 4fd5c0 check: 43124 of 43124 calls differ
 4fd5e0 check: 43124 of 43124 calls differ
-4fffe0 draws or touches files: the check cannot see it
 5011b0 draws or touches files: the check cannot see it
-5018b0 check: 2 of 2 calls differ
 505db0 draws or touches files: the check cannot see it
 509510 check: 13350 of 13350 calls differ
 50ced0 draws or touches files: the check cannot see it
@@ -636,20 +573,15 @@
 510cc0 draws or touches files: the check cannot see it
 513720 check: 29996 of 29996 calls differ
 5141c0 draws or touches files: the check cannot see it
-5141e0 draws or touches files: the check cannot see it
 514340 draws or touches files: the check cannot see it
-5146f0 draws or touches files: the check cannot see it
 514710 draws or touches files: the check cannot see it
 514a20 draws or touches files: the check cannot see it
-514a40 draws or touches files: the check cannot see it
-515320 draws or touches files: the check cannot see it
 515800 check: 43581 of 43581 calls differ
 515910 check: 2035 of 5270 calls differ
 51afa0 check: 671 of 671 calls differ
 51b3b0 check: 2748 of 18223 calls differ
 521430 check: 256 of 256 calls differ
 521d70 check: 3266 of 91678 calls differ
-526d10 draws or touches files: the check cannot see it
 527c40 check: 2239 of 2239 calls differ
 52c160 check: 2 of 2 calls differ
 52d370 draws or touches files: the check cannot see it
@@ -833,8 +765,6 @@
 4b7740 check: 750 of 750 calls differ
 4b77f0 check: 12 of 12 calls differ
 4ba350 check: 1393 of 43001 calls differ
-4be8b0 draws or touches files: the check cannot see it
-4be8e0 draws or touches files: the check cannot see it
 4d5130 check: 55 of 55 calls differ
 4e5b00 check: 207939 of 224910 calls differ
 4e5c50 check: 2157 of 3778 calls differ
@@ -846,8 +776,6 @@
 4f3410 check: 11307 of 11307 calls differ
 4f4d80 draws or touches files: the check cannot see it
 4f7740 draws or touches files: the check cannot see it
-4fd560 draws or touches files: the check cannot see it
-4fd580 check: 36651 of 36651 calls differ
 4fd5a0 draws or touches files: the check cannot see it
 4fd600 draws or touches files: the check cannot see it
 4fe480 draws or touches files: the check cannot see it
@@ -857,17 +785,13 @@
 500ad0 draws or touches files: the check cannot see it
 500e90 draws or touches files: the check cannot see it
 5019f0 check: 5818 of 5818 calls differ
-502de0 draws or touches files: the check cannot see it
 503b00 check: 9 of 9 calls differ
-504070 draws or touches files: the check cannot see it
 5045a0 check: 509 of 509 calls differ
 5050a0 check: 25 of 25 calls differ
 505f60 check: 256 of 256 calls differ
 506070 check: 5 of 5 calls differ
-506650 draws or touches files: the check cannot see it
 506c70 draws or touches files: the check cannot see it
 507110 draws or touches files: the check cannot see it
-507840 draws or touches files: the check cannot see it
 507e50 draws or touches files: the check cannot see it
 508040 draws or touches files: the check cannot see it
 508220 draws or touches files: the check cannot see it
@@ -876,11 +800,8 @@
 509730 check: 13376 of 13376 calls differ
 509a00 check: 1078 of 1078 calls differ
 50ade0 check: 34807 of 34807 calls differ
-50b250 draws or touches files: the check cannot see it
 50b450 draws or touches files: the check cannot see it
-50b610 draws or touches files: the check cannot see it
 50b7c0 draws or touches files: the check cannot see it
-50bac0 draws or touches files: the check cannot see it
 50c9b0 draws or touches files: the check cannot see it
 50e030 check: 57 of 57 calls differ
 50e770 draws or touches files: the check cannot see it
@@ -896,15 +817,10 @@
 5144e0 draws or touches files: the check cannot see it
 514860 check: 841837 of 841837 calls differ
 514b50 check: 52966 of 52966 calls differ
-514c00 draws or touches files: the check cannot see it
 514e10 draws or touches files: the check cannot see it
-514e60 draws or touches files: the check cannot see it
 514ea0 draws or touches files: the check cannot see it
-515060 draws or touches files: the check cannot see it
 5150a0 draws or touches files: the check cannot see it
-5150f0 draws or touches files: the check cannot see it
 5151e0 draws or touches files: the check cannot see it
-515210 draws or touches files: the check cannot see it
 5152d0 check: 3201 of 3201 calls differ
 515750 check: 125 of 154 calls differ
 516050 check: 52 of 66 calls differ
@@ -921,9 +837,7 @@
 520dd0 check: 5362 of 5362 calls differ
 521620 check: 672 of 672 calls differ
 5256f0 draws or touches files: the check cannot see it
-525930 draws or touches files: the check cannot see it
 525e90 draws or touches files: the check cannot see it
-526060 draws or touches files: the check cannot see it
 5264e0 draws or touches files: the check cannot see it
 526760 check: 226 of 226 calls differ
 526a50 check: 125241 of 143810 calls differ
@@ -1047,15 +961,10 @@
 428450 convert: global DAT_00636474 of unknown type, indexed
 429010 convert: returns nothing, but callers read eax
 429060 convert: returns nothing, but callers read eax
-4291e0 convert: call through a pointer left untranslated
 47cd40 convert: global DAT_0063c898 of unknown type, indexed
-48b440 convert: call through a pointer left untranslated
 48fcd0 convert: returns nothing, but callers read eax
 4a6520 convert: returns nothing, but callers read eax
 4b8560 convert: global DAT_00644850 of unknown type, indexed
-4bb4b0 convert: call through a pointer left untranslated
-4bb5f0 convert: call through a pointer left untranslated
-4bbe80 convert: call through a pointer left untranslated
 4be5d0 convert: call through a pointer left untranslated
 4c4330 convert: call through a pointer left untranslated
 4d12b0 convert: call through a pointer left untranslated
@@ -1065,15 +974,11 @@
 4d9b40 convert: call through a pointer left untranslated
 4db520 convert: call through a pointer left untranslated
 4e0120 convert: call through a pointer left untranslated
-4f6000 convert: call through a pointer left untranslated
-4f6230 convert: call through a pointer left untranslated
 4f6830 convert: call through a pointer left untranslated
 4f6880 convert: call through a pointer left untranslated
-4fca30 convert: call through a pointer left untranslated
 4fd5c0 convert: call through a pointer left untranslated
 4fd5e0 convert: call through a pointer left untranslated
 501680 convert: global DAT_0065b134 of unknown type, indexed
-5018b0 convert: call through a pointer left untranslated
 51b3b0 convert: call through a pointer left untranslated
 521d70 convert: call through a pointer left untranslated
 527c40 convert: call through a pointer left untranslated
@@ -1204,19 +1109,10 @@
 426100 det: the game diverges with it native (differs on the dead stack only, and later code reads that stack)
 4a6ff0 det: the game diverges with it native (differs on the dead stack only, and later code reads that stack)
 427370 det: the game diverges with it native (differs on the dead stack only, and later code reads that stack)
-47ddf0 convert: call through a pointer left untranslated
-4b8450 convert: call through a pointer left untranslated
-4b8970 convert: call through a pointer left untranslated
-4ba380 convert: call through a pointer left untranslated
-4ba9c0 convert: call through a pointer left untranslated
 4bafd0 convert: call through a pointer left untranslated
 4bb330 convert: call through a pointer left untranslated
-4bb470 convert: call through a pointer left untranslated
 4bcaa0 convert: call through a pointer left untranslated
-4bd6f0 convert: call through a pointer left untranslated
 4bd850 convert: call through a pointer left untranslated
-4be540 convert: call through a pointer left untranslated
-4bf800 convert: call through a pointer left untranslated
 4bfeb0 convert: call through a pointer left untranslated
 4c02c0 convert: call through a pointer left untranslated
 4c0d20 convert: call through a pointer left untranslated
@@ -1255,49 +1151,29 @@
 4e3660 convert: call through a pointer left untranslated
 4e5eb0 convert: call through a pointer left untranslated
 4e6440 convert: call through a pointer left untranslated
-4e7730 convert: call through a pointer left untranslated
-4e7760 convert: call through a pointer left untranslated
-4e7800 convert: call through a pointer left untranslated
-4e7950 convert: call through a pointer left untranslated
 4e8d20 convert: call through a pointer left untranslated
-4e9c20 convert: call through a pointer left untranslated
 4e9e70 convert: call through a pointer left untranslated
 4eada0 convert: call through a pointer left untranslated
 4eaef0 convert: call through a pointer left untranslated
 4ebb50 convert: call through a pointer left untranslated
-4ec5c0 convert: call through a pointer left untranslated
-4ec770 convert: call through a pointer left untranslated
-4ed370 convert: call through a pointer left untranslated
-4ef590 convert: call through a pointer left untranslated
 4ef790 convert: call through a pointer left untranslated
 4efb20 convert: call through a pointer left untranslated
 4f12f0 convert: call through a pointer left untranslated
 4f2800 convert: call through a pointer left untranslated
-4f3310 convert: call through a pointer left untranslated
 4f4810 convert: call through a pointer left untranslated
-4f5df0 convert: call through a pointer left untranslated
-4f5e70 convert: call through a pointer left untranslated
 4f6360 convert: call through a pointer left untranslated
 4f6580 convert: call through a pointer left untranslated
-4f6710 convert: call through a pointer left untranslated
-4f68d0 convert: call through a pointer left untranslated
 4f6e30 convert: call through a pointer left untranslated
 4f7550 convert: call through a pointer left untranslated
 4f7ae0 convert: global DAT_00618330 of unknown type, indexed
 4f7d50 convert: global DAT_00618330 of unknown type, indexed
 4f7fe0 convert: global DAT_00618330 of unknown type, indexed
 4f9320 convert: returns nothing, but callers read eax
-4fffe0 convert: call through a pointer left untranslated
 50ced0 convert: call through a pointer left untranslated
 5141c0 convert: call through a pointer left untranslated
-5141e0 convert: call through a pointer left untranslated
 514340 convert: call through a pointer left untranslated
-5146f0 convert: call through a pointer left untranslated
 514710 convert: call through a pointer left untranslated
 514a20 convert: call through a pointer left untranslated
-514a40 convert: call through a pointer left untranslated
-515320 convert: call through a pointer left untranslated
-526d10 convert: call through a pointer left untranslated
 4a5190 memory: differs, and checking it takes the machine's memory (the whole physics step)
 4277f0 memory: differs, and checking it takes the machine's memory (the whole physics step)
 429190 check: 576 of 576 calls differ
@@ -1338,7 +1214,6 @@
 428450 convert: global DAT_00636474 of unknown type, indexed
 429010 convert: returns nothing, but callers read eax
 429060 convert: returns nothing, but callers read eax
-4291e0 convert: call through a pointer left untranslated
 42df70 compile: error: no matching function for call to ‘FUN_005d70be()’
 432070 convert: returns nothing, but callers read eax
 433be0 convert: register extraout_ST0
@@ -1360,10 +1235,8 @@
 475887 convert: register extraout_ST0
 47c380 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 47cd40 convert: global DAT_0063c898 of unknown type, indexed
-47ddf0 convert: call through a pointer left untranslated
 48a670 convert: unaff_retaddr
 48a860 convert: unaff_retaddr
-48b440 convert: call through a pointer left untranslated
 48c970 convert: unaff_retaddr
 48da30 convert: unaff_retaddr
 48daa0 convert: unaff_retaddr
@@ -1392,40 +1265,27 @@
 4b7c90 compile: error: ‘RECT’ was not declared in this scope
 4b8000 convert: global type DAT_006495ac HCURSOR
 4b82e0 convert: local type tagRECT
-4b8450 convert: call through a pointer left untranslated
 4b8560 convert: global DAT_00644850 of unknown type, indexed
 4b86b0 convert: call through a pointer left untranslated
-4b8970 convert: call through a pointer left untranslated
-4b8a20 convert: call through a pointer left untranslated
 4b9180 convert: local type tagRECT
 4b9810 convert: int3
 4b9a40 convert: local type CHAR
 4ba230 convert: local type CHAR
-4ba380 convert: call through a pointer left untranslated
-4ba9c0 convert: call through a pointer left untranslated
 4baa60 convert: call through a pointer left untranslated
 4bad30 convert: local type CHAR
 4baec0 convert: local type tagRECT
 4bafd0 convert: call through a pointer left untranslated
 4bb330 convert: call through a pointer left untranslated
-4bb470 convert: call through a pointer left untranslated
-4bb4b0 convert: call through a pointer left untranslated
-4bb5f0 convert: call through a pointer left untranslated
 4bb7f0 convert: unaff_retaddr
-4bbe80 convert: call through a pointer left untranslated
 4bcaa0 convert: call through a pointer left untranslated
 4bd340 convert: local type CHAR
 4bd390 convert: local type CHAR
 4bd500 convert: local type CHAR
 4bd670 compile: error: no matching function for call to ‘FUN_004f57e0()’
-4bd6f0 convert: call through a pointer left untranslated
 4bd850 convert: call through a pointer left untranslated
 4bd8f0 convert: int3
 4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
-4be540 convert: call through a pointer left untranslated
 4be5d0 convert: call through a pointer left untranslated
-4be840 convert: call through a pointer left untranslated
-4bf800 convert: call through a pointer left untranslated
 4bfeb0 convert: call through a pointer left untranslated
 4c02c0 convert: call through a pointer left untranslated
 4c0d20 convert: call through a pointer left untranslated
@@ -1479,35 +1339,20 @@
 4e574f convert: int3
 4e5eb0 convert: call through a pointer left untranslated
 4e6440 convert: call through a pointer left untranslated
-4e7730 convert: call through a pointer left untranslated
-4e7760 convert: call through a pointer left untranslated
-4e7800 convert: call through a pointer left untranslated
 4e78c0 convert: int3
-4e7950 convert: call through a pointer left untranslated
 4e8d20 convert: call through a pointer left untranslated
-4e9c20 convert: call through a pointer left untranslated
 4e9e70 convert: call through a pointer left untranslated
 4eada0 convert: call through a pointer left untranslated
 4eaef0 convert: call through a pointer left untranslated
-4eb730 convert: call through a pointer left untranslated
 4eb7f0 convert: call through a pointer left untranslated
 4eb830 convert: call through a pointer left untranslated
 4eb910 convert: call through a pointer left untranslated
 4ebb50 convert: call through a pointer left untranslated
-4ebdf0 convert: call through a pointer left untranslated
-4ec4e0 convert: call through a pointer left untranslated
-4ec530 convert: call through a pointer left untranslated
-4ec5c0 convert: call through a pointer left untranslated
-4ec770 convert: call through a pointer left untranslated
-4ecdb0 convert: call through a pointer left untranslated
-4ed370 convert: call through a pointer left untranslated
 4ed510 convert: register extraout_ST0
-4ed770 convert: call through a pointer left untranslated
 4ee1b0 convert: register extraout_ST1
 4eea40 convert: call through a pointer left untranslated
 4ef000 convert: register extraout_ST0
 4ef280 convert: call through a pointer left untranslated
-4ef590 convert: call through a pointer left untranslated
 4ef790 convert: call through a pointer left untranslated
 4efb20 convert: call through a pointer left untranslated
 4efe90 convert: register extraout_ST0
@@ -1515,59 +1360,42 @@
 4f14c0 convert: call through a pointer left untranslated
 4f1ea0 convert: int3
 4f2800 convert: call through a pointer left untranslated
-4f3190 convert: call through a pointer left untranslated
-4f3310 convert: call through a pointer left untranslated
 4f4810 convert: call through a pointer left untranslated
 4f4de0 convert: register extraout_ST0
-4f5df0 convert: call through a pointer left untranslated
-4f5e70 convert: call through a pointer left untranslated
-4f5f50 convert: call through a pointer left untranslated
-4f6000 convert: call through a pointer left untranslated
-4f6230 convert: call through a pointer left untranslated
 4f6360 convert: call through a pointer left untranslated
 4f6580 convert: call through a pointer left untranslated
-4f6710 convert: call through a pointer left untranslated
 4f6830 convert: call through a pointer left untranslated
 4f6880 convert: call through a pointer left untranslated
-4f68d0 convert: call through a pointer left untranslated
 4f6e30 convert: call through a pointer left untranslated
 4f7550 convert: call through a pointer left untranslated
 4f75b0 convert: local type CHAR
 4f7ae0 convert: global DAT_00618330 of unknown type, indexed
 4f7d50 convert: global DAT_00618330 of unknown type, indexed
 4f7fe0 convert: global DAT_00618330 of unknown type, indexed
-4f8240 convert: call through a pointer left untranslated
 4f82d0 convert: call through a pointer left untranslated
 4f8dd0 convert: local type tagRECT
 4f9320 convert: returns nothing, but callers read eax
 4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 4f9800 compile: error: ‘Ordinal_6’ was not declared in this scope
 4fc1b0 convert: call through a pointer left untranslated
-4fca30 convert: call through a pointer left untranslated
 4fd5c0 convert: call through a pointer left untranslated
 4fd5e0 convert: call through a pointer left untranslated
 4fde50 convert: register extraout_ST0
 4fef70 convert: register extraout_ST0
 4ffa90 convert: register extraout_ST0
-4fffe0 convert: call through a pointer left untranslated
 501680 convert: global DAT_0065b134 of unknown type, indexed
-5018b0 convert: call through a pointer left untranslated
 502070 convert: register extraout_ST0
 50ced0 convert: call through a pointer left untranslated
 50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 50dbe0 convert: register extraout_ST0
 5100b0 convert: register extraout_ST0
 5141c0 convert: call through a pointer left untranslated
-5141e0 convert: call through a pointer left untranslated
 514340 convert: call through a pointer left untranslated
 5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
-5146f0 convert: call through a pointer left untranslated
 514710 convert: call through a pointer left untranslated
 514a20 convert: call through a pointer left untranslated
-514a40 convert: call through a pointer left untranslated
 514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
-515320 convert: call through a pointer left untranslated
 515520 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 518bf0 convert: int3
 51b3b0 convert: call through a pointer left untranslated
@@ -1583,7 +1411,6 @@
 521100 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
 521d70 convert: call through a pointer left untranslated
 5226a0 convert: register extraout_ST0
-526d10 convert: call through a pointer left untranslated
 527c40 convert: call through a pointer left untranslated
 52cd40 convert: global DAT_0065c694 of unknown type, indexed
 5378d0 convert: global DAT_00765e8c of unknown type, indexed
@@ -1919,7 +1746,6 @@
 428450 convert: global DAT_00636474 of unknown type, indexed
 429010 convert: returns nothing, but callers read eax
 429060 convert: returns nothing, but callers read eax
-4291e0 convert: call through a pointer left untranslated
 42df70 compile: error: no matching function for call to ‘FUN_005d70be()’
 432070 convert: returns nothing, but callers read eax
 433be0 convert: register extraout_ST0
@@ -1941,10 +1767,8 @@
 475887 convert: register extraout_ST0
 47c380 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 47cd40 convert: global DAT_0063c898 of unknown type, indexed
-47ddf0 convert: call through a pointer left untranslated
 48a670 convert: unaff_retaddr
 48a860 convert: unaff_retaddr
-48b440 convert: call through a pointer left untranslated
 48c970 convert: unaff_retaddr
 48da30 convert: unaff_retaddr
 48daa0 convert: unaff_retaddr
@@ -1973,40 +1797,27 @@
 4b7c90 compile: error: ‘RECT’ was not declared in this scope
 4b8000 convert: global type DAT_006495ac HCURSOR
 4b82e0 convert: local type tagRECT
-4b8450 convert: call through a pointer left untranslated
 4b8560 convert: global DAT_00644850 of unknown type, indexed
 4b86b0 convert: call through a pointer left untranslated
-4b8970 convert: call through a pointer left untranslated
-4b8a20 convert: call through a pointer left untranslated
 4b9180 convert: local type tagRECT
 4b9810 convert: int3
 4b9a40 convert: local type CHAR
 4ba230 convert: local type CHAR
-4ba380 convert: call through a pointer left untranslated
-4ba9c0 convert: call through a pointer left untranslated
 4baa60 convert: call through a pointer left untranslated
 4bad30 convert: local type CHAR
 4baec0 convert: local type tagRECT
 4bafd0 convert: call through a pointer left untranslated
 4bb330 convert: call through a pointer left untranslated
-4bb470 convert: call through a pointer left untranslated
-4bb4b0 convert: call through a pointer left untranslated
-4bb5f0 convert: call through a pointer left untranslated
 4bb7f0 convert: unaff_retaddr
-4bbe80 convert: call through a pointer left untranslated
 4bcaa0 convert: call through a pointer left untranslated
 4bd340 convert: local type CHAR
 4bd390 convert: local type CHAR
 4bd500 convert: local type CHAR
 4bd670 compile: error: no matching function for call to ‘FUN_004f57e0()’
-4bd6f0 convert: call through a pointer left untranslated
 4bd850 convert: call through a pointer left untranslated
 4bd8f0 convert: int3
 4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
-4be540 convert: call through a pointer left untranslated
 4be5d0 convert: call through a pointer left untranslated
-4be840 convert: call through a pointer left untranslated
-4bf800 convert: call through a pointer left untranslated
 4bfeb0 convert: call through a pointer left untranslated
 4c02c0 convert: call through a pointer left untranslated
 4c0d20 convert: call through a pointer left untranslated
@@ -2060,35 +1871,20 @@
 4e574f convert: int3
 4e5eb0 convert: call through a pointer left untranslated
 4e6440 convert: call through a pointer left untranslated
-4e7730 convert: call through a pointer left untranslated
-4e7760 convert: call through a pointer left untranslated
-4e7800 convert: call through a pointer left untranslated
 4e78c0 convert: int3
-4e7950 convert: call through a pointer left untranslated
 4e8d20 convert: call through a pointer left untranslated
-4e9c20 convert: call through a pointer left untranslated
 4e9e70 convert: call through a pointer left untranslated
 4eada0 convert: call through a pointer left untranslated
 4eaef0 convert: call through a pointer left untranslated
-4eb730 convert: call through a pointer left untranslated
 4eb7f0 convert: call through a pointer left untranslated
 4eb830 convert: call through a pointer left untranslated
 4eb910 convert: call through a pointer left untranslated
 4ebb50 convert: call through a pointer left untranslated
-4ebdf0 convert: call through a pointer left untranslated
-4ec4e0 convert: call through a pointer left untranslated
-4ec530 convert: call through a pointer left untranslated
-4ec5c0 convert: call through a pointer left untranslated
-4ec770 convert: call through a pointer left untranslated
-4ecdb0 convert: call through a pointer left untranslated
-4ed370 convert: call through a pointer left untranslated
 4ed510 convert: register extraout_ST0
-4ed770 convert: call through a pointer left untranslated
 4ee1b0 convert: register extraout_ST1
 4eea40 convert: call through a pointer left untranslated
 4ef000 convert: register extraout_ST0
 4ef280 convert: call through a pointer left untranslated
-4ef590 convert: call through a pointer left untranslated
 4ef790 convert: call through a pointer left untranslated
 4efb20 convert: call through a pointer left untranslated
 4efe90 convert: register extraout_ST0
@@ -2096,59 +1892,42 @@
 4f14c0 convert: call through a pointer left untranslated
 4f1ea0 convert: int3
 4f2800 convert: call through a pointer left untranslated
-4f3190 convert: call through a pointer left untranslated
-4f3310 convert: call through a pointer left untranslated
 4f4810 convert: call through a pointer left untranslated
 4f4de0 convert: register extraout_ST0
-4f5df0 convert: call through a pointer left untranslated
-4f5e70 convert: call through a pointer left untranslated
-4f5f50 convert: call through a pointer left untranslated
-4f6000 convert: call through a pointer left untranslated
-4f6230 convert: call through a pointer left untranslated
 4f6360 convert: call through a pointer left untranslated
 4f6580 convert: call through a pointer left untranslated
-4f6710 convert: call through a pointer left untranslated
 4f6830 convert: call through a pointer left untranslated
 4f6880 convert: call through a pointer left untranslated
-4f68d0 convert: call through a pointer left untranslated
 4f6e30 convert: call through a pointer left untranslated
 4f7550 convert: call through a pointer left untranslated
 4f75b0 convert: local type CHAR
 4f7ae0 convert: global DAT_00618330 of unknown type, indexed
 4f7d50 convert: global DAT_00618330 of unknown type, indexed
 4f7fe0 convert: global DAT_00618330 of unknown type, indexed
-4f8240 convert: call through a pointer left untranslated
 4f82d0 convert: call through a pointer left untranslated
 4f8dd0 convert: local type tagRECT
 4f9320 convert: returns nothing, but callers read eax
 4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
 4f9800 compile: error: ‘Ordinal_6’ was not declared in this scope
 4fc1b0 convert: call through a pointer left untranslated
-4fca30 convert: call through a pointer left untranslated
 4fd5c0 convert: call through a pointer left untranslated
 4fd5e0 convert: call through a pointer left untranslated
 4fde50 convert: register extraout_ST0
 4fef70 convert: register extraout_ST0
 4ffa90 convert: register extraout_ST0
-4fffe0 convert: call through a pointer left untranslated
 501680 convert: global DAT_0065b134 of unknown type, indexed
-5018b0 convert: call through a pointer left untranslated
 502070 convert: register extraout_ST0
 50ced0 convert: call through a pointer left untranslated
 50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 50dbe0 convert: register extraout_ST0
 5100b0 convert: register extraout_ST0
 5141c0 convert: call through a pointer left untranslated
-5141e0 convert: call through a pointer left untranslated
 514340 convert: call through a pointer left untranslated
 5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
-5146f0 convert: call through a pointer left untranslated
 514710 convert: call through a pointer left untranslated
 514a20 convert: call through a pointer left untranslated
-514a40 convert: call through a pointer left untranslated
 514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
-515320 convert: call through a pointer left untranslated
 515520 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
 518bf0 convert: int3
 51b3b0 convert: call through a pointer left untranslated
@@ -2164,7 +1943,6 @@
 521100 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
 521d70 convert: call through a pointer left untranslated
 5226a0 convert: register extraout_ST0
-526d10 convert: call through a pointer left untranslated
 527c40 convert: call through a pointer left untranslated
 52cd40 convert: global DAT_0065c694 of unknown type, indexed
 5378d0 convert: global DAT_00765e8c of unknown type, indexed
@@ -2296,7 +2074,6 @@
 54ff20 check: 768 of 768 calls differ
 551c90 check: 768 of 768 calls differ
 5522a0 check: 525 of 56287 calls differ
-426e10 convert: call through a pointer left untranslated
 429860 convert: call through a pointer left untranslated
 42c190 convert: returns nothing, but callers read eax
 433460 convert: global DAT_0060d6e4 of unknown type, indexed
@@ -2322,82 +2099,46 @@
 4b6340 convert: call through a pointer left untranslated
 4b6600 convert: returns nothing, but callers read eax
 4ba860 convert: call through a pointer left untranslated
-4ba980 convert: call through a pointer left untranslated
-4bb050 convert: call through a pointer left untranslated
-4bb120 convert: call through a pointer left untranslated
-4bb180 convert: call through a pointer left untranslated
-4bb410 convert: call through a pointer left untranslated
 4bc510 convert: returns nothing, but callers read eax
 4bd490 convert: call through a pointer left untranslated
-4be8b0 convert: call through a pointer left untranslated
-4be8e0 convert: call through a pointer left untranslated
 4c6270 convert: call through a pointer left untranslated
 4c90a0 convert: call through a pointer left untranslated
 4e00d0 convert: returns nothing, but callers read eax
-4e72c0 convert: call through a pointer left untranslated
-4e7380 convert: call through a pointer left untranslated
-4e75d0 convert: call through a pointer left untranslated
-4e7660 convert: call through a pointer left untranslated
-4e7a10 convert: call through a pointer left untranslated
 4ea130 convert: call through a pointer left untranslated
-4ec600 convert: call through a pointer left untranslated
 4ec6e0 convert: call through a pointer left untranslated
 4ed080 convert: call through a pointer left untranslated
-4ed0e0 convert: call through a pointer left untranslated
 4ee6f0 convert: call through a pointer left untranslated
-4eee30 convert: call through a pointer left untranslated
-4efce0 convert: call through a pointer left untranslated
-4f1430 convert: call through a pointer left untranslated
-4f2fe0 convert: call through a pointer left untranslated
 4f4d80 convert: call through a pointer left untranslated
-4f57e0 convert: call through a pointer left untranslated
 4f7740 convert: call through a pointer left untranslated
-4fd560 convert: call through a pointer left untranslated
-4fd580 convert: call through a pointer left untranslated
 4fd5a0 convert: call through a pointer left untranslated
 4fd600 convert: call through a pointer left untranslated
 500ad0 convert: call through a pointer left untranslated
 5019f0 convert: call through a pointer left untranslated
-502de0 convert: call through a pointer left untranslated
 503b00 convert: call through a pointer left untranslated
-504070 convert: call through a pointer left untranslated
-506650 convert: call through a pointer left untranslated
 506c70 convert: call through a pointer left untranslated
 507110 convert: call through a pointer left untranslated
-507840 convert: call through a pointer left untranslated
 508220 convert: call through a pointer left untranslated
 508f40 convert: call through a pointer left untranslated
 50a5d0 convert: call through a pointer left untranslated
-50b250 convert: call through a pointer left untranslated
 50b450 convert: call through a pointer left untranslated
-50b610 convert: call through a pointer left untranslated
 50b7c0 convert: call through a pointer left untranslated
-50bac0 convert: call through a pointer left untranslated
 50c9b0 convert: call through a pointer left untranslated
 50cea0 convert: call through a pointer left untranslated
-50e9e0 convert: call through a pointer left untranslated
 50eba0 convert: call through a pointer left untranslated
 512e00 convert: call through a pointer left untranslated
 514300 convert: call through a pointer left untranslated
 5144e0 convert: call through a pointer left untranslated
 514860 convert: call through a pointer left untranslated
 514b50 convert: call through a pointer left untranslated
-514c00 convert: call through a pointer left untranslated
 514e10 convert: call through a pointer left untranslated
-514e60 convert: call through a pointer left untranslated
 514ea0 convert: call through a pointer left untranslated
-515060 convert: call through a pointer left untranslated
 5150a0 convert: call through a pointer left untranslated
-5150f0 convert: call through a pointer left untranslated
 5151e0 convert: call through a pointer left untranslated
-515210 convert: call through a pointer left untranslated
 5152d0 convert: call through a pointer left untranslated
 515b80 convert: returns nothing, but callers read eax
 524c60 convert: returns nothing, but callers read eax
 5256f0 convert: call through a pointer left untranslated
-525930 convert: call through a pointer left untranslated
 525e90 convert: call through a pointer left untranslated
-526060 convert: call through a pointer left untranslated
 5264e0 convert: call through a pointer left untranslated
 527d40 convert: call through a pointer left untranslated
 528840 convert: call through a pointer left untranslated
@@ -2765,3 +2506,606 @@
 543000 det: the harness drive's memory differs at frame 3100 with it native together with others (not alone)
 54ee80 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
 550c60 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+426060 convert: return type undefined4 __thiscall switchD_00425cb5::
+428450 convert: global DAT_00636474 of unknown type, indexed
+429010 convert: returns nothing, but callers read eax
+429060 convert: returns nothing, but callers read eax
+42c190 convert: returns nothing, but callers read eax
+42df70 compile: error: no matching function for call to ‘FUN_005d70be()’
+42f3b0 convert: return type undefined * switchD_0042df91::
+42f574 convert: return type void __thiscall switchD_0042f408::
+432070 convert: returns nothing, but callers read eax
+433460 convert: global DAT_0060d6e4 of unknown type, indexed
+433be0 convert: register extraout_ST0
+4379c0 convert: return type undefined4 __thiscall switchD_00437705::
+437ba0 convert: int3
+438b60 convert: register extraout_ST0
+43b414 convert: return type void * __thiscall switchD_0043b2da::
+43b520 convert: returns nothing, but callers read eax
+43c4ec convert: return type void switchD_0043c2a4::
+43c615 convert: return type void __cdecl switchD_0043c541::
+43c635 convert: return type void __cdecl switchD_0043c541::
+43c692 convert: return type void __cdecl switchD_0043c541::
+43c71b convert: return type void __cdecl switchD_0043c541::
+43c7c8 convert: return type float10 __thiscall switchD_0043c541::
+43ee70 convert: returns nothing, but callers read eax
+44a250 compile: error: no matching function for call to ‘Chassis_forceUpdate_cloneHdr()’
+44d260 convert: unaff_retaddr
+4518c0 convert: register extraout_ST0
+454500 convert: register extraout_ST1
+457d5b convert: in_CF
+458c00 convert: param type IMAGE_DOS_HEADER *
+45c510 compile: error: call to non-‘constexpr’ function ‘slrr::gh::P<T>::P(I) [with I = int; <template-parameter-2-2> = void; T = slrr::gh::gfloat]’
+45d874 convert: return type void __thiscall switchD_0045c533::
+45d8d8 convert: return type void __cdecl switchD_0045d707::
+45db6c convert: return type void __thiscall switchD_0045d99b::
+45f190 convert: signature
+45fdf0 compile: error: no matching function for call to ‘Config_getFloat()’
+4625c0 convert: return type undefined4 __thiscall switchD_00461e52::
+46275c convert: return type void * __thiscall switchD_0046260a::
+4642c8 convert: return type void __thiscall switchD_00464176::
+467af8 convert: return type */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */  int __thiscall switchD_0046750f::
+467d20 convert: return type void __cdecl switchD_00467ba9::
+46e6e0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_4_4_’
+46eae0 compile: error: no matching function for call to ‘Physics_sleepBodyChain()’
+470720 convert: returns nothing, but callers read eax
+475887 convert: register extraout_ST0
+477100 convert: return type */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */  void __thiscall switchD_00476a16::
+4797d0 compile: error: no matching function for call to ‘Config_getFloat()’
+47b428 convert: return type void * __thiscall switchD_0047b23a::
+47c060 compile: error: no matching function for call to ‘Instance_fieldCount()’
+47cd40 convert: global DAT_0063c898 of unknown type, indexed
+47d3c4 convert: return type undefined4 __thiscall switchD_0047d325::
+48a670 convert: unaff_retaddr
+48a860 convert: unaff_retaddr
+48c970 convert: unaff_retaddr
+48da30 convert: unaff_retaddr
+48daa0 convert: unaff_retaddr
+48e9a2 convert: return type float10 __cdecl switchD_0048e925::
+48e9fb convert: return type float10 __cdecl switchD_0048e925::
+48eb3c convert: return type float10 __cdecl switchD_0048e925::
+48ed73 convert: return type float10 __cdecl switchD_0048e925::
+48f0c4 convert: return type void __cdecl switchD_0048e925::
+48fcd0 convert: returns nothing, but callers read eax
+491100 convert: register extraout_ST1
+492c70 convert: int3
+499080 convert: return type void __cdecl switchD_00498f81::
+49a02c convert: return type int __thiscall switchD_00498f81::
+49a840 convert: returns nothing, but callers read eax
+49e3b0 convert: return type */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ /* WARNING: Restarted to delay deadcode elimination for space: ram */  undefined4 __thiscall switchD_0049df7b::
+4a2430 convert: int3
+4a58e0 convert: returns nothing, but callers read eax
+4a5eb8 convert: return type void __thiscall switchD_004a5e90::
+4a5ec8 convert: return type void __thiscall switchD_004a5e90::
+4a5f14 convert: return type void __thiscall switchD_004a5e90::
+4a5f60 convert: return type void __thiscall switchD_004a5e90::
+4a5fac convert: return type void __thiscall switchD_004a5e90::
+4a5fe4 convert: return type void __thiscall switchD_004a5e90::
+4a5fec convert: return type void __thiscall switchD_004a5e90::
+4a60eb convert: return type void __cdecl switchD_004a6054::
+4a61bf convert: return type void __cdecl switchD_004a6054::
+4a6237 convert: return type void __cdecl switchD_004a6054::
+4a62f1 convert: return type void __cdecl switchD_004a6054::
+4a6520 convert: returns nothing, but callers read eax
+4ad600 convert: global DAT_006443e4 of unknown type, indexed
+4ad6c0 convert: global DAT_006443b4 of unknown type, indexed
+4ad840 convert: global DAT_006443b4 of unknown type, indexed
+4adbb0 convert: global DAT_006443b4 of unknown type, indexed
+4adec0 convert: global DAT_006443b4 of unknown type, indexed
+4ae300 convert: global DAT_006443b4 of unknown type, indexed
+4af3a0 convert: global DAT_006443b4 of unknown type, indexed
+4af4f0 convert: global DAT_006443b4 of unknown type, indexed
+4af630 convert: global DAT_006443b4 of unknown type, indexed
+4b6340 convert: call through a pointer left untranslated
+4b6600 convert: returns nothing, but callers read eax
+4b7bd0 convert: global type DAT_006495ac HCURSOR
+4b7c50 convert: local type tagPOINT
+4b7c90 compile: error: ‘RECT’ was not declared in this scope
+4b8000 convert: global type DAT_006495ac HCURSOR
+4b82a4 convert: return type void __thiscall switchD_004b803c::
+4b82e0 convert: local type tagRECT
+4b8560 convert: global DAT_00644850 of unknown type, indexed
+4b86b0 convert: call through a pointer left untranslated
+4b9180 convert: local type tagRECT
+4b9810 convert: int3
+4b9a40 convert: local type CHAR
+4ba230 convert: local type CHAR
+4baa60 convert: call through a pointer left untranslated
+4bad30 convert: local type CHAR
+4baec0 convert: local type tagRECT
+4bafd0 convert: call through a pointer left untranslated
+4bb310 convert: return type void __thiscall switchD_004bb1d1::
+4bb7f0 convert: unaff_retaddr
+4bc510 convert: returns nothing, but callers read eax
+4bd340 convert: local type CHAR
+4bd390 convert: local type CHAR
+4bd490 convert: call through a pointer left untranslated
+4bd500 convert: local type CHAR
+4bd670 convert: call through a pointer left untranslated
+4bd8f0 convert: int3
+4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
+4bfeb0 convert: call through a pointer left untranslated
+4c0174 convert: return type void __thiscall switchD_004bfec9::
+4c02c0 convert: call through a pointer left untranslated
+4c0d20 convert: call through a pointer left untranslated
+4c11f0 convert: call through a pointer left untranslated
+4c15a0 convert: call through a pointer left untranslated
+4c1d28 convert: return type void __thiscall switchD_004c15bf::
+4c1d50 convert: call through a pointer left untranslated
+4c32c0 convert: call through a pointer left untranslated
+4c4330 convert: call through a pointer left untranslated
+4c4b90 convert: call through a pointer left untranslated
+4c52b0 convert: call through a pointer left untranslated
+4c6270 convert: call through a pointer left untranslated
+4c6af0 convert: call through a pointer left untranslated
+4c74b8 convert: return type void __thiscall switchD_004c6b0f::
+4c74d0 convert: call through a pointer left untranslated
+4c7d10 convert: call through a pointer left untranslated
+4c90a0 convert: call through a pointer left untranslated
+4ca3a0 convert: call through a pointer left untranslated
+4ca7ac convert: return type void __thiscall switchD_004ca3b8::
+4ca7c0 convert: call through a pointer left untranslated
+4cadb0 convert: call through a pointer left untranslated
+4cbba0 convert: call through a pointer left untranslated
+4ccb00 convert: call through a pointer left untranslated
+4cd0fc convert: return type void __thiscall switchD_004ccb1f::
+4cd110 convert: call through a pointer left untranslated
+4ce380 convert: call through a pointer left untranslated
+4cf130 convert: call through a pointer left untranslated
+4cf660 convert: call through a pointer left untranslated
+4cfffc convert: signature
+4d0020 convert: call through a pointer left untranslated
+4d0580 convert: call through a pointer left untranslated
+4d0d20 convert: call through a pointer left untranslated
+4d12b0 convert: call through a pointer left untranslated
+4d19c0 convert: call through a pointer left untranslated
+4d23a0 convert: call through a pointer left untranslated
+4d3c40 convert: call through a pointer left untranslated
+4d5430 convert: call through a pointer left untranslated
+4d6a80 convert: call through a pointer left untranslated
+4d74b0 convert: call through a pointer left untranslated
+4d7e60 convert: call through a pointer left untranslated
+4d9b40 convert: call through a pointer left untranslated
+4db520 convert: call through a pointer left untranslated
+4dbf10 convert: call through a pointer left untranslated
+4dc5c0 convert: call through a pointer left untranslated
+4dced0 convert: call through a pointer left untranslated
+4ddae0 convert: return type public: __thiscall CRect::
+4ddd40 convert: call through a pointer left untranslated
+4de2a0 convert: call through a pointer left untranslated
+4de5d0 convert: call through a pointer left untranslated
+4dfa00 convert: call through a pointer left untranslated
+4e00d0 convert: returns nothing, but callers read eax
+4e0120 convert: call through a pointer left untranslated
+4e0b60 convert: call through a pointer left untranslated
+4e0f40 convert: call through a pointer left untranslated
+4e19a0 convert: call through a pointer left untranslated
+4e1ccc convert: return type void __thiscall switchD_004e19bf::
+4e1ce0 convert: return type void __thiscall switchD_004e19bf::
+4e1cf0 convert: call through a pointer left untranslated
+4e2130 convert: call through a pointer left untranslated
+4e3660 convert: call through a pointer left untranslated
+4e574f convert: int3
+4e5d40 convert: return type void __thiscall switchD_004e5ca2::
+4e5eb0 convert: call through a pointer left untranslated
+4e6440 convert: call through a pointer left untranslated
+4e6dc4 convert: return type */  undefined4 __thiscall switchD_004e6c6a::
+4e6ef0 convert: return type bool __thiscall switchD_004e6e13::
+4e78c0 convert: int3
+4e7fd8 convert: return type */ /* WARNING: Stack frame is not setup normally: Input value of stackpointer is not used */  void __thiscall switchD_004e7dac::
+4e8734 convert: return type void __cdecl switchD_004e834c::
+4e8d20 convert: call through a pointer left untranslated
+4e9e70 convert: call through a pointer left untranslated
+4eada0 convert: call through a pointer left untranslated
+4eaef0 convert: call through a pointer left untranslated
+4eb7f0 convert: call through a pointer left untranslated
+4eb830 convert: call through a pointer left untranslated
+4eb910 convert: call through a pointer left untranslated
+4ec6e0 convert: call through a pointer left untranslated
+4ed510 convert: register extraout_ST0
+4ee1b0 convert: register extraout_ST1
+4ef000 convert: register extraout_ST0
+4efe90 convert: register extraout_ST0
+4f12f0 convert: call through a pointer left untranslated
+4f14c0 convert: call through a pointer left untranslated
+4f1ea0 convert: int3
+4f4de0 convert: register extraout_ST0
+4f5688 convert: return type float10 __thiscall switchD_004f523e::
+4f56c0 convert: return type float10 __thiscall switchD_004f5522::
+4f61dc convert: return type */ /* WARNING: Stack frame is not setup normally: Input value of stackpointer is not used */  int *
+4f6310 convert: return type void __thiscall switchD_004f6285::
+4f6320 convert: return type undefined4 __thiscall switchD_004f6285::
+4f6580 convert: call through a pointer left untranslated
+4f7204 convert: return type void __thiscall switchD_004f7175::
+4f75b0 convert: local type CHAR
+4f7740 convert: call through a pointer left untranslated
+4f7a48 convert: return type */  int * __thiscall switchD_004f7891::
+4f7d10 convert: return type undefined4 * __thiscall switchD_004f7c5d::
+4f7d50 convert: global DAT_00618330 of unknown type, indexed
+4f7f74 convert: return type float10 __thiscall switchD_004f7ed3::
+4f7fe0 convert: global DAT_00618330 of unknown type, indexed
+4f81fc convert: return type uint __thiscall switchD_004f814b::
+4f82d0 convert: call through a pointer left untranslated
+4f85c8 convert: return type int __thiscall switchD_004f83bd::
+4f8614 convert: return type int __thiscall switchD_004f851e::
+4f8944 convert: return type */  int __thiscall switchD_004f8869::
+4f8954 convert: return type char __thiscall switchD_004f8869::
+4f8dd0 convert: local type tagRECT
+4f9320 convert: returns nothing, but callers read eax
+4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
+4f9800 compile: error: ‘Ordinal_6’ was not declared in this scope
+4fc1b0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_1_3_’
+4fde50 convert: register extraout_ST0
+4fef70 convert: register extraout_ST0
+4ffa90 convert: register extraout_ST0
+501680 convert: global DAT_0065b134 of unknown type, indexed
+502070 convert: register extraout_ST0
+503358 convert: return type void __thiscall switchD_00502e64::
+5087a0 convert: return type void __thiscall switchD_005084b9::
+5092a4 convert: return type void __thiscall switchD_0050917e::
+50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+50dbe0 convert: register extraout_ST0
+5100b0 convert: register extraout_ST0
+512c50 convert: return type void __thiscall switchD_005128b4::
+512c60 convert: return type void __thiscall switchD_005128b4::
+5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+515520 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+515b80 convert: returns nothing, but callers read eax
+518bf0 convert: int3
+51b3b0 convert: call through a pointer left untranslated
+51c050 convert: register extraout_ST0
+51cea0 compile: error: no matching function for call to ‘FUN_0054f810()’
+51d6e0 convert: register extraout_ST0
+51e480 compile: error: no matching function for call to ‘FUN_0054f810()’
+51ec70 convert: register extraout_ST0
+51ef40 convert: register extraout_ST0
+51f200 convert: register extraout_ST0
+520ed0 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521050 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521100 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521d70 convert: call through a pointer left untranslated
+5226a0 convert: register extraout_ST0
+524c60 convert: returns nothing, but callers read eax
+527d40 convert: call through a pointer left untranslated
+528840 convert: call through a pointer left untranslated
+52cd40 convert: global DAT_0065c694 of unknown type, indexed
+52ced0 convert: global DAT_0065c694 of unknown type, indexed
+536e74 convert: return type ulonglong __thiscall switchD_00536a2b::
+5378d0 convert: global DAT_00765e8c of unknown type, indexed
+539dcc convert: return type int * __thiscall switchD_00539c82::
+53cc70 convert: int3
+540120 convert: register extraout_ST0
+540e50 convert: return type undefined4 switchD_00540dd0::
+541fe0 convert: register extraout_ST0
+544170 compile: error: ‘struct slrr::gh::P<unsigned char>’ has no member named ‘_2_2_’
+544e45 convert: unaff_retaddr
+54aeaf convert: return type void __thiscall switchD_0054ade5::
+54afb8 convert: return type void * __thiscall switchD_0054ade5::
+54cf50 convert: global DAT_007663d8 of unknown type, indexed
+54f580 convert: returns nothing, but callers read eax
+5505e0 convert: global DAT_00768a68 of unknown type, indexed
+550800 convert: return type int __thiscall switchD_00550740::
+550980 convert: global DAT_00768768 of unknown type, indexed
+551076 convert: return type void __thiscall switchD_00551061::
+55108b convert: return type void __thiscall switchD_00551061::
+5510a0 convert: return type void __thiscall switchD_00551061::
+551120 convert: returns nothing, but callers read eax
+551690 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+5516c0 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+552164 convert: return type char * __thiscall switchD_0055204f::
+552264 convert: return type void __thiscall switchD_005521c3::
+552310 convert: returns nothing, but callers read eax
+552330 convert: local type LARGE_INTEGER
+426470 check: 642 of 642 calls differ
+426fd0 check: 9 of 9 calls differ
+4a2010 check: 768 of 18108 calls differ
+4b4250 check: 768 of 5016 calls differ
+4ebb50 check: 20 of 264 calls differ
+4f6830 check: 299 of 299 calls differ
+4f6880 check: 768 of 768 calls differ
+5019f0 check: 768 of 768 calls differ
+503b00 check: 60 of 60 calls differ
+506c70 check: 640 of 672 calls differ
+507110 check: 381 of 2618 calls differ
+508f40 check: 642 of 642 calls differ
+514340 check: 642 of 642 calls differ
+514860 check: 642 of 642 calls differ
+52b480 check: 642 of 642 calls differ
+53e620 check: 4 of 1066229 calls differ
+53e860 check: 128 of 5265 calls differ
+53ec20 check: 768 of 1500 calls differ
+5461a0 check: 65 of 65 calls differ
+549720 check: 642 of 642 calls differ
+426060 convert: return type undefined4 __thiscall switchD_00425cb5::
+428450 convert: global DAT_00636474 of unknown type, indexed
+429010 convert: returns nothing, but callers read eax
+429060 convert: returns nothing, but callers read eax
+42c190 convert: returns nothing, but callers read eax
+42df70 compile: error: no matching function for call to ‘FUN_005d70be()’
+42f3b0 convert: return type undefined * switchD_0042df91::
+42f574 convert: return type void __thiscall switchD_0042f408::
+432070 convert: returns nothing, but callers read eax
+433460 convert: global DAT_0060d6e4 of unknown type, indexed
+433be0 convert: register extraout_ST0
+4379c0 convert: return type undefined4 __thiscall switchD_00437705::
+437ba0 convert: int3
+438b60 convert: register extraout_ST0
+43b414 convert: return type void * __thiscall switchD_0043b2da::
+43b520 convert: returns nothing, but callers read eax
+43c4ec convert: return type void switchD_0043c2a4::
+43c615 convert: return type void __cdecl switchD_0043c541::
+43c635 convert: return type void __cdecl switchD_0043c541::
+43c692 convert: return type void __cdecl switchD_0043c541::
+43c71b convert: return type void __cdecl switchD_0043c541::
+43c7c8 convert: return type float10 __thiscall switchD_0043c541::
+43ee70 convert: returns nothing, but callers read eax
+44a250 compile: error: no matching function for call to ‘Chassis_forceUpdate_cloneHdr()’
+44d260 convert: unaff_retaddr
+4518c0 convert: register extraout_ST0
+454500 convert: register extraout_ST1
+457d5b convert: in_CF
+458c00 convert: param type IMAGE_DOS_HEADER *
+45c510 compile: error: call to non-‘constexpr’ function ‘slrr::gh::P<T>::P(I) [with I = int; <template-parameter-2-2> = void; T = slrr::gh::gfloat]’
+45d874 convert: return type void __thiscall switchD_0045c533::
+45d8d8 convert: return type void __cdecl switchD_0045d707::
+45db6c convert: return type void __thiscall switchD_0045d99b::
+45f190 convert: signature
+45fdf0 compile: error: no matching function for call to ‘Config_getFloat()’
+4625c0 convert: return type undefined4 __thiscall switchD_00461e52::
+46275c convert: return type void * __thiscall switchD_0046260a::
+4642c8 convert: return type void __thiscall switchD_00464176::
+467af8 convert: return type */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */  int __thiscall switchD_0046750f::
+467d20 convert: return type void __cdecl switchD_00467ba9::
+46e6e0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_4_4_’
+46eae0 compile: error: no matching function for call to ‘Physics_sleepBodyChain()’
+470720 convert: returns nothing, but callers read eax
+475887 convert: register extraout_ST0
+477100 convert: return type */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */  void __thiscall switchD_00476a16::
+4797d0 compile: error: no matching function for call to ‘Config_getFloat()’
+47b428 convert: return type void * __thiscall switchD_0047b23a::
+47c060 compile: error: no matching function for call to ‘Instance_fieldCount()’
+47cd40 convert: global DAT_0063c898 of unknown type, indexed
+47d3c4 convert: return type undefined4 __thiscall switchD_0047d325::
+48a670 convert: unaff_retaddr
+48a860 convert: unaff_retaddr
+48c970 convert: unaff_retaddr
+48da30 convert: unaff_retaddr
+48daa0 convert: unaff_retaddr
+48e9a2 convert: return type float10 __cdecl switchD_0048e925::
+48e9fb convert: return type float10 __cdecl switchD_0048e925::
+48eb3c convert: return type float10 __cdecl switchD_0048e925::
+48ed73 convert: return type float10 __cdecl switchD_0048e925::
+48f0c4 convert: return type void __cdecl switchD_0048e925::
+48fcd0 convert: returns nothing, but callers read eax
+491100 convert: register extraout_ST1
+492c70 convert: int3
+499080 convert: return type void __cdecl switchD_00498f81::
+49a02c convert: return type int __thiscall switchD_00498f81::
+49a840 convert: returns nothing, but callers read eax
+49e3b0 convert: return type */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ /* WARNING: Restarted to delay deadcode elimination for space: ram */  undefined4 __thiscall switchD_0049df7b::
+4a2430 convert: int3
+4a58e0 convert: returns nothing, but callers read eax
+4a5eb8 convert: return type void __thiscall switchD_004a5e90::
+4a5ec8 convert: return type void __thiscall switchD_004a5e90::
+4a5f14 convert: return type void __thiscall switchD_004a5e90::
+4a5f60 convert: return type void __thiscall switchD_004a5e90::
+4a5fac convert: return type void __thiscall switchD_004a5e90::
+4a5fe4 convert: return type void __thiscall switchD_004a5e90::
+4a5fec convert: return type void __thiscall switchD_004a5e90::
+4a60eb convert: return type void __cdecl switchD_004a6054::
+4a61bf convert: return type void __cdecl switchD_004a6054::
+4a6237 convert: return type void __cdecl switchD_004a6054::
+4a62f1 convert: return type void __cdecl switchD_004a6054::
+4a6520 convert: returns nothing, but callers read eax
+4ad600 convert: global DAT_006443e4 of unknown type, indexed
+4ad6c0 convert: global DAT_006443b4 of unknown type, indexed
+4ad840 convert: global DAT_006443b4 of unknown type, indexed
+4adbb0 convert: global DAT_006443b4 of unknown type, indexed
+4adec0 convert: global DAT_006443b4 of unknown type, indexed
+4ae300 convert: global DAT_006443b4 of unknown type, indexed
+4af3a0 convert: global DAT_006443b4 of unknown type, indexed
+4af4f0 convert: global DAT_006443b4 of unknown type, indexed
+4af630 convert: global DAT_006443b4 of unknown type, indexed
+4b6600 convert: returns nothing, but callers read eax
+4b7bd0 convert: global type DAT_006495ac HCURSOR
+4b7c50 convert: local type tagPOINT
+4b7c90 compile: error: ‘RECT’ was not declared in this scope
+4b8000 convert: global type DAT_006495ac HCURSOR
+4b82a4 convert: return type void __thiscall switchD_004b803c::
+4b82e0 convert: local type tagRECT
+4b8560 convert: global DAT_00644850 of unknown type, indexed
+4b86b0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_1_’
+4b9180 convert: local type tagRECT
+4b9810 convert: int3
+4b9a40 convert: local type CHAR
+4ba230 convert: local type CHAR
+4baa60 compile: error: no matching function for call to ‘FUN_005d78aa()’
+4bad30 convert: local type CHAR
+4baec0 convert: local type tagRECT
+4bafd0 convert: returns nothing, but callers read eax
+4bb310 convert: return type void __thiscall switchD_004bb1d1::
+4bb7f0 convert: unaff_retaddr
+4bc510 convert: returns nothing, but callers read eax
+4bd340 convert: local type CHAR
+4bd390 convert: local type CHAR
+4bd500 convert: local type CHAR
+4bd670 convert: call through a pointer left untranslated
+4bd8f0 convert: int3
+4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
+4bfeb0 convert: call through a pointer left untranslated
+4c0174 convert: return type void __thiscall switchD_004bfec9::
+4c02c0 convert: call through a pointer left untranslated
+4c0d20 convert: call through a pointer left untranslated
+4c11f0 convert: call through a pointer left untranslated
+4c15a0 convert: call through a pointer left untranslated
+4c1d28 convert: return type void __thiscall switchD_004c15bf::
+4c1d50 convert: call through a pointer left untranslated
+4c32c0 convert: call through a pointer left untranslated
+4c4330 convert: call through a pointer left untranslated
+4c4b90 convert: call through a pointer left untranslated
+4c52b0 convert: call through a pointer left untranslated
+4c6270 convert: call through a pointer left untranslated
+4c6af0 convert: call through a pointer left untranslated
+4c74b8 convert: return type void __thiscall switchD_004c6b0f::
+4c74d0 convert: call through a pointer left untranslated
+4c7d10 convert: call through a pointer left untranslated
+4c90a0 convert: call through a pointer left untranslated
+4ca3a0 convert: call through a pointer left untranslated
+4ca7ac convert: return type void __thiscall switchD_004ca3b8::
+4ca7c0 convert: call through a pointer left untranslated
+4cadb0 convert: call through a pointer left untranslated
+4cbba0 convert: call through a pointer left untranslated
+4ccb00 convert: call through a pointer left untranslated
+4cd0fc convert: return type void __thiscall switchD_004ccb1f::
+4cd110 convert: call through a pointer left untranslated
+4ce380 convert: call through a pointer left untranslated
+4cf130 convert: call through a pointer left untranslated
+4cf660 convert: call through a pointer left untranslated
+4cfffc convert: signature
+4d0020 convert: call through a pointer left untranslated
+4d0580 convert: call through a pointer left untranslated
+4d0d20 convert: call through a pointer left untranslated
+4d12b0 convert: call through a pointer left untranslated
+4d19c0 convert: call through a pointer left untranslated
+4d23a0 convert: call through a pointer left untranslated
+4d3c40 convert: call through a pointer left untranslated
+4d5430 convert: call through a pointer left untranslated
+4d6a80 convert: call through a pointer left untranslated
+4d74b0 convert: call through a pointer left untranslated
+4d7e60 convert: call through a pointer left untranslated
+4d9b40 convert: call through a pointer left untranslated
+4db520 convert: call through a pointer left untranslated
+4dbf10 convert: call through a pointer left untranslated
+4dc5c0 convert: call through a pointer left untranslated
+4dced0 convert: call through a pointer left untranslated
+4ddae0 convert: return type public: __thiscall CRect::
+4ddd40 convert: call through a pointer left untranslated
+4de2a0 convert: call through a pointer left untranslated
+4de5d0 convert: call through a pointer left untranslated
+4e00d0 convert: returns nothing, but callers read eax
+4e0120 convert: call through a pointer left untranslated
+4e0f40 convert: call through a pointer left untranslated
+4e19a0 convert: call through a pointer left untranslated
+4e1ccc convert: return type void __thiscall switchD_004e19bf::
+4e1ce0 convert: return type void __thiscall switchD_004e19bf::
+4e1cf0 convert: call through a pointer left untranslated
+4e2130 convert: call through a pointer left untranslated
+4e3660 convert: call through a pointer left untranslated
+4e574f convert: int3
+4e5d40 convert: return type void __thiscall switchD_004e5ca2::
+4e6dc4 convert: return type */  undefined4 __thiscall switchD_004e6c6a::
+4e6ef0 convert: return type bool __thiscall switchD_004e6e13::
+4e78c0 convert: int3
+4e7fd8 convert: return type */ /* WARNING: Stack frame is not setup normally: Input value of stackpointer is not used */  void __thiscall switchD_004e7dac::
+4e8734 convert: return type void __cdecl switchD_004e834c::
+4e8d20 convert: call through a pointer left untranslated
+4eada0 convert: call through a pointer left untranslated
+4eaef0 convert: call through a pointer left untranslated
+4eb7f0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+4eb830 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+4eb910 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+4ec6e0 convert: returns nothing, but callers read eax
+4ed510 convert: register extraout_ST0
+4ee1b0 convert: register extraout_ST1
+4ef000 convert: register extraout_ST0
+4efe90 convert: register extraout_ST0
+4f12f0 convert: returns nothing, but callers read eax
+4f14c0 compile: error: call of overloaded ‘bits(slrr::gh::gfloat)’ is ambiguous
+4f1ea0 convert: int3
+4f4de0 convert: register extraout_ST0
+4f5688 convert: return type float10 __thiscall switchD_004f523e::
+4f56c0 convert: return type float10 __thiscall switchD_004f5522::
+4f61dc convert: return type */ /* WARNING: Stack frame is not setup normally: Input value of stackpointer is not used */  int *
+4f6310 convert: return type void __thiscall switchD_004f6285::
+4f6320 convert: return type undefined4 __thiscall switchD_004f6285::
+4f6580 convert: call through a pointer left untranslated
+4f7204 convert: return type void __thiscall switchD_004f7175::
+4f75b0 convert: local type CHAR
+4f7a48 convert: return type */  int * __thiscall switchD_004f7891::
+4f7d10 convert: return type undefined4 * __thiscall switchD_004f7c5d::
+4f7d50 convert: global DAT_00618330 of unknown type, indexed
+4f7f74 convert: return type float10 __thiscall switchD_004f7ed3::
+4f7fe0 convert: global DAT_00618330 of unknown type, indexed
+4f81fc convert: return type uint __thiscall switchD_004f814b::
+4f85c8 convert: return type int __thiscall switchD_004f83bd::
+4f8614 convert: return type int __thiscall switchD_004f851e::
+4f8944 convert: return type */  int __thiscall switchD_004f8869::
+4f8954 convert: return type char __thiscall switchD_004f8869::
+4f8dd0 convert: local type tagRECT
+4f9320 convert: returns nothing, but callers read eax
+4f9670 compile: error: no matching function for call to ‘FMV_DirectShow_Close()’
+4f9800 compile: error: ‘Ordinal_6’ was not declared in this scope
+4fc1b0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_1_3_’
+4fde50 convert: register extraout_ST0
+4fef70 convert: register extraout_ST0
+4ffa90 convert: register extraout_ST0
+501680 convert: global DAT_0065b134 of unknown type, indexed
+502070 convert: register extraout_ST0
+503358 convert: return type void __thiscall switchD_00502e64::
+5087a0 convert: return type void __thiscall switchD_005084b9::
+5092a4 convert: return type void __thiscall switchD_0050917e::
+50cf40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+50dbe0 convert: register extraout_ST0
+5100b0 convert: register extraout_ST0
+512c50 convert: return type void __thiscall switchD_005128b4::
+512c60 convert: return type void __thiscall switchD_005128b4::
+5143e0 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+514c20 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+514f40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+515520 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+515b80 convert: returns nothing, but callers read eax
+518bf0 convert: int3
+51b3b0 convert: call through a pointer left untranslated
+51c050 convert: register extraout_ST0
+51cea0 compile: error: no matching function for call to ‘FUN_0054f810()’
+51d6e0 convert: register extraout_ST0
+51e480 compile: error: no matching function for call to ‘FUN_0054f810()’
+51ec70 convert: register extraout_ST0
+51ef40 convert: register extraout_ST0
+51f200 convert: register extraout_ST0
+520ed0 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521050 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521100 compile: error: no matching function for call to ‘GameRef_dllist_unlink()’
+521d70 convert: call through a pointer left untranslated
+5226a0 convert: register extraout_ST0
+524c60 convert: returns nothing, but callers read eax
+52cd40 convert: global DAT_0065c694 of unknown type, indexed
+52ced0 convert: global DAT_0065c694 of unknown type, indexed
+536e74 convert: return type ulonglong __thiscall switchD_00536a2b::
+5378d0 convert: global DAT_00765e8c of unknown type, indexed
+539dcc convert: return type int * __thiscall switchD_00539c82::
+53cc70 convert: int3
+540120 convert: register extraout_ST0
+540e50 convert: return type undefined4 switchD_00540dd0::
+541fe0 convert: register extraout_ST0
+544170 compile: error: ‘struct slrr::gh::P<unsigned char>’ has no member named ‘_2_2_’
+544e45 convert: unaff_retaddr
+54aeaf convert: return type void __thiscall switchD_0054ade5::
+54afb8 convert: return type void * __thiscall switchD_0054ade5::
+54cf50 convert: global DAT_007663d8 of unknown type, indexed
+54f580 convert: returns nothing, but callers read eax
+5505e0 convert: global DAT_00768a68 of unknown type, indexed
+550800 convert: return type int __thiscall switchD_00550740::
+550980 convert: global DAT_00768768 of unknown type, indexed
+551076 convert: return type void __thiscall switchD_00551061::
+55108b convert: return type void __thiscall switchD_00551061::
+5510a0 convert: return type void __thiscall switchD_00551061::
+551120 convert: returns nothing, but callers read eax
+551690 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+5516c0 compile: error: ‘LARGE_INTEGER’ was not declared in this scope
+552164 convert: return type char * __thiscall switchD_0055204f::
+552264 convert: return type void __thiscall switchD_005521c3::
+552310 convert: returns nothing, but callers read eax
+552330 convert: local type LARGE_INTEGER
+4b6340 check: 768 of 768 calls differ
+4f7740 check: 768 of 768 calls differ
+527d40 check: 768 of 768 calls differ
+528840 check: 768 of 768 calls differ
+4bb050 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+4bb4b0 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+4bb5f0 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+4bf800 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+4e7660 det: the tracks' screenshots differ with it native (memory the same)
+4f68d0 det: the game's memory differs or it crashes with it native (the whole-state check, alone)

@@ -105,7 +105,6 @@ void f_4a73c0(x86::M& m);
 void f_4a7c10(x86::M& m);
 void f_4b3ee0(x86::M& m);
 void f_4b86b0(x86::M& m);
-void f_4bb410(x86::M& m);
 void f_4bc140(x86::M& m);
 void f_4bc510(x86::M& m);
 void f_4bd340(x86::M& m);
@@ -4826,7 +4825,7 @@ L_4ba920: X86_PCL(0x4ba920u);
     eax = (uint32_t)(ecx + 0x23cu);  // 4ba920 lea eax, [ecx + 0x23c]
     esp += 4u; { X86_SO; return; }  // 4ba926 ret 
 }
-void f_4bb410(x86::M& m) {  // IDA: GfxDevice_Present
+void t_4bb410(x86::M& m) {  // IDA: GfxDevice_Present
     X86_LOCALS;
     X86_PCL(0x4bb410u);
 L_4bb410: X86_PCL(0x4bb410u);

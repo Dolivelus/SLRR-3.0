@@ -99,7 +99,6 @@ void f_4e7660(x86::M& m);
 void f_4e7730(x86::M& m);
 void f_4e7760(x86::M& m);
 void f_4e7800(x86::M& m);
-void f_4f6230(x86::M& m);
 void f_4f7214(x86::M& m);
 void f_4f74d0(x86::M& m);
 void f_4f7a48(x86::M& m);
@@ -5549,7 +5548,7 @@ L_4e0aff: X86_PCL(0x4e0affu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e0b01 pop esi
     esp += 4u; { X86_SO; return; }  // 4e0b02 ret 
 }
-void f_4f6230(x86::M& m) {  // IDA: GfxTexture_SumMipBppWeight
+void t_4f6230(x86::M& m) {  // IDA: GfxTexture_SumMipBppWeight
     X86_LOCALS;
     X86_PCL(0x4f6230u);
 L_4f6230: X86_PCL(0x4f6230u);

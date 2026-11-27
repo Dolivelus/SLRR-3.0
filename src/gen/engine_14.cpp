@@ -89,7 +89,6 @@ void f_4f6310(x86::M& m);
 void f_4f6450(x86::M& m);
 void f_4f75b0(x86::M& m);
 void f_4f7f84(x86::M& m);
-void f_4f8240(x86::M& m);
 void f_4f82d0(x86::M& m);
 void f_4f9ee0(x86::M& m);
 void f_4f9fd0(x86::M& m);
@@ -5460,7 +5459,7 @@ L_4f7f84: X86_PCL(0x4f7f84u);
     eax = 0u;   // 4f7fc0 xor eax, eax
     esp += 16u; { X86_SO; return; }  // 4f7fc2 ret 0xc
 }
-void f_4f8240(x86::M& m) {  // IDA: GfxDevice_DrainTextureCache
+void t_4f8240(x86::M& m) {  // IDA: GfxDevice_DrainTextureCache
     X86_LOCALS;
     X86_PCL(0x4f8240u);
 L_4f8240: X86_PCL(0x4f8240u);

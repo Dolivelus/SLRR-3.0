@@ -6246,7 +6246,7 @@ L_4e6890: X86_PCL(0x4e6890u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4e68d7 pop ebx
     esp += 4u; { X86_SO; return; }  // 4e68d8 ret 
 }
-void f_4e7380(x86::M& m) {
+void t_4e7380(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e7380u);
 L_4e7380: X86_PCL(0x4e7380u);

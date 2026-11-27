@@ -132,8 +132,6 @@ void f_4e5810(x86::M& m);
 void f_4e7760(x86::M& m);
 void f_4e7800(x86::M& m);
 void f_4e9c20(x86::M& m);
-void f_4ec600(x86::M& m);
-void f_4ecdb0(x86::M& m);
 void f_4ed3c0(x86::M& m);
 void f_4f5a40(x86::M& m);
 void f_4f5ab0(x86::M& m);
@@ -8809,7 +8807,7 @@ L_4c42c0: X86_PCL(0x4c42c0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4c42d0 pop esi
     esp += 4u; { X86_SO; return; }  // 4c42d1 ret 
 }
-void f_4ec600(x86::M& m) {
+void t_4ec600(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4ec600u);
 L_4ec600: X86_PCL(0x4ec600u);
@@ -8913,7 +8911,7 @@ L_4ec6d0: X86_PCL(0x4ec6d0u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4ec6d3 pop ebx
     esp += 16u; { X86_SO; return; }  // 4ec6d4 ret 0xc
 }
-void f_4ecdb0(x86::M& m) {  // IDA: GfxDevice_DrainVertexBufferSlots
+void t_4ecdb0(x86::M& m) {  // IDA: GfxDevice_DrainVertexBufferSlots
     X86_LOCALS;
     X86_PCL(0x4ecdb0u);
 L_4ecdb0: X86_PCL(0x4ecdb0u);

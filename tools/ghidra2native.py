@@ -184,14 +184,18 @@ def rewrite_vcalls(s):
         j = s.find(VTCALL, i)
         if j < 0: return out + s[i:]
         site, nstack = '', None
-        sm = re.search(r'/\*SITE(-?\d+)(?::T(\d+))?\*/$', s[i:j])
+        sm = re.search(r'/\*SITE(-?\d+)(?::T(\d+)|(:C))?\*/$', s[i:j])
+        cdecl = False
         if sm:
             site = ', Site{%s}' % sm.group(1)
             nstack = int(sm.group(2)) if sm.group(2) else None
+            cdecl = bool(sm.group(3))
             out += s[i:i + sm.start()]
             i = j
         close = match_paren(s, j)
-        if close < 0 or close + 1 >= len(s) or s[close + 1] != '(':
+        k = close + 1
+        while 0 <= close and k < len(s) and s[k] in ' \t\n': k += 1   # Ghidra may put the arguments on the next line
+        if close < 0 or k >= len(s) or s[k] != '(':
             out += s[i:j + 1]; i = j + 1; continue
         inner = s[j + len(VTCALL):close].strip()      # what the vtable entry is read from
         off, base = '0', None
@@ -202,10 +206,18 @@ def rewrite_vcalls(s):
             if e.startswith('*'): base = e[1:].strip()
         elif inner.startswith('*'):
             base = inner[1:].strip()
+        aclose = match_paren(s, k)
+        args = split_args(s[k + 1:aclose])     # the stack arguments (a COM method's this among them)
         if base is None:
+            # a function pointer that is not a vtable entry: only where the call site was seen at run
+            # time, which says whether it is a method (ecx: Ghidra's first argument) or plain cdecl
+            if site and nstack is not None and len(args) == nstack + 1:
+                out += s[i:j] + 'pcallThis(%s, %s%s)(%s)' % (inner, args[0], site, ', '.join(args[1:]))
+                i = aclose + 1; continue
+            if site and cdecl:
+                out += s[i:j] + 'pcall(%s%s)(%s)' % (inner, site, ', '.join(args))
+                i = aclose + 1; continue
             out += s[i:j + 1]; i = j + 1; continue
-        aclose = match_paren(s, close + 1)
-        args = split_args(s[close + 2:aclose])     # the stack arguments (a COM method's this among them)
         if nstack is not None and len(args) == nstack + 1: args = args[1:]   # Ghidra listed ecx first (set to X)
         out += s[i:j] + 'vcall(%s, %s%s)(%s)' % (base, off, site, ', '.join(args))
         i = aclose + 1
@@ -273,6 +285,7 @@ def retlive():
                 _RETLIVE[int(a, 16)] = r
     return _RETLIVE
 THIS_SITES = {}      # indirect call site -> recorded stack arguments (__thiscall: Ghidra may list ecx first)
+CDECL_SITES = set()  # indirect call sites the translated game saw call __cdecl code
 
 
 def purges():
@@ -290,6 +303,7 @@ def purges():
             a, cv, n, _ = l.split()
             site[int(a, 16)] = 4 * int(n) if cv != '__cdecl' else 0
             if cv == '__thiscall': THIS_SITES[int(a, 16)] = int(n)
+            elif cv == '__cdecl': CDECL_SITES.add(int(a, 16))
         _PURGE = (fn, site)
     return _PURGE
 
@@ -378,7 +392,8 @@ def place_sites(s, entry):
         rest = rest[skip:]
         if rest.startswith('(**(code **)'):
             ns = THIS_SITES.get(int(mo.group(1), 16))
-            out += '/*SITE%d%s*/' % (d, ':T%d' % ns if ns is not None else '')   # picked up by rewrite_vcalls
+            tag = ':T%d' % ns if ns is not None else (':C' if int(mo.group(1), 16) in CDECL_SITES else '')
+            out += '/*SITE%d%s*/' % (d, tag)   # picked up by rewrite_vcalls
             continue
         nm = re.match(r'([A-Za-z_]\w*)\s*\(', rest)
         if nm and nm.group(1) not in ('__ftol', '_CIasin', '_CIacos', '_CIpow'):
@@ -516,7 +531,7 @@ def convert(f, funcs, natives_names):
             pre.append('    Ref<U4> %s{0x%xu};' % (n, a))
     # the statements
     s = place_sites(stmts, f.addr)
-    s = re.sub(r'/\*SITE-?\d+(?::T\d+)?\*/(?!\(\*\*\(code)', '', s)
+    s = re.sub(r'/\*SITE-?\d+(?::T\d+|:C)?\*/(?!\(\*\*\(code)', '', s)
     s = rewrite_vcalls(s)
     # a call through a pointer rewrite_vcalls did not turn into vcall() would go out as a plain
     # cdecl call, the object pushed and ecx left as it was: wrong for every method

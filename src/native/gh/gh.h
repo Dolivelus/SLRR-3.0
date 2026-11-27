@@ -349,6 +349,17 @@ template <class S> inline VCallee vcall(const S& self, uint32_t off, const Site&
     const uint32_t s = bits(self);
     return VCallee{s, mm().r32(mm().r32(s) + off), true, st};
 }
+// a call through a function pointer stored at `at` (not a vtable): the convention the translated
+// game saw at the call site (tools/ghidra/callsites_sig.txt), a method with `self` in ecx or a
+// plain cdecl call
+struct PCallee {
+    uint32_t fn; bool setEcx; uint32_t ecx; Site site;
+    template <class... A> CallR operator()(const A&... a) const { Args g; putAll(g, a...); return invoke(fn, setEcx, ecx, g, &site); }
+};
+template <class X> inline PCallee pcall(const X& at, const Site& st) { return PCallee{mm().r32(bits(at)), false, 0, st}; }
+template <class X, class S> inline PCallee pcallThis(const X& at, const S& self, const Site& st) {
+    return PCallee{mm().r32(bits(at)), true, bits(self), st};
+}
 template <class T> template <class... A> auto Ref<T>::operator()(A... args) const { Args g; putAll(g, args...); return invoke(a, false, 0, g); }
 
 // the machine's registers at entry, and the running frame

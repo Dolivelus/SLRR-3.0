@@ -93,13 +93,11 @@ void f_4e6ab0(x86::M& m);
 void f_4e6ad0(x86::M& m);
 void f_4e6bf0(x86::M& m);
 void f_4e7060(x86::M& m);
-void f_4e9c20(x86::M& m);
 void f_4e9e70(x86::M& m);
 void f_4ebb50(x86::M& m);
 void f_4ec0f0(x86::M& m);
 void f_4ecd80(x86::M& m);
 void f_4f44a0(x86::M& m);
-void f_4f6710(x86::M& m);
 void f_4f8790(x86::M& m);
 void f_4f9490(x86::M& m);
 void f_4ff590(x86::M& m);
@@ -3712,7 +3710,7 @@ L_4e70dc: X86_PCL(0x4e70dcu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e70eb pop esi
     esp += 8u; { X86_SO; return; }  // 4e70ec ret 4
 }
-void f_4e9c20(x86::M& m) {
+void t_4e9c20(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e9c20u);
 L_4e9c20: X86_PCL(0x4e9c20u);
@@ -4190,7 +4188,7 @@ L_4f44a0: X86_PCL(0x4f44a0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4f44d1 pop esi
     esp += 4u; { X86_SO; return; }  // 4f44d2 ret 
 }
-void f_4f6710(x86::M& m) {  // IDA: GfxTexture_UploadLevelFromMem_A8R8G8B8
+void t_4f6710(x86::M& m) {  // IDA: GfxTexture_UploadLevelFromMem_A8R8G8B8
     X86_LOCALS;
     X86_PCL(0x4f6710u);
 L_4f6710: X86_PCL(0x4f6710u);

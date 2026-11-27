@@ -122,7 +122,6 @@ void f_4e6a80(x86::M& m);
 void f_4e6ab0(x86::M& m);
 void f_4e6ad0(x86::M& m);
 void f_4e6bf0(x86::M& m);
-void f_4ebdf0(x86::M& m);
 void f_4f64f0(x86::M& m);
 void f_50cfd0(x86::M& m);
 void f_50d710(x86::M& m);
@@ -5600,7 +5599,7 @@ L_4e6b50: X86_PCL(0x4e6b50u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x4u), edx);  // 4e6b5a mov dword ptr [ecx + 4], edx
     esp += 12u; { X86_SO; return; }  // 4e6b5d ret 8
 }
-void f_4ebdf0(x86::M& m) {  // IDA: GfxDevice_DrainIndexBufferSlots
+void t_4ebdf0(x86::M& m) {  // IDA: GfxDevice_DrainIndexBufferSlots
     X86_LOCALS;
     X86_PCL(0x4ebdf0u);
 L_4ebdf0: X86_PCL(0x4ebdf0u);

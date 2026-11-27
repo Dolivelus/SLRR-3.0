@@ -83,8 +83,6 @@ void f_4e6a80(x86::M& m);
 void f_4e6ab0(x86::M& m);
 void f_4e6ad0(x86::M& m);
 void f_4e6bf0(x86::M& m);
-void f_4e7730(x86::M& m);
-void f_4eb730(x86::M& m);
 void f_4ebf40(x86::M& m);
 void f_4ec600(x86::M& m);
 void f_4ec770(x86::M& m);
@@ -2948,7 +2946,7 @@ L_4e4d4f: X86_PCL(0x4e4d4fu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e4d4f pop esi
     esp += 4u; { X86_SO; return; }  // 4e4d50 ret 
 }
-void f_4e7730(x86::M& m) {
+void t_4e7730(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e7730u);
 L_4e7730: X86_PCL(0x4e7730u);
@@ -2971,7 +2969,7 @@ L_4e7730: X86_PCL(0x4e7730u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e775a pop esi
     esp += 4u; { X86_SO; return; }  // 4e775b ret 
 }
-void f_4eb730(x86::M& m) {  // IDA: GfxIb_DtorRelease
+void t_4eb730(x86::M& m) {  // IDA: GfxIb_DtorRelease
     X86_LOCALS;
     X86_PCL(0x4eb730u);
 L_4eb730: X86_PCL(0x4eb730u);

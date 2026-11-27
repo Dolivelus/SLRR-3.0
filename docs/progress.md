@@ -142,8 +142,19 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,194 decompiled rewrites are in the game (1,247
+State (2026-11-27): 1,239 decompiled rewrites are in the game (1,292
 natives in all; see the progress page).
+
+Seventeenth batch: calls through pointers. Two converter gaps behind most
+"call through a pointer left untranslated" rejections: Ghidra puts a method
+call's arguments on the next line (1,197 places; the converter only looked
+right after the parenthesis), and calls through a function pointer that is
+not a vtable entry. For those, the call site's own record from the
+translated game (callsites_sig.txt: a method with N stack arguments, or
+plain cdecl) now decides: pcallThis(at, ecx, Site) with Ghidra's first
+argument as ecx, or pcall(at, Site) (gh.h). Sites never seen at run time
+stay refused. 176 restaged, 51 pass the check, 45 the whole-state check
+(one, 4e7660, changes only the tracks' screenshots).
 
 Sixteenth batch: a coverage build. The list of functions no test run calls
 (src/native/gh/uncalled.txt) had gone stale: 1,733 names, most from before

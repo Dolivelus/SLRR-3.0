@@ -61,8 +61,6 @@ void f_4a6f30(x86::M& m);
 void f_4ac150(x86::M& m);
 void f_4ac330(x86::M& m);
 void f_4b2b20(x86::M& m);
-void f_4ba980(x86::M& m);
-void f_4bb470(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4ca140(x86::M& m);
@@ -2078,7 +2076,7 @@ L_4b2b20: X86_PCL(0x4b2b20u);
     x86::wrf(m, MEM, (uint32_t)(ecx), m.ST(0)); m.fpop();  // 4b2b50 fstp dword ptr [ecx]
     esp += 12u; { X86_SO; return; }  // 4b2b52 ret 8
 }
-void f_4ba980(x86::M& m) {  // IDA: GfxDevice_ClearTargetZ
+void t_4ba980(x86::M& m) {  // IDA: GfxDevice_ClearTargetZ
     X86_LOCALS;
     X86_PCL(0x4ba980u);
 L_4ba980: X86_PCL(0x4ba980u);
@@ -2106,7 +2104,7 @@ L_4ba980: X86_PCL(0x4ba980u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4ba9b8 pop ebx
     esp += 16u; { X86_SO; return; }  // 4ba9b9 ret 0xc
 }
-void f_4bb470(x86::M& m) {
+void t_4bb470(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4bb470u);
 L_4bb470: X86_PCL(0x4bb470u);

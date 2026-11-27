@@ -70,7 +70,6 @@ void f_49ab60(x86::M& m);
 void f_49db30(x86::M& m);
 void f_4ad4a0(x86::M& m);
 void f_4b6a80(x86::M& m);
-void f_4be8e0(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4d6a80(x86::M& m);
@@ -85,7 +84,6 @@ void f_4e7800(x86::M& m);
 void f_4e7a10(x86::M& m);
 void f_4e7ad0(x86::M& m);
 void f_4ea130(x86::M& m);
-void f_4f5df0(x86::M& m);
 void f_50c9b0(x86::M& m);
 void f_513710(x86::M& m);
 void f_514b50(x86::M& m);
@@ -2954,7 +2952,7 @@ L_4bd640: X86_PCL(0x4bd640u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x39cu), eax);  // 4bd644 mov dword ptr [ecx + 0x39c], eax
     esp += 8u; { X86_SO; return; }  // 4bd64a ret 4
 }
-void f_4be8e0(x86::M& m) {
+void t_4be8e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4be8e0u);
 L_4be8e0: X86_PCL(0x4be8e0u);
@@ -5758,7 +5756,7 @@ L_4ea1a5: X86_PCL(0x4ea1a5u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4ea1c6 pop esi
     esp += 4u; { X86_SO; return; }  // 4ea1c7 ret 
 }
-void f_4f5df0(x86::M& m) {  // IDA: GfxTexture_FinishAsyncMipUpload
+void t_4f5df0(x86::M& m) {  // IDA: GfxTexture_FinishAsyncMipUpload
     X86_LOCALS;
     X86_PCL(0x4f5df0u);
 L_4f5df0: X86_PCL(0x4f5df0u);
