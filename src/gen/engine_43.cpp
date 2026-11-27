@@ -50,7 +50,6 @@ void f_48f260(x86::M& m);
 void f_497b20(x86::M& m);
 void f_498010(x86::M& m);
 void f_49db00(x86::M& m);
-void f_4a5b00(x86::M& m);
 void f_4a5d40(x86::M& m);
 void f_4be2b0(x86::M& m);
 void f_4c0180(x86::M& m);
@@ -1896,7 +1895,7 @@ L_49db19: X86_PCL(0x49db19u);
 L_49db28: X86_PCL(0x49db28u);
     esp += 8u; { X86_SO; return; }  // 49db28 ret 4
 }
-void f_4a5b00(x86::M& m) {
+void t_4a5b00(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4a5b00u);
 L_4a5b00: X86_PCL(0x4a5b00u);

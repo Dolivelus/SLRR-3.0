@@ -56,7 +56,6 @@ void f_42c340(x86::M& m);
 void f_42cc90(x86::M& m);
 void f_4367a0(x86::M& m);
 void f_4369b0(x86::M& m);
-void f_43ce30(x86::M& m);
 void f_43ee70(x86::M& m);
 void f_43f850(x86::M& m);
 void f_440af0(x86::M& m);
@@ -92,7 +91,6 @@ void f_4a6f30(x86::M& m);
 void f_4a6ff0(x86::M& m);
 void f_4a7990(x86::M& m);
 void f_4b36b0(x86::M& m);
-void f_4b3850(x86::M& m);
 void f_4b3ac0(x86::M& m);
 void f_4b82bc(x86::M& m);
 void f_4bd5e0(x86::M& m);
@@ -1675,7 +1673,7 @@ L_42ccbb: X86_PCL(0x42ccbbu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42ccc1 pop esi
     esp += 20u; { X86_SO; return; }  // 42ccc2 ret 0x10
 }
-void f_43ce30(x86::M& m) {  // IDA: Chassis_getWheelPos
+void t_43ce30(x86::M& m) {  // IDA: Chassis_getWheelPos
     X86_LOCALS;
     X86_PCL(0x43ce30u);
 L_43ce30: X86_PCL(0x43ce30u);
@@ -5270,7 +5268,7 @@ L_4b3845: X86_PCL(0x4b3845u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4b384a pop ebp
     esp += 8u; { X86_SO; return; }  // 4b384b ret 4
 }
-void f_4b3850(x86::M& m) {
+void t_4b3850(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4b3850u);
 L_4b3850: X86_PCL(0x4b3850u);

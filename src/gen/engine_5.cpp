@@ -73,7 +73,6 @@ void f_537d80(x86::M& m);
 void f_538380(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_538440(x86::M& m);
-void f_539500(x86::M& m);
 void f_544000(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544a10(x86::M& m);
@@ -5501,7 +5500,7 @@ L_537d99: X86_PCL(0x537d99u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 537dd5 pop esi
     esp += 8u; { X86_SO; return; }  // 537dd6 ret 4
 }
-void f_539500(x86::M& m) {  // IDA: ResourceEngine_type_rendertype_camera
+void t_539500(x86::M& m) {  // IDA: ResourceEngine_type_rendertype_camera
     X86_LOCALS;
     X86_PCL(0x539500u);
 L_539500: X86_PCL(0x539500u);

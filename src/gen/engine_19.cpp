@@ -43,7 +43,6 @@ void f_42c000(x86::M& m);
 void f_433460(x86::M& m);
 void f_433670(x86::M& m);
 void f_436a90(x86::M& m);
-void f_442090(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_45dfa0(x86::M& m);
@@ -52,9 +51,7 @@ void f_45e520(x86::M& m);
 void f_45f880(x86::M& m);
 void f_45fa70(x86::M& m);
 void f_45fb80(x86::M& m);
-void f_462b80(x86::M& m);
 void f_464f53(x86::M& m);
-void f_466b80(x86::M& m);
 void f_468ab0(x86::M& m);
 void f_468c50(x86::M& m);
 void f_46e610(x86::M& m);
@@ -116,7 +113,6 @@ void f_50e9e0(x86::M& m);
 void f_5100b0(x86::M& m);
 void f_510fc0(x86::M& m);
 void f_514300(x86::M& m);
-void f_52c160(x86::M& m);
 void f_52ced0(x86::M& m);
 void f_532b80(x86::M& m);
 void f_544590(x86::M& m);
@@ -893,7 +889,7 @@ L_4369e0: X86_PCL(0x4369e0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x10u), ecx);  // 4369f5 mov dword ptr [eax + 0x10], ecx
     esp += 4u; { X86_SO; return; }  // 4369f8 ret 
 }
-void f_442090(x86::M& m) {  // IDA: WheelRef_setYpr
+void t_442090(x86::M& m) {  // IDA: WheelRef_setYpr
     X86_LOCALS;
     X86_PCL(0x442090u);
 L_442090: X86_PCL(0x442090u);
@@ -1273,7 +1269,7 @@ L_45f6d2: X86_PCL(0x45f6d2u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 45f6d5 pop esi
     esp += 8u; { X86_SO; return; }  // 45f6d6 ret 4
 }
-void f_462b80(x86::M& m) {
+void t_462b80(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x462b80u);
 L_462b80: X86_PCL(0x462b80u);
@@ -1551,7 +1547,7 @@ L_464fe0: X86_PCL(0x464fe0u);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 464fe2 add esp, 0x1c
     esp += 4u; { X86_SO; return; }  // 464fe5 ret 
 }
-void f_466b80(x86::M& m) {
+void t_466b80(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x466b80u);
 L_466b80: X86_PCL(0x466b80u);
@@ -6632,7 +6628,7 @@ L_526bac: X86_PCL(0x526bacu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 526bc1 pop ebx
     esp += 12u; { X86_SO; return; }  // 526bc2 ret 8
 }
-void f_52c160(x86::M& m) {
+void t_52c160(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52c160u);
 L_52c160: X86_PCL(0x52c160u);

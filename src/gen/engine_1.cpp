@@ -159,7 +159,6 @@ void f_538440(x86::M& m);
 void f_53a5e0(x86::M& m);
 void f_53acf0(x86::M& m);
 void f_53cf60(x86::M& m);
-void f_53f7e0(x86::M& m);
 void f_544700(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
@@ -12955,7 +12954,7 @@ L_53cf90: X86_PCL(0x53cf90u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53cf95 pop esi
     esp += 8u; { X86_SO; return; }  // 53cf96 ret 4
 }
-void f_53f7e0(x86::M& m) {  // IDA: ResPayload_createBoneParentHook
+void t_53f7e0(x86::M& m) {  // IDA: ResPayload_createBoneParentHook
     X86_LOCALS;
     X86_PCL(0x53f7e0u);
 L_53f7e0: X86_PCL(0x53f7e0u);

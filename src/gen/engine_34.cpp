@@ -69,7 +69,6 @@ void f_48d3d0(x86::M& m);
 void f_49ab60(x86::M& m);
 void f_49db30(x86::M& m);
 void f_4ad4a0(x86::M& m);
-void f_4b6a80(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
 void f_4d6a80(x86::M& m);
@@ -2895,7 +2894,7 @@ L_4ad5e8: X86_PCL(0x4ad5e8u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 4ad5ee add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 4ad5f1 ret 
 }
-void f_4b6a80(x86::M& m) {  // IDA: DynoSim_updateMixture
+void t_4b6a80(x86::M& m) {  // IDA: DynoSim_updateMixture
     X86_LOCALS;
     X86_PCL(0x4b6a80u);
 L_4b6a80: X86_PCL(0x4b6a80u);

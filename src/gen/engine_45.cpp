@@ -61,7 +61,6 @@ void f_42cec0(x86::M& m);
 void f_437070(x86::M& m);
 void f_4379c0(x86::M& m);
 void f_43be70(x86::M& m);
-void f_43e3e0(x86::M& m);
 void f_4423e0(x86::M& m);
 void f_44d040(x86::M& m);
 void f_44d410(x86::M& m);
@@ -1352,7 +1351,7 @@ L_437b83: X86_PCL(0x437b83u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 437b88 pop ebx
     esp += 16u; { X86_SO; return; }  // 437b89 ret 0xc
 }
-void f_43e3e0(x86::M& m) {  // IDA: Chassis_forceUpdate_cloneHdr
+void t_43e3e0(x86::M& m) {  // IDA: Chassis_forceUpdate_cloneHdr
     X86_LOCALS;
     X86_PCL(0x43e3e0u);
 L_43e3e0: X86_PCL(0x43e3e0u);

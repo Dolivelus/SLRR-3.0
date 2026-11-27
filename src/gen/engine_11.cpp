@@ -54,8 +54,6 @@ void f_45e520(x86::M& m);
 void f_45f880(x86::M& m);
 void f_46da30(x86::M& m);
 void f_47d300(x86::M& m);
-void f_47d6f0(x86::M& m);
-void f_47da30(x86::M& m);
 void f_483960(x86::M& m);
 void f_48a670(x86::M& m);
 void f_48a860(x86::M& m);
@@ -2104,7 +2102,7 @@ L_4b9eeb: X86_PCL(0x4b9eebu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4b9eed pop ebx
     esp += 4u; { X86_SO; return; }  // 4b9eee ret 
 }
-void f_47d6f0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_getNextChild
+void t_47d6f0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_getNextChild
     X86_LOCALS;
     X86_PCL(0x47d6f0u);
 L_47d6f0: X86_PCL(0x47d6f0u);
@@ -2200,7 +2198,7 @@ L_47d7a3: X86_PCL(0x47d7a3u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 47d7a8 pop ebx
     esp += 4u; { X86_SO; return; }  // 47d7a9 ret 
 }
-void f_47da30(x86::M& m) {  // IDA: java_util_resource_GameRef_queueEvent
+void t_47da30(x86::M& m) {  // IDA: java_util_resource_GameRef_queueEvent
     X86_LOCALS;
     X86_PCL(0x47da30u);
 L_47da30: X86_PCL(0x47da30u);

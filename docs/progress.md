@@ -142,8 +142,26 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,239 decompiled rewrites are in the game (1,292
+State (2026-11-27): 1,312 decompiled rewrites are in the game (1,365
 natives in all; see the progress page).
+
+Eighteenth batch: the ones that differed. Restaged every check failure and
+sorted the differences by kind; two causes stood out.
+- **The check itself** (most of the "crashed" ones). A nested call is
+  replayed from the translation's run only when it is the same call, and
+  "the same" included ecx. A plain function's call finds whatever ecx the
+  caller left, so the rewrite's call of, say, Engine_free never matched,
+  was run again, and freed the block twice: reported as a crash. ecx now
+  counts only for methods (src/verify_methods.inc, from protos.txt by
+  tools/gen_methods.py). Passes in the same runs: 23 -> 81.
+- **Float constants**: the original multiplies by a float in memory
+  (fmul dword [..]: 1.1f, 1.10000002...), Ghidra prints 1.1 and C++ took the
+  double. The converter reads the function's x87 memory operands and writes
+  a literal that is one of its 4-byte constants as 1.1f. And
+  `*(float *)this = -*this` ("Load size is inaccurate") negated the 4-byte
+  integer: the right side now reads at the left's type.
+84 more passed the check; 73 the whole-state check (one, 47b570, stops
+nevada and topgear with "Missing mesh file").
 
 Seventeenth batch: calls through pointers. Two converter gaps behind most
 "call through a pointer left untranslated" rejections: Ghidra puts a method

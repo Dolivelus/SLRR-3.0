@@ -28,7 +28,6 @@ void f_42ab50(x86::M& m);
 void f_42c140(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_444e80(x86::M& m);
-void f_44c1f0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dc80(x86::M& m);
 void f_469970(x86::M& m);
@@ -397,7 +396,7 @@ L_444f15: X86_PCL(0x444f15u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 444f15 pop esi
     esp += 4u; { X86_SO; return; }  // 444f16 ret 
 }
-void f_44c1f0(x86::M& m) {  // IDA: Chassis_bindWheelRenderSlots
+void t_44c1f0(x86::M& m) {  // IDA: Chassis_bindWheelRenderSlots
     X86_LOCALS;
     X86_PCL(0x44c1f0u);
 L_44c1f0: X86_PCL(0x44c1f0u);

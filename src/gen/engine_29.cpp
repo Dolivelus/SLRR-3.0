@@ -63,7 +63,6 @@ void f_4369b0(x86::M& m);
 void f_43be70(x86::M& m);
 void f_43ee70(x86::M& m);
 void f_43f2b0(x86::M& m);
-void f_441580(x86::M& m);
 void f_448e60(x86::M& m);
 void f_449680(x86::M& m);
 void f_449ed0(x86::M& m);
@@ -164,7 +163,6 @@ void f_502070(x86::M& m);
 void f_5052a0(x86::M& m);
 void f_505860(x86::M& m);
 void f_5058a0(x86::M& m);
-void f_506070(x86::M& m);
 void f_5062a0(x86::M& m);
 void f_5080f0(x86::M& m);
 void f_508100(x86::M& m);
@@ -196,7 +194,6 @@ void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
 void f_547320(x86::M& m);
 void f_5474b0(x86::M& m);
-void f_547650(x86::M& m);
 void f_549720(x86::M& m);
 void f_54bed0(x86::M& m);
 void f_54bfd0(x86::M& m);
@@ -2458,7 +2455,7 @@ L_44145b: X86_PCL(0x44145bu);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 44145b add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 44145e ret 
 }
-void f_441580(x86::M& m) {  // IDA: java_game_parts_WheelRef_setBrake
+void t_441580(x86::M& m) {  // IDA: java_game_parts_WheelRef_setBrake
     X86_LOCALS;
     X86_PCL(0x441580u);
 L_441580: X86_PCL(0x441580u);
@@ -11875,7 +11872,7 @@ L_502dbf: X86_PCL(0x502dbfu);
     { uint32_t a_ = esp, b_ = 0x1bcu, r_ = (a_ + b_);  esp = r_; }  // 502dd7 add esp, 0x1bc
     esp += 4u; { X86_SO; return; }  // 502ddd ret 
 }
-void f_506070(x86::M& m) {  // IDA: AsyncLoad_Type4_scalar_dtor
+void t_506070(x86::M& m) {  // IDA: AsyncLoad_Type4_scalar_dtor
     X86_LOCALS;
     X86_PCL(0x506070u);
 L_506070: X86_PCL(0x506070u);
@@ -12706,7 +12703,7 @@ L_5474d4: X86_PCL(0x5474d4u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5474d6 pop esi
     esp += 8u; { X86_SO; return; }  // 5474d7 ret 4
 }
-void f_547650(x86::M& m) {
+void t_547650(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x547650u);
 L_547650: X86_PCL(0x547650u);

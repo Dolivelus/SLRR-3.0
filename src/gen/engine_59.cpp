@@ -120,7 +120,6 @@ void f_4ca7c0(x86::M& m);
 void f_4e7760(x86::M& m);
 void f_4e7800(x86::M& m);
 void f_4e9e70(x86::M& m);
-void f_4ebf40(x86::M& m);
 void f_4f5e70(x86::M& m);
 void f_4f81fc(x86::M& m);
 void f_4f9f00(x86::M& m);
@@ -138,7 +137,6 @@ void f_50a370(x86::M& m);
 void f_50a5d0(x86::M& m);
 void f_50b450(x86::M& m);
 void f_50cfd0(x86::M& m);
-void f_512010(x86::M& m);
 void f_5146f0(x86::M& m);
 void f_5151e0(x86::M& m);
 void f_515520(x86::M& m);
@@ -4805,7 +4803,7 @@ L_4e9e70: X86_PCL(0x4e9e70u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4e9eb0 pop ebx
     esp += 12u; { X86_SO; return; }  // 4e9eb1 ret 8
 }
-void f_4ebf40(x86::M& m) {  // IDA: GfxIbSlots_ReleaseToPool
+void t_4ebf40(x86::M& m) {  // IDA: GfxIbSlots_ReleaseToPool
     X86_LOCALS;
     X86_PCL(0x4ebf40u);
 L_4ebf40: X86_PCL(0x4ebf40u);
@@ -5923,7 +5921,7 @@ void t_50eb00(x86::M& m) {
 L_50eb00: X86_PCL(0x50eb00u);
     esp += 4u; { X86_SO; return; }  // 50eb00 ret 
 }
-void f_512010(x86::M& m) {
+void t_512010(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x512010u);
 L_512010: X86_PCL(0x512010u);

@@ -54,7 +54,6 @@ void f_43d280(x86::M& m);
 void f_43dd70(x86::M& m);
 void f_43f850(x86::M& m);
 void f_4450e0(x86::M& m);
-void f_44dd70(x86::M& m);
 void f_451280(x86::M& m);
 void f_455355(x86::M& m);
 void f_45d910(x86::M& m);
@@ -1174,7 +1173,7 @@ L_4450e0: X86_PCL(0x4450e0u);
 L_44511c: X86_PCL(0x44511cu);
     esp += 4u; { X86_SO; return; }  // 44511c ret 
 }
-void f_44dd70(x86::M& m) {
+void t_44dd70(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x44dd70u);
 L_44dd70: X86_PCL(0x44dd70u);

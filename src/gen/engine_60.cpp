@@ -94,7 +94,6 @@ void f_4fd990(x86::M& m);
 void f_4fdb70(x86::M& m);
 void f_4fdc80(x86::M& m);
 void f_4fdca0(x86::M& m);
-void f_4fe480(x86::M& m);
 void f_4fe620(x86::M& m);
 void f_4fe640(x86::M& m);
 void f_4fe910(x86::M& m);
@@ -115,7 +114,6 @@ void f_5222e0(x86::M& m);
 void f_525620(x86::M& m);
 void f_530550(x86::M& m);
 void f_53add0(x86::M& m);
-void f_53e620(x86::M& m);
 void f_5413c0(x86::M& m);
 void f_541400(x86::M& m);
 void f_5417f0(x86::M& m);
@@ -3424,7 +3422,7 @@ L_4fda56: X86_PCL(0x4fda56u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4fda57 pop esi
     esp += 8u; { X86_SO; return; }  // 4fda58 ret 4
 }
-void f_4fe480(x86::M& m) {  // IDA: AsyncLoad_Type3_scalar_dtor
+void t_4fe480(x86::M& m) {  // IDA: AsyncLoad_Type3_scalar_dtor
     X86_LOCALS;
     X86_PCL(0x4fe480u);
 L_4fe480: X86_PCL(0x4fe480u);
@@ -5518,7 +5516,7 @@ L_53da04: X86_PCL(0x53da04u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 53da5f pop ebx
     esp += 8u; { X86_SO; return; }  // 53da60 ret 4
 }
-void f_53e620(x86::M& m) {  // IDA: ResNode_mid_gameTypeUnloadUpdate
+void t_53e620(x86::M& m) {  // IDA: ResNode_mid_gameTypeUnloadUpdate
     X86_LOCALS;
     X86_PCL(0x53e620u);
 L_53e620: X86_PCL(0x53e620u);

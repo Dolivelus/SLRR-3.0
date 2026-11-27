@@ -73,7 +73,6 @@ void f_4922e0(x86::M& m);
 void f_4924a0(x86::M& m);
 void f_496fd0(x86::M& m);
 void f_49ab60(x86::M& m);
-void f_4a2820(x86::M& m);
 void f_4a5fec(x86::M& m);
 void f_4a6470(x86::M& m);
 void f_4a7a80(x86::M& m);
@@ -4226,7 +4225,7 @@ L_496fd0: X86_PCL(0x496fd0u);
     eax = 0x1u;  // 496fd0 mov eax, 1
     esp += 4u; { X86_SO; return; }  // 496fd5 ret 
 }
-void f_4a2820(x86::M& m) {  // IDA: Physics_destroyDeferredPair
+void t_4a2820(x86::M& m) {  // IDA: Physics_destroyDeferredPair
     X86_LOCALS;
     X86_PCL(0x4a2820u);
 L_4a2820: X86_PCL(0x4a2820u);

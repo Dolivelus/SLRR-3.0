@@ -78,7 +78,6 @@ void f_4be160(x86::M& m);
 void f_4c0d20(x86::M& m);
 void f_4d0d20(x86::M& m);
 void f_4e6890(x86::M& m);
-void f_4e6c50(x86::M& m);
 void f_4e7440(x86::M& m);
 void f_4e8d20(x86::M& m);
 void f_4eb730(x86::M& m);
@@ -3401,7 +3400,7 @@ L_4e6ab0: X86_PCL(0x4e6ab0u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x14u), 0x3f800000u);  // 4e6ac4 mov dword ptr [ecx + 0x14], 0x3f800000
     esp += 8u; { X86_SO; return; }  // 4e6acb ret 4
 }
-void f_4e6c50(x86::M& m) {  // IDA: GfxStage_Parse
+void t_4e6c50(x86::M& m) {  // IDA: GfxStage_Parse
     X86_LOCALS;
     X86_PCL(0x4e6c50u);
 L_4e6c50: X86_PCL(0x4e6c50u);

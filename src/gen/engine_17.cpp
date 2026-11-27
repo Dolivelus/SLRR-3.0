@@ -67,7 +67,6 @@ void f_4a62f1(x86::M& m);
 void f_4aa330(x86::M& m);
 void f_4ac440(x86::M& m);
 void f_4af3a0(x86::M& m);
-void f_4b33a0(x86::M& m);
 void f_4b3ac0(x86::M& m);
 void f_4b5b00(x86::M& m);
 void f_4b6480(x86::M& m);
@@ -106,7 +105,6 @@ void f_505f60(x86::M& m);
 void f_50d330(x86::M& m);
 void f_5152d0(x86::M& m);
 void f_515470(x86::M& m);
-void f_526a50(x86::M& m);
 void f_52c030(x86::M& m);
 void f_52c720(x86::M& m);
 void f_537240(x86::M& m);
@@ -2238,7 +2236,7 @@ L_4af4d7: X86_PCL(0x4af4d7u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 4af4de add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 4af4e1 ret 
 }
-void f_4b33a0(x86::M& m) {  // IDA: Type53_linkNearbyFromListA
+void t_4b33a0(x86::M& m) {  // IDA: Type53_linkNearbyFromListA
     X86_LOCALS;
     X86_PCL(0x4b33a0u);
 L_4b33a0: X86_PCL(0x4b33a0u);
@@ -5060,7 +5058,7 @@ L_516041: X86_PCL(0x516041u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 516047 add esp, 8
     esp += 12u; { X86_SO; return; }  // 51604a ret 8
 }
-void f_526a50(x86::M& m) {
+void t_526a50(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x526a50u);
 L_526a50: X86_PCL(0x526a50u);

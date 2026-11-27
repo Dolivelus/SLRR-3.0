@@ -75,7 +75,6 @@ void f_4fced0(x86::M& m);
 void f_4fe8c0(x86::M& m);
 void f_4ff590(x86::M& m);
 void f_4ff710(x86::M& m);
-void f_5011b0(x86::M& m);
 void f_5046c0(x86::M& m);
 void f_504a00(x86::M& m);
 void f_505860(x86::M& m);
@@ -4337,7 +4336,7 @@ L_5007b1: X86_PCL(0x5007b1u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 5007b2 pop ecx
     esp += 4u; { X86_SO; return; }  // 5007b3 ret 
 }
-void f_5011b0(x86::M& m) {  // IDA: GfxMeshIdle_UnloadFrame
+void t_5011b0(x86::M& m) {  // IDA: GfxMeshIdle_UnloadFrame
     X86_LOCALS;
     X86_PCL(0x5011b0u);
 L_5011b0: X86_PCL(0x5011b0u);

@@ -32,7 +32,6 @@ void f_437690(x86::M& m);
 void f_43e3e0(x86::M& m);
 void f_443690(x86::M& m);
 void f_445760(x86::M& m);
-void f_447830(x86::M& m);
 void f_44a250(x86::M& m);
 void f_44c1f0(x86::M& m);
 void f_454255(x86::M& m);
@@ -823,7 +822,7 @@ L_445882: X86_PCL(0x445882u);
     { uint32_t a_ = esp, b_ = 0x24u, r_ = (a_ + b_);  esp = r_; }  // 445884 add esp, 0x24
     esp += 4u; { X86_SO; return; }  // 445887 ret 
 }
-void f_447830(x86::M& m) {  // IDA: Chassis_resetWheelPhysContacts
+void t_447830(x86::M& m) {  // IDA: Chassis_resetWheelPhysContacts
     X86_LOCALS;
     X86_PCL(0x447830u);
 L_447830: X86_PCL(0x447830u);

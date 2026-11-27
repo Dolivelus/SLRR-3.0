@@ -29,7 +29,6 @@ void f_429330(x86::M& m);
 void f_429bc0(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
-void f_441270(x86::M& m);
 void f_445f00(x86::M& m);
 void f_44d410(x86::M& m);
 void f_45d910(x86::M& m);
@@ -762,7 +761,7 @@ L_441106: X86_PCL(0x441106u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 441106 pop ecx
     esp += 4u; { X86_SO; return; }  // 441107 ret 
 }
-void f_441270(x86::M& m) {  // IDA: java_game_parts_WheelRef_setForce
+void t_441270(x86::M& m) {  // IDA: java_game_parts_WheelRef_setForce
     X86_LOCALS;
     X86_PCL(0x441270u);
 L_441270: X86_PCL(0x441270u);

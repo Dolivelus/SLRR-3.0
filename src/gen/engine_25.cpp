@@ -74,7 +74,6 @@ void f_48c3d0(x86::M& m);
 void f_48f260(x86::M& m);
 void f_498010(x86::M& m);
 void f_49a050(x86::M& m);
-void f_49b0b0(x86::M& m);
 void f_49b5c0(x86::M& m);
 void f_4a63e0(x86::M& m);
 void f_4a6470(x86::M& m);
@@ -146,7 +145,6 @@ void f_52b5f0(x86::M& m);
 void f_52bd10(x86::M& m);
 void f_52c140(x86::M& m);
 void f_52ca30(x86::M& m);
-void f_52e5c0(x86::M& m);
 void f_52f0b0(x86::M& m);
 void f_536a10(x86::M& m);
 void f_5383f0(x86::M& m);
@@ -2676,7 +2674,7 @@ L_49a7f5: X86_PCL(0x49a7f5u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 49a7fd pop ebx
     esp += 8u; { X86_SO; return; }  // 49a7fe ret 4
 }
-void f_49b0b0(x86::M& m) {  // IDA: Phys_bodyBindPrimitive
+void t_49b0b0(x86::M& m) {  // IDA: Phys_bodyBindPrimitive
     X86_LOCALS;
     X86_PCL(0x49b0b0u);
 L_49b0b0: X86_PCL(0x49b0b0u);
@@ -8037,7 +8035,7 @@ L_52d320: X86_PCL(0x52d320u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 52d33b pop ecx
     esp += 4u; { X86_SO; return; }  // 52d33c ret 
 }
-void f_52e5c0(x86::M& m) {
+void t_52e5c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52e5c0u);
 L_52e5c0: X86_PCL(0x52e5c0u);

@@ -58,7 +58,6 @@ void f_47ea10(x86::M& m);
 void f_487500(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48b300(x86::M& m);
-void f_48b500(x86::M& m);
 void f_48f270(x86::M& m);
 void f_498010(x86::M& m);
 void f_4be840(x86::M& m);
@@ -94,7 +93,6 @@ void f_5150f0(x86::M& m);
 void f_515430(x86::M& m);
 void f_516a10(x86::M& m);
 void f_520940(x86::M& m);
-void f_521430(x86::M& m);
 void f_5233f0(x86::M& m);
 void f_524940(x86::M& m);
 void f_524c60(x86::M& m);
@@ -1836,7 +1834,7 @@ L_487d93: X86_PCL(0x487d93u);
     { uint32_t a_ = esp, b_ = 0x110u, r_ = (a_ + b_);  esp = r_; }  // 487d99 add esp, 0x110
     esp += 4u; { X86_SO; return; }  // 487d9f ret 
 }
-void f_48b500(x86::M& m) {  // IDA: GameType_addNotificationWatch
+void t_48b500(x86::M& m) {  // IDA: GameType_addNotificationWatch
     X86_LOCALS;
     X86_PCL(0x48b500u);
 L_48b500: X86_PCL(0x48b500u);
@@ -4746,7 +4744,7 @@ L_520940: X86_PCL(0x520940u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 5209e3 add esp, 0xc
     esp += 8u; { X86_SO; return; }  // 5209e6 ret 4
 }
-void f_521430(x86::M& m) {
+void t_521430(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x521430u);
 L_521430: X86_PCL(0x521430u);

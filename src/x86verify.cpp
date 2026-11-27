@@ -1,6 +1,7 @@
 // Checking a native rewrite against its translation. See x86verify.h.
 #include "x86verify.h"
 #include "x86host.h"
+#include <algorithm>
 #include <cmath>
 #include <csetjmp>
 #ifdef _WIN32
@@ -107,6 +108,15 @@ void verifyRunaway() {
 void verifyRecover() { if (tRecover) { sigjmp_buf* j = tRecover; tRecover = nullptr; siglongjmp(*j, 1); } }
 const char* verifyCurrent() { return tCurrent; }
 
+// the functions that read ecx before writing it (methods): only for those does a nested call's
+// ecx tell one call from another
+static bool isMethod(uint32_t addr) {
+    static const uint32_t kMethods[] = {
+#include "verify_methods.inc"
+    };
+    return std::binary_search(std::begin(kMethods), std::end(kMethods), addr);
+}
+
 void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
     NestState* const s = gNest;
     // The allocator in the rewrite's run, not replayed from the translation's: its own state is
@@ -144,9 +154,11 @@ void nestedCall(M& m, uint32_t addr, Fn native, bool hasTranslation) {
     // Ghidra shows without `this`) is not the same call however its stack looks. A callee that does
     // not read ecx is then run again rather than replayed (Engine_tickTrafficCarSlot passed the
     // traffic car's update whatever ecx held: replayed from the translation, it looked right).
+    // ecx counts only for a method (isMethod): a plain function's call finds whatever ecx the caller
+    // left, and running it again rather than replaying it ran the allocator twice.
     // A few records may be skipped (calls the rewrite does not make).
     auto same = [&](const NestRec& r) {
-        if (r.addr != addr || r.self != m.ecx) return false;
+        if (r.addr != addr || (r.self != m.ecx && isMethod(addr))) return false;
         const uint32_t n = (r.exitEsp - r.entryEsp - 4) / 4;
         if (n) { for (uint32_t k = 0; k < n && k < 4; ++k) if (r.args[k] != m.r32(m.esp + 4 + 4 * k)) return false; return true; }
         return r.args[0] == m.r32(m.esp + 4);

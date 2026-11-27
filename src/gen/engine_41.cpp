@@ -127,7 +127,6 @@ void f_4e6a80(x86::M& m);
 void f_4e6ab0(x86::M& m);
 void f_4e6ad0(x86::M& m);
 void f_4e6bf0(x86::M& m);
-void f_4ecba0(x86::M& m);
 void f_4ed2c0(x86::M& m);
 void f_4ed3c0(x86::M& m);
 void f_4f5df0(x86::M& m);
@@ -7963,7 +7962,7 @@ L_4eac7e: X86_PCL(0x4eac7eu);
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x4u)); esp -= 4; m.site = 0x4eac89u; X86_SO; m.icall(t_); X86_SI; }  // 4eac89 call dword ptr [eax + 4]
     esp += 12u; { X86_SO; return; }  // 4eac8c ret 8
 }
-void f_4ecba0(x86::M& m) {  // IDA: GfxVbSlots_ReleaseToPool
+void t_4ecba0(x86::M& m) {  // IDA: GfxVbSlots_ReleaseToPool
     X86_LOCALS;
     X86_PCL(0x4ecba0u);
 L_4ecba0: X86_PCL(0x4ecba0u);

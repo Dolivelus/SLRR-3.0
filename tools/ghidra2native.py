@@ -429,6 +429,47 @@ def import_slots():
     return _IMPORTS
 
 
+def x87_consts(f, funcs):
+    """the constants this function's x87 instructions read from memory at fixed addresses: the
+    4-byte ones (floats) and the 8-byte ones (doubles), by value. Ghidra prints a float constant
+    as its shortest decimal (1.1 for 1.1f = 1.10000002...), which C++ reads as the double 1.1."""
+    import struct as _st
+    nxt = min([g.addr for g in funcs.values() if g.addr > f.addr] or [f.addr + 0x1000])
+    fl, db = set(), set()
+    a = f.addr
+    while a < nxt:
+        try: i = lift.dis1(a)
+        except Exception: break
+        if i is None: break
+        if i.mnemonic.startswith('f'):
+            for op in i.operands:
+                if op.type == CX.X86_OP_MEM and op.mem.base == 0 and op.mem.index == 0 and op.size in (4, 8):
+                    try:
+                        raw = lift.rd(op.mem.disp & 0xffffffff, op.size)
+                        if op.size == 4: fl.add(_st.unpack('<f', raw)[0])
+                        else: db.add(_st.unpack('<d', raw)[0])
+                    except Exception: pass
+        a += i.size
+    return fl, db
+
+
+def float_literals(stmts, f, funcs):
+    """a decimal literal that is one of the function's float constants (and none of its doubles)
+    becomes a float literal (1.1f): the value the x87 loads"""
+    import struct as _st
+    fl, db = x87_consts(f, funcs)
+    if not fl: return stmts
+    def fix(mo):
+        t = mo.group(0)
+        try: v = float(t)
+        except ValueError: return t
+        try: f32 = _st.unpack('<f', _st.pack('<f', v))[0]
+        except (OverflowError, _st.error): return t   # beyond a float: not one
+        if f32 in fl and f32 != v and v not in db: return t + 'f'   # a float literal: rounded to float, as loaded
+        return t
+    return re.sub(r'(?<![\w.])(?:\d+\.\d+(?:e[+-]?\d+)?|\d+e[+-]?\d+)(?![\w.])', fix, stmts)
+
+
 def convert(f, funcs, natives_names):
     """C++ source for f, or (None, reason)."""
     if not f.ok: return None, 'signature'
@@ -447,6 +488,9 @@ def convert(f, funcs, natives_names):
     stmts = '\n'.join(lines[k:])
     # string labels carry the text (dots, backslashes, %...): name them by address
     stmts = re.sub(r'\b([su])_[^\s,;()\[\]{}]*?_([0-9a-f]{8})\b', lambda mo: '%s_%s' % (mo.group(1), mo.group(2)), stmts)
+    stmts = float_literals(stmts, f, funcs)
+    # "Load size is inaccurate": *(float *)this = -*this; reads the right side at the left's type
+    stmts = re.sub(r'\*\(([\w ]+\*)\)(\w+)(\s*=\s*-)\*\2\b(?!\s*[+\[(.])', r'*(\1)\2\3*(\1)\2', stmts)
     pre = []          # C++ declarations
     subst = {}        # names replaced in the statements
     frame = 0          # deepest stack variable
