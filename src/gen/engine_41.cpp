@@ -264,6 +264,7 @@ void f_5a6558(x86::M& m);
 void f_5a6ad0(x86::M& m);
 void f_5a876a(x86::M& m);
 void f_5a877c(x86::M& m);
+void f_5a889d(x86::M& m);
 void f_5a88de(x86::M& m);
 void f_5a97ac(x86::M& m);
 void f_5acd40(x86::M& m);
@@ -15181,6 +15182,41 @@ L_5a6b70: X86_PCL(0x5a6b70u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5a6b70 pop esi
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 5a6b71 pop ebp
     esp += 16u; { X86_SO; return; }  // 5a6b72 ret 0xc
+}
+void f_5a889d(x86::M& m) {
+    X86_LOCALS;
+    X86_PCL(0x5a889du);
+L_5a889d: X86_PCL(0x5a889du);
+    x86::pushL(m, MEM, esp, esi);  // 5a889d push esi
+    esi = ecx;  // 5a889e mov esi, ecx
+    eax = x86::rd32(MEM, (uint32_t)(esi + 0x8u));  // 5a88a0 mov eax, dword ptr [esi + 8]
+    { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 5a88a3 test eax, eax
+    x86::pushL(m, MEM, esp, edi);  // 5a88a5 push edi
+    if (F.c_e()) goto L_5a88b7;  // 5a88a6 je 0x5a88b7
+    x86::pushL(m, MEM, esp, eax);  // 5a88a8 push eax
+    esp -= 4; X86_SO; x86::import(m, 0x5e70fcu, "UnmapViewOfFile"); X86_SI;  // 5a88a9 call dword ptr [0x5e70fc]
+    { uint32_t r_ = x86::rd32(MEM, (uint32_t)(esi + 0x8u)) & 0x0u;  x86::wr32(m, MEM, (uint32_t)(esi + 0x8u), r_); }  // 5a88af and dword ptr [esi + 8], 0
+    { uint32_t r_ = x86::rd32(MEM, (uint32_t)(esi + 0xcu)) & 0x0u; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); x86::wr32(m, MEM, (uint32_t)(esi + 0xcu), r_); }  // 5a88b3 and dword ptr [esi + 0xc], 0
+L_5a88b7: X86_PCL(0x5a88b7u);
+    eax = x86::rd32(MEM, (uint32_t)(esi + 0x4u));  // 5a88b7 mov eax, dword ptr [esi + 4]
+    { uint32_t a_ = eax, b_ = 0xffffffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5a88ba cmp eax, -1
+    edi = x86::rd32(MEM, (uint32_t)(0x5e7118u));  // 5a88bd mov edi, dword ptr [0x5e7118]
+    if (F.c_e()) goto L_5a88cc;  // 5a88c3 je 0x5a88cc
+    x86::pushL(m, MEM, esp, eax);  // 5a88c5 push eax
+    { uint32_t t_ = edi; esp -= 4; m.site = 0x5a88c6u; X86_SO; m.icall(t_); X86_SI; }  // 5a88c6 call edi
+    { uint32_t r_ = x86::rd32(MEM, (uint32_t)(esi + 0x4u)) | 0xffffffffu; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); x86::wr32(m, MEM, (uint32_t)(esi + 0x4u), r_); }  // 5a88c8 or dword ptr [esi + 4], 0xffffffff
+L_5a88cc: X86_PCL(0x5a88ccu);
+    eax = x86::rd32(MEM, (uint32_t)(esi));  // 5a88cc mov eax, dword ptr [esi]
+    { uint32_t a_ = eax, b_ = 0xffffffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5a88ce cmp eax, -1
+    if (F.c_e()) goto L_5a88d9;  // 5a88d1 je 0x5a88d9
+    x86::pushL(m, MEM, esp, eax);  // 5a88d3 push eax
+    { uint32_t t_ = edi; esp -= 4; m.site = 0x5a88d4u; X86_SO; m.icall(t_); X86_SI; }  // 5a88d4 call edi
+    { uint32_t r_ = x86::rd32(MEM, (uint32_t)(esi)) | 0xffffffffu; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); x86::wr32(m, MEM, (uint32_t)(esi), r_); }  // 5a88d6 or dword ptr [esi], 0xffffffff
+L_5a88d9: X86_PCL(0x5a88d9u);
+    { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5a88d9 pop edi
+    eax = 0u;   // 5a88da xor eax, eax
+    { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5a88dc pop esi
+    esp += 4u; { X86_SO; return; }  // 5a88dd ret 
 }
 void f_5a97ac(x86::M& m) {
     X86_LOCALS;

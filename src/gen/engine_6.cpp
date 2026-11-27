@@ -69,6 +69,7 @@ void f_4f6000(x86::M& m);
 void f_4f6580(x86::M& m);
 void f_4f66e0(x86::M& m);
 void f_4f6db0(x86::M& m);
+void f_4f9750(x86::M& m);
 void f_4fd280(x86::M& m);
 void f_4fe8c0(x86::M& m);
 void f_504530(x86::M& m);
@@ -1160,10 +1161,7 @@ void t_47c390(x86::M& m) {  // IDA: java_render_GfxEngine_isPlayingVideo
     X86_LOCALS;
     X86_PCL(0x47c390u);
 L_47c390: X86_PCL(0x47c390u);
-    goto L_4f9750;  // 47c390 jmp 0x4f9750  ; GfxEngine.isPlayingVideo()I thunk ??? FMV_DirectShow_IsPlaying
-L_4f9750: X86_PCL(0x4f9750u);
-    eax = x86::rd32(MEM, (uint32_t)(0x64a394u));  // 4f9750 mov eax, dword ptr [0x64a394]
-    esp += 4u; { X86_SO; return; }  // 4f9755 ret 
+    X86_SOF; f_4f9750(m); X86_SIF; { X86_SO; return; }  // 47c390 jmp 0x4f9750  ; GfxEngine.isPlayingVideo()I thunk ??? FMV_DirectShow_IsPlaying
 }
 void t_47ce80(x86::M& m) {  // IDA: java_io_Input_flushHotkeys
     X86_LOCALS;

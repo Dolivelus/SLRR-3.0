@@ -74,6 +74,7 @@ void f_4a96f0(x86::M& m);
 void f_4ac6e0(x86::M& m);
 void f_4b6340(x86::M& m);
 void f_4b6520(x86::M& m);
+void f_4b9ea0(x86::M& m);
 void f_4c4a40(x86::M& m);
 void f_4ce380(x86::M& m);
 void f_4e0f40(x86::M& m);
@@ -2055,40 +2056,7 @@ void t_47c450(x86::M& m) {  // IDA: java_render_GfxEngine_currDisplayMode
     X86_LOCALS;
     X86_PCL(0x47c450u);
 L_47c450: X86_PCL(0x47c450u);
-    goto L_4b9ea0;  // 47c450 jmp 0x4b9ea0
-L_4b9ea0: X86_PCL(0x4b9ea0u);
-    x86::pushL(m, MEM, esp, ebx);  // 4b9ea0 push ebx
-    x86::pushL(m, MEM, esp, esi);  // 4b9ea1 push esi
-    esi = x86::rd32(MEM, (uint32_t)(0x6495f4u));  // 4b9ea2 mov esi, dword ptr [0x6495f4]
-    eax = 0u;   // 4b9ea8 xor eax, eax
-    { uint32_t r_ = esi & esi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4b9eaa test esi, esi
-    x86::pushL(m, MEM, esp, edi);  // 4b9eac push edi
-    if (F.c_le()) goto L_4b9ee9;  // 4b9ead jle 0x4b9ee9
-    edx = x86::rd32(MEM, (uint32_t)(0x6495dcu));  // 4b9eaf mov edx, dword ptr [0x6495dc]
-    ecx = x86::rd32(MEM, (uint32_t)(0x6466a4u));  // 4b9eb5 mov ecx, dword ptr [0x6466a4]
-    edi = (uint32_t)(int32_t)(int16_t)(x86::rd16(MEM, (uint32_t)(edx + 0x1bcu)));  // 4b9ebb movsx edi, word ptr [edx + 0x1bc]
-    { uint32_t a_ = ecx, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); ecx = r_; }  // 4b9ec2 add ecx, 8
-L_4b9ec5: X86_PCL(0x4b9ec5u);
-    { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ecx + 0xfffffff8u)), b_ = edi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4b9ec5 cmp dword ptr [ecx - 8], edi
-    if (!F.c_e()) goto L_4b9ee1;  // 4b9ec8 jne 0x4b9ee1
-    ebx = (uint32_t)(int32_t)(int16_t)(x86::rd16(MEM, (uint32_t)(edx + 0x1beu)));  // 4b9eca movsx ebx, word ptr [edx + 0x1be]
-    { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ecx + 0xfffffffcu)), b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4b9ed1 cmp dword ptr [ecx - 4], ebx
-    if (!F.c_e()) goto L_4b9ee1;  // 4b9ed4 jne 0x4b9ee1
-    ebx = (uint32_t)(int32_t)(int16_t)(x86::rd16(MEM, (uint32_t)(edx + 0x1c0u)));  // 4b9ed6 movsx ebx, word ptr [edx + 0x1c0]
-    { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ecx)), b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4b9edd cmp dword ptr [ecx], ebx
-    if (F.c_e()) goto L_4b9eeb;  // 4b9edf je 0x4b9eeb
-L_4b9ee1: X86_PCL(0x4b9ee1u);
-    { uint32_t a_ = eax, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); eax = r_; }  // 4b9ee1 inc eax
-    { uint32_t a_ = ecx, b_ = 0x14u, r_ = (a_ + b_);  ecx = r_; }  // 4b9ee2 add ecx, 0x14
-    { uint32_t a_ = eax, b_ = esi, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4b9ee5 cmp eax, esi
-    if (F.c_l()) goto L_4b9ec5;  // 4b9ee7 jl 0x4b9ec5
-L_4b9ee9: X86_PCL(0x4b9ee9u);
-    eax = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 4b9ee9 xor eax, eax
-L_4b9eeb: X86_PCL(0x4b9eebu);
-    { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 4b9eeb pop edi
-    { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4b9eec pop esi
-    { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4b9eed pop ebx
-    esp += 4u; { X86_SO; return; }  // 4b9eee ret 
+    X86_SOF; f_4b9ea0(m); X86_SIF; { X86_SO; return; }  // 47c450 jmp 0x4b9ea0
 }
 void t_47d6f0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_getNextChild
     X86_LOCALS;
