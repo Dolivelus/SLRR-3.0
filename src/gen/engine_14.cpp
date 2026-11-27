@@ -151,7 +151,6 @@ void f_552310(x86::M& m);
 void f_555820(x86::M& m);
 void f_556e00(x86::M& m);
 void f_5594e0(x86::M& m);
-void f_559680(x86::M& m);
 void f_559830(x86::M& m);
 void f_559880(x86::M& m);
 void f_55d680(x86::M& m);
@@ -7512,7 +7511,7 @@ void f_5594e0(x86::M& m) {
 L_5594e0: X86_PCL(0x5594e0u);
     esp += 4u; { X86_SO; return; }  // 5594e0 ret 
 }
-void f_559680(x86::M& m) {  // IDA: ReadU16_le_impl
+void t_559680(x86::M& m) {  // IDA: ReadU16_le_impl
     X86_LOCALS;
     X86_PCL(0x559680u);
 L_559680: X86_PCL(0x559680u);

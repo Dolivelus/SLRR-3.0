@@ -47,7 +47,6 @@ void f_423de0(x86::M& m);
 void f_423e30(x86::M& m);
 void f_423e60(x86::M& m);
 void f_423ec0(x86::M& m);
-void f_423f00(x86::M& m);
 void f_424850(x86::M& m);
 void f_4248b0(x86::M& m);
 void f_425a90(x86::M& m);
@@ -166,7 +165,6 @@ void f_559830(x86::M& m);
 void f_559880(x86::M& m);
 void f_559c90(x86::M& m);
 void f_559d30(x86::M& m);
-void f_559e30(x86::M& m);
 void f_55af00(x86::M& m);
 void f_560e9d(x86::M& m);
 void f_560f60(x86::M& m);
@@ -182,7 +180,6 @@ void f_5706b0(x86::M& m);
 void f_578510(x86::M& m);
 void f_579040(x86::M& m);
 void f_57b410(x86::M& m);
-void f_57bf00(x86::M& m);
 void f_5851a0(x86::M& m);
 void f_58a5e0(x86::M& m);
 void f_58c9e6(x86::M& m);
@@ -1563,7 +1560,7 @@ L_457e01: X86_PCL(0x457e01u);
     if (F.c_e()) goto L_457db4;  // 457e08 je 0x457db4
     goto L_457d87;  // 457e0a jmp 0x457d87
 }
-void f_423f00(x86::M& m) {
+void t_423f00(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x423f00u);
 L_423f00: X86_PCL(0x423f00u);
@@ -7262,7 +7259,7 @@ L_559d11: X86_PCL(0x559d11u);
 L_559d22: X86_PCL(0x559d22u);
     esp += 4u; { X86_SO; return; }  // 559d22 ret 
 }
-void f_559e30(x86::M& m) {  // IDA: Sound_hasMixHardware
+void t_559e30(x86::M& m) {  // IDA: Sound_hasMixHardware
     X86_LOCALS;
     X86_PCL(0x559e30u);
 L_559e30: X86_PCL(0x559e30u);
@@ -8367,7 +8364,7 @@ L_57b410: X86_PCL(0x57b410u);
     eax = 0x1u;  // 57b410 mov eax, 1
     esp += 4u; { X86_SO; return; }  // 57b415 ret 
 }
-void f_57bf00(x86::M& m) {  // IDA: Traffic_path_link_car_activate
+void t_57bf00(x86::M& m) {  // IDA: Traffic_path_link_car_activate
     X86_LOCALS;
     X86_PCL(0x57bf00u);
 L_57bf00: X86_PCL(0x57bf00u);

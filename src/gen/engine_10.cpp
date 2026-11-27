@@ -18,7 +18,6 @@ void f_40e74e(x86::M& m);
 void f_417570(x86::M& m);
 void f_419860(x86::M& m);
 void f_41a6c0(x86::M& m);
-void f_41c790(x86::M& m);
 void f_41f340(x86::M& m);
 void f_41f9f0(x86::M& m);
 void f_420ff0(x86::M& m);
@@ -169,7 +168,6 @@ void f_5609c0(x86::M& m);
 void f_57cbc0(x86::M& m);
 void f_57cf10(x86::M& m);
 void f_57ea00(x86::M& m);
-void f_588790(x86::M& m);
 void f_58f4b3(x86::M& m);
 void f_591099(x86::M& m);
 void f_592feb(x86::M& m);
@@ -271,7 +269,7 @@ L_41a6c0: X86_PCL(0x41a6c0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x18u), ecx);  // 41a6ee mov dword ptr [eax + 0x18], ecx
     esp += 12u; { X86_SO; return; }  // 41a6f1 ret 8
 }
-void f_41c790(x86::M& m) {  // IDA: Value_gt
+void t_41c790(x86::M& m) {  // IDA: Value_gt
     X86_LOCALS;
     X86_PCL(0x41c790u);
 L_41c790: X86_PCL(0x41c790u);
@@ -9489,7 +9487,7 @@ L_57eaf4: X86_PCL(0x57eaf4u);
     m.ST(0) = m.ST(0); m.fpop();  // 57eaf4 fstp st(0)
     goto L_57ea72;  // 57eaf6 jmp 0x57ea72
 }
-void f_588790(x86::M& m) {
+void t_588790(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x588790u);
 L_588790: X86_PCL(0x588790u);

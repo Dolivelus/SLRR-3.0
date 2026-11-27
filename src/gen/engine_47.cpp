@@ -12,14 +12,11 @@ void f_401850(x86::M& m);
 void f_406140(x86::M& m);
 void f_406f60(x86::M& m);
 void f_407b10(x86::M& m);
-void f_408780(x86::M& m);
 void f_408b20(x86::M& m);
 void f_40e73e(x86::M& m);
 void f_4190d0(x86::M& m);
 void f_41d410(x86::M& m);
-void f_41f340(x86::M& m);
 void f_41f7c0(x86::M& m);
-void f_423c90(x86::M& m);
 void f_423e30(x86::M& m);
 void f_425a90(x86::M& m);
 void f_428fd0(x86::M& m);
@@ -187,7 +184,7 @@ void f_5e4534(x86::M& m);
 void f_5e5552(x86::M& m);
 void f_5e5573(x86::M& m);
 void f_5e5aa4(x86::M& m);
-void f_408780(x86::M& m) {  // IDA: Object_GC_enable
+void t_408780(x86::M& m) {  // IDA: Object_GC_enable
     X86_LOCALS;
     X86_PCL(0x408780u);
 L_408780: X86_PCL(0x408780u);
@@ -330,7 +327,7 @@ L_4191b9: X86_PCL(0x4191b9u);
     { uint32_t a_ = esp, b_ = 0x1000u, r_ = (a_ + b_);  esp = r_; }  // 4191cf add esp, 0x1000
     esp += 4u; { X86_SO; return; }  // 4191d5 ret 
 }
-void f_41d410(x86::M& m) {
+void t_41d410(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x41d410u);
 L_41d410: X86_PCL(0x41d410u);
@@ -436,7 +433,7 @@ L_41d4c8: X86_PCL(0x41d4c8u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 41d4d1 pop ecx
     esp += 12u; { X86_SO; return; }  // 41d4d2 ret 8
 }
-void f_41f340(x86::M& m) {  // IDA: VMThread_init
+void t_41f340(x86::M& m) {  // IDA: VMThread_init
     X86_LOCALS;
     X86_PCL(0x41f340u);
 L_41f340: X86_PCL(0x41f340u);
@@ -598,7 +595,7 @@ L_41f4c7: X86_PCL(0x41f4c7u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 41f4cc pop ebx
     esp += 20u; { X86_SO; return; }  // 41f4cd ret 0x10
 }
-void f_423c90(x86::M& m) {
+void t_423c90(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x423c90u);
 L_423c90: X86_PCL(0x423c90u);

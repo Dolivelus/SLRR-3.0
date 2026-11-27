@@ -105,6 +105,8 @@ def stage(decomp, profile, n):
     # the engine proper; the script VM and the file/thread layer below and above it
     # depend on registers and uninitialised stack in ways a decompiled C function does not keep
     lo, hi = 0x426000, 0x553000
+    if os.environ.get('GH_RANGE'):   # =LO-HI (hex): another part of the engine (the VM, the GI layer, the libraries)
+        lo, hi = (int(x, 16) for x in os.environ['GH_RANGE'].split('-'))
     todo = [e for e in ents if lo <= e < hi and e in funcs and e not in nat and e not in rej and e not in hk
             and (only is None or e in only)][:n]
     files, newrej = {}, {}

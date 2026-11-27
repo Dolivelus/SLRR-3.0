@@ -10,8 +10,6 @@ using namespace x86;
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_4038c0(x86::M& m);
-void f_404ea0(x86::M& m);
-void f_405040(x86::M& m);
 void f_4057f0(x86::M& m);
 void f_406140(x86::M& m);
 void f_406f60(x86::M& m);
@@ -20,8 +18,6 @@ void f_40cea0(x86::M& m);
 void f_40e6ae(x86::M& m);
 void f_410890(x86::M& m);
 void f_412670(x86::M& m);
-void f_419b30(x86::M& m);
-void f_423c00(x86::M& m);
 void f_423e90(x86::M& m);
 void f_426470(x86::M& m);
 void f_426800(x86::M& m);
@@ -169,7 +165,6 @@ void f_5703b0(x86::M& m);
 void f_571990(x86::M& m);
 void f_579040(x86::M& m);
 void f_57b8c0(x86::M& m);
-void f_57bc00(x86::M& m);
 void f_57e960(x86::M& m);
 void f_57ef20(x86::M& m);
 void f_57fa60(x86::M& m);
@@ -348,7 +343,7 @@ L_40398e: X86_PCL(0x40398eu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 403993 pop ebx
     esp += 8u; { X86_SO; return; }  // 403994 ret 4
 }
-void f_404ea0(x86::M& m) {  // IDA: Class_getNameCstr
+void t_404ea0(x86::M& m) {  // IDA: Class_getNameCstr
     X86_LOCALS;
     X86_PCL(0x404ea0u);
 L_404ea0: X86_PCL(0x404ea0u);
@@ -356,7 +351,7 @@ L_404ea0: X86_PCL(0x404ea0u);
     eax = x86::rd32(MEM, (uint32_t)(eax));  // 404ea3 mov eax, dword ptr [eax]
     esp += 4u; { X86_SO; return; }  // 404ea5 ret 
 }
-void f_405040(x86::M& m) {  // IDA: ValueField_release
+void t_405040(x86::M& m) {  // IDA: ValueField_release
     X86_LOCALS;
     X86_PCL(0x405040u);
 L_405040: X86_PCL(0x405040u);
@@ -542,7 +537,7 @@ L_40e6ae: X86_PCL(0x40e6aeu);
     { uint32_t a_ = esp, b_ = 0x198u, r_ = (a_ + b_);  esp = r_; }  // 40e6b7 add esp, 0x198
     esp += 4u; { X86_SO; return; }  // 40e6bd ret 
 }
-void f_419b30(x86::M& m) {
+void t_419b30(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x419b30u);
 L_419b30: X86_PCL(0x419b30u);
@@ -560,7 +555,7 @@ L_419b30: X86_PCL(0x419b30u);
 L_419b50: X86_PCL(0x419b50u);
     esp += 8u; { X86_SO; return; }  // 419b50 ret 4
 }
-void f_423c00(x86::M& m) {  // IDA: ValuePool_alloc
+void t_423c00(x86::M& m) {  // IDA: ValuePool_alloc
     X86_LOCALS;
     X86_PCL(0x423c00u);
 L_423c00: X86_PCL(0x423c00u);
@@ -7246,7 +7241,7 @@ L_57b8c0: X86_PCL(0x57b8c0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x40u), 0xbf800000u);  // 57b8f9 mov dword ptr [eax + 0x40], 0xbf800000
     esp += 4u; { X86_SO; return; }  // 57b900 ret 
 }
-void f_57bc00(x86::M& m) {  // IDA: Traffic_path_setParent_activate
+void t_57bc00(x86::M& m) {  // IDA: Traffic_path_setParent_activate
     X86_LOCALS;
     X86_PCL(0x57bc00u);
 L_57bc00: X86_PCL(0x57bc00u);

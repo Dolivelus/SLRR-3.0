@@ -10,7 +10,6 @@ using namespace x86;
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_403a90(x86::M& m);
-void f_405030(x86::M& m);
 void f_405180(x86::M& m);
 void f_405d20(x86::M& m);
 void f_406140(x86::M& m);
@@ -30,7 +29,6 @@ void f_41a5f0(x86::M& m);
 void f_41a8c0(x86::M& m);
 void f_41c778(x86::M& m);
 void f_41dfd0(x86::M& m);
-void f_41e2d0(x86::M& m);
 void f_41e610(x86::M& m);
 void f_41ef10(x86::M& m);
 void f_41ef60(x86::M& m);
@@ -189,14 +187,14 @@ void f_5e2fa4(x86::M& m);
 void f_5e308b(x86::M& m);
 void f_5e35f4(x86::M& m);
 void f_5e62d0(x86::M& m);
-void f_405030(x86::M& m) {  // IDA: ValueField_getType
+void t_405030(x86::M& m) {  // IDA: ValueField_getType
     X86_LOCALS;
     X86_PCL(0x405030u);
 L_405030: X86_PCL(0x405030u);
     eax = 0x2u;  // 405030 mov eax, 2
     esp += 4u; { X86_SO; return; }  // 405035 ret 
 }
-void f_406f60(x86::M& m) {  // IDA: ConstantPool_getClass
+void t_406f60(x86::M& m) {  // IDA: ConstantPool_getClass
     X86_LOCALS;
     X86_PCL(0x406f60u);
 L_406f60: X86_PCL(0x406f60u);
@@ -892,7 +890,7 @@ L_41c847: X86_PCL(0x41c847u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41c858 pop esi
     esp += 12u; { X86_SO; return; }  // 41c859 ret 8
 }
-void f_41e2d0(x86::M& m) {  // IDA: NativeSigDesc_argc
+void t_41e2d0(x86::M& m) {  // IDA: NativeSigDesc_argc
     X86_LOCALS;
     X86_PCL(0x41e2d0u);
 L_41e2d0: X86_PCL(0x41e2d0u);
@@ -1112,7 +1110,7 @@ L_41e7b4: X86_PCL(0x41e7b4u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 41e7f9 pop ecx
     esp += 12u; { X86_SO; return; }  // 41e7fa ret 8
 }
-void f_41ef60(x86::M& m) {
+void t_41ef60(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x41ef60u);
 L_41ef60: X86_PCL(0x41ef60u);

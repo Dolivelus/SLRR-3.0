@@ -13,10 +13,8 @@ void f_401860(x86::M& m);
 void f_404820(x86::M& m);
 void f_404910(x86::M& m);
 void f_404ea0(x86::M& m);
-void f_406a30(x86::M& m);
 void f_407da0(x86::M& m);
 void f_408ce0(x86::M& m);
-void f_40fe70(x86::M& m);
 void f_410890(x86::M& m);
 void f_411600(x86::M& m);
 void f_4174a0(x86::M& m);
@@ -184,7 +182,6 @@ void f_581a00(x86::M& m);
 void f_581bf0(x86::M& m);
 void f_5826f0(x86::M& m);
 void f_584760(x86::M& m);
-void f_584960(x86::M& m);
 void f_584ba0(x86::M& m);
 void f_5851a0(x86::M& m);
 void f_58d2f7(x86::M& m);
@@ -251,7 +248,7 @@ void f_5e1b2b(x86::M& m);
 void f_5e31e0(x86::M& m);
 void f_5e5bb9(x86::M& m);
 void f_5e6178(x86::M& m);
-void f_406a30(x86::M& m) {  // IDA: ConstantPool_getNameType_Type
+void t_406a30(x86::M& m) {  // IDA: ConstantPool_getNameType_Type
     X86_LOCALS;
     X86_PCL(0x406a30u);
 L_406a30: X86_PCL(0x406a30u);
@@ -287,7 +284,7 @@ L_406a53: X86_PCL(0x406a53u);
     eax = 0u;   // 406a92 xor eax, eax
     esp += 8u; { X86_SO; return; }  // 406a94 ret 4
 }
-void f_40fe70(x86::M& m) {  // IDA: JVM_bootstrap_GameRef
+void t_40fe70(x86::M& m) {  // IDA: JVM_bootstrap_GameRef
     X86_LOCALS;
     X86_PCL(0x40fe70u);
 L_40fe70: X86_PCL(0x40fe70u);
@@ -10276,7 +10273,7 @@ L_58381d: X86_PCL(0x58381du);
     { uint32_t a_ = esp, b_ = 0xa8u, r_ = (a_ + b_);  esp = r_; }  // 583836 add esp, 0xa8
     esp += 36u; { X86_SO; return; }  // 58383c ret 0x20
 }
-void f_584960(x86::M& m) {
+void t_584960(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x584960u);
 L_584960: X86_PCL(0x584960u);

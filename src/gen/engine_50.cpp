@@ -18,13 +18,10 @@ void f_40e6ce(x86::M& m);
 void f_412670(x86::M& m);
 void f_417d3c(x86::M& m);
 void f_4190d0(x86::M& m);
-void f_419200(x86::M& m);
 void f_41f4d0(x86::M& m);
 void f_41f780(x86::M& m);
-void f_41f8e0(x86::M& m);
 void f_41f9f0(x86::M& m);
 void f_423a80(x86::M& m);
-void f_424ec0(x86::M& m);
 void f_429010(x86::M& m);
 void f_429060(x86::M& m);
 void f_4290f0(x86::M& m);
@@ -115,7 +112,6 @@ void f_57edf0(x86::M& m);
 void f_57ef20(x86::M& m);
 void f_585200(x86::M& m);
 void f_58a4a0(x86::M& m);
-void f_58af90(x86::M& m);
 void f_58c570(x86::M& m);
 void f_58cacb(x86::M& m);
 void f_58cda4(x86::M& m);
@@ -255,7 +251,7 @@ L_417d3c: X86_PCL(0x417d3cu);
     goto L_b341bed5;  // 417d54 jmp 0xb341bed5  ; jump table for switch statement
 L_b341bed5: m.bad("undecodable", 0xb341bed5u);
 }
-void f_419200(x86::M& m) {
+void t_419200(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x419200u);
 L_419200: X86_PCL(0x419200u);
@@ -276,7 +272,7 @@ L_419200: X86_PCL(0x419200u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41922f pop esi
     esp += 4u; { X86_SO; return; }  // 419230 ret 
 }
-void f_41f8e0(x86::M& m) {
+void t_41f8e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x41f8e0u);
 L_41f8e0: X86_PCL(0x41f8e0u);
@@ -457,7 +453,7 @@ L_423b78: X86_PCL(0x423b78u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 423b7a pop esi
     esp += 8u; { X86_SO; return; }  // 423b7b ret 4
 }
-void f_424ec0(x86::M& m) {
+void t_424ec0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x424ec0u);
 L_424ec0: X86_PCL(0x424ec0u);
@@ -4632,7 +4628,7 @@ L_58a4a0: X86_PCL(0x58a4a0u);
 L_58a4bd: X86_PCL(0x58a4bdu);
     esp += 8u; { X86_SO; return; }  // 58a4bd ret 4
 }
-void f_58af90(x86::M& m) {
+void t_58af90(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x58af90u);
 L_58af90: X86_PCL(0x58af90u);

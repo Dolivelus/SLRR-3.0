@@ -10,7 +10,6 @@ using namespace x86;
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_401860(x86::M& m);
-void f_4037a0(x86::M& m);
 void f_403820(x86::M& m);
 void f_405180(x86::M& m);
 void f_406140(x86::M& m);
@@ -21,24 +20,20 @@ void f_408f20(x86::M& m);
 void f_40cea0(x86::M& m);
 void f_40e58e(x86::M& m);
 void f_40e966(x86::M& m);
-void f_410430(x86::M& m);
 void f_411b20(x86::M& m);
 void f_4165a0(x86::M& m);
 void f_41726f(x86::M& m);
 void f_417570(x86::M& m);
-void f_418290(x86::M& m);
 void f_4196d0(x86::M& m);
 void f_419860(x86::M& m);
 void f_4198b0(x86::M& m);
 void f_41a570(x86::M& m);
 void f_41ab60(x86::M& m);
-void f_41acb0(x86::M& m);
 void f_41b1d0(x86::M& m);
 void f_41b4d0(x86::M& m);
 void f_41b860(x86::M& m);
 void f_41b970(x86::M& m);
 void f_41bbf0(x86::M& m);
-void f_41c290(x86::M& m);
 void f_41cfe0(x86::M& m);
 void f_423e30(x86::M& m);
 void f_423e90(x86::M& m);
@@ -172,7 +167,6 @@ void f_5756d0(x86::M& m);
 void f_575a20(x86::M& m);
 void f_575ba0(x86::M& m);
 void f_576350(x86::M& m);
-void f_578f20(x86::M& m);
 void f_579b00(x86::M& m);
 void f_579d60(x86::M& m);
 void f_57acb0(x86::M& m);
@@ -225,7 +219,7 @@ void f_5e1337(x86::M& m);
 void f_5e61c0(x86::M& m);
 void f_5e6360(x86::M& m);
 void f_5e6500(x86::M& m);
-void f_4037a0(x86::M& m) {  // IDA: Instance_fieldCount
+void t_4037a0(x86::M& m) {  // IDA: Instance_fieldCount
     X86_LOCALS;
     X86_PCL(0x4037a0u);
 L_4037a0: X86_PCL(0x4037a0u);
@@ -277,7 +271,7 @@ L_40e966: X86_PCL(0x40e966u);
     { uint32_t a_ = esp, b_ = 0x198u, r_ = (a_ + b_);  esp = r_; }  // 40e96f add esp, 0x198
     esp += 4u; { X86_SO; return; }  // 40e975 ret 
 }
-void f_410430(x86::M& m) {  // IDA: JavaMachine_loadClass
+void t_410430(x86::M& m) {  // IDA: JavaMachine_loadClass
     X86_LOCALS;
     X86_PCL(0x410430u);
 L_410430: X86_PCL(0x410430u);
@@ -476,7 +470,7 @@ L_4172e8: X86_PCL(0x4172e8u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 417308 pop ebx
     esp += 20u; { X86_SO; return; }  // 417309 ret 0x10
 }
-void f_418290(x86::M& m) {  // IDA: Jvm_MarkSweepSeedThreadLocals
+void t_418290(x86::M& m) {  // IDA: Jvm_MarkSweepSeedThreadLocals
     X86_LOCALS;
     X86_PCL(0x418290u);
 L_418290: X86_PCL(0x418290u);
@@ -812,7 +806,7 @@ L_4196f7: X86_PCL(0x4196f7u);
 L_419701: X86_PCL(0x419701u);
     esp += 8u; { X86_SO; return; }  // 419701 ret 4
 }
-void f_41acb0(x86::M& m) {  // IDA: Value_assignOp
+void t_41acb0(x86::M& m) {  // IDA: Value_assignOp
     X86_LOCALS;
     X86_PCL(0x41acb0u);
 L_41acb0: X86_PCL(0x41acb0u);
@@ -1070,7 +1064,7 @@ L_41af98: X86_PCL(0x41af98u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 41afaf add esp, 0xc
     esp += 16u; { X86_SO; return; }  // 41afb2 ret 0xc
 }
-void f_41c290(x86::M& m) {  // IDA: Value_bitor
+void t_41c290(x86::M& m) {  // IDA: Value_bitor
     X86_LOCALS;
     X86_PCL(0x41c290u);
 L_41c290: X86_PCL(0x41c290u);
@@ -6866,7 +6860,7 @@ L_5756fd: X86_PCL(0x5756fdu);
     x86::wr32(m, MEM, (uint32_t)(ecx), 0x0u);  // 575704 mov dword ptr [ecx], 0
     esp += 4u; { X86_SO; return; }  // 57570a ret 
 }
-void f_578f20(x86::M& m) {  // IDA: Traffic_destroy
+void t_578f20(x86::M& m) {  // IDA: Traffic_destroy
     X86_LOCALS;
     X86_PCL(0x578f20u);
 L_578f20: X86_PCL(0x578f20u);

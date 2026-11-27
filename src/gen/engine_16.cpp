@@ -7,14 +7,11 @@
 #pragma GCC diagnostic ignored "-Wunused-but-set-variable"
 namespace slrr {
 using namespace x86;
-void f_401000(x86::M& m);
 void f_4013f0(x86::M& m);
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_403e80(x86::M& m);
 void f_404e20(x86::M& m);
-void f_404e60(x86::M& m);
-void f_405000(x86::M& m);
 void f_405180(x86::M& m);
 void f_407da0(x86::M& m);
 void f_408800(x86::M& m);
@@ -200,7 +197,6 @@ void f_570670(x86::M& m);
 void f_571000(x86::M& m);
 void f_571950(x86::M& m);
 void f_572440(x86::M& m);
-void f_5757b0(x86::M& m);
 void f_575830(x86::M& m);
 void f_575ba0(x86::M& m);
 void f_576040(x86::M& m);
@@ -209,7 +205,6 @@ void f_579800(x86::M& m);
 void f_57b120(x86::M& m);
 void f_57ba20(x86::M& m);
 void f_57c370(x86::M& m);
-void f_57c510(x86::M& m);
 void f_57d970(x86::M& m);
 void f_57e960(x86::M& m);
 void f_57eb00(x86::M& m);
@@ -273,7 +268,7 @@ void f_5e2032(x86::M& m);
 void f_5e5afa(x86::M& m);
 void f_5e62a0(x86::M& m);
 void f_5e6440(x86::M& m);
-void f_401000(x86::M& m) {  // IDA: Engine_CheckDiskCached
+void t_401000(x86::M& m) {  // IDA: Engine_CheckDiskCached
     X86_LOCALS;
     X86_PCL(0x401000u);
 L_401000: X86_PCL(0x401000u);
@@ -306,7 +301,7 @@ L_40103d: X86_PCL(0x40103du);
     eax = ecx;  // 401046 mov eax, ecx
     esp += 4u; { X86_SO; return; }  // 401048 ret 
 }
-void f_404e60(x86::M& m) {  // IDA: Class_newInstance
+void t_404e60(x86::M& m) {  // IDA: Class_newInstance
     X86_LOCALS;
     X86_PCL(0x404e60u);
 L_404e60: X86_PCL(0x404e60u);
@@ -335,7 +330,7 @@ L_404e96: X86_PCL(0x404e96u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 404e97 pop esi
     esp += 8u; { X86_SO; return; }  // 404e98 ret 4
 }
-void f_405000(x86::M& m) {  // IDA: Value_release
+void t_405000(x86::M& m) {  // IDA: Value_release
     X86_LOCALS;
     X86_PCL(0x405000u);
 L_405000: X86_PCL(0x405000u);
@@ -11557,7 +11552,7 @@ L_572c05: X86_PCL(0x572c05u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 572c33 pop ebp
     esp += 4u; { X86_SO; return; }  // 572c34 ret 
 }
-void f_5757b0(x86::M& m) {
+void t_5757b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5757b0u);
 L_5757b0: X86_PCL(0x5757b0u);
@@ -11832,7 +11827,7 @@ L_57c370: X86_PCL(0x57c370u);
     x86::wr8(m, MEM, (uint32_t)(ecx + 0x8u), (eax & 0xffu));  // 57c377 mov byte ptr [ecx + 8], al
     esp += 4u; { X86_SO; return; }  // 57c37a ret 
 }
-void f_57c510(x86::M& m) {
+void t_57c510(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57c510u);
 L_57c510: X86_PCL(0x57c510u);

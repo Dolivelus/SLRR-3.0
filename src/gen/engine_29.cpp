@@ -10,10 +10,7 @@ using namespace x86;
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_404e20(x86::M& m);
-void f_4069c0(x86::M& m);
-void f_406d00(x86::M& m);
 void f_407aa0(x86::M& m);
-void f_408a90(x86::M& m);
 void f_40e32c(x86::M& m);
 void f_40e816(x86::M& m);
 void f_410890(x86::M& m);
@@ -24,11 +21,7 @@ void f_4190d0(x86::M& m);
 void f_419580(x86::M& m);
 void f_419860(x86::M& m);
 void f_4198b0(x86::M& m);
-void f_41ab60(x86::M& m);
-void f_41ded0(x86::M& m);
-void f_41f650(x86::M& m);
 void f_4207c0(x86::M& m);
-void f_4248f0(x86::M& m);
 void f_426470(x86::M& m);
 void f_426800(x86::M& m);
 void f_428fc0(x86::M& m);
@@ -317,7 +310,7 @@ void f_5e4ea5(x86::M& m);
 void f_5e6210(x86::M& m);
 void f_5e6448(x86::M& m);
 void f_5e65e8(x86::M& m);
-void f_4069c0(x86::M& m) {  // IDA: ConstantPool_getNameType_Name
+void t_4069c0(x86::M& m) {  // IDA: ConstantPool_getNameType_Name
     X86_LOCALS;
     X86_PCL(0x4069c0u);
 L_4069c0: X86_PCL(0x4069c0u);
@@ -353,7 +346,7 @@ L_4069e3: X86_PCL(0x4069e3u);
     eax = 0u;   // 406a22 xor eax, eax
     esp += 8u; { X86_SO; return; }  // 406a24 ret 4
 }
-void f_406d00(x86::M& m) {  // IDA: ConstantPool_resolveFieldRef
+void t_406d00(x86::M& m) {  // IDA: ConstantPool_resolveFieldRef
     X86_LOCALS;
     X86_PCL(0x406d00u);
 L_406d00: X86_PCL(0x406d00u);
@@ -510,7 +503,7 @@ L_406e5a: X86_PCL(0x406e5au);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 406e9b pop ebp
     esp += 12u; { X86_SO; return; }  // 406e9c ret 8
 }
-void f_408a90(x86::M& m) {  // IDA: Object_callInitIf
+void t_408a90(x86::M& m) {  // IDA: Object_callInitIf
     X86_LOCALS;
     X86_PCL(0x408a90u);
 L_408a90: X86_PCL(0x408a90u);
@@ -605,7 +598,7 @@ L_419580: X86_PCL(0x419580u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x10u), edx);  // 4195a1 mov dword ptr [eax + 0x10], edx
     esp += 20u; { X86_SO; return; }  // 4195a4 ret 0x10
 }
-void f_41ab60(x86::M& m) {  // IDA: Value_assign
+void t_41ab60(x86::M& m) {  // IDA: Value_assign
     X86_LOCALS;
     X86_PCL(0x41ab60u);
 L_41ab60: X86_PCL(0x41ab60u);
@@ -706,7 +699,7 @@ L_41ac7e: X86_PCL(0x41ac7eu);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 41ac81 add esp, 0x20
     esp += 12u; { X86_SO; return; }  // 41ac84 ret 8
 }
-void f_41ded0(x86::M& m) {  // IDA: NativeSigDesc_sameIntern
+void t_41ded0(x86::M& m) {  // IDA: NativeSigDesc_sameIntern
     X86_LOCALS;
     X86_PCL(0x41ded0u);
 L_41ded0: X86_PCL(0x41ded0u);
@@ -718,7 +711,7 @@ L_41ded0: X86_PCL(0x41ded0u);
     { uint32_t a_ = eax, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); eax = r_; }  // 41dede inc eax
     esp += 8u; { X86_SO; return; }  // 41dedf ret 4
 }
-void f_41f650(x86::M& m) {
+void t_41f650(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x41f650u);
 L_41f650: X86_PCL(0x41f650u);
@@ -779,7 +772,7 @@ L_41f6d9: X86_PCL(0x41f6d9u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41f6e0 pop esi
     esp += 8u; { X86_SO; return; }  // 41f6e1 ret 4
 }
-void f_4248f0(x86::M& m) {
+void t_4248f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4248f0u);
 L_4248f0: X86_PCL(0x4248f0u);

@@ -30,11 +30,9 @@ void f_408d90(x86::M& m);
 void f_40e504(x86::M& m);
 void f_410040(x86::M& m);
 void f_410630(x86::M& m);
-void f_410890(x86::M& m);
 void f_4109e0(x86::M& m);
 void f_411610(x86::M& m);
 void f_412670(x86::M& m);
-void f_416b00(x86::M& m);
 void f_4174a0(x86::M& m);
 void f_41786f(x86::M& m);
 void f_417da0(x86::M& m);
@@ -58,7 +56,6 @@ void f_41f8e0(x86::M& m);
 void f_4207c0(x86::M& m);
 void f_420ff0(x86::M& m);
 void f_423ba0(x86::M& m);
-void f_423da0(x86::M& m);
 void f_423e10(x86::M& m);
 void f_425a90(x86::M& m);
 void f_426170(x86::M& m);
@@ -1062,7 +1059,7 @@ L_40e504: X86_PCL(0x40e504u);
     { uint32_t a_ = esp, b_ = 0x198u, r_ = (a_ + b_);  esp = r_; }  // 40e517 add esp, 0x198
     esp += 4u; { X86_SO; return; }  // 40e51d ret 
 }
-void f_410890(x86::M& m) {  // IDA: JVM_getClass
+void t_410890(x86::M& m) {  // IDA: JVM_getClass
     X86_LOCALS;
     X86_PCL(0x410890u);
 L_410890: X86_PCL(0x410890u);
@@ -1164,7 +1161,7 @@ L_4109cd: X86_PCL(0x4109cdu);
     { uint32_t a_ = esp, b_ = 0x220u, r_ = (a_ + b_);  esp = r_; }  // 4109cf add esp, 0x220
     esp += 8u; { X86_SO; return; }  // 4109d5 ret 4
 }
-void f_416b00(x86::M& m) {  // IDA: JVM_RegisterNative
+void t_416b00(x86::M& m) {  // IDA: JVM_RegisterNative
     X86_LOCALS;
     X86_PCL(0x416b00u);
 L_416b00: X86_PCL(0x416b00u);
@@ -1785,7 +1782,7 @@ L_4191f8: X86_PCL(0x4191f8u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4191fa pop esi
     esp += 8u; { X86_SO; return; }  // 4191fb ret 4
 }
-void f_423da0(x86::M& m) {  // IDA: NativeHash_find
+void t_423da0(x86::M& m) {  // IDA: NativeHash_find
     X86_LOCALS;
     X86_PCL(0x423da0u);
 L_423da0: X86_PCL(0x423da0u);

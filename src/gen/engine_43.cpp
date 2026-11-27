@@ -23,7 +23,6 @@ void f_417965(x86::M& m);
 void f_4190d0(x86::M& m);
 void f_419860(x86::M& m);
 void f_41a450(x86::M& m);
-void f_41c380(x86::M& m);
 void f_41f300(x86::M& m);
 void f_41f6f0(x86::M& m);
 void f_426800(x86::M& m);
@@ -159,7 +158,6 @@ void f_55c9d0(x86::M& m);
 void f_560b90(x86::M& m);
 void f_560c00(x86::M& m);
 void f_564c00(x86::M& m);
-void f_566450(x86::M& m);
 void f_56c310(x86::M& m);
 void f_56ef40(x86::M& m);
 void f_5757c0(x86::M& m);
@@ -169,14 +167,11 @@ void f_576350(x86::M& m);
 void f_5786f0(x86::M& m);
 void f_5789e0(x86::M& m);
 void f_579040(x86::M& m);
-void f_579960(x86::M& m);
 void f_579b00(x86::M& m);
 void f_57ab00(x86::M& m);
 void f_57acb0(x86::M& m);
-void f_57c380(x86::M& m);
 void f_57f1a0(x86::M& m);
 void f_57f910(x86::M& m);
-void f_57fa30(x86::M& m);
 void f_57fbb0(x86::M& m);
 void f_57fe80(x86::M& m);
 void f_580e70(x86::M& m);
@@ -719,7 +714,7 @@ L_41a499: X86_PCL(0x41a499u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41a4a1 pop esi
     esp += 4u; { X86_SO; return; }  // 41a4a2 ret 
 }
-void f_41c380(x86::M& m) {  // IDA: Value_bitxor
+void t_41c380(x86::M& m) {  // IDA: Value_bitxor
     X86_LOCALS;
     X86_PCL(0x41c380u);
 L_41c380: X86_PCL(0x41c380u);
@@ -9186,7 +9181,7 @@ L_55846e: X86_PCL(0x55846eu);
     { uint32_t a_ = esp, b_ = 0x114u, r_ = (a_ + b_);  esp = r_; }  // 55846f add esp, 0x114
     esp += 4u; { X86_SO; return; }  // 558475 ret 
 }
-void f_566450(x86::M& m) {
+void t_566450(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x566450u);
 L_566450: X86_PCL(0x566450u);
@@ -9205,7 +9200,7 @@ L_5757c0: X86_PCL(0x5757c0u);
     eax = 0u;   // 5757c0 xor eax, eax
     esp += 4u; { X86_SO; return; }  // 5757c2 ret 
 }
-void f_579960(x86::M& m) {
+void t_579960(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x579960u);
 L_579960: X86_PCL(0x579960u);
@@ -9585,7 +9580,7 @@ L_579d2a: X86_PCL(0x579d2au);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 579d2c pop ecx
     esp += 8u; { X86_SO; return; }  // 579d2d ret 4
 }
-void f_57c380(x86::M& m) {  // IDA: Traffic_pool_alloc
+void t_57c380(x86::M& m) {  // IDA: Traffic_pool_alloc
     X86_LOCALS;
     X86_PCL(0x57c380u);
 L_57c380: X86_PCL(0x57c380u);
@@ -9646,7 +9641,7 @@ L_57c3f9: X86_PCL(0x57c3f9u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 57c409 pop esi
     esp += 4u; { X86_SO; return; }  // 57c40a ret 
 }
-void f_57fa30(x86::M& m) {
+void t_57fa30(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57fa30u);
 L_57fa30: X86_PCL(0x57fa30u);

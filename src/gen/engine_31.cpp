@@ -11,9 +11,7 @@ void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_401890(x86::M& m);
 void f_405d20(x86::M& m);
-void f_406c90(x86::M& m);
 void f_408c50(x86::M& m);
-void f_408d60(x86::M& m);
 void f_408f60(x86::M& m);
 void f_40cf00(x86::M& m);
 void f_40e56e(x86::M& m);
@@ -24,11 +22,8 @@ void f_411b20(x86::M& m);
 void f_412b10(x86::M& m);
 void f_41656e(x86::M& m);
 void f_416578(x86::M& m);
-void f_418bc0(x86::M& m);
 void f_419860(x86::M& m);
 void f_41a340(x86::M& m);
-void f_41ee30(x86::M& m);
-void f_41f780(x86::M& m);
 void f_423e10(x86::M& m);
 void f_424270(x86::M& m);
 void f_426470(x86::M& m);
@@ -153,14 +148,10 @@ void f_56b920(x86::M& m);
 void f_56c410(x86::M& m);
 void f_56d560(x86::M& m);
 void f_56d850(x86::M& m);
-void f_5756b0(x86::M& m);
-void f_57c410(x86::M& m);
 void f_57cbc0(x86::M& m);
 void f_57de20(x86::M& m);
 void f_57e1a0(x86::M& m);
 void f_583fd0(x86::M& m);
-void f_586af0(x86::M& m);
-void f_589850(x86::M& m);
 void f_58c0d0(x86::M& m);
 void f_58ca16(x86::M& m);
 void f_591135(x86::M& m);
@@ -252,7 +243,7 @@ L_401850: X86_PCL(0x401850u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 40185a pop ecx
     esp += 4u; { X86_SO; return; }  // 40185b ret 
 }
-void f_406c90(x86::M& m) {  // IDA: ConstantPool_getFieldRef_NameType
+void t_406c90(x86::M& m) {  // IDA: ConstantPool_getFieldRef_NameType
     X86_LOCALS;
     X86_PCL(0x406c90u);
 L_406c90: X86_PCL(0x406c90u);
@@ -288,7 +279,7 @@ L_406cb3: X86_PCL(0x406cb3u);
     eax = 0u;   // 406cf2 xor eax, eax
     esp += 8u; { X86_SO; return; }  // 406cf4 ret 4
 }
-void f_408d60(x86::M& m) {  // IDA: Value_ctorWithType
+void t_408d60(x86::M& m) {  // IDA: Value_ctorWithType
     X86_LOCALS;
     X86_PCL(0x408d60u);
 L_408d60: X86_PCL(0x408d60u);
@@ -949,7 +940,7 @@ L_416926: X86_PCL(0x416926u);
     { uint32_t a_ = esp, b_ = 0x90cu, r_ = (a_ + b_);  esp = r_; }  // 41692c add esp, 0x90c
     esp += 12u; { X86_SO; return; }  // 416932 ret 8
 }
-void f_418bc0(x86::M& m) {  // IDA: Engine_DrainAuxObject
+void t_418bc0(x86::M& m) {  // IDA: Engine_DrainAuxObject
     X86_LOCALS;
     X86_PCL(0x418bc0u);
 L_418bc0: X86_PCL(0x418bc0u);
@@ -993,7 +984,7 @@ L_41a35d: X86_PCL(0x41a35du);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41a363 pop esi
     esp += 4u; { X86_SO; return; }  // 41a364 ret 
 }
-void f_41ee30(x86::M& m) {
+void t_41ee30(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x41ee30u);
 L_41ee30: X86_PCL(0x41ee30u);
@@ -1015,7 +1006,7 @@ L_41ee56: X86_PCL(0x41ee56u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41ee58 pop esi
     esp += 8u; { X86_SO; return; }  // 41ee59 ret 4
 }
-void f_41f780(x86::M& m) {  // IDA: Thread_requestStop
+void t_41f780(x86::M& m) {  // IDA: Thread_requestStop
     X86_LOCALS;
     X86_PCL(0x41f780u);
 L_41f780: X86_PCL(0x41f780u);
@@ -6744,7 +6735,7 @@ L_56d982: X86_PCL(0x56d982u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 56d99b pop ebx
     esp += 4u; { X86_SO; return; }  // 56d99c ret 
 }
-void f_5756b0(x86::M& m) {
+void t_5756b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5756b0u);
 L_5756b0: X86_PCL(0x5756b0u);
@@ -6753,7 +6744,7 @@ L_5756b0: X86_PCL(0x5756b0u);
     x86::wrf(m, MEM, (uint32_t)(0x798a04u), m.ST(0)); m.fpop();  // 5756bc fstp dword ptr [0x798a04]
     esp += 4u; { X86_SO; return; }  // 5756c2 ret 
 }
-void f_57c410(x86::M& m) {  // IDA: CarContainer_gridHdr_ctor
+void t_57c410(x86::M& m) {  // IDA: CarContainer_gridHdr_ctor
     X86_LOCALS;
     X86_PCL(0x57c410u);
 L_57c410: X86_PCL(0x57c410u);
@@ -7403,7 +7394,7 @@ L_57e72c: X86_PCL(0x57e72cu);
     { uint32_t a_ = esp, b_ = 0x34u, r_ = (a_ + b_);  esp = r_; }  // 57e765 add esp, 0x34
     esp += 12u; { X86_SO; return; }  // 57e768 ret 8
 }
-void f_586af0(x86::M& m) {
+void t_586af0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x586af0u);
 L_586af0: X86_PCL(0x586af0u);
@@ -7450,7 +7441,7 @@ L_586b3d: X86_PCL(0x586b3du);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 586b41 pop ebx
     esp += 4u; { X86_SO; return; }  // 586b42 ret 
 }
-void f_589850(x86::M& m) {  // IDA: Pedestrian_moverBuf_clear
+void t_589850(x86::M& m) {  // IDA: Pedestrian_moverBuf_clear
     X86_LOCALS;
     X86_PCL(0x589850u);
 L_589850: X86_PCL(0x589850u);

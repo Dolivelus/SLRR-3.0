@@ -12,7 +12,6 @@ void f_401850(x86::M& m);
 void f_4044e0(x86::M& m);
 void f_406ea0(x86::M& m);
 void f_407da0(x86::M& m);
-void f_408480(x86::M& m);
 void f_408560(x86::M& m);
 void f_408800(x86::M& m);
 void f_408830(x86::M& m);
@@ -175,7 +174,6 @@ void f_5585e0(x86::M& m);
 void f_559100(x86::M& m);
 void f_559760(x86::M& m);
 void f_5598c0(x86::M& m);
-void f_55b7f0(x86::M& m);
 void f_55dc00(x86::M& m);
 void f_560480(x86::M& m);
 void f_560640(x86::M& m);
@@ -192,7 +190,6 @@ void f_570620(x86::M& m);
 void f_578640(x86::M& m);
 void f_57aa60(x86::M& m);
 void f_57ea00(x86::M& m);
-void f_57f7f0(x86::M& m);
 void f_584f70(x86::M& m);
 void f_585360(x86::M& m);
 void f_58d06b(x86::M& m);
@@ -357,7 +354,7 @@ L_406f4f: X86_PCL(0x406f4fu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 406f51 pop ebx
     esp += 8u; { X86_SO; return; }  // 406f52 ret 4
 }
-void f_408480(x86::M& m) {  // IDA: Object_dtor
+void t_408480(x86::M& m) {  // IDA: Object_dtor
     X86_LOCALS;
     X86_PCL(0x408480u);
 L_408480: X86_PCL(0x408480u);
@@ -11719,7 +11716,7 @@ L_559b36: X86_PCL(0x559b36u);
     { uint32_t a_ = esp, b_ = 0x438u, r_ = (a_ + b_);  esp = r_; }  // 559bb5 add esp, 0x438
     esp += 4u; { X86_SO; return; }  // 559bbb ret 
 }
-void f_55b7f0(x86::M& m) {  // IDA: Sound_FillSecondaryBuffer
+void t_55b7f0(x86::M& m) {  // IDA: Sound_FillSecondaryBuffer
     X86_LOCALS;
     X86_PCL(0x55b7f0u);
 L_55b7f0: X86_PCL(0x55b7f0u);
@@ -12295,7 +12292,7 @@ L_570620: X86_PCL(0x570620u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 570662 pop esi
     esp += 4u; { X86_SO; return; }  // 570663 ret 
 }
-void f_57f7f0(x86::M& m) {
+void t_57f7f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57f7f0u);
 L_57f7f0: X86_PCL(0x57f7f0u);

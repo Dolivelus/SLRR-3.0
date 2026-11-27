@@ -20,7 +20,6 @@ void f_417da0(x86::M& m);
 void f_419500(x86::M& m);
 void f_419860(x86::M& m);
 void f_419cb0(x86::M& m);
-void f_41dcb0(x86::M& m);
 void f_41def0(x86::M& m);
 void f_41e800(x86::M& m);
 void f_41f4d0(x86::M& m);
@@ -125,7 +124,6 @@ void f_570360(x86::M& m);
 void f_5703e0(x86::M& m);
 void f_574a10(x86::M& m);
 void f_579040(x86::M& m);
-void f_5791c0(x86::M& m);
 void f_57e960(x86::M& m);
 void f_57ea00(x86::M& m);
 void f_57eb00(x86::M& m);
@@ -139,7 +137,6 @@ void f_57ef20(x86::M& m);
 void f_57f0f0(x86::M& m);
 void f_57fd80(x86::M& m);
 void f_583b20(x86::M& m);
-void f_585360(x86::M& m);
 void f_586220(x86::M& m);
 void f_586cd0(x86::M& m);
 void f_586e40(x86::M& m);
@@ -519,7 +516,7 @@ L_419cf2: X86_PCL(0x419cf2u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 419cf4 pop ebx
     esp += 8u; { X86_SO; return; }  // 419cf5 ret 4
 }
-void f_41dcb0(x86::M& m) {  // IDA: NativeSigDesc_ctorFromOperands
+void t_41dcb0(x86::M& m) {  // IDA: NativeSigDesc_ctorFromOperands
     X86_LOCALS;
     X86_PCL(0x41dcb0u);
 L_41dcb0: X86_PCL(0x41dcb0u);
@@ -7484,7 +7481,7 @@ L_574a10: X86_PCL(0x574a10u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 574fe2 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 574fe5 ret 
 }
-void f_5791c0(x86::M& m) {  // IDA: Traffic_activate
+void t_5791c0(x86::M& m) {  // IDA: Traffic_activate
     X86_LOCALS;
     X86_PCL(0x5791c0u);
 L_5791c0: X86_PCL(0x5791c0u);
@@ -7572,7 +7569,7 @@ L_57fd80: X86_PCL(0x57fd80u);
 L_57fda0: X86_PCL(0x57fda0u);
     esp += 4u; { X86_SO; return; }  // 57fda0 ret 
 }
-void f_585360(x86::M& m) {  // IDA: Traffic_map_hash_unlink
+void t_585360(x86::M& m) {  // IDA: Traffic_map_hash_unlink
     X86_LOCALS;
     X86_PCL(0x585360u);
 L_585360: X86_PCL(0x585360u);

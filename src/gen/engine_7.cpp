@@ -13,7 +13,6 @@ void f_405180(x86::M& m);
 void f_405690(x86::M& m);
 void f_405d20(x86::M& m);
 void f_405d40(x86::M& m);
-void f_4073c0(x86::M& m);
 void f_408f60(x86::M& m);
 void f_40ec10(x86::M& m);
 void f_40f1d0(x86::M& m);
@@ -115,7 +114,6 @@ void f_581a00(x86::M& m);
 void f_581f80(x86::M& m);
 void f_583eb0(x86::M& m);
 void f_584c60(x86::M& m);
-void f_58ac10(x86::M& m);
 void f_58d071(x86::M& m);
 void f_58d1c1(x86::M& m);
 void f_58d2e6(x86::M& m);
@@ -182,7 +180,7 @@ void f_5e31e0(x86::M& m);
 void f_5e367c(x86::M& m);
 void f_5e3ee2(x86::M& m);
 void f_5e3f61(x86::M& m);
-void f_4073c0(x86::M& m) {
+void t_4073c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4073c0u);
 L_4073c0: X86_PCL(0x4073c0u);
@@ -5491,7 +5489,7 @@ L_583eb0: X86_PCL(0x583eb0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 583ebb pop ecx
     esp += 4u; { X86_SO; return; }  // 583ebc ret 
 }
-void f_58ac10(x86::M& m) {
+void t_58ac10(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x58ac10u);
 L_58ac10: X86_PCL(0x58ac10u);

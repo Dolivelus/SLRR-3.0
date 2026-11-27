@@ -151,9 +151,7 @@ void f_551fa0(x86::M& m);
 void f_551fb0(x86::M& m);
 void f_551fc0(x86::M& m);
 void f_552180(x86::M& m);
-void f_554280(x86::M& m);
 void f_5596c0(x86::M& m);
-void f_55c420(x86::M& m);
 void f_55eca0(x86::M& m);
 void f_5600e0(x86::M& m);
 void f_564bd0(x86::M& m);
@@ -183,9 +181,7 @@ void f_57eb00(x86::M& m);
 void f_57ee70(x86::M& m);
 void f_57fe80(x86::M& m);
 void f_580250(x86::M& m);
-void f_581a00(x86::M& m);
 void f_581e00(x86::M& m);
-void f_5856c0(x86::M& m);
 void f_5857a0(x86::M& m);
 void f_586e40(x86::M& m);
 void f_588320(x86::M& m);
@@ -7318,7 +7314,7 @@ L_5516c0: X86_PCL(0x5516c0u);
     { double A = m.ST(0), B = (double)x86f(0x447a0000u); m.ST(0) = A * B; }  // 5516ec fmul dword ptr [0x5f0910]
     esp += 4u; { X86_SO; return; }  // 5516f2 ret 
 }
-void f_554280(x86::M& m) {  // IDA: PackFile_Reset
+void t_554280(x86::M& m) {  // IDA: PackFile_Reset
     X86_LOCALS;
     X86_PCL(0x554280u);
 L_554280: X86_PCL(0x554280u);
@@ -7355,7 +7351,7 @@ L_5596c0: X86_PCL(0x5596c0u);
     m.fpush((double)x86::rdf(MEM, (uint32_t)(esp + 0x4u)));  // 5596df fld dword ptr [esp + 4]
     esp += 4u; { X86_SO; return; }  // 5596e3 ret 
 }
-void f_55c420(x86::M& m) {
+void t_55c420(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x55c420u);
 L_55c420: X86_PCL(0x55c420u);
@@ -10682,7 +10678,7 @@ L_57d077: X86_PCL(0x57d077u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 57d092 add esp, 0x18
     esp += 12u; { X86_SO; return; }  // 57d095 ret 8
 }
-void f_581a00(x86::M& m) {  // IDA: GroundMap_findNearestCross
+void t_581a00(x86::M& m) {  // IDA: GroundMap_findNearestCross
     X86_LOCALS;
     X86_PCL(0x581a00u);
 L_581a00: X86_PCL(0x581a00u);
@@ -10839,7 +10835,7 @@ L_581b61: X86_PCL(0x581b61u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 581b69 add esp, 0xc
     esp += 24u; { X86_SO; return; }  // 581b6c ret 0x14
 }
-void f_5856c0(x86::M& m) {
+void t_5856c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5856c0u);
 L_5856c0: X86_PCL(0x5856c0u);

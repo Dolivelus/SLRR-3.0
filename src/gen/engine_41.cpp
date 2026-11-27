@@ -27,12 +27,9 @@ void f_419fe0(x86::M& m);
 void f_41a8c0(x86::M& m);
 void f_41ab20(x86::M& m);
 void f_41b4d0(x86::M& m);
-void f_41b760(x86::M& m);
 void f_41c50c(x86::M& m);
-void f_41d690(x86::M& m);
 void f_41dfd0(x86::M& m);
 void f_41e29c(x86::M& m);
-void f_41e320(x86::M& m);
 void f_41f300(x86::M& m);
 void f_424d40(x86::M& m);
 void f_425a90(x86::M& m);
@@ -214,11 +211,9 @@ void f_558510(x86::M& m);
 void f_558740(x86::M& m);
 void f_558ba0(x86::M& m);
 void f_559540(x86::M& m);
-void f_559690(x86::M& m);
 void f_559830(x86::M& m);
 void f_55b900(x86::M& m);
 void f_55c230(x86::M& m);
-void f_55c250(x86::M& m);
 void f_564190(x86::M& m);
 void f_564260(x86::M& m);
 void f_5642e0(x86::M& m);
@@ -229,7 +224,6 @@ void f_564b50(x86::M& m);
 void f_56c310(x86::M& m);
 void f_570620(x86::M& m);
 void f_573760(x86::M& m);
-void f_575690(x86::M& m);
 void f_575710(x86::M& m);
 void f_575830(x86::M& m);
 void f_576180(x86::M& m);
@@ -242,8 +236,6 @@ void f_580250(x86::M& m);
 void f_5804f0(x86::M& m);
 void f_584ba0(x86::M& m);
 void f_585290(x86::M& m);
-void f_58ac70(x86::M& m);
-void f_58c0b0(x86::M& m);
 void f_58cacb(x86::M& m);
 void f_58ee9e(x86::M& m);
 void f_58f1e8(x86::M& m);
@@ -743,7 +735,7 @@ L_41a01b: X86_PCL(0x41a01bu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41a01d pop esi
     esp += 8u; { X86_SO; return; }  // 41a01e ret 4
 }
-void f_41b760(x86::M& m) {  // IDA: Value_sub
+void t_41b760(x86::M& m) {  // IDA: Value_sub
     X86_LOCALS;
     X86_PCL(0x41b760u);
 L_41b760: X86_PCL(0x41b760u);
@@ -894,7 +886,7 @@ L_41c59b: X86_PCL(0x41c59bu);
     eax = 0x1u;  // 41c5ac mov eax, 1
     esp += 12u; { X86_SO; return; }  // 41c5b1 ret 8
 }
-void f_41d690(x86::M& m) {
+void t_41d690(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x41d690u);
 L_41d690: X86_PCL(0x41d690u);
@@ -1254,7 +1246,7 @@ L_41e2df: X86_PCL(0x41e2dfu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41e2e6 pop esi
     esp += 4u; { X86_SO; return; }  // 41e2e7 ret 
 }
-void f_41e320(x86::M& m) {  // IDA: NativeSigDesc_paramAt
+void t_41e320(x86::M& m) {  // IDA: NativeSigDesc_paramAt
     X86_LOCALS;
     X86_PCL(0x41e320u);
 L_41e320: X86_PCL(0x41e320u);
@@ -12573,7 +12565,7 @@ L_558c8d: X86_PCL(0x558c8du);
     { uint32_t a_ = esp, b_ = 0x108u, r_ = (a_ + b_);  esp = r_; }  // 558cdd add esp, 0x108
     esp += 4u; { X86_SO; return; }  // 558ce3 ret 
 }
-void f_559690(x86::M& m) {  // IDA: ReadBE32
+void t_559690(x86::M& m) {  // IDA: ReadBE32
     X86_LOCALS;
     X86_PCL(0x559690u);
 L_559690: X86_PCL(0x559690u);
@@ -12644,7 +12636,7 @@ L_55b917: X86_PCL(0x55b917u);
     eax = 0u;   // 55b917 xor eax, eax
     esp += 4u; { X86_SO; return; }  // 55b919 ret 
 }
-void f_55c250(x86::M& m) {
+void t_55c250(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x55c250u);
 L_55c250: X86_PCL(0x55c250u);
@@ -12768,7 +12760,7 @@ L_573862: X86_PCL(0x573862u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 57386a add esp, 8
     esp += 4u; { X86_SO; return; }  // 57386d ret 
 }
-void f_575690(x86::M& m) {
+void t_575690(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x575690u);
 L_575690: X86_PCL(0x575690u);
@@ -13438,7 +13430,7 @@ L_584be6: X86_PCL(0x584be6u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 584be8 pop ebx
     esp += 8u; { X86_SO; return; }  // 584be9 ret 4
 }
-void f_58ac70(x86::M& m) {
+void t_58ac70(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x58ac70u);
 L_58ac70: X86_PCL(0x58ac70u);
@@ -13640,7 +13632,7 @@ L_58aed4: X86_PCL(0x58aed4u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 58aee9 pop ebx
     esp += 12u; { X86_SO; return; }  // 58aeea ret 8
 }
-void f_58c0b0(x86::M& m) {
+void t_58c0b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x58c0b0u);
 L_58c0b0: X86_PCL(0x58c0b0u);

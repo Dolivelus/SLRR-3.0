@@ -19,7 +19,6 @@ void f_417830(x86::M& m);
 void f_419860(x86::M& m);
 void f_419f30(x86::M& m);
 void f_41a880(x86::M& m);
-void f_41b1d0(x86::M& m);
 void f_41f6f0(x86::M& m);
 void f_423e60(x86::M& m);
 void f_4247b0(x86::M& m);
@@ -172,7 +171,6 @@ void f_570360(x86::M& m);
 void f_573510(x86::M& m);
 void f_57e960(x86::M& m);
 void f_57ef20(x86::M& m);
-void f_581bf0(x86::M& m);
 void f_583a00(x86::M& m);
 void f_58cac5(x86::M& m);
 void f_58d958(x86::M& m);
@@ -419,7 +417,7 @@ L_41a880: X86_PCL(0x41a880u);
     eax = (uint32_t)(int32_t)(int16_t)(x86::rd16(MEM, (uint32_t)(ecx + 0x14u)));  // 41a880 movsx eax, word ptr [ecx + 0x14]
     esp += 4u; { X86_SO; return; }  // 41a884 ret 
 }
-void f_41b1d0(x86::M& m) {  // IDA: Value_neg
+void t_41b1d0(x86::M& m) {  // IDA: Value_neg
     X86_LOCALS;
     X86_PCL(0x41b1d0u);
 L_41b1d0: X86_PCL(0x41b1d0u);
@@ -9459,7 +9457,7 @@ L_573510: X86_PCL(0x573510u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 573546 pop ecx
     esp += 4u; { X86_SO; return; }  // 573547 ret 
 }
-void f_581bf0(x86::M& m) {  // IDA: GroundMap_lookupPathNearXZ
+void t_581bf0(x86::M& m) {  // IDA: GroundMap_lookupPathNearXZ
     X86_LOCALS;
     X86_PCL(0x581bf0u);
 L_581bf0: X86_PCL(0x581bf0u);

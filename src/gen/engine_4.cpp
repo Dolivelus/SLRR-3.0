@@ -9,12 +9,10 @@ namespace slrr {
 using namespace x86;
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
-void f_407910(x86::M& m);
 void f_40e936(x86::M& m);
 void f_4174a0(x86::M& m);
 void f_417830(x86::M& m);
 void f_417845(x86::M& m);
-void f_41c0c0(x86::M& m);
 void f_41e830(x86::M& m);
 void f_41ecd0(x86::M& m);
 void f_425a90(x86::M& m);
@@ -118,7 +116,6 @@ void f_558260(x86::M& m);
 void f_5609f0(x86::M& m);
 void f_561a10(x86::M& m);
 void f_561ff0(x86::M& m);
-void f_564260(x86::M& m);
 void f_564bb0(x86::M& m);
 void f_570400(x86::M& m);
 void f_575a20(x86::M& m);
@@ -188,7 +185,7 @@ L_401840: X86_PCL(0x401840u);
     { uint32_t a_ = esp, b_ = 0x4u, r_ = (a_ + b_);  esp = r_; }  // 40184a add esp, 4
     esp += 4u; { X86_SO; return; }  // 40184d ret 
 }
-void f_407910(x86::M& m) {
+void t_407910(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x407910u);
 L_407910: X86_PCL(0x407910u);
@@ -273,7 +270,7 @@ L_4178a7: X86_PCL(0x4178a7u);
 L_4178e6: X86_PCL(0x4178e6u);
     esp += 8u; { X86_SO; return; }  // 4178e6 ret 4
 }
-void f_41c0c0(x86::M& m) {  // IDA: Value_bitnot
+void t_41c0c0(x86::M& m) {  // IDA: Value_bitnot
     X86_LOCALS;
     X86_PCL(0x41c0c0u);
 L_41c0c0: X86_PCL(0x41c0c0u);
@@ -5516,7 +5513,7 @@ L_56201e: X86_PCL(0x56201eu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 56201f pop ebx
     esp += 4u; { X86_SO; return; }  // 562020 ret 
 }
-void f_564260(x86::M& m) {  // IDA: Jpeg_destroy_decompress
+void t_564260(x86::M& m) {  // IDA: Jpeg_destroy_decompress
     X86_LOCALS;
     X86_PCL(0x564260u);
 L_564260: X86_PCL(0x564260u);

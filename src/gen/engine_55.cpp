@@ -18,7 +18,6 @@ void f_40e5ee(x86::M& m);
 void f_40e78e(x86::M& m);
 void f_40e9c6(x86::M& m);
 void f_410430(x86::M& m);
-void f_410630(x86::M& m);
 void f_41a700(x86::M& m);
 void f_41d290(x86::M& m);
 void f_41f300(x86::M& m);
@@ -121,7 +120,6 @@ void f_55bfc0(x86::M& m);
 void f_56109c(x86::M& m);
 void f_567050(x86::M& m);
 void f_570330(x86::M& m);
-void f_57c490(x86::M& m);
 void f_58a560(x86::M& m);
 void f_58b050(x86::M& m);
 void f_58d95e(x86::M& m);
@@ -282,7 +280,7 @@ L_40e9c6: X86_PCL(0x40e9c6u);
     { uint32_t a_ = esp, b_ = 0x198u, r_ = (a_ + b_);  esp = r_; }  // 40e9cf add esp, 0x198
     esp += 4u; { X86_SO; return; }  // 40e9d5 ret 
 }
-void f_410630(x86::M& m) {  // IDA: JVM_loadClassByFqn
+void t_410630(x86::M& m) {  // IDA: JVM_loadClassByFqn
     X86_LOCALS;
     X86_PCL(0x410630u);
 L_410630: X86_PCL(0x410630u);
@@ -4122,7 +4120,7 @@ L_551120: X86_PCL(0x551120u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 551134 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 551137 ret 
 }
-void f_5542f0(x86::M& m) {  // IDA: PackFile_Lookup
+void t_5542f0(x86::M& m) {  // IDA: PackFile_Lookup
     X86_LOCALS;
     X86_PCL(0x5542f0u);
 L_5542f0: X86_PCL(0x5542f0u);
@@ -4752,7 +4750,7 @@ L_567293: X86_PCL(0x567293u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 5672bd pop ecx
     esp += 4u; { X86_SO; return; }  // 5672be ret 
 }
-void f_57c490(x86::M& m) {
+void t_57c490(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57c490u);
 L_57c490: X86_PCL(0x57c490u);

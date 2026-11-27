@@ -21,7 +21,6 @@ void f_405f50(x86::M& m);
 void f_406140(x86::M& m);
 void f_406f60(x86::M& m);
 void f_4071f0(x86::M& m);
-void f_407530(x86::M& m);
 void f_407b10(x86::M& m);
 void f_407da0(x86::M& m);
 void f_408ce0(x86::M& m);
@@ -32,7 +31,6 @@ void f_4117a0(x86::M& m);
 void f_411f50(x86::M& m);
 void f_416b00(x86::M& m);
 void f_4174a0(x86::M& m);
-void f_418970(x86::M& m);
 void f_419600(x86::M& m);
 void f_419860(x86::M& m);
 void f_4198b0(x86::M& m);
@@ -742,7 +740,7 @@ L_4071f0: X86_PCL(0x4071f0u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 4071fe add esp, 8
     esp += 8u; { X86_SO; return; }  // 407201 ret 4
 }
-void f_407530(x86::M& m) {
+void t_407530(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x407530u);
 L_407530: X86_PCL(0x407530u);
@@ -1061,7 +1059,7 @@ L_412292: X86_PCL(0x412292u);
     { uint32_t a_ = esp, b_ = 0x128u, r_ = (a_ + b_);  esp = r_; }  // 412298 add esp, 0x128
     esp += 20u; { X86_SO; return; }  // 41229e ret 0x10
 }
-void f_418970(x86::M& m) {  // IDA: Jvm_MarkSweepDrainGrey
+void t_418970(x86::M& m) {  // IDA: Jvm_MarkSweepDrainGrey
     X86_LOCALS;
     X86_PCL(0x418970u);
 L_418970: X86_PCL(0x418970u);

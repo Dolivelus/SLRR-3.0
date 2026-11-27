@@ -9,11 +9,9 @@ namespace slrr {
 using namespace x86;
 void f_401840(x86::M& m);
 void f_401850(x86::M& m);
-void f_403820(x86::M& m);
 void f_40cfc0(x86::M& m);
 void f_40e846(x86::M& m);
 void f_41646e(x86::M& m);
-void f_4195b0(x86::M& m);
 void f_419860(x86::M& m);
 void f_425a90(x86::M& m);
 void f_426470(x86::M& m);
@@ -243,7 +241,7 @@ void f_5e5552(x86::M& m);
 void f_5e5ec0(x86::M& m);
 void f_5e5ef6(x86::M& m);
 void f_5e61b2(x86::M& m);
-void f_403820(x86::M& m) {  // IDA: Instance_getFieldAt
+void t_403820(x86::M& m) {  // IDA: Instance_getFieldAt
     X86_LOCALS;
     X86_PCL(0x403820u);
 L_403820: X86_PCL(0x403820u);
@@ -279,7 +277,7 @@ L_41646e: X86_PCL(0x41646eu);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(ebx + 0x6a6ae8c8u)), r_ = (a_ - 1u); F.setf(x86::F_DEC, a_, 1u, r_, 32); x86::wr32(m, MEM, (uint32_t)(ebx + 0x6a6ae8c8u), r_); }  // 41646e dec dword ptr [ebx + 0x6a6ae8c8]
     m.bad("falls off", 0x41646eu);
 }
-void f_4195b0(x86::M& m) {
+void t_4195b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4195b0u);
 L_4195b0: X86_PCL(0x4195b0u);
@@ -5385,7 +5383,7 @@ L_579750: X86_PCL(0x579750u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 5797c7 pop ebx
     esp += 4u; { X86_SO; return; }  // 5797c8 ret 
 }
-void f_57c170(x86::M& m) {  // IDA: GroundMap_haltCrossTraffic
+void t_57c170(x86::M& m) {  // IDA: GroundMap_haltCrossTraffic
     X86_LOCALS;
     X86_PCL(0x57c170u);
 L_57c170: X86_PCL(0x57c170u);

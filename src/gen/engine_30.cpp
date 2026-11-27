@@ -14,7 +14,6 @@ void f_404ea0(x86::M& m);
 void f_405180(x86::M& m);
 void f_406140(x86::M& m);
 void f_406f60(x86::M& m);
-void f_407ac0(x86::M& m);
 void f_407da0(x86::M& m);
 void f_40e70e(x86::M& m);
 void f_410430(x86::M& m);
@@ -28,7 +27,6 @@ void f_41f9f0(x86::M& m);
 void f_423c00(x86::M& m);
 void f_423e10(x86::M& m);
 void f_423f30(x86::M& m);
-void f_425240(x86::M& m);
 void f_425a90(x86::M& m);
 void f_426170(x86::M& m);
 void f_4261f0(x86::M& m);
@@ -152,7 +150,6 @@ void f_55af00(x86::M& m);
 void f_55c440(x86::M& m);
 void f_55db90(x86::M& m);
 void f_55fac0(x86::M& m);
-void f_5664e0(x86::M& m);
 void f_56a820(x86::M& m);
 void f_575890(x86::M& m);
 void f_575ac0(x86::M& m);
@@ -177,7 +174,6 @@ void f_589850(x86::M& m);
 void f_589860(x86::M& m);
 void f_589cb0(x86::M& m);
 void f_58a4e0(x86::M& m);
-void f_58afd0(x86::M& m);
 void f_58b7c0(x86::M& m);
 void f_58b8f0(x86::M& m);
 void f_58bac0(x86::M& m);
@@ -277,7 +273,7 @@ void f_5e607c(x86::M& m);
 void f_5e64e0(x86::M& m);
 void f_5e65ab(x86::M& m);
 void f_5e6680(x86::M& m);
-void f_407ac0(x86::M& m) {  // IDA: Method_ensureNativeSigDesc
+void t_407ac0(x86::M& m) {  // IDA: Method_ensureNativeSigDesc
     X86_LOCALS;
     X86_PCL(0x407ac0u);
 L_407ac0: X86_PCL(0x407ac0u);
@@ -501,7 +497,7 @@ L_41a680: X86_PCL(0x41a680u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x18u), ecx);  // 41a6ae mov dword ptr [eax + 0x18], ecx
     esp += 12u; { X86_SO; return; }  // 41a6b1 ret 8
 }
-void f_425240(x86::M& m) {  // IDA: Engine_CallNamedMethod_packArgs
+void t_425240(x86::M& m) {  // IDA: Engine_CallNamedMethod_packArgs
     X86_LOCALS;
     X86_PCL(0x425240u);
 L_425240: X86_PCL(0x425240u);
@@ -9367,7 +9363,7 @@ L_55fcb3: X86_PCL(0x55fcb3u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 55fcb4 pop ebp
     esp += 4u; { X86_SO; return; }  // 55fcb5 ret 
 }
-void f_5664e0(x86::M& m) {
+void t_5664e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5664e0u);
 L_5664e0: X86_PCL(0x5664e0u);
@@ -10335,7 +10331,7 @@ L_58a50b: X86_PCL(0x58a50bu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 58a50d pop esi
     esp += 8u; { X86_SO; return; }  // 58a50e ret 4
 }
-void f_58afd0(x86::M& m) {
+void t_58afd0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x58afd0u);
 L_58afd0: X86_PCL(0x58afd0u);

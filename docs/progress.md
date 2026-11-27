@@ -142,8 +142,19 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,372 decompiled rewrites are in the game (1,425
+State (2026-11-27): 1,641 decompiled rewrites are in the game (1,694
 natives in all; see the progress page).
+
+Twenty-first batch: past the engine's range. Staging had kept to
+0x426000-0x553000 ("the script VM and the layers around it depend on
+registers and uninitialised stack"); the check compares exactly those, so
+gh_batch.py GH_RANGE=LO-HI now stages elsewhere. The script VM
+(0x401000-0x426000) and the layer above the engine (0x553000-0x590000:
+traffic, ground map, car containers, file and input, a JPEG library):
+545 + 338 compiled, 274 passed the check, 269 the whole-state check.
+A rewrite in the JPEG library (0x56xxxx) loops forever in the check (no
+stores, so the runaway guard never fires): the JPEG functions wait; the
+runner's time limit is 6 minutes now.
 
 Twentieth batch: the ones that wrote different memory.
 - **A float pointer's step was 8 bytes.** gh.h keeps a float in a double

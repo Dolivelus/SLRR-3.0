@@ -22,7 +22,6 @@ void f_406bb0(x86::M& m);
 void f_406c20(x86::M& m);
 void f_406d00(x86::M& m);
 void f_406f60(x86::M& m);
-void f_407260(x86::M& m);
 void f_407a40(x86::M& m);
 void f_407da0(x86::M& m);
 void f_4087e0(x86::M& m);
@@ -250,7 +249,6 @@ void f_554840(x86::M& m);
 void f_558100(x86::M& m);
 void f_558510(x86::M& m);
 void f_559530(x86::M& m);
-void f_559e20(x86::M& m);
 void f_55af00(x86::M& m);
 void f_55b260(x86::M& m);
 void f_55dae0(x86::M& m);
@@ -265,12 +263,10 @@ void f_571c80(x86::M& m);
 void f_574ff0(x86::M& m);
 void f_57c590(x86::M& m);
 void f_57de20(x86::M& m);
-void f_57e770(x86::M& m);
 void f_57f910(x86::M& m);
 void f_57fbb0(x86::M& m);
 void f_583840(x86::M& m);
 void f_585c80(x86::M& m);
-void f_58a910(x86::M& m);
 void f_58cac5(x86::M& m);
 void f_58cc5f(x86::M& m);
 void f_58cdff(x86::M& m);
@@ -341,7 +337,7 @@ void f_5e3917(x86::M& m);
 void f_5e3932(x86::M& m);
 void f_5e39bf(x86::M& m);
 void f_5e61f8(x86::M& m);
-void f_407260(x86::M& m) {
+void t_407260(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x407260u);
 L_407260: X86_PCL(0x407260u);
@@ -12900,7 +12896,7 @@ L_55484d: X86_PCL(0x55484du);
 L_554855: X86_PCL(0x554855u);
     esp += 4u; { X86_SO; return; }  // 554855 ret 
 }
-void f_559e20(x86::M& m) {  // IDA: Sound_has3DHardware
+void t_559e20(x86::M& m) {  // IDA: Sound_has3DHardware
     X86_LOCALS;
     X86_PCL(0x559e20u);
 L_559e20: X86_PCL(0x559e20u);
@@ -14573,7 +14569,7 @@ L_57e031: X86_PCL(0x57e031u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 57e04d pop ebx
     esp += 76u; { X86_SO; return; }  // 57e04e ret 0x48
 }
-void f_57e770(x86::M& m) {
+void t_57e770(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57e770u);
 L_57e770: X86_PCL(0x57e770u);
@@ -14834,7 +14830,7 @@ L_585c80: X86_PCL(0x585c80u);
     { uint32_t a_ = eax, b_ = 0x15u, r_ = (a_ + b_);  eax = r_; }  // 585c8b add eax, 0x15
     esp += 4u; { X86_SO; return; }  // 585c8e ret 
 }
-void f_58a910(x86::M& m) {
+void t_58a910(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x58a910u);
 L_58a910: X86_PCL(0x58a910u);

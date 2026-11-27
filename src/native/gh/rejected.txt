@@ -3689,3 +3689,573 @@
 518120 det: the game's memory differs with it native (the whole-state check)
 54ba20 det: the game's memory differs with it native (the whole-state check)
 54ecd0 det: the game's memory differs with it native (the whole-state check)
+5536f0 convert: call through a pointer left untranslated
+553cbc convert: purge unknown (a tail jump Ghidra could not follow)
+553d70 convert: register extraout_ST0
+554114 convert: purge unknown (a tail jump Ghidra could not follow)
+554480 convert: global DAT_0076a928 of unknown type, indexed
+5544f0 convert: global DAT_0076a928 of unknown type, indexed
+554510 convert: global DAT_0076a928 of unknown type, indexed
+554550 convert: global DAT_0076a928 of unknown type, indexed
+5545b0 convert: global DAT_0076a928 of unknown type, indexed
+554630 convert: global DAT_0076a4a8 of unknown type, indexed
+554740 convert: global DAT_0076a4a8 of unknown type, indexed
+554810 convert: global DAT_0076a4a8 of unknown type, indexed
+554e10 compile: error: ‘LPSECURITY_ATTRIBUTES’ was not declared in this scope
+554ea0 convert: global DAT_0076aa30 of unknown type, indexed
+5553b0 convert: global DAT_0076aa30 of unknown type, indexed
+555470 convert: global DAT_0076aa30 of unknown type, indexed
+555820 convert: global DAT_0076aa30 of unknown type, indexed
+555ac0 convert: register extraout_ST0
+555d40 convert: call through a pointer left untranslated
+556150 convert: global type DAT_00777430 HKL
+5565a0 convert: global DAT_0076f9b4 of unknown type, indexed
+556bc0 convert: local type LARGE_INTEGER
+556e00 convert: register array aBStack_100
+556ec0 convert: global DAT_0076f000 of unknown type, indexed
+557380 convert: purge unknown (a tail jump Ghidra could not follow)
+557430 convert: global DAT_0076f9e0 of unknown type, indexed
+557500 convert: return type float10 __thiscall switchD_005574d9::
+557520 convert: return type float10 __thiscall switchD_005574d9::
+557540 convert: return type float10 __thiscall switchD_005574d9::
+557560 convert: return type float10 __thiscall switchD_005574d9::
+557580 convert: return type float10 __thiscall switchD_005574d9::
+5575a0 convert: return type float10 __thiscall switchD_005574d9::
+5575c0 convert: return type float10 __thiscall switchD_005574d9::
+5578ec convert: purge unknown (a tail jump Ghidra could not follow)
+557990 convert: global DAT_0076f9e0 of unknown type, indexed
+5579f0 convert: global DAT_0076f9e0 of unknown type, indexed
+557aa0 convert: global DAT_0076f9e0 of unknown type, indexed
+55802c convert: purge unknown (a tail jump Ghidra could not follow)
+558130 convert: global DAT_0076f9e0 of unknown type, indexed
+5582b0 convert: local type _SYSTEMTIME
+558380 convert: local type _SYSTEMTIME
+558510 convert: returns nothing, but callers read eax
+5586b0 compile: error: ‘LPSECURITY_ATTRIBUTES’ was not declared in this scope
+5586f0 compile: error: ‘LPSECURITY_ATTRIBUTES’ was not declared in this scope
+558740 convert: local type _FILETIME
+5587c0 convert: local type _FILETIME
+558830 compile: error: ‘LPSECURITY_ATTRIBUTES’ was not declared in this scope
+558890 convert: local type CHAR
+558a50 convert: local type CHAR
+558ba0 convert: local type CHAR
+558cf0 compile: error: no matching function for call to ‘slrr::gh::Args::put(__va_list_tag (* const&)[1])’
+558d80 convert: global DAT_00777558 of unknown type, indexed
+558e40 convert: local type CHAR
+559090 convert: global DAT_00777558 of unknown type, indexed
+559100 convert: global DAT_00777558 of unknown type, indexed
+559120 convert: global DAT_00777558 of unknown type, indexed
+559150 convert: global DAT_00777558 of unknown type, indexed
+5591d0 convert: global DAT_00777558 of unknown type, indexed
+559270 convert: global DAT_00777558 of unknown type, indexed
+559340 convert: global DAT_00777458 of unknown type, indexed
+5593f0 convert: global DAT_00777458 of unknown type, indexed
+559480 convert: global DAT_00777458 of unknown type, indexed
+559500 convert: returns nothing, but callers read eax
+559510 convert: returns nothing, but callers read eax
+559530 convert: returns nothing, but callers read eax
+559650 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_1_1_’
+559760 convert: local type CHAR*
+559800 convert: global DAT_0077c758 of unknown type, indexed
+559830 convert: global DAT_0077c758 of unknown type, indexed
+559880 convert: global DAT_0077c758 of unknown type, indexed
+5598c0 compile: error: ‘LPSECURITY_ATTRIBUTES’ was not declared in this scope
+559d30 convert: global DAT_0077dc60 of unknown type, indexed
+559ed0 convert: call through a pointer left untranslated
+55a1c0 convert: local type MMRESULT
+55a500 convert: return type MMRESULT
+55a820 convert: local type LPMMCKINFO
+55a980 convert: param type HMMIO
+55ad10 compile: error: ‘InterlockedExchange_exref’ was not declared in this scope; did you mean ‘InterlockedExchange’?
+55af00 convert: global type DAT_00782c20 HGLOBAL
+55b490 convert: unaff_retaddr
+55b900 convert: global DAT_0077e088 of unknown type, indexed
+55b920 convert: global DAT_00782c88 of unknown type, indexed
+55b950 convert: global DAT_00782c88 of unknown type, indexed
+55b9a0 convert: global DAT_0077dc60 of unknown type, indexed
+55bb20 convert: global DAT_0077e288 of unknown type, indexed
+55bfc0 compile: error: ‘register0x00000010’ was not declared in this scope
+55c120 convert: global DAT_0077dc60 of unknown type, indexed
+55c1d0 convert: global DAT_00782c88 of unknown type, indexed
+55c370 convert: call through a pointer left untranslated
+55c470 convert: local type HWND__*
+55c790 convert: call through a pointer left untranslated
+55c950 convert: call through a pointer left untranslated
+55c9d0 convert: call through a pointer left untranslated
+55cb60 convert: call through a pointer left untranslated
+55d440 convert: call through a pointer left untranslated
+55d529 convert: return type void __cdecl switchD_0055d4ce::
+55d55f convert: return type void __thiscall switchD_0055d4ce::
+55d5ad convert: return type void __thiscall switchD_0055d4ce::
+55d5dd convert: return type void __cdecl switchD_0055d4ce::
+55db90 convert: call through a pointer left untranslated
+55dc00 convert: call through a pointer left untranslated
+55e200 convert: call through a pointer left untranslated
+55e6e0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::P<int> >’ has no member named ‘_2_1_’
+55eb00 convert: call through a pointer left untranslated
+55ebc0 convert: call through a pointer left untranslated
+55fe60 convert: call through a pointer left untranslated
+560480 convert: call through a pointer left untranslated
+560a10 convert: returns nothing, but callers read eax
+560a30 convert: returns nothing, but callers read eax
+560c00 convert: call through a pointer left untranslated
+560e74 convert: return type void __cdecl switchD_00560e60::
+560e82 convert: return type void __cdecl switchD_00560e60::
+560e90 convert: return type void __cdecl switchD_00560e60::
+560e9d convert: return type void __cdecl switchD_00560e60::
+560ec0 convert: return type void __thiscall switchD_00560e60::
+560eff convert: return type void __cdecl switchD_00560eec::
+560f0b convert: return type void __cdecl switchD_00560eec::
+560f17 convert: return type void __cdecl switchD_00560eec::
+560f23 convert: return type void __cdecl switchD_00560eec::
+560f40 convert: purge unknown (a tail jump Ghidra could not follow)
+560fd1 convert: return type void __cdecl switchD_00560fa4::
+561038 convert: return type void __cdecl switchD_00560fa4::
+56109c convert: return type void __cdecl switchD_00560fa4::
+561121 convert: return type void __cdecl switchD_00560fa4::
+5611a3 convert: return type void __cdecl switchD_00560fa4::
+561580 convert: call through a pointer left untranslated
+561750 compile: error: ‘struct slrr::gh::Ref<int>’ has no member named ‘_0_1_’
+561a10 compile: error: ‘struct slrr::gh::Ref<int>’ has no member named ‘_2_1_’
+561ba0 compile: error: ‘struct slrr::gh::Ref<int>’ has no member named ‘_0_1_’
+562030 compile: error: ‘struct slrr::gh::Ref<int>’ has no member named ‘_0_1_’
+562280 convert: global DAT_005f4290 of unknown type, indexed
+562980 convert: call through a pointer left untranslated
+562fc0 convert: call through a pointer left untranslated
+564350 convert: call through a pointer left untranslated
+564580 convert: return type undefined4 __cdecl switchD_00564375::
+56458a convert: return type void __thiscall switchD_00564375::
+56459b convert: return type void __cdecl switchD_00564375::
+5645bc convert: return type undefined4 __thiscall switchD_00564375::
+564740 convert: call through a pointer left untranslated
+5648f0 convert: call through a pointer left untranslated
+564e50 convert: call through a pointer left untranslated
+5665d0 convert: return type void __thiscall switchD_00566518::
+566a10 compile: error: ‘func_0x005665f0’ was not declared in this scope
+566b60 convert: global DAT_005f4290 of unknown type, indexed
+5672e0 convert: call through a pointer left untranslated
+567c40 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+567f60 compile: error: no matching function for call to ‘FUN_00568060()’
+568220 convert: call through a pointer left untranslated
+5684c0 convert: call through a pointer left untranslated
+568690 convert: call through a pointer left untranslated
+568740 convert: call through a pointer left untranslated
+568bae convert: return type undefined4 __cdecl switchD_00568825::
+568be0 convert: purge unknown (a tail jump Ghidra could not follow)
+568c24 convert: purge unknown (a tail jump Ghidra could not follow)
+569a40 convert: call through a pointer left untranslated
+56a0d0 convert: call through a pointer left untranslated
+56a3b0 convert: call through a pointer left untranslated
+56a890 compile: error: ‘func_0x005665f0’ was not declared in this scope
+56ae40 convert: global DAT_005f4290 of unknown type, indexed
+56b260 convert: global DAT_005f4290 of unknown type, indexed
+56b710 convert: call through a pointer left untranslated
+56b7a0 convert: call through a pointer left untranslated
+56c310 convert: returns nothing, but callers read eax
+56c360 convert: purge unknown (a tail jump Ghidra could not follow)
+56c3d0 convert: call through a pointer left untranslated
+56cef0 compile: error: ‘struct slrr::gh::Ref<int>’ has no member named ‘_0_2_’
+56d560 convert: returns nothing, but callers read eax
+56d580 convert: returns nothing, but callers read eax
+56d710 compile: error: ‘struct slrr::gh::Ref<slrr::gh::P<int> >’ has no member named ‘_1_3_’
+56e210 convert: call through a pointer left untranslated
+56e350 convert: call through a pointer left untranslated
+56e7a0 convert: call through a pointer left untranslated
+56ed80 compile: error: ‘struct slrr::gh::Ref<int>’ has no member named ‘_0_2_’
+56ef70 convert: call through a pointer left untranslated
+56f140 convert: call through a pointer left untranslated
+56f830 compile: error: ‘struct slrr::gh::Ref<int>’ has no member named ‘_0_2_’
+56fb10 convert: call through a pointer left untranslated
+570f90 convert: returns nothing, but callers read eax
+571b20 convert: global DAT_0061dbc8 of unknown type, indexed
+571e80 convert: global DAT_0079e720 of unknown type, indexed
+572440 convert: global DAT_0078b5a8 of unknown type, indexed
+572c40 convert: global DAT_0061f562 of unknown type, indexed
+573550 convert: global DAT_0061fac0 of unknown type, indexed
+573760 convert: global DAT_0078aabc of unknown type, indexed
+573870 convert: global DAT_0078b2fc of unknown type, indexed
+5744a0 convert: global DAT_0061f560 of unknown type, indexed
+575a20 convert: unaff_retaddr
+575ac0 convert: returns nothing, but callers read eax
+575b40 convert: int3
+575c30 convert: returns nothing, but callers read eax
+576040 convert: returns nothing, but callers read eax
+576350 convert: register extraout_ST0
+577fa0 convert: returns nothing, but callers read eax
+578510 convert: returns nothing, but callers read eax
+5786f0 convert: int3
+5789e0 convert: unaff_retaddr
+579040 convert: returns nothing, but callers read eax
+5797d0 convert: purge unknown (a tail jump Ghidra could not follow)
+579b00 convert: returns nothing, but callers read eax
+579d60 convert: call through a pointer left untranslated
+57a350 convert: unaff_retaddr
+57a5c0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_1_1_’
+57acb0 convert: register extraout_ST0
+57bbf0 convert: int3
+57cbc0 convert: returns nothing, but callers read eax
+57cd20 convert: returns nothing, but callers read eax
+57cda0 convert: returns nothing, but callers read eax
+57cf10 convert: returns nothing, but callers read eax
+57da30 convert: returns nothing, but callers read eax
+57e060 convert: returns nothing, but callers read eax
+57e8d0 convert: register extraout_ST0
+57e960 convert: register extraout_ST0
+57ea00 convert: register extraout_ST0
+57eb00 convert: register extraout_ST0
+57eba0 convert: register extraout_ST0
+57ec40 convert: register extraout_ST0
+57ecf0 convert: register extraout_ST0
+57ed70 convert: register extraout_ST0
+57edf0 convert: register extraout_ST0
+57f0f0 convert: register extraout_ST0
+57f3c0 convert: returns nothing, but callers read eax
+57f910 convert: int3
+57fe80 convert: returns nothing, but callers read eax
+580e70 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+5810a0 convert: returns nothing, but callers read eax
+581b70 convert: int3
+5826f0 convert: int3
+583840 convert: returns nothing, but callers read eax
+583a00 convert: int3
+583fd0 convert: int3
+5862e0 convert: returns nothing, but callers read eax
+586c30 convert: returns nothing, but callers read eax
+586cd0 convert: unaff_retaddr
+586e40 convert: returns nothing, but callers read eax
+588080 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_1_’
+588a60 convert: returns nothing, but callers read eax
+589550 convert: register extraout_ST0
+589cb0 convert: register extraout_ST0
+58a520 convert: returns nothing, but callers read eax
+58b9d0 convert: returns nothing, but callers read eax
+58c570 convert: returns nothing, but callers read eax
+58c9e0 convert: purge unknown (a tail jump Ghidra could not follow)
+58ca16 convert: purge unknown (a tail jump Ghidra could not follow)
+58ca23 convert: purge unknown (a tail jump Ghidra could not follow)
+58cab8 convert: purge unknown (a tail jump Ghidra could not follow)
+58cac5 convert: purge unknown (a tail jump Ghidra could not follow)
+58cb70 convert: purge unknown (a tail jump Ghidra could not follow)
+58cd80 convert: purge unknown (a tail jump Ghidra could not follow)
+58cd8d convert: purge unknown (a tail jump Ghidra could not follow)
+58cd93 convert: purge unknown (a tail jump Ghidra could not follow)
+58cda4 convert: purge unknown (a tail jump Ghidra could not follow)
+58cdb1 convert: purge unknown (a tail jump Ghidra could not follow)
+58cdb7 convert: purge unknown (a tail jump Ghidra could not follow)
+58cdc8 convert: purge unknown (a tail jump Ghidra could not follow)
+58cdd5 convert: purge unknown (a tail jump Ghidra could not follow)
+58cddb convert: purge unknown (a tail jump Ghidra could not follow)
+58cdec convert: purge unknown (a tail jump Ghidra could not follow)
+58cdf9 convert: purge unknown (a tail jump Ghidra could not follow)
+58d05e convert: purge unknown (a tail jump Ghidra could not follow)
+58d06b convert: purge unknown (a tail jump Ghidra could not follow)
+58d0fc convert: purge unknown (a tail jump Ghidra could not follow)
+58d1b4 convert: purge unknown (a tail jump Ghidra could not follow)
+58d1c1 convert: purge unknown (a tail jump Ghidra could not follow)
+58d1c7 convert: purge unknown (a tail jump Ghidra could not follow)
+58d1d8 convert: purge unknown (a tail jump Ghidra could not follow)
+58d1de convert: purge unknown (a tail jump Ghidra could not follow)
+58d1eb convert: purge unknown (a tail jump Ghidra could not follow)
+58d257 convert: purge unknown (a tail jump Ghidra could not follow)
+58d2e6 convert: purge unknown (a tail jump Ghidra could not follow)
+58d2f7 convert: purge unknown (a tail jump Ghidra could not follow)
+58d308 convert: purge unknown (a tail jump Ghidra could not follow)
+58d319 convert: purge unknown (a tail jump Ghidra could not follow)
+58d32a convert: purge unknown (a tail jump Ghidra could not follow)
+58d427 convert: purge unknown (a tail jump Ghidra could not follow)
+58d6f2 convert: purge unknown (a tail jump Ghidra could not follow)
+58d6ff convert: purge unknown (a tail jump Ghidra could not follow)
+58d7a4 convert: purge unknown (a tail jump Ghidra could not follow)
+58d874 convert: purge unknown (a tail jump Ghidra could not follow)
+58d94b convert: purge unknown (a tail jump Ghidra could not follow)
+58d958 convert: purge unknown (a tail jump Ghidra could not follow)
+58db94 convert: purge unknown (a tail jump Ghidra could not follow)
+58dba1 convert: purge unknown (a tail jump Ghidra could not follow)
+58dc14 convert: purge unknown (a tail jump Ghidra could not follow)
+58de57 convert: purge unknown (a tail jump Ghidra could not follow)
+58de64 convert: purge unknown (a tail jump Ghidra could not follow)
+58e60a convert: purge unknown (a tail jump Ghidra could not follow)
+58e617 convert: purge unknown (a tail jump Ghidra could not follow)
+58e72d convert: purge unknown (a tail jump Ghidra could not follow)
+58ec85 convert: purge unknown (a tail jump Ghidra could not follow)
+58ec92 convert: purge unknown (a tail jump Ghidra could not follow)
+58ec9f convert: purge unknown (a tail jump Ghidra could not follow)
+58ece1 convert: purge unknown (a tail jump Ghidra could not follow)
+58efab convert: purge unknown (a tail jump Ghidra could not follow)
+58efb8 convert: purge unknown (a tail jump Ghidra could not follow)
+58f054 convert: purge unknown (a tail jump Ghidra could not follow)
+58f117 convert: purge unknown (a tail jump Ghidra could not follow)
+58f124 convert: purge unknown (a tail jump Ghidra could not follow)
+58f1db convert: purge unknown (a tail jump Ghidra could not follow)
+58f1e8 convert: purge unknown (a tail jump Ghidra could not follow)
+58f269 convert: purge unknown (a tail jump Ghidra could not follow)
+58f276 convert: purge unknown (a tail jump Ghidra could not follow)
+58f4a2 convert: purge unknown (a tail jump Ghidra could not follow)
+58f56a convert: purge unknown (a tail jump Ghidra could not follow)
+58f577 convert: purge unknown (a tail jump Ghidra could not follow)
+58f61e convert: purge unknown (a tail jump Ghidra could not follow)
+58f6cd convert: purge unknown (a tail jump Ghidra could not follow)
+58f712 convert: purge unknown (a tail jump Ghidra could not follow)
+58f7c1 convert: purge unknown (a tail jump Ghidra could not follow)
+58f86d convert: purge unknown (a tail jump Ghidra could not follow)
+58f93d convert: purge unknown (a tail jump Ghidra could not follow)
+58f94e convert: purge unknown (a tail jump Ghidra could not follow)
+553890 check: 768 of 2592 calls differ
+554170 check: 705 of 705 calls differ
+554860 check: 768 of 780 calls differ
+554890 check: 12 of 12 calls differ
+5548c0 check: 705 of 705 calls differ
+554950 check: 768 of 768 calls differ
+5549b0 check: 705 of 705 calls differ
+554c20 check: 768 of 768 calls differ
+554d60 check: 705 of 705 calls differ
+559540 check: 353 of 353 calls differ
+5596c0 check: 768 of 768 calls differ
+564680 check: 705 of 705 calls differ
+565e80 check: 768 of 768 calls differ
+566100 check: 705 of 705 calls differ
+5668e0 check: 705 of 705 calls differ
+567000 check: 768 of 768 calls differ
+568170 check: 705 of 705 calls differ
+569060 check: 768 of 768 calls differ
+5696d0 check: 705 of 705 calls differ
+56ba60 check: 768 of 768 calls differ
+56bc70 check: 705 of 705 calls differ
+56d850 check: 705 of 705 calls differ
+56da60 check: 768 of 768 calls differ
+570360 check: 336 of 336 calls differ
+5703e0 check: 705 of 705 calls differ
+577ac0 check: 64 of 287 calls differ
+578810 check: 1 of 1 calls differ
+57ab00 check: 64 of 71 calls differ
+57bcf0 check: 64 of 64 calls differ
+57bdc0 check: 1 of 1 calls differ
+57d0a0 check: 64 of 64 calls differ
+57de20 check: 64 of 98 calls differ
+57ef20 check: 1 of 1 calls differ
+57f5c0 check: 4 of 4096 calls differ
+580910 check: 1 of 1 calls differ
+5857a0 check: 64 of 64 calls differ
+585c80 check: 1 of 1 calls differ
+586580 check: 1 of 1 calls differ
+587530 check: 64 of 64 calls differ
+58de6a check: 735 of 4190 calls differ
+58eadb check: 640 of 257788 calls differ
+401260 convert: local type CHAR
+4013f0 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_3_1_’
+401480 convert: local type MCIDEVICEID
+401840 convert: returns nothing, but callers read eax
+4038c0 convert: int3
+4044e0 convert: returns nothing, but callers read eax
+404800 convert: returns nothing, but callers read eax
+404820 convert: returns nothing, but callers read eax
+404910 convert: returns nothing, but callers read eax
+405200 convert: returns nothing, but callers read eax
+405510 convert: int3
+405570 convert: returns nothing, but callers read eax
+4057f0 convert: returns nothing, but callers read eax
+405d20 convert: returns nothing, but callers read eax
+406730 convert: returns nothing, but callers read eax
+407210 convert: returns nothing, but callers read eax
+407d90 convert: returns nothing, but callers read eax
+4087e0 convert: returns nothing, but callers read eax
+408800 convert: returns nothing, but callers read eax
+408a30 convert: returns nothing, but callers read eax
+408a70 convert: returns nothing, but callers read eax
+408f20 convert: purge unknown (a tail jump Ghidra could not follow)
+408f40 convert: purge unknown (a tail jump Ghidra could not follow)
+408f60 convert: global DAT_005e7ea4 of unknown type, indexed
+40cf40 convert: returns nothing, but callers read eax
+40d1c0 convert: returns nothing, but callers read eax
+40d3c0 convert: global DAT_00608468 of unknown type, indexed
+40e215 convert: return type undefined4 __thiscall switchD_0040d5e1::
+40e24f convert: return type undefined4 __thiscall switchD_0040d5e1::
+40e26d convert: return type undefined4 __thiscall switchD_0040d5e1::
+40e32c convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e3e0 convert: return type undefined4 __thiscall switchD_0040d5e1::
+40e3fe convert: return type undefined4 __thiscall switchD_0040d5e1::
+40e41d convert: return type undefined4 __thiscall switchD_0040d5e1::
+40e4de convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e4ee convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e504 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e51e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e52e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e53e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e54e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e55e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e56e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e57e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e58e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e59e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e5ae convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e5be convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e5ce convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e5de convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e5ee convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e5fe convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e60e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e61e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e62e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e63e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e64e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e65e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e66e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e67e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e68e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e69e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e6ae convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e6be convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e6ce convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e6de convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e6ee convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e6fe convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e70e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e71e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e72e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e73e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e74e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e75e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e76e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e77e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e78e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e79e convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e7ae convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e7be convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e7ce convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e7de convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e7ee convert: return type undefined4 __thiscall switchD_0040d5e1::
+40e816 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e826 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e836 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e846 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e856 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e866 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e876 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e886 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e896 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e8a6 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e8b6 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e8c6 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e8d6 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e8e6 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e8f6 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e906 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e916 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e926 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e936 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e946 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e956 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e966 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e976 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e986 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e996 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e9a6 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e9b6 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e9c6 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40e9d6 convert: return type int __thiscall switchD_0040d5e1::
+40e9e4 convert: return type undefined4 __cdecl switchD_0040d5e1::
+40f930 convert: global DAT_0062de40 of unknown type, indexed
+40f9b0 convert: global DAT_0062de40 of unknown type, indexed
+40fb30 convert: purge unknown (a tail jump Ghidra could not follow)
+410750 convert: returns nothing, but callers read eax
+4114d4 convert: return type */  undefined4 __thiscall switchD_00410f74::
+411600 convert: returns nothing, but callers read eax
+4117a0 convert: returns nothing, but callers read eax
+4122b0 convert: returns nothing, but callers read eax
+412a70 convert: returns nothing, but callers read eax
+412ab0 convert: returns nothing, but callers read eax
+412b10 convert: purge unknown (a tail jump Ghidra could not follow)
+4164d0 convert: purge unknown (a tail jump Ghidra could not follow)
+4164f8 convert: purge unknown (a tail jump Ghidra could not follow)
+417367 convert: int3
+417d3c convert: purge unknown (a tail jump Ghidra could not follow)
+417d60 convert: purge unknown (a tail jump Ghidra could not follow)
+417d80 convert: returns nothing, but callers read eax
+417f30 convert: return type */  int __thiscall switchD_00417dd6::
+4190d0 convert: returns nothing, but callers read eax
+419450 convert: returns nothing, but callers read eax
+419470 convert: returns nothing, but callers read eax
+419a50 compile: error: no match for ‘operator*’ (operand type is ‘slrr::gh::U4’)
+419c60 convert: returns nothing, but callers read eax
+41a570 convert: returns nothing, but callers read eax
+41a6c0 convert: returns nothing, but callers read eax
+41ab50 convert: returns nothing, but callers read eax
+41ac88 convert: purge unknown (a tail jump Ghidra could not follow)
+41c50c convert: int3
+41c6a8 convert: purge unknown (a tail jump Ghidra could not follow)
+41c76c convert: purge unknown (a tail jump Ghidra could not follow)
+41c9c0 convert: purge unknown (a tail jump Ghidra could not follow)
+41cb48 convert: purge unknown (a tail jump Ghidra could not follow)
+41def0 convert: returns nothing, but callers read eax
+41dfd0 convert: returns nothing, but callers read eax
+41e280 convert: return type */ /* WARNING: Control flow encountered bad instruction data */  int __thiscall switchD_0041e020::
+41e800 convert: returns nothing, but callers read eax
+41fbc0 convert: purge unknown (a tail jump Ghidra could not follow)
+42079c convert: purge unknown (a tail jump Ghidra could not follow)
+420ff0 convert: purge unknown (a tail jump Ghidra could not follow)
+4239b0 convert: purge unknown (a tail jump Ghidra could not follow)
+423a80 convert: purge unknown (a tail jump Ghidra could not follow)
+423ab0 convert: purge unknown (a tail jump Ghidra could not follow)
+423ac4 convert: purge unknown (a tail jump Ghidra could not follow)
+423b04 convert: purge unknown (a tail jump Ghidra could not follow)
+423b34 convert: purge unknown (a tail jump Ghidra could not follow)
+423e30 convert: returns nothing, but callers read eax
+423e60 convert: returns nothing, but callers read eax
+423ea0 convert: returns nothing, but callers read eax
+423ec0 convert: returns nothing, but callers read eax
+424fe0 convert: global DAT_00636474 of unknown type, indexed
+4250b0 convert: global DAT_00636474 of unknown type, indexed
+4255e0 compile: error: subscripted value is neither array nor pointer
+425a90 convert: returns nothing, but callers read eax
+401850 check: 768 of 768 calls differ
+401860 check: 768 of 3648 calls differ
+401890 check: 768 of 768 calls differ
+403840 check: 768 of 768 calls differ
+4039a0 check: 768 of 17616 calls differ
+403a90 check: 768 of 768 calls differ
+403e80 check: 768 of 1071220 calls differ
+404d40 check: 72 of 1812945 calls differ
+404e20 check: 768 of 3624 calls differ
+405690 check: 768 of 1608 calls differ
+405920 check: 768 of 996 calls differ
+406010 check: 768 of 768 calls differ
+406140 check: 768 of 768 calls differ
+406170 check: 768 of 768 calls differ
+406ea0 check: 170 of 340 calls differ
+407da0 check: 768 of 4248 calls differ
+408560 check: 768 of 3492 calls differ
+408ce0 check: 754 of 42962 calls differ
+411610 check: 768 of 315402 calls differ
+411b20 check: 768 of 780 calls differ
+416940 check: 768 of 768 calls differ
+4173d0 check: 768 of 3276 calls differ
+418c20 check: 768 of 1320 calls differ
+418d10 check: 768 of 768 calls differ
+41a5f0 check: 768 of 768 calls differ
+41e2f0 check: 768 of 768 calls differ
+41e610 check: 768 of 768 calls differ
+41f630 check: 768 of 768 calls differ
+41f6f0 check: 768 of 768 calls differ
+4207c0 check: 768 of 792 calls differ
+420d20 check: 12 of 1253056 calls differ
+425c60 check: 768 of 768 calls differ
+554840 check: 289 of 289 calls differ
+554900 check: 768 of 768 calls differ
+554a10 check: 768 of 768 calls differ
+558100 check: 768 of 1920 calls differ
+57aa60 check: 64 of 64 calls differ
+57b120 check: 46 of 484 calls differ
+57bfa0 check: 4 of 7 calls differ
+57f060 check: 64 of 64 calls differ
+580cc0 check: 1 of 1 calls differ
+584760 check: 64 of 64 calls differ
+5860a0 check: 64 of 64 calls differ
+587820 check: 64 of 196 calls differ
+588820 check: 64 of 64 calls differ
+589860 check: 64 of 1125 calls differ
+589be0 check: 1 of 1 calls differ
+417da0 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+555550 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+57bf80 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+584c60 det: the game's memory differs or it crashes with it native (the whole-state check, alone)
+587680 det: the game's memory differs or it crashes with it native (the whole-state check, alone)

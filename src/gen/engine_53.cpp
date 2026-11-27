@@ -15,7 +15,6 @@ void f_406f60(x86::M& m);
 void f_407870(x86::M& m);
 void f_407d90(x86::M& m);
 void f_407da0(x86::M& m);
-void f_408500(x86::M& m);
 void f_408800(x86::M& m);
 void f_40e896(x86::M& m);
 void f_410890(x86::M& m);
@@ -169,7 +168,6 @@ void f_573870(x86::M& m);
 void f_57d0a0(x86::M& m);
 void f_57ef20(x86::M& m);
 void f_5857a0(x86::M& m);
-void f_589940(x86::M& m);
 void f_58ba10(x86::M& m);
 void f_58cdf9(x86::M& m);
 void f_58d06b(x86::M& m);
@@ -221,7 +219,7 @@ void f_5e6290(x86::M& m);
 void f_5e6668(x86::M& m);
 void f_7c025d(x86::M& m);
 void f_7c0403(x86::M& m);
-void f_404500(x86::M& m) {  // IDA: Class_isInheritedFrom
+void t_404500(x86::M& m) {  // IDA: Class_isInheritedFrom
     X86_LOCALS;
     X86_PCL(0x404500u);
 L_404500: X86_PCL(0x404500u);
@@ -380,7 +378,7 @@ L_4078fe: X86_PCL(0x4078feu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 407901 pop esi
     esp += 8u; { X86_SO; return; }  // 407902 ret 4
 }
-void f_408500(x86::M& m) {  // IDA: Object_EnqueueFinalize
+void t_408500(x86::M& m) {  // IDA: Object_EnqueueFinalize
     X86_LOCALS;
     X86_PCL(0x408500u);
 L_408500: X86_PCL(0x408500u);
@@ -10619,7 +10617,7 @@ L_585b00: X86_PCL(0x585b00u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 585b01 add esp, 0x18
     esp += 24u; { X86_SO; return; }  // 585b04 ret 0x14
 }
-void f_589940(x86::M& m) {  // IDA: Pedestrian_addType
+void t_589940(x86::M& m) {  // IDA: Pedestrian_addType
     X86_LOCALS;
     X86_PCL(0x589940u);
 L_589940: X86_PCL(0x589940u);

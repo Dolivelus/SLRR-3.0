@@ -11,16 +11,13 @@ void f_401840(x86::M& m);
 void f_403840(x86::M& m);
 void f_403e80(x86::M& m);
 void f_404e20(x86::M& m);
-void f_406bb0(x86::M& m);
 void f_407da0(x86::M& m);
 void f_408e20(x86::M& m);
 void f_40cfc0(x86::M& m);
 void f_40e866(x86::M& m);
 void f_410890(x86::M& m);
-void f_417840(x86::M& m);
 void f_419860(x86::M& m);
 void f_41def0(x86::M& m);
-void f_424c80(x86::M& m);
 void f_426470(x86::M& m);
 void f_428fc0(x86::M& m);
 void f_429010(x86::M& m);
@@ -128,7 +125,6 @@ void f_567000(x86::M& m);
 void f_568170(x86::M& m);
 void f_56a260(x86::M& m);
 void f_56d710(x86::M& m);
-void f_570330(x86::M& m);
 void f_57da40(x86::M& m);
 void f_57eb00(x86::M& m);
 void f_57ef20(x86::M& m);
@@ -303,7 +299,7 @@ L_404e52: X86_PCL(0x404e52u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 404e53 pop esi
     esp += 4u; { X86_SO; return; }  // 404e54 ret 
 }
-void f_406bb0(x86::M& m) {  // IDA: ConstantPool_getFieldRef_Index
+void t_406bb0(x86::M& m) {  // IDA: ConstantPool_getFieldRef_Index
     X86_LOCALS;
     X86_PCL(0x406bb0u);
 L_406bb0: X86_PCL(0x406bb0u);
@@ -382,7 +378,7 @@ L_40e866: X86_PCL(0x40e866u);
     { uint32_t a_ = esp, b_ = 0x198u, r_ = (a_ + b_);  esp = r_; }  // 40e86f add esp, 0x198
     esp += 4u; { X86_SO; return; }  // 40e875 ret 
 }
-void f_417840(x86::M& m) {  // IDA: JVM_booleanConversion
+void t_417840(x86::M& m) {  // IDA: JVM_booleanConversion
     X86_LOCALS;
     X86_PCL(0x417840u);
 L_417840: X86_PCL(0x417840u);
@@ -439,7 +435,7 @@ L_4178a7: X86_PCL(0x4178a7u);
 L_4178e6: X86_PCL(0x4178e6u);
     esp += 8u; { X86_SO; return; }  // 4178e6 ret 4
 }
-void f_424c80(x86::M& m) {
+void t_424c80(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x424c80u);
 L_424c80: X86_PCL(0x424c80u);
@@ -5666,7 +5662,7 @@ L_56a332: X86_PCL(0x56a332u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 56a382 pop ebx
     esp += 4u; { X86_SO; return; }  // 56a383 ret 
 }
-void f_570330(x86::M& m) {
+void t_570330(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x570330u);
 L_570330: X86_PCL(0x570330u);

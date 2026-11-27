@@ -13,7 +13,6 @@ void f_405180(x86::M& m);
 void f_407d90(x86::M& m);
 void f_408720(x86::M& m);
 void f_408800(x86::M& m);
-void f_418110(x86::M& m);
 void f_419860(x86::M& m);
 void f_419ea0(x86::M& m);
 void f_41cc00(x86::M& m);
@@ -196,8 +195,6 @@ void f_570330(x86::M& m);
 void f_576040(x86::M& m);
 void f_578f20(x86::M& m);
 void f_579040(x86::M& m);
-void f_57a040(x86::M& m);
-void f_57b2e0(x86::M& m);
 void f_57bf70(x86::M& m);
 void f_57c8c0(x86::M& m);
 void f_57e960(x86::M& m);
@@ -288,7 +285,7 @@ void f_5e1337(x86::M& m);
 void f_5e1be4(x86::M& m);
 void f_5e3ee2(x86::M& m);
 void f_5e6278(x86::M& m);
-void f_418110(x86::M& m) {  // IDA: Jvm_MarkSweepSeedSceneRoots
+void t_418110(x86::M& m) {  // IDA: Jvm_MarkSweepSeedSceneRoots
     X86_LOCALS;
     X86_PCL(0x418110u);
 L_418110: X86_PCL(0x418110u);
@@ -11217,7 +11214,7 @@ L_57614e: X86_PCL(0x57614eu);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 576150 add esp, 0x40
     esp += 8u; { X86_SO; return; }  // 576153 ret 4
 }
-void f_57a040(x86::M& m) {
+void t_57a040(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57a040u);
 L_57a040: X86_PCL(0x57a040u);
@@ -11360,7 +11357,7 @@ L_57a172: X86_PCL(0x57a172u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 57a184 pop ecx
     esp += 8u; { X86_SO; return; }  // 57a185 ret 4
 }
-void f_57b2e0(x86::M& m) {  // IDA: Traffic_node_setParent_activate
+void t_57b2e0(x86::M& m) {  // IDA: Traffic_node_setParent_activate
     X86_LOCALS;
     X86_PCL(0x57b2e0u);
 L_57b2e0: X86_PCL(0x57b2e0u);

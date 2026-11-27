@@ -12,7 +12,6 @@ void f_401850(x86::M& m);
 void f_4037a0(x86::M& m);
 void f_403820(x86::M& m);
 void f_405d20(x86::M& m);
-void f_406c20(x86::M& m);
 void f_4073d0(x86::M& m);
 void f_408500(x86::M& m);
 void f_408780(x86::M& m);
@@ -22,7 +21,6 @@ void f_412b10(x86::M& m);
 void f_416508(x86::M& m);
 void f_4173d0(x86::M& m);
 void f_4174a0(x86::M& m);
-void f_417570(x86::M& m);
 void f_417830(x86::M& m);
 void f_417da0(x86::M& m);
 void f_418110(x86::M& m);
@@ -31,7 +29,6 @@ void f_418970(x86::M& m);
 void f_419860(x86::M& m);
 void f_4198b0(x86::M& m);
 void f_41a130(x86::M& m);
-void f_41b3d0(x86::M& m);
 void f_423e10(x86::M& m);
 void f_423ec0(x86::M& m);
 void f_425a90(x86::M& m);
@@ -128,7 +125,6 @@ void f_551640(x86::M& m);
 void f_551c60(x86::M& m);
 void f_5549b0(x86::M& m);
 void f_563ec0(x86::M& m);
-void f_564b50(x86::M& m);
 void f_5667e0(x86::M& m);
 void f_5668e0(x86::M& m);
 void f_568060(x86::M& m);
@@ -140,7 +136,6 @@ void f_575c30(x86::M& m);
 void f_575ec0(x86::M& m);
 void f_57ba20(x86::M& m);
 void f_57c380(x86::M& m);
-void f_57f570(x86::M& m);
 void f_583ec0(x86::M& m);
 void f_588060(x86::M& m);
 void f_58c9e6(x86::M& m);
@@ -209,7 +204,7 @@ void f_5e6130(x86::M& m);
 void f_5e6368(x86::M& m);
 void f_5e66a8(x86::M& m);
 void f_5e680b(x86::M& m);
-void f_406c20(x86::M& m) {  // IDA: ConstantPool_getFieldRef_Class
+void t_406c20(x86::M& m) {  // IDA: ConstantPool_getFieldRef_Class
     X86_LOCALS;
     X86_PCL(0x406c20u);
 L_406c20: X86_PCL(0x406c20u);
@@ -690,7 +685,7 @@ L_417484: X86_PCL(0x417484u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 417496 pop ebx
     esp += 8u; { X86_SO; return; }  // 417497 ret 4
 }
-void f_417570(x86::M& m) {  // IDA: JVM_numericPromotion
+void t_417570(x86::M& m) {  // IDA: JVM_numericPromotion
     X86_LOCALS;
     X86_PCL(0x417570u);
 L_417570: X86_PCL(0x417570u);
@@ -966,7 +961,7 @@ L_41a1d5: X86_PCL(0x41a1d5u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41a1d8 pop esi
     esp += 8u; { X86_SO; return; }  // 41a1d9 ret 4
 }
-void f_41b3d0(x86::M& m) {  // IDA: Value_dec
+void t_41b3d0(x86::M& m) {  // IDA: Value_dec
     X86_LOCALS;
     X86_PCL(0x41b3d0u);
 L_41b3d0: X86_PCL(0x41b3d0u);
@@ -7351,7 +7346,7 @@ L_564170: X86_PCL(0x564170u);
     { uint32_t a_ = esp, b_ = 0x68u, r_ = (a_ + b_);  esp = r_; }  // 564180 add esp, 0x68
     esp += 4u; { X86_SO; return; }  // 564183 ret 
 }
-void f_564b50(x86::M& m) {  // IDA: Jpeg_mem_src
+void t_564b50(x86::M& m) {  // IDA: Jpeg_mem_src
     X86_LOCALS;
     X86_PCL(0x564b50u);
 L_564b50: X86_PCL(0x564b50u);
@@ -7811,7 +7806,7 @@ L_56c1ae: X86_PCL(0x56c1aeu);
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 56c1af add esp, 0x14
     esp += 4u; { X86_SO; return; }  // 56c1b2 ret 
 }
-void f_57f570(x86::M& m) {
+void t_57f570(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57f570u);
 L_57f570: X86_PCL(0x57f570u);

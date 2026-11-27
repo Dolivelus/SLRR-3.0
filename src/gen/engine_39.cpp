@@ -23,7 +23,6 @@ void f_40f9b0(x86::M& m);
 void f_410890(x86::M& m);
 void f_41f630(x86::M& m);
 void f_4207c0(x86::M& m);
-void f_423de0(x86::M& m);
 void f_426470(x86::M& m);
 void f_4283f0(x86::M& m);
 void f_428fd0(x86::M& m);
@@ -2051,7 +2050,7 @@ L_41f630: X86_PCL(0x41f630u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41f648 pop esi
     esp += 8u; { X86_SO; return; }  // 41f649 ret 4
 }
-void f_423de0(x86::M& m) {  // IDA: NativeHash_next
+void t_423de0(x86::M& m) {  // IDA: NativeHash_next
     X86_LOCALS;
     X86_PCL(0x423de0u);
 L_423de0: X86_PCL(0x423de0u);

@@ -18,7 +18,6 @@ void f_404820(x86::M& m);
 void f_406590(x86::M& m);
 void f_406730(x86::M& m);
 void f_407ba0(x86::M& m);
-void f_407d10(x86::M& m);
 void f_408720(x86::M& m);
 void f_408800(x86::M& m);
 void f_408830(x86::M& m);
@@ -26,7 +25,6 @@ void f_40cfc0(x86::M& m);
 void f_40e61e(x86::M& m);
 void f_40e7be(x86::M& m);
 void f_419860(x86::M& m);
-void f_425150(x86::M& m);
 void f_425a90(x86::M& m);
 void f_4261f0(x86::M& m);
 void f_427370(x86::M& m);
@@ -165,7 +163,6 @@ void f_5684c0(x86::M& m);
 void f_56c4c0(x86::M& m);
 void f_56d710(x86::M& m);
 void f_5703e0(x86::M& m);
-void f_57b220(x86::M& m);
 void f_57da40(x86::M& m);
 void f_57f1a0(x86::M& m);
 void f_580040(x86::M& m);
@@ -389,7 +386,7 @@ L_406765: X86_PCL(0x406765u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 406767 pop ebx
     esp += 12u; { X86_SO; return; }  // 406768 ret 8
 }
-void f_407d10(x86::M& m) {  // IDA: CallFrame_scalar_dtor
+void t_407d10(x86::M& m) {  // IDA: CallFrame_scalar_dtor
     X86_LOCALS;
     X86_PCL(0x407d10u);
 L_407d10: X86_PCL(0x407d10u);
@@ -452,7 +449,7 @@ L_40e7be: X86_PCL(0x40e7beu);
     { uint32_t a_ = esp, b_ = 0x198u, r_ = (a_ + b_);  esp = r_; }  // 40e7c7 add esp, 0x198
     esp += 4u; { X86_SO; return; }  // 40e7cd ret 
 }
-void f_425150(x86::M& m) {  // IDA: ResHandle_maybeRelinkLod
+void t_425150(x86::M& m) {  // IDA: ResHandle_maybeRelinkLod
     X86_LOCALS;
     X86_PCL(0x425150u);
 L_425150: X86_PCL(0x425150u);
@@ -8208,7 +8205,7 @@ L_56c4c0: X86_PCL(0x56c4c0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x14u), ecx);  // 56c4cd mov dword ptr [eax + 0x14], ecx
     esp += 4u; { X86_SO; return; }  // 56c4d0 ret 
 }
-void f_57b220(x86::M& m) {
+void t_57b220(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x57b220u);
 L_57b220: X86_PCL(0x57b220u);

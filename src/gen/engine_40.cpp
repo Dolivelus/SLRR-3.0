@@ -11,8 +11,6 @@ void f_401840(x86::M& m);
 void f_401850(x86::M& m);
 void f_401860(x86::M& m);
 void f_4044e0(x86::M& m);
-void f_406660(x86::M& m);
-void f_407aa0(x86::M& m);
 void f_408800(x86::M& m);
 void f_40cee0(x86::M& m);
 void f_40d220(x86::M& m);
@@ -218,7 +216,7 @@ void f_5e64c0(x86::M& m);
 void f_5e658b(x86::M& m);
 void f_5e6660(x86::M& m);
 void f_5e6800(x86::M& m);
-void f_406660(x86::M& m) {  // IDA: ConstantPool_resolveRid
+void t_406660(x86::M& m) {  // IDA: ConstantPool_resolveRid
     X86_LOCALS;
     X86_PCL(0x406660u);
 L_406660: X86_PCL(0x406660u);
@@ -266,7 +264,7 @@ L_4066bf: X86_PCL(0x4066bfu);
     eax = 0u;   // 4066bf xor eax, eax
     esp += 8u; { X86_SO; return; }  // 4066c1 ret 4
 }
-void f_407aa0(x86::M& m) {
+void t_407aa0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x407aa0u);
 L_407aa0: X86_PCL(0x407aa0u);

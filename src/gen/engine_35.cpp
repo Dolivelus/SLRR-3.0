@@ -13,14 +13,12 @@ void f_401890(x86::M& m);
 void f_405d20(x86::M& m);
 void f_407da0(x86::M& m);
 void f_408f60(x86::M& m);
-void f_40cfc0(x86::M& m);
 void f_40e62e(x86::M& m);
 void f_40e7ce(x86::M& m);
 void f_410890(x86::M& m);
 void f_412b10(x86::M& m);
 void f_4165a0(x86::M& m);
 void f_419860(x86::M& m);
-void f_423b80(x86::M& m);
 void f_424810(x86::M& m);
 void f_426470(x86::M& m);
 void f_426800(x86::M& m);
@@ -149,14 +147,12 @@ void f_554950(x86::M& m);
 void f_555470(x86::M& m);
 void f_5565a0(x86::M& m);
 void f_559530(x86::M& m);
-void f_559c50(x86::M& m);
 void f_55af00(x86::M& m);
 void f_55cfc0(x86::M& m);
 void f_55d210(x86::M& m);
 void f_55eef0(x86::M& m);
 void f_55f1e0(x86::M& m);
 void f_56459b(x86::M& m);
-void f_564fc0(x86::M& m);
 void f_5703e0(x86::M& m);
 void f_570400(x86::M& m);
 void f_570670(x86::M& m);
@@ -225,7 +221,7 @@ void f_5e5ec0(x86::M& m);
 void f_5e5f0c(x86::M& m);
 void f_5e65a0(x86::M& m);
 void f_5e6740(x86::M& m);
-void f_40cfc0(x86::M& m) {  // IDA: Engine_DllistNext
+void t_40cfc0(x86::M& m) {  // IDA: Engine_DllistNext
     X86_LOCALS;
     X86_PCL(0x40cfc0u);
 L_40cfc0: X86_PCL(0x40cfc0u);
@@ -536,7 +532,7 @@ L_416926: X86_PCL(0x416926u);
     { uint32_t a_ = esp, b_ = 0x90cu, r_ = (a_ + b_);  esp = r_; }  // 41692c add esp, 0x90c
     esp += 12u; { X86_SO; return; }  // 416932 ret 8
 }
-void f_423b80(x86::M& m) {  // IDA: TreeInsn_getOperand
+void t_423b80(x86::M& m) {  // IDA: TreeInsn_getOperand
     X86_LOCALS;
     X86_PCL(0x423b80u);
 L_423b80: X86_PCL(0x423b80u);
@@ -6078,7 +6074,7 @@ L_556707: X86_PCL(0x556707u);
     { uint32_t a_ = esp, b_ = 0x14u, r_ = (a_ + b_);  esp = r_; }  // 556709 add esp, 0x14
     esp += 12u; { X86_SO; return; }  // 55670c ret 8
 }
-void f_559c50(x86::M& m) {  // IDA: Sound_SetHwCaps
+void t_559c50(x86::M& m) {  // IDA: Sound_SetHwCaps
     X86_LOCALS;
     X86_PCL(0x559c50u);
 L_559c50: X86_PCL(0x559c50u);
@@ -6661,7 +6657,7 @@ L_56459b: X86_PCL(0x56459bu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 5645b9 pop ebx
     esp += 4u; { X86_SO; return; }  // 5645ba ret 
 }
-void f_564fc0(x86::M& m) {
+void t_564fc0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x564fc0u);
 L_564fc0: X86_PCL(0x564fc0u);

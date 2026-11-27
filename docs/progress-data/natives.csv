@@ -1421,3 +1421,272 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x54F7E0,gh_54f7e0,,Decompiled,13,0.0,4727872,0,
 0x54FAF0,gh_54faf0,,Decompiled,15,0.0,3965595,0,
 0x551D20,gh_551d20,Ypr_fromDirection,Decompiled,49,0.0,6,0,
+0x401000,gh_401000,Engine_CheckDiskCached,Decompiled,25,0.0,0,0,script VM
+0x4036B0,gh_4036b0,Instance_ctor,Decompiled,30,0.0,291422,0,script VM
+0x4037A0,gh_4037a0,Instance_fieldCount,Decompiled,3,0.0,2291699,0,script VM
+0x403820,gh_403820,Instance_getFieldAt,Decompiled,11,0.0,11201223,0,script VM
+0x404500,gh_404500,Class_isInheritedFrom,Decompiled,83,0.0,817594,0,script VM
+0x404E60,gh_404e60,Class_newInstance,Decompiled,23,0.0,30508,0,script VM
+0x404EA0,gh_404ea0,Class_getNameCstr,Decompiled,3,0.0,16660,0,script VM
+0x405000,gh_405000,Value_release,Decompiled,12,0.0,21291616,0,script VM
+0x405030,gh_405030,ValueField_getType,Decompiled,2,0.0,14071874,0,script VM
+0x405040,gh_405040,ValueField_release,Decompiled,13,0.0,4234435,0,script VM
+0x405090,gh_405090,Object_release,Decompiled,11,0.0,353933,0,script VM
+0x4050B0,gh_4050b0,ObjectPool_alloc,Decompiled,50,0.0,3633828,0,script VM
+0x405140,gh_405140,,Decompiled,24,0.0,2186947,0,script VM
+0x405180,gh_405180,PtrVec_resize,Decompiled,26,0.0,3846749,0,script VM
+0x405230,gh_405230,,Decompiled,8,0.0,2415,0,script VM
+0x405250,gh_405250,,Decompiled,84,0.0,22546,0,script VM
+0x405320,gh_405320,,Decompiled,76,0.0,322,0,script VM
+0x405400,gh_405400,,Decompiled,28,0.0,160365,0,script VM
+0x405CE0,gh_405ce0,,Decompiled,22,0.0,118168,0,script VM
+0x406660,gh_406660,ConstantPool_resolveRid,Decompiled,39,0.0,17588,0,script VM
+0x4069C0,gh_4069c0,ConstantPool_getNameType_Name,Decompiled,28,0.0,78538,0,script VM
+0x406A30,gh_406a30,ConstantPool_getNameType_Type,Decompiled,28,0.0,738502,0,script VM
+0x406BB0,gh_406bb0,ConstantPool_getFieldRef_Index,Decompiled,28,0.0,8274872,0,script VM
+0x406C20,gh_406c20,ConstantPool_getFieldRef_Class,Decompiled,28,0.0,2227543,0,script VM
+0x406C90,gh_406c90,ConstantPool_getFieldRef_NameType,Decompiled,28,0.0,738502,0,script VM
+0x406D00,gh_406d00,ConstantPool_resolveFieldRef,Decompiled,135,0.0,76583,0,script VM
+0x406F60,gh_406f60,ConstantPool_getClass,Decompiled,28,0.0,65177632,0,script VM
+0x4070E0,gh_4070e0,,Decompiled,3,0.0,199268,0,script VM
+0x407260,gh_407260,,Decompiled,2,0.0,18349,0,script VM
+0x4073C0,gh_4073c0,,Decompiled,2,0.0,21066,0,script VM
+0x407470,gh_407470,,Decompiled,19,0.0,80138,0,script VM
+0x407530,gh_407530,,Decompiled,2,0.0,51044,0,script VM
+0x407660,gh_407660,,Decompiled,150,0.0,2612,0,script VM
+0x407910,gh_407910,,Decompiled,11,0.0,615963,0,script VM
+0x407A40,gh_407a40,PtrVec_push,Decompiled,36,0.0,564488,0,script VM
+0x407AA0,gh_407aa0,,Decompiled,8,0.0,240,0,script VM
+0x407AC0,gh_407ac0,Method_ensureNativeSigDesc,Decompiled,33,0.0,3640298,0,script VM
+0x407B10,gh_407b10,VMThread_CallFrame_ctor,Decompiled,52,0.0,2428816,0,script VM
+0x407BA0,gh_407ba0,CallFrame_cleanup,Decompiled,112,0.0,2120747,0,script VM
+0x407D10,gh_407d10,CallFrame_scalar_dtor,Decompiled,12,0.0,3196368,0,script VM
+0x408480,gh_408480,Object_dtor,Decompiled,47,0.0,355117,0,script VM
+0x408500,gh_408500,Object_EnqueueFinalize,Decompiled,29,0.0,359894,0,script VM
+0x408720,gh_408720,Object_GC_disable,Decompiled,29,0.0,88,0,script VM
+0x408780,gh_408780,Object_GC_enable,Decompiled,29,0.0,6674,0,script VM
+0x408830,gh_408830,Instance_getArrayElement,Decompiled,133,0.0,1520729,0,script VM
+0x408A90,gh_408a90,Object_callInitIf,Decompiled,11,0.0,320647,0,script VM
+0x408B20,gh_408b20,,Decompiled,56,0.0,1585,0,script VM
+0x408D60,gh_408d60,Value_ctorWithType,Decompiled,14,0.0,1842612,0,script VM
+0x408D90,gh_408d90,CallFramePool_alloc,Decompiled,49,0.0,2413189,0,script VM
+0x40CFC0,gh_40cfc0,Engine_DllistNext,Decompiled,8,0.0,124879125,0,script VM
+0x40FB50,gh_40fb50,JVM_ctor,Decompiled,250,0.0,0,0,script VM
+0x40FE70,gh_40fe70,JVM_bootstrap_GameRef,Decompiled,128,0.0,0,0,script VM
+0x410430,gh_410430,JavaMachine_loadClass,Decompiled,139,0.0,0,0,script VM
+0x410630,gh_410630,JVM_loadClassByFqn,Decompiled,84,0.0,0,0,script VM
+0x410890,gh_410890,JVM_getClass,Decompiled,94,0.0,7400321,0,script VM
+0x4109E0,gh_4109e0,JVM_getArrayClass,Decompiled,340,0.0,136018,0,script VM
+0x412670,gh_412670,JVM_findOrLoadClassByName,Decompiled,168,0.0,2983276,0,script VM
+0x412870,gh_412870,JVM_findOrLoadClassFromCP,Decompiled,159,0.0,60474,0,script VM
+0x416B00,gh_416b00,JVM_RegisterNative,Decompiled,225,0.0,5316,0,script VM
+0x4174A0,gh_4174a0,JVM_String_from_cstr,Decompiled,78,0.0,171619,0,script VM
+0x417570,gh_417570,JVM_numericPromotion,Decompiled,186,0.0,2456377,0,script VM
+0x417830,gh_417830,,Decompiled,1,0.0,454123,0,script VM
+0x417840,gh_417840,JVM_booleanConversion,Decompiled,47,0.0,4613214,0,script VM
+0x4178F0,gh_4178f0,JVM_assignmentConversion,Decompiled,91,0.0,5138967,0,script VM
+0x417A70,gh_417a70,,Decompiled,119,0.0,405355,0,script VM
+0x418110,gh_418110,Jvm_MarkSweepSeedSceneRoots,Decompiled,138,0.0,421,0,script VM
+0x418290,gh_418290,Jvm_MarkSweepSeedThreadLocals,Decompiled,272,0.0,373,0,script VM
+0x418970,gh_418970,Jvm_MarkSweepDrainGrey,Decompiled,173,0.0,7343,0,script VM
+0x418BC0,gh_418bc0,Engine_DrainAuxObject,Decompiled,15,0.0,378144,0,script VM
+0x419200,gh_419200,,Decompiled,16,0.0,12,0,script VM
+0x419250,gh_419250,FieldDecl_readRecord,Decompiled,23,0.0,3060,0,script VM
+0x4192E0,gh_4192e0,,Decompiled,2,0.0,20035,0,script VM
+0x4195B0,gh_4195b0,,Decompiled,27,0.0,5087,0,script VM
+0x419650,gh_419650,,Decompiled,2,0.0,14577,0,script VM
+0x4198B0,gh_4198b0,Object_MarkGrey,Decompiled,113,0.0,5130698,0,script VM
+0x419A20,gh_419a20,,Decompiled,2,0.0,512221,0,script VM
+0x419B30,gh_419b30,,Decompiled,12,0.0,306517,0,script VM
+0x419B60,gh_419b60,,Decompiled,77,0.0,5200,0,script VM
+0x419C30,gh_419c30,,Decompiled,23,0.0,5849,0,script VM
+0x419D00,gh_419d00,,Decompiled,75,0.0,408,0,script VM
+0x41A370,gh_41a370,,Decompiled,21,0.0,12,0,script VM
+0x41AB20,gh_41ab20,,Decompiled,18,0.0,7872,0,script VM
+0x41AB60,gh_41ab60,Value_assign,Decompiled,91,0.0,5147787,0,script VM
+0x41ACB0,gh_41acb0,Value_assignOp,Decompiled,238,0.0,3069529,0,script VM
+0x41AFF0,gh_41aff0,Value_shr,Decompiled,68,0.0,1840,0,script VM
+0x41B1D0,gh_41b1d0,Value_neg,Decompiled,72,0.0,207099,0,script VM
+0x41B2D0,gh_41b2d0,Value_inc,Decompiled,70,0.0,359333,0,script VM
+0x41B3D0,gh_41b3d0,Value_dec,Decompiled,70,0.0,91410,0,script VM
+0x41B4D0,gh_41b4d0,Value_add,Decompiled,210,0.0,889795,0,script VM
+0x41B760,gh_41b760,Value_sub,Decompiled,71,0.0,485047,0,script VM
+0x41B860,gh_41b860,Value_mul,Decompiled,78,0.0,305412,0,script VM
+0x41B970,gh_41b970,Value_div,Decompiled,167,0.0,117591,0,script VM
+0x41BBF0,gh_41bbf0,Value_mod,Decompiled,111,0.0,1680,0,script VM
+0x41BD90,gh_41bd90,Value_getInt,Decompiled,8,0.0,1077094,0,script VM
+0x41BDB0,gh_41bdb0,Value_lognot,Decompiled,64,0.0,238548,0,script VM
+0x41BEA0,gh_41bea0,Value_land,Decompiled,81,0.0,272051,0,script VM
+0x41BFB0,gh_41bfb0,Value_lor,Decompiled,81,0.0,153579,0,script VM
+0x41C0C0,gh_41c0c0,Value_bitnot,Decompiled,62,0.0,1623,0,script VM
+0x41C1A0,gh_41c1a0,Value_bitand,Decompiled,66,0.0,80325,0,script VM
+0x41C290,gh_41c290,Value_bitor,Decompiled,66,0.0,12954,0,script VM
+0x41C380,gh_41c380,Value_bitxor,Decompiled,66,0.0,271,0,script VM
+0x41C5C0,gh_41c5c0,Value_eq,Decompiled,71,0.0,933700,0,script VM
+0x41C6C0,gh_41c6c0,Value_ne,Decompiled,53,0.0,128031,0,script VM
+0x41C790,gh_41c790,Value_gt,Decompiled,68,0.0,75259,0,script VM
+0x41C860,gh_41c860,Value_ge,Decompiled,100,0.0,195831,0,script VM
+0x41C9E0,gh_41c9e0,Value_lt,Decompiled,100,0.0,455470,0,script VM
+0x41CB60,gh_41cb60,Value_le,Decompiled,51,0.0,161041,0,script VM
+0x41CDC0,gh_41cdc0,,Decompiled,206,0.0,0,0,script VM
+0x41CFE0,gh_41cfe0,,Decompiled,269,0.0,2792,0,script VM
+0x41D410,gh_41d410,,Decompiled,88,0.0,5377,0,script VM
+0x41D690,gh_41d690,,Decompiled,273,0.0,0,0,script VM
+0x41DC30,gh_41dc30,NativeSigDesc_ctor,Decompiled,13,0.0,117911,0,script VM
+0x41DCB0,gh_41dcb0,NativeSigDesc_ctorFromOperands,Decompiled,93,0.0,2192061,0,script VM
+0x41DDC0,gh_41ddc0,NativeSigDesc_compatScore,Decompiled,78,0.0,99585,0,script VM
+0x41DED0,gh_41ded0,NativeSigDesc_sameIntern,Decompiled,7,0.0,1892761,0,script VM
+0x41E2D0,gh_41e2d0,NativeSigDesc_argc,Decompiled,11,0.0,4435635,0,script VM
+0x41E320,gh_41e320,NativeSigDesc_paramAt,Decompiled,16,0.0,3227235,0,script VM
+0x41E4D0,gh_41e4d0,,Decompiled,35,0.0,12,0,script VM
+0x41E830,gh_41e830,StringBuffer_remove,Decompiled,162,0.0,49826,0,script VM
+0x41EB70,gh_41eb70,StringBuffer_findInstance,Decompiled,138,0.0,205642,0,script VM
+0x41ECD0,gh_41ecd0,StringBuffer_setInstance,Decompiled,126,0.0,49563,0,script VM
+0x41EE30,gh_41ee30,,Decompiled,16,0.0,49381,0,script VM
+0x41EF10,gh_41ef10,,Decompiled,31,0.0,4886962,0,script VM
+0x41EF60,gh_41ef60,,Decompiled,166,0.0,5338,0,script VM
+0x41F1C0,gh_41f1c0,,Decompiled,29,0.0,73779,0,script VM
+0x41F210,gh_41f210,,Decompiled,15,0.0,1302155,0,script VM
+0x41F240,gh_41f240,,Decompiled,74,0.0,50802,0,script VM
+0x41F300,gh_41f300,,Decompiled,23,0.0,168766,0,script VM
+0x41F340,gh_41f340,VMThread_init,Decompiled,147,0.0,952582,0,script VM
+0x41F4D0,gh_41f4d0,VMThread_dtor,Decompiled,55,0.0,984006,0,script VM
+0x41F650,gh_41f650,,Decompiled,52,0.0,1572,0,script VM
+0x41F780,gh_41f780,Thread_requestStop,Decompiled,10,0.0,806990,0,script VM
+0x41F7B0,gh_41f7b0,VMThread_popFrameRestorePc,Decompiled,4,0.0,2421579,0,script VM
+0x41F7C0,gh_41f7c0,VMThread_writePcToFrame,Decompiled,4,0.0,631621,0,script VM
+0x41F7D0,gh_41f7d0,VMThread_popOperand,Decompiled,93,0.0,8314350,0,script VM
+0x41F8E0,gh_41f8e0,,Decompiled,43,0.0,325588,0,script VM
+0x41F9F0,gh_41f9f0,VMThread_pushCallFrame,Decompiled,155,0.0,362390,0,script VM
+0x4208E0,gh_4208e0,Thread_evalName,Decompiled,370,0.0,2864228,0,script VM
+0x423B60,gh_423b60,,Decompiled,11,0.0,202920,0,script VM
+0x423B80,gh_423b80,TreeInsn_getOperand,Decompiled,2,0.0,2613935,0,script VM
+0x423B90,gh_423b90,VMThread_canContinue,Decompiled,6,0.0,48924319,0,script VM
+0x423BA0,gh_423ba0,ValueStack_push,Decompiled,37,0.0,3048032,0,script VM
+0x423C00,gh_423c00,ValuePool_alloc,Decompiled,50,0.0,20690954,0,script VM
+0x423C90,gh_423c90,,Decompiled,66,0.0,849568,0,script VM
+0x423D40,gh_423d40,ValueStack_pop,Decompiled,25,0.0,22507943,0,script VM
+0x423DA0,gh_423da0,NativeHash_find,Decompiled,24,0.0,1829214,0,script VM
+0x423DE0,gh_423de0,NativeHash_next,Decompiled,15,0.0,288646,0,script VM
+0x423E10,gh_423e10,Value_setInternedString,Decompiled,10,0.0,223143,0,script VM
+0x423E90,gh_423e90,Value_dtor,Decompiled,3,0.0,29008362,0,script VM
+0x423F00,gh_423f00,,Decompiled,13,0.0,12,0,script VM
+0x4248F0,gh_4248f0,,Decompiled,32,0.0,12,0,script VM
+0x424BF0,gh_424bf0,,Decompiled,9,0.0,12,0,script VM
+0x424C80,gh_424c80,,Decompiled,9,0.0,12,0,script VM
+0x424D10,gh_424d10,,Decompiled,9,0.0,12,0,script VM
+0x424DA0,gh_424da0,,Decompiled,9,0.0,12,0,script VM
+0x424E30,gh_424e30,,Decompiled,9,0.0,12,0,script VM
+0x424EC0,gh_424ec0,,Decompiled,9,0.0,12,0,script VM
+0x424F50,gh_424f50,Engine_camSlots_Init,Decompiled,14,0.0,12,0,script VM
+0x424FD0,gh_424fd0,,Decompiled,1,0.0,12,0,script VM
+0x425150,gh_425150,ResHandle_maybeRelinkLod,Decompiled,14,0.0,248084,0,script VM
+0x425240,gh_425240,Engine_CallNamedMethod_packArgs,Decompiled,191,0.0,201076,0,script VM
+0x554280,gh_554280,PackFile_Reset,Decompiled,14,0.0,12,0,GI / engine layer
+0x5542F0,gh_5542f0,PackFile_Lookup,Decompiled,80,0.0,7846,0,GI / engine layer
+0x554DA0,gh_554da0,CRT_vsprintf_buf,Decompiled,9,0.0,12,0,GI / engine layer
+0x554DC0,gh_554dc0,Engine_MainLoop_EndFrame,Decompiled,20,0.0,0,0,GI / engine layer
+0x5556F0,gh_5556f0,FileAsync_CancelByUserdata,Decompiled,97,0.0,0,0,GI / engine layer
+0x558640,gh_558640,FilePool_Init,Decompiled,23,0.0,0,0,GI / engine layer
+0x5594D0,gh_5594d0,,Decompiled,1,0.0,12,0,GI / engine layer
+0x559680,gh_559680,ReadU16_le_impl,Decompiled,6,0.0,2539765,0,GI / engine layer
+0x559690,gh_559690,ReadBE32,Decompiled,14,0.0,4447394,0,GI / engine layer
+0x5596F0,gh_5596f0,,Decompiled,9,0.0,0,0,GI / engine layer
+0x559C50,gh_559c50,Sound_SetHwCaps,Decompiled,14,0.0,12,0,GI / engine layer
+0x559DD0,gh_559dd0,Sfx_HwVoiceBudget,Decompiled,34,0.0,51409,0,GI / engine layer
+0x559E20,gh_559e20,Sound_has3DHardware,Decompiled,4,0.0,12,0,GI / engine layer
+0x559E30,gh_559e30,Sound_hasMixHardware,Decompiled,4,0.0,12,0,GI / engine layer
+0x55B160,gh_55b160,,Decompiled,60,0.0,35,0,GI / engine layer
+0x55B210,gh_55b210,,Decompiled,7,0.0,12,0,GI / engine layer
+0x55B440,gh_55b440,Sfx_CommitListenerDS,Decompiled,30,0.0,51409,0,GI / engine layer
+0x55B7F0,gh_55b7f0,Sound_FillSecondaryBuffer,Decompiled,74,0.0,0,0,GI / engine layer
+0x55C230,gh_55c230,,Decompiled,10,0.0,0,0,GI / engine layer
+0x55C250,gh_55c250,,Decompiled,7,0.0,0,0,GI / engine layer
+0x55C420,gh_55c420,,Decompiled,1,0.0,12,0,GI / engine layer
+0x55C460,gh_55c460,Win32_Sleep,Decompiled,4,0.0,0,0,GI / engine layer
+0x564260,gh_564260,Jpeg_destroy_decompress,Decompiled,5,0.0,1616,0,GI / engine layer
+0x564B50,gh_564b50,Jpeg_mem_src,Decompiled,24,0.0,1616,0,GI / engine layer
+0x564BF0,gh_564bf0,,Decompiled,1,0.0,1616,0,GI / engine layer
+0x564FC0,gh_564fc0,,Decompiled,113,0.0,1464,0,GI / engine layer
+0x5662C0,gh_5662c0,,Decompiled,16,0.0,42112,0,GI / engine layer
+0x566450,gh_566450,,Decompiled,1,0.0,1464,0,GI / engine layer
+0x5664E0,gh_5664e0,,Decompiled,81,0.0,1616,0,GI / engine layer
+0x5672C0,gh_5672c0,,Decompiled,4,0.0,1464,0,GI / engine layer
+0x567830,gh_567830,,Decompiled,17,0.0,1616,0,GI / engine layer
+0x567A00,gh_567a00,,Decompiled,150,0.0,1464,0,GI / engine layer
+0x569D40,gh_569d40,,Decompiled,43,0.0,2928,0,GI / engine layer
+0x56A230,gh_56a230,,Decompiled,13,0.0,1616,0,GI / engine layer
+0x56C8A0,gh_56c8a0,,Decompiled,470,0.0,773320,0,GI / engine layer
+0x56D590,gh_56d590,,Decompiled,5,0.0,5906,0,GI / engine layer
+0x56D6F0,gh_56d6f0,,Decompiled,2,0.0,1616,0,GI / engine layer
+0x56DCA0,gh_56dca0,,Decompiled,155,0.0,1616,0,GI / engine layer
+0x570330,gh_570330,,Decompiled,6,0.0,21574,0,GI / engine layer
+0x570340,gh_570340,,Decompiled,11,0.0,1782,0,GI / engine layer
+0x575690,gh_575690,,Decompiled,4,0.0,12,0,GI / engine layer
+0x5756B0,gh_5756b0,,Decompiled,4,0.0,12,0,GI / engine layer
+0x5757B0,gh_5757b0,,Decompiled,1,0.0,59461,0,GI / engine layer
+0x575890,gh_575890,Traffic_car_sample_pos,Decompiled,47,0.0,48611,0,GI / engine layer
+0x575EC0,gh_575ec0,Traffic_detach,Decompiled,68,0.0,0,0,GI / engine layer
+0x578F20,gh_578f20,Traffic_destroy,Decompiled,93,0.0,9,0,GI / engine layer
+0x5791C0,gh_5791c0,Traffic_activate,Decompiled,6,0.0,216,0,GI / engine layer
+0x579960,gh_579960,,Decompiled,164,0.0,1572,0,GI / engine layer
+0x579D40,gh_579d40,Traffic_path_activate,Decompiled,9,0.0,0,0,GI / engine layer
+0x57A040,gh_57a040,,Decompiled,122,0.0,3086,0,GI / engine layer
+0x57AA50,gh_57aa50,,Decompiled,2,0.0,0,0,GI / engine layer
+0x57B220,gh_57b220,,Decompiled,67,0.0,484,0,GI / engine layer
+0x57B2E0,gh_57b2e0,Traffic_node_setParent_activate,Decompiled,77,0.0,0,0,GI / engine layer
+0x57B3A0,gh_57b3a0,Traffic_node_clearParent_activate,Decompiled,51,0.0,342,0,GI / engine layer
+0x57B9B0,gh_57b9b0,,Decompiled,46,0.0,271,0,GI / engine layer
+0x57BC00,gh_57bc00,Traffic_path_setParent_activate,Decompiled,71,0.0,0,0,GI / engine layer
+0x57BCB0,gh_57bcb0,,Decompiled,27,0.0,102,0,GI / engine layer
+0x57BEF0,gh_57bef0,,Decompiled,1,0.0,260,0,GI / engine layer
+0x57BF00,gh_57bf00,Traffic_path_link_car_activate,Decompiled,36,0.0,255,0,GI / engine layer
+0x57C170,gh_57c170,GroundMap_haltCrossTraffic,Decompiled,55,0.0,9,0,GI / engine layer
+0x57C380,gh_57c380,Traffic_pool_alloc,Decompiled,53,0.0,219,0,GI / engine layer
+0x57C410,gh_57c410,CarContainer_gridHdr_ctor,Decompiled,8,0.0,4,0,GI / engine layer
+0x57C490,gh_57c490,,Decompiled,35,0.0,0,0,GI / engine layer
+0x57C4F0,gh_57c4f0,,Decompiled,7,0.0,4,0,GI / engine layer
+0x57C510,gh_57c510,,Decompiled,55,0.0,2331,0,GI / engine layer
+0x57CA50,gh_57ca50,,Decompiled,109,0.0,2506,0,GI / engine layer
+0x57DA40,gh_57da40,RouteSpline_freeSegBuf,Decompiled,5,0.0,1128,0,GI / engine layer
+0x57E770,gh_57e770,,Decompiled,70,0.0,0,0,GI / engine layer
+0x57E840,gh_57e840,,Decompiled,50,0.0,3688,0,GI / engine layer
+0x57ECC0,gh_57ecc0,,Decompiled,16,0.0,484,0,GI / engine layer
+0x57F180,gh_57f180,,Decompiled,1,0.0,387088,0,GI / engine layer
+0x57F4D0,gh_57f4d0,,Decompiled,62,0.0,271,0,GI / engine layer
+0x57F570,gh_57f570,,Decompiled,6,0.0,53,0,GI / engine layer
+0x57F7F0,gh_57f7f0,,Decompiled,97,0.0,25,0,GI / engine layer
+0x57FA30,gh_57fa30,,Decompiled,9,0.0,45,0,GI / engine layer
+0x57FAE0,gh_57fae0,,Decompiled,65,0.0,218,0,GI / engine layer
+0x57FB90,gh_57fb90,,Decompiled,6,0.0,218,0,GI / engine layer
+0x57FDB0,gh_57fdb0,,Decompiled,2,0.0,364,0,GI / engine layer
+0x57FDC0,gh_57fdc0,,Decompiled,15,0.0,65481,0,GI / engine layer
+0x580040,gh_580040,CarContainer_ctor,Decompiled,136,0.0,1,0,GI / engine layer
+0x581100,gh_581100,Traffic_pool_sort_compact,Decompiled,292,0.0,2804,0,GI / engine layer
+0x581A00,gh_581a00,GroundMap_findNearestCross,Decompiled,140,0.0,0,0,GI / engine layer
+0x581BF0,gh_581bf0,GroundMap_lookupPathNearXZ,Decompiled,190,0.0,6,0,GI / engine layer
+0x583E90,gh_583e90,,Decompiled,8,0.0,12,0,GI / engine layer
+0x584960,gh_584960,,Decompiled,183,0.0,10383,0,GI / engine layer
+0x584BF0,gh_584bf0,Traffic_pool_sweep_dead,Decompiled,28,0.0,0,0,GI / engine layer
+0x585360,gh_585360,Traffic_map_hash_unlink,Decompiled,62,0.0,0,0,GI / engine layer
+0x585400,gh_585400,Traffic_map_slab_alloc,Decompiled,48,0.0,1866,0,GI / engine layer
+0x5855A0,gh_5855a0,,Decompiled,13,0.0,960,0,GI / engine layer
+0x5856C0,gh_5856c0,,Decompiled,25,0.0,0,0,GI / engine layer
+0x585710,gh_585710,,Decompiled,27,0.0,1,0,GI / engine layer
+0x5861D0,gh_5861d0,,Decompiled,2,0.0,127081,0,GI / engine layer
+0x586AF0,gh_586af0,,Decompiled,36,0.0,1099,0,GI / engine layer
+0x588790,gh_588790,,Decompiled,11,0.0,0,0,GI / engine layer
+0x588AA0,gh_588aa0,,Decompiled,193,0.0,859,0,GI / engine layer
+0x589850,gh_589850,Pedestrian_moverBuf_clear,Decompiled,2,0.0,0,0,GI / engine layer
+0x589940,gh_589940,Pedestrian_addType,Decompiled,88,0.0,6,0,GI / engine layer
+0x589B80,gh_589b80,,Decompiled,5,0.0,0,0,GI / engine layer
+0x58A670,gh_58a670,,Decompiled,197,0.0,0,0,GI / engine layer
+0x58A910,gh_58a910,,Decompiled,35,0.0,87674,0,GI / engine layer
+0x58A970,gh_58a970,,Decompiled,21,0.0,116088,0,GI / engine layer
+0x58AC10,gh_58ac10,,Decompiled,21,0.0,0,0,GI / engine layer
+0x58AC70,gh_58ac70,,Decompiled,181,0.0,1317,0,GI / engine layer
+0x58AF90,gh_58af90,,Decompiled,24,0.0,0,0,GI / engine layer
+0x58AFD0,gh_58afd0,,Decompiled,49,0.0,1,0,GI / engine layer
+0x58C0B0,gh_58c0b0,,Decompiled,8,0.0,0,0,GI / engine layer
+0x58DBA7,gh_58dba7,,Decompiled,37,0.0,144004,0,GI / engine layer
+0x58EB6F,gh_58eb6f,,Decompiled,41,0.0,69477,0,GI / engine layer

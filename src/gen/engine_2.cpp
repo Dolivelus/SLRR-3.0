@@ -47,7 +47,6 @@ void f_41e800(x86::M& m);
 void f_41eb70(x86::M& m);
 void f_41ecd0(x86::M& m);
 void f_41f4d0(x86::M& m);
-void f_4208e0(x86::M& m);
 void f_423b34(x86::M& m);
 void f_423c00(x86::M& m);
 void f_423d40(x86::M& m);
@@ -171,10 +170,8 @@ void f_56d6f0(x86::M& m);
 void f_56d700(x86::M& m);
 void f_56d710(x86::M& m);
 void f_575710(x86::M& m);
-void f_575ec0(x86::M& m);
 void f_57c8c0(x86::M& m);
 void f_57e060(x86::M& m);
-void f_585710(x86::M& m);
 void f_58ca23(x86::M& m);
 void f_58d45e(x86::M& m);
 void f_59115b(x86::M& m);
@@ -366,7 +363,7 @@ L_4074a0: X86_PCL(0x4074a0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4074c3 pop esi
     esp += 8u; { X86_SO; return; }  // 4074c4 ret 4
 }
-void f_4174a0(x86::M& m) {  // IDA: JVM_String_from_cstr
+void t_4174a0(x86::M& m) {  // IDA: JVM_String_from_cstr
     X86_LOCALS;
     X86_PCL(0x4174a0u);
 L_4174a0: X86_PCL(0x4174a0u);
@@ -723,7 +720,7 @@ L_41c752: X86_PCL(0x41c752u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41c767 pop esi
     esp += 12u; { X86_SO; return; }  // 41c768 ret 8
 }
-void f_4208e0(x86::M& m) {  // IDA: Thread_evalName
+void t_4208e0(x86::M& m) {  // IDA: Thread_evalName
     X86_LOCALS;
     X86_PCL(0x4208e0u);
 L_4208e0: X86_PCL(0x4208e0u);
@@ -7054,7 +7051,7 @@ L_5757a4: X86_PCL(0x5757a4u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 5757a7 pop edi
     esp += 4u; { X86_SO; return; }  // 5757a8 ret 
 }
-void f_575ec0(x86::M& m) {  // IDA: Traffic_detach
+void t_575ec0(x86::M& m) {  // IDA: Traffic_detach
     X86_LOCALS;
     X86_PCL(0x575ec0u);
 L_575ec0: X86_PCL(0x575ec0u);
@@ -7252,7 +7249,7 @@ L_57e14c: X86_PCL(0x57e14cu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 57e19b pop ebx
     esp += 52u; { X86_SO; return; }  // 57e19c ret 0x30
 }
-void f_585710(x86::M& m) {
+void t_585710(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x585710u);
 L_585710: X86_PCL(0x585710u);
