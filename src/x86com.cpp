@@ -181,6 +181,9 @@ void fillCaps(M& m, uint32_t p) {
     f = 8.f; std::memcpy(m.p(p + 212), &f, 4);   // PixelShader1xMaxValue
 }
 
+// the device CreateDevice made: what a resource's GetDevice hands back
+uint32_t gDevice = 0;
+
 // returns true if handled specially; otherwise the default applies
 bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
     const std::string mn = me.name;
@@ -190,6 +193,14 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         if (outp) m.w32(outp, o);
         return o;
     };
+    if (mn == "GetDevice" && !in.compare(0, 9, "IDirect3D")) {
+        // D3DXLoadSurfaceFromSurface (painting the car) asks the surface for its device and calls
+        // StretchRect on it: the generated table has no out-parameter for GetDevice, so nothing
+        // was written and the call went through a null device
+        if (a[0] && gDevice) { m.w32(a[0], gDevice); gObjs[gDevice].refs++; m.eax = 0; }
+        else m.eax = 0x80004005u;
+        return true;
+    }
     if (in == "IDirect3D9") {
         if (mn == "GetAdapterCount") { m.eax = 1; return true; }
         if (mn == "GetAdapterModeCount") { m.eax = 4; return true; }
@@ -204,6 +215,7 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         if (mn == "GetAdapterIdentifier") { std::memset(m.p(a[2]), 0, 1100); std::strcpy((char*)m.p(a[2]), "slrr"); m.eax = 0; return true; }
         if (mn == "CreateDevice") {
             const uint32_t dev = give(a[5], "IDirect3DDevice9");
+            gDevice = dev;
             // remember the back buffer size from the present parameters
             gObjs[dev].width = m.r32(a[4]); gObjs[dev].height = m.r32(a[4] + 4);
             m.eax = 0; return true;
@@ -441,7 +453,7 @@ bool maySpecial(const Iface& ifc, const Method& me) {
     static const char* const kNames[] = {"AddDirtyRect","CreateCubeTexture","CreateDepthStencilSurface","CreateDevice","CreateIndexBuffer",
         "CreateOffscreenPlainSurface","CreateRenderTarget","CreateSoundBuffer","CreateTexture","CreateVertexBuffer","DuplicateSoundBuffer",
         "EnumAdapterModes","EnumDevices","GetAdapterCount","GetAdapterDisplayMode","GetAdapterIdentifier","GetAdapterModeCount",
-        "GetAvailableTextureMem","GetBackBuffer","GetCaps","GetCubeMapSurface","GetDC","GetDepthStencilSurface","GetDesc","GetDeviceCaps",
+        "GetAvailableTextureMem","GetBackBuffer","GetCaps","GetCubeMapSurface","GetDC","GetDepthStencilSurface","GetDesc","GetDevice","GetDeviceCaps",
         "GetDeviceData","GetDeviceState","GetDirect3D","GetDisplayMode","GetFormat","GetFrontBufferData","GetLevelCount","GetLevelDesc",
         "GetRenderTarget","GetSurfaceLevel","Lock","LockRect","Reset","SetDataFormat","TestCooperativeLevel","Unlock","UnlockRect"};
     for (const char* n : kNames) if (!std::strcmp(n, me.name)) return true;
