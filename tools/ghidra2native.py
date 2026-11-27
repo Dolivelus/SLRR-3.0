@@ -473,6 +473,7 @@ def float_literals(stmts, f, funcs):
 def convert(f, funcs, natives_names):
     """C++ source for f, or (None, reason)."""
     if not f.ok: return None, 'signature'
+    if f.purge == 2147483647: return None, 'purge unknown (a tail jump Ghidra could not follow)'
     rt = ctype(f.ret)
     if rt is None: return None, 'return type ' + f.ret
     body = f.body

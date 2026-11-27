@@ -62,7 +62,6 @@ void f_4c02c0(x86::M& m);
 void f_4c0d20(x86::M& m);
 void f_4dcb40(x86::M& m);
 void f_4e7380(x86::M& m);
-void f_4f12f0(x86::M& m);
 void f_4f49a0(x86::M& m);
 void f_4f68d0(x86::M& m);
 void f_4f85c8(x86::M& m);
@@ -2815,7 +2814,7 @@ L_4dcb9b: X86_PCL(0x4dcb9bu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4dcb9d pop esi
     esp += 4u; { X86_SO; return; }  // 4dcb9e ret 
 }
-void f_4f12f0(x86::M& m) {  // IDA: GfxLensFlare_DrawIndexed
+void t_4f12f0(x86::M& m) {  // IDA: GfxLensFlare_DrawIndexed
     X86_LOCALS;
     X86_PCL(0x4f12f0u);
 L_4f12f0: X86_PCL(0x4f12f0u);

@@ -4467,7 +4467,7 @@ L_423936: X86_PCL(0x423936u);
     { uint32_t a_ = esp, b_ = 0x44cu, r_ = (a_ + b_);  esp = r_; }  // 423960 add esp, 0x44c
     esp += 8u; { X86_SO; return; }  // 423966 ret 4
 }
-void f_429190(x86::M& m) {  // IDA: ResHandle_Slot_getPayload
+void t_429190(x86::M& m) {  // IDA: ResHandle_Slot_getPayload
     X86_LOCALS;
     X86_PCL(0x429190u);
 L_429190: X86_PCL(0x429190u);

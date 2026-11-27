@@ -90,7 +90,6 @@ void f_4a6520(x86::M& m);
 void f_4a6f30(x86::M& m);
 void f_4a6ff0(x86::M& m);
 void f_4a7990(x86::M& m);
-void f_4b36b0(x86::M& m);
 void f_4b3ac0(x86::M& m);
 void f_4b82bc(x86::M& m);
 void f_4bd5e0(x86::M& m);
@@ -5126,7 +5125,7 @@ L_4a1c3c: X86_PCL(0x4a1c3cu);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4a1c45 pop ebp
     esp += 12u; { X86_SO; return; }  // 4a1c46 ret 8
 }
-void f_4b36b0(x86::M& m) {  // IDA: Type53_linkNearbySlots
+void t_4b36b0(x86::M& m) {  // IDA: Type53_linkNearbySlots
     X86_LOCALS;
     X86_PCL(0x4b36b0u);
 L_4b36b0: X86_PCL(0x4b36b0u);

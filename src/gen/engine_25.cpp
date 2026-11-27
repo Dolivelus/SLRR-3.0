@@ -104,7 +104,6 @@ void f_4ef6d0(x86::M& m);
 void f_4f4c30(x86::M& m);
 void f_4f6710(x86::M& m);
 void f_4f8d90(x86::M& m);
-void f_4f9320(x86::M& m);
 void f_4fe210(x86::M& m);
 void f_4fe540(x86::M& m);
 void f_4ff9b0(x86::M& m);
@@ -5118,7 +5117,7 @@ L_4e4508: X86_PCL(0x4e4508u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e450a pop esi
     esp += 8u; { X86_SO; return; }  // 4e450b ret 4
 }
-void f_4f9320(x86::M& m) {  // IDA: FMV_DirectShow_Close
+void t_4f9320(x86::M& m) {  // IDA: FMV_DirectShow_Close
     X86_LOCALS;
     X86_PCL(0x4f9320u);
 L_4f9320: X86_PCL(0x4f9320u);

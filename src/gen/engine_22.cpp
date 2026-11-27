@@ -118,7 +118,6 @@ void f_4827d0(x86::M& m);
 void f_48a020(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48be10(x86::M& m);
-void f_48bf50(x86::M& m);
 void f_48d450(x86::M& m);
 void f_496020(x86::M& m);
 void f_4ac150(x86::M& m);
@@ -6571,7 +6570,7 @@ L_48a078: X86_PCL(0x48a078u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48a07a pop esi
     esp += 8u; { X86_SO; return; }  // 48a07b ret 4
 }
-void f_48bf50(x86::M& m) {  // IDA: RenderRef_SetBoneMatrixParentLink
+void t_48bf50(x86::M& m) {  // IDA: RenderRef_SetBoneMatrixParentLink
     X86_LOCALS;
     X86_PCL(0x48bf50u);
 L_48bf50: X86_PCL(0x48bf50u);

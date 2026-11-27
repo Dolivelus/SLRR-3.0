@@ -356,6 +356,6 @@ void h_gh_536a10(x86::M& m) {
         m.esp = esp0 - 0x10u;
         m.eax = bits(body(esp0, e));
         m.esp = esp0 + 4 + 20u;
-    }, "gh_536a10", x86::kStack | x86::kEcx | x86::kEdx);
+    }, "gh_536a10", x86::kStack);
 }
 } // namespace slrr

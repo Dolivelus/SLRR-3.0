@@ -118,7 +118,6 @@ void f_540120(x86::M& m);
 void f_540440(x86::M& m);
 void f_5408d0(x86::M& m);
 void f_5411b0(x86::M& m);
-void f_5413c0(x86::M& m);
 void f_543de0(x86::M& m);
 void f_544590(x86::M& m);
 void f_544700(x86::M& m);
@@ -9316,7 +9315,7 @@ L_540e17: X86_PCL(0x540e17u);
     { uint32_t a_ = esp, b_ = 0xf4u, r_ = (a_ + b_);  esp = r_; }  // 540e2c add esp, 0xf4
     esp += 20u; { X86_SO; return; }  // 540e32 ret 0x10
 }
-void f_5413c0(x86::M& m) {  // IDA: RenderPayload_findBoneById
+void t_5413c0(x86::M& m) {  // IDA: RenderPayload_findBoneById
     X86_LOCALS;
     X86_PCL(0x5413c0u);
 L_5413c0: X86_PCL(0x5413c0u);

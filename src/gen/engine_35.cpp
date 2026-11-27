@@ -133,7 +133,6 @@ void f_54ecd0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_54f680(x86::M& m);
 void f_54f9e0(x86::M& m);
-void f_550810(x86::M& m);
 void f_550e50(x86::M& m);
 void f_55108b(x86::M& m);
 void f_551120(x86::M& m);
@@ -5867,7 +5866,7 @@ L_54f9e0: X86_PCL(0x54f9e0u);
     x86::wrf(m, MEM, (uint32_t)(ecx + 0xcu), m.ST(0)); m.fpop();  // 54fa07 fstp dword ptr [ecx + 0xc]
     esp += 12u; { X86_SO; return; }  // 54fa0a ret 8
 }
-void f_550810(x86::M& m) {  // IDA: Sfx_CopyVoicePayload
+void t_550810(x86::M& m) {  // IDA: Sfx_CopyVoicePayload
     X86_LOCALS;
     X86_PCL(0x550810u);
 L_550810: X86_PCL(0x550810u);

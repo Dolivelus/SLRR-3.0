@@ -36,7 +36,6 @@ void f_429910(x86::M& m);
 void f_429930(x86::M& m);
 void f_42a010(x86::M& m);
 void f_42a040(x86::M& m);
-void f_42a430(x86::M& m);
 void f_42a690(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42ba10(x86::M& m);
@@ -562,7 +561,7 @@ L_424d02: X86_PCL(0x424d02u);
     x86::wr32(m, MEM, (uint32_t)(0x62f258u), edx);  // 424d02 mov dword ptr [0x62f258], edx
     esp += 4u; { X86_SO; return; }  // 424d08 ret 
 }
-void f_42a430(x86::M& m) {  // IDA: JVM_vm_get_int_field_by_name
+void t_42a430(x86::M& m) {  // IDA: JVM_vm_get_int_field_by_name
     X86_LOCALS;
     X86_PCL(0x42a430u);
 L_42a430: X86_PCL(0x42a430u);

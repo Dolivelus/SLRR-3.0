@@ -5305,7 +5305,7 @@ L_48a47f: X86_PCL(0x48a47fu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48a482 pop esi
     esp += 16u; { X86_SO; return; }  // 48a483 ret 0xc
 }
-void f_48aea0(x86::M& m) {  // IDA: Veh_ensureSceneBound
+void t_48aea0(x86::M& m) {  // IDA: Veh_ensureSceneBound
     X86_LOCALS;
     X86_PCL(0x48aea0u);
 L_48aea0: X86_PCL(0x48aea0u);

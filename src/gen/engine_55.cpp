@@ -88,7 +88,6 @@ void f_53a2a0(x86::M& m);
 void f_53c630(x86::M& m);
 void f_53fe70(x86::M& m);
 void f_543e80(x86::M& m);
-void f_544490(x86::M& m);
 void f_544590(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
@@ -3931,7 +3930,7 @@ L_53c655: X86_PCL(0x53c655u);
     eax = 0u;   // 53c655 xor eax, eax
     esp += 8u; { X86_SO; return; }  // 53c657 ret 4
 }
-void f_544490(x86::M& m) {  // IDA: LodBuf_free
+void t_544490(x86::M& m) {  // IDA: LodBuf_free
     X86_LOCALS;
     X86_PCL(0x544490u);
 L_544490: X86_PCL(0x544490u);
@@ -4109,7 +4108,7 @@ L_54a418: X86_PCL(0x54a418u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 54a43d pop ebx
     esp += 12u; { X86_SO; return; }  // 54a43e ret 8
 }
-void f_551120(x86::M& m) {  // IDA: Util_strncpy_n
+void t_551120(x86::M& m) {  // IDA: Util_strncpy_n
     X86_LOCALS;
     X86_PCL(0x551120u);
 L_551120: X86_PCL(0x551120u);

@@ -35,7 +35,6 @@ void f_429390(x86::M& m);
 void f_4293a0(x86::M& m);
 void f_4293b0(x86::M& m);
 void f_429860(x86::M& m);
-void f_42a040(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42bcb0(x86::M& m);
 void f_42cec0(x86::M& m);
@@ -524,7 +523,7 @@ L_41cc80: X86_PCL(0x41cc80u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41cc82 pop esi
     esp += 16u; { X86_SO; return; }  // 41cc83 ret 0xc
 }
-void f_427620(x86::M& m) {  // IDA: Engine_enqueueReleaseNode
+void t_427620(x86::M& m) {  // IDA: Engine_enqueueReleaseNode
     X86_LOCALS;
     X86_PCL(0x427620u);
 L_427620: X86_PCL(0x427620u);
@@ -653,7 +652,7 @@ L_4293d0: X86_PCL(0x4293d0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4293d9 pop esi
     esp += 8u; { X86_SO; return; }  // 4293da ret 4
 }
-void f_42a040(x86::M& m) {  // IDA: JVM_vm_set_float_field
+void t_42a040(x86::M& m) {  // IDA: JVM_vm_set_float_field
     X86_LOCALS;
     X86_PCL(0x42a040u);
 L_42a040: X86_PCL(0x42a040u);

@@ -94,7 +94,6 @@ void f_50cbd0(x86::M& m);
 void f_516880(x86::M& m);
 void f_5168a0(x86::M& m);
 void f_520650(x86::M& m);
-void f_536ed0(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_538440(x86::M& m);
 void f_539880(x86::M& m);
@@ -4872,7 +4871,7 @@ L_53598b: X86_PCL(0x53598bu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 53599f pop esi
     esp += 4u; { X86_SO; return; }  // 5359a0 ret 
 }
-void f_536ed0(x86::M& m) {  // IDA: ResourceEngine_AllocLocalRid
+void t_536ed0(x86::M& m) {  // IDA: ResourceEngine_AllocLocalRid
     X86_LOCALS;
     X86_PCL(0x536ed0u);
 L_536ed0: X86_PCL(0x536ed0u);

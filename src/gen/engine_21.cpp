@@ -88,7 +88,6 @@ void f_48b940(x86::M& m);
 void f_48bc40(x86::M& m);
 void f_48be10(x86::M& m);
 void f_48bf50(x86::M& m);
-void f_48c0f0(x86::M& m);
 void f_48c270(x86::M& m);
 void f_48c3d0(x86::M& m);
 void f_48d1f0(x86::M& m);
@@ -3565,7 +3564,7 @@ L_48bb39: X86_PCL(0x48bb39u);
     { uint32_t a_ = esp, b_ = 0x34u, r_ = (a_ + b_);  esp = r_; }  // 48bb42 add esp, 0x34
     esp += 24u; { X86_SO; return; }  // 48bb45 ret 0x14
 }
-void f_48c0f0(x86::M& m) {  // IDA: RenderRef_setBoneLocal
+void t_48c0f0(x86::M& m) {  // IDA: RenderRef_setBoneLocal
     X86_LOCALS;
     X86_PCL(0x48c0f0u);
 L_48c0f0: X86_PCL(0x48c0f0u);

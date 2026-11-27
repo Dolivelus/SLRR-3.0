@@ -142,8 +142,25 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,312 decompiled rewrites are in the game (1,365
+State (2026-11-27): 1,340 decompiled rewrites are in the game (1,393
 natives in all; see the progress page).
+
+Nineteenth batch: register liveness. The check compares the eax, ecx and
+edx a rewrite leaves only where some caller reads them (tools/retlive.py);
+that list had two kinds of false "reads".
+- `push ecx` making room on the stack (push ecx / fstp dword ptr [esp]: the
+  compiler's way to pass a float) counted as reading ecx. A push whose slot
+  is written whole before anything reads it is not a use (capstone calls an
+  x87 store's operand a read: decided by mnemonic).
+- A write of part of a register (xor dl, dl; fnstsw ax / test ah) counted as
+  reading the whole. Liveness now runs per part: the low byte, the high
+  byte, the upper 16 bits.
+212 functions no longer need ecx compared, 127 edx, 57 eax (and 4 need one
+they did not before: the old analysis missed `mov ax, ..` then a read of
+eax). 33 more passed the check, 29 the whole-state check. The converter now
+refuses a function whose pop size Ghidra does not know (a tail jump through
+a pointer): gh_504d00 had been kept that way, its esp set from Ghidra's
+"unknown", never checked because every call drew; taken out.
 
 Eighteenth batch: the ones that differed. Restaged every check failure and
 sorted the differences by kind; two causes stood out.

@@ -4315,7 +4315,7 @@ L_510c94: X86_PCL(0x510c94u);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 510c9a add esp, 0x40
     esp += 8u; { X86_SO; return; }  // 510c9d ret 4
 }
-void f_515800(x86::M& m) {
+void t_515800(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x515800u);
 L_515800: X86_PCL(0x515800u);

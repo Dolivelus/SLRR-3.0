@@ -19,19 +19,58 @@ from capstone import x86 as X
 FAM = {'eax': ({X.X86_REG_EAX, X.X86_REG_AX}, {X.X86_REG_AL, X.X86_REG_AH}),
        'ecx': ({X.X86_REG_ECX, X.X86_REG_CX}, {X.X86_REG_CL, X.X86_REG_CH}),
        'edx': ({X.X86_REG_EDX, X.X86_REG_DX}, {X.X86_REG_DL, X.X86_REG_DH})}
+# the register's parts: 32-bit, 16-bit, low byte, high byte
+PARTS = {'eax': (X.X86_REG_EAX, X.X86_REG_AX, X.X86_REG_AL, X.X86_REG_AH),
+         'ecx': (X.X86_REG_ECX, X.X86_REG_CX, X.X86_REG_CL, X.X86_REG_CH),
+         'edx': (X.X86_REG_EDX, X.X86_REG_DX, X.X86_REG_DL, X.X86_REG_DH)}
 
 
-def ud(i, reg):
-    full, part = FAM[reg]
+def ud(i, reg, comp='lo'):
+    """(uses, defines) of one part of a register: 'lo' its low byte, 'mid' the next, 'top' the upper
+    16 bits. A write of
+    the low byte alone (xor dl, dl; setcc dl) kills the low byte and leaves the rest as it was:
+    without the split it counted as a read of the whole register (the caller's edx "live")"""
+    r32, r16, r8l, r8h = PARTS[reg]
     try: rd, wr = i.regs_access()
     except Exception: rd, wr = [], []
-    use = any(r in full or r in part for r in rd)
-    d = any(r in full for r in wr)
+    rd, wr = set(rd), set(wr)
+    cover = {'lo': {r32, r16, r8l}, 'mid': {r32, r16, r8h}, 'top': {r32}}[comp]   # the names that include the part
+    use, d = bool(rd & cover), bool(wr & cover)
     if i.mnemonic in ('xor', 'sub') and len(i.operands) == 2 and all(o.type == X.X86_OP_REG for o in i.operands) and \
-            i.operands[0].reg == i.operands[1].reg and i.operands[0].reg in full:
-        use, d = False, True
+            i.operands[0].reg == i.operands[1].reg and i.operands[0].reg in (r32, r16, r8l, r8h):
+        z = i.operands[0].reg   # zeroing idiom: no read
+        use = False
+        d = z in cover
     if i.mnemonic == 'call': use, d = False, True
     return use, d
+
+def junk_push(f, a):
+    """push REG used as `sub esp, 4`: the slot it makes is written before anything reads it
+    (push ecx / fstp dword ptr [esp], the compiler's way to make room for a float argument), so
+    the register's value is never used"""
+    k, b = 0, a + f.ins[a].size
+    for _ in range(10):
+        i = f.ins.get(b)
+        if i is None: return False
+        m = i.mnemonic
+        if m.startswith('j') or m in ('call', 'ret', 'retn', 'loop'): return False
+        for n, op in enumerate(i.operands):
+            if op.type == X.X86_OP_MEM and op.mem.base == X.X86_REG_ESP:
+                d = op.mem.disp
+                if d < k + 4 and d + op.size > k:          # touches the slot
+                    # written whole, not read (capstone calls an x87 store's operand a read: by mnemonic)
+                    store = m in ('fstp', 'fst', 'fistp', 'fist', 'fisttp') or (m == 'mov' and n == 0)
+                    return d == k and op.size == 4 and store
+        if m == 'push': k += 4
+        elif m == 'pop':
+            if k == 0: return False
+            k -= 4
+        elif m in ('sub', 'add') and i.operands[0].type == X.X86_OP_REG and i.operands[0].reg == X.X86_REG_ESP:
+            if i.operands[1].type != X.X86_OP_IMM: return False
+            k += i.operands[1].imm if m == 'sub' else -i.operands[1].imm
+            if k < 0: return True                          # dropped unread
+        b += i.size
+    return False
 
 
 def cfg(f):
@@ -58,11 +97,19 @@ def cfg(f):
     return order, succ, tails
 
 
-def liveness(f, g, reg, at_ret):
-    """live[a] for one register; at a ret (and a tail jump) it is live if the
-    function's own callers read it (at_ret)"""
+def liveness(f, g, reg, at_ret, comp=None):
+    """live[a] for one register (either part: comp None); at a ret (and a tail jump) it is
+    live if the function's own callers read it (at_ret)"""
+    if comp is None:
+        ps = [liveness(f, g, reg, at_ret, c) for c in ('lo', 'mid', 'top')]
+        return {a: any(p[a] for p in ps) for a in ps[0]}
     order, succ, tails = g
-    u = {a: ud(f.ins[a], reg) for a in order}
+    u = {a: ud(f.ins[a], reg, comp) for a in order}
+    full = FAM[reg][0]
+    for a in order:   # push REG making room: not a read of REG
+        i = f.ins[a]
+        if i.mnemonic == 'push' and i.operands[0].type == X.X86_OP_REG and i.operands[0].reg in full and junk_push(f, a):
+            u[a] = (False, False)
     live = {a: False for a in order}
     changed = True
     while changed:

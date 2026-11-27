@@ -50,7 +50,6 @@ void f_445890(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_45dc80(x86::M& m);
-void f_45e520(x86::M& m);
 void f_45f880(x86::M& m);
 void f_46da30(x86::M& m);
 void f_47d300(x86::M& m);
@@ -75,7 +74,6 @@ void f_4a5d00(x86::M& m);
 void f_4a6520(x86::M& m);
 void f_4a6f30(x86::M& m);
 void f_4a96f0(x86::M& m);
-void f_4ac2b0(x86::M& m);
 void f_4ac6e0(x86::M& m);
 void f_4b6340(x86::M& m);
 void f_4b6520(x86::M& m);
@@ -1896,7 +1894,7 @@ L_4459b2: X86_PCL(0x4459b2u);
     { uint32_t a_ = esp, b_ = 0x24u, r_ = (a_ + b_);  esp = r_; }  // 4459b4 add esp, 0x24
     esp += 4u; { X86_SO; return; }  // 4459b7 ret 
 }
-void f_45e520(x86::M& m) {  // IDA: ResHandle_dtor_unlink
+void t_45e520(x86::M& m) {  // IDA: ResHandle_dtor_unlink
     X86_LOCALS;
     X86_PCL(0x45e520u);
 L_45e520: X86_PCL(0x45e520u);
@@ -3261,7 +3259,7 @@ L_4a96f0: X86_PCL(0x4a96f0u);
 L_4a9700: X86_PCL(0x4a9700u);
     esp += 4u; { X86_SO; return; }  // 4a9700 ret 
 }
-void f_4ac2b0(x86::M& m) {
+void t_4ac2b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4ac2b0u);
 L_4ac2b0: X86_PCL(0x4ac2b0u);

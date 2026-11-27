@@ -103,7 +103,6 @@ void f_5232a0(x86::M& m);
 void f_525e60(x86::M& m);
 void f_526b80(x86::M& m);
 void f_52c140(x86::M& m);
-void f_52d370(x86::M& m);
 void f_53bbf0(x86::M& m);
 void f_541370(x86::M& m);
 void f_5447d0(x86::M& m);
@@ -4746,7 +4745,7 @@ L_525e60: X86_PCL(0x525e60u);
 L_525e82: X86_PCL(0x525e82u);
     esp += 4u; { X86_SO; return; }  // 525e82 ret 
 }
-void f_52d370(x86::M& m) {
+void t_52d370(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52d370u);
 L_52d370: X86_PCL(0x52d370u);

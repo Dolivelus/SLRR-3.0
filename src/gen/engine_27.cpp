@@ -132,7 +132,6 @@ void f_537b40(x86::M& m);
 void f_53a5e0(x86::M& m);
 void f_53fe70(x86::M& m);
 void f_541da0(x86::M& m);
-void f_544010(x86::M& m);
 void f_544170(x86::M& m);
 void f_544590(x86::M& m);
 void f_544620(x86::M& m);
@@ -7542,7 +7541,7 @@ L_541e82: X86_PCL(0x541e82u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 541e87 pop ebx
     esp += 16u; { X86_SO; return; }  // 541e88 ret 0xc
 }
-void f_544010(x86::M& m) {  // IDA: ResPack_ParseChildRecord
+void t_544010(x86::M& m) {  // IDA: ResPack_ParseChildRecord
     X86_LOCALS;
     X86_PCL(0x544010u);
 L_544010: X86_PCL(0x544010u);

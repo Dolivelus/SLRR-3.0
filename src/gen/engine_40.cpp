@@ -127,7 +127,6 @@ void f_536800(x86::M& m);
 void f_536890(x86::M& m);
 void f_536900(x86::M& m);
 void f_536ed0(x86::M& m);
-void f_5383f0(x86::M& m);
 void f_539080(x86::M& m);
 void f_539880(x86::M& m);
 void f_53c730(x86::M& m);
@@ -6724,7 +6723,7 @@ L_536800: X86_PCL(0x536800u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(0x765f0cu)), r_ = (a_ - 1u); F.setf(x86::F_DEC, a_, 1u, r_, 32); x86::wr32(m, MEM, (uint32_t)(0x765f0cu), r_); }  // 536800 dec dword ptr [0x765f0c]
     esp += 4u; { X86_SO; return; }  // 536806 ret 
 }
-void f_5383f0(x86::M& m) {  // IDA: ResourceEngine_GetPackSlot
+void t_5383f0(x86::M& m) {  // IDA: ResourceEngine_GetPackSlot
     X86_LOCALS;
     X86_PCL(0x5383f0u);
 L_5383f0: X86_PCL(0x5383f0u);
