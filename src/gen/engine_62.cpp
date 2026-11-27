@@ -117,7 +117,6 @@ void f_536ed0(x86::M& m);
 void f_537d10(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_538440(x86::M& m);
-void f_539170(x86::M& m);
 void f_5406a0(x86::M& m);
 void f_540e70(x86::M& m);
 void f_541310(x86::M& m);
@@ -5410,7 +5409,7 @@ L_537787: X86_PCL(0x537787u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 53778c pop ebp
     esp += 20u; { X86_SO; return; }  // 53778d ret 0x10
 }
-void f_539170(x86::M& m) {  // IDA: ResourceEngine_type_texture
+void t_539170(x86::M& m) {  // IDA: ResourceEngine_type_texture
     X86_LOCALS;
     X86_PCL(0x539170u);
 L_539170: X86_PCL(0x539170u);

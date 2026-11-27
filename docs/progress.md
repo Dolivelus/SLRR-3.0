@@ -142,8 +142,52 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,775 decompiled rewrites are in the game (1,828
+State (2026-11-27): 1,782 decompiled rewrites are in the game (1,835
 natives in all; see the progress page).
+
+Twenty-third batch (2026-11-27): new scripted runs, and what they found.
+The garage's every button, the main menu's every entry, the quick race, the
+demo and the Race of Champions got scripts (tools/explore/, with a README).
+Run as checks they turned up rewrites that were wrong where no earlier run
+went:
+
+- **Calls into functions that had no entry.** 0x47E260 (GameType.
+  removeAllTimers) ends in `jmp 0x48B8C0`; its rewrite calls 0x48B8C0, which
+  the lifter had only ever reached by that jump, so the call found nothing
+  and was stubbed: timers outlived their objects and the quick race and the
+  demo crashed loading. Four such targets are lifted now, and
+  tools/call_targets.py lists any address a rewrite calls that has no entry
+  (`--add` adds them to tools/lift_engine_extra.txt): one more turned up in
+  this batch's staging (0x581480).
+- **Arguments Ghidra lost.** 0x42D6A0 (the race camera) called
+  GameRef_queueActiveCollision with none where the original pushes one; the
+  callee read a stale stack slot. The converter refuses a call with fewer
+  arguments than the callee takes (a thiscall's this passed on in ecx
+  aside); 12 committed rewrites had one and are dropped, and 0x483750
+  (GroundRef.findRoute), which crashed the demo's AI routing.
+- **Whole-state differences only in races.** The whole-state check now also
+  runs the demo, the quick race and the ROC garage. Ten committed
+  rewrites (0x42F3F0 0x490930 0x4A7A80 0x501A70 0x509110 0x509510 0x50D040
+  0x536900 on the demo and the ROC garage, 0x48C270 0x4A1DA0 on the quick
+  race) changed the game's state there, found by splitting the list in
+  twelve three times; they are dropped. A run with no rewrites repeats
+  itself exactly, so these are real differences.
+
+A coverage build over the 4,574 functions not rewritten yet, on the 12
+scripts and the 40 new ones: the new scripts reach 99 functions no run had
+reached (the demo 58, the quick race 45, painting 17, the ROC start 13; the
+menus are mostly script on code the old runs already ran). 80 compile, 30
+pass the check and the whole-state check.
+
+Found on the way, in the translation itself (no rewrite involved):
+painting the car in paint mode calls address 0 after a Direct3D call fails,
+and starting the ROC race hits a script error loading an opponent's car
+(`Part.load` line 149: a part type the engine cannot resolve), after which
+Thread_evalName reads through a null; the thread has no SEH frame, so the
+original would fault there too. The crash report prints the SEH chain now.
+The `letmeroc` cheat is checked when the garage's fine-tune button is
+pressed (Garage: CMD_TUNE runs `Input.flushKeys()` and then
+`GameLogic.kismajomCheck`).
 
 Twenty-second batch: the libraries (0x590000-0x5f0000: D3DX, the
 DirectInput/DirectSound glue, the C runtime). Check runs draw nothing, and

@@ -94,6 +94,7 @@ void h_gh_41ab20(x86::M& m);
 void h_gh_41ab60(x86::M& m);
 void h_gh_41acb0(x86::M& m);
 void h_gh_41aff0(x86::M& m);
+void h_gh_41b0e0(x86::M& m);
 void h_gh_41b1d0(x86::M& m);
 void h_gh_41b2d0(x86::M& m);
 void h_gh_41b3d0(x86::M& m);
@@ -230,8 +231,10 @@ void h_gh_42d240(x86::M& m);
 void h_gh_42d280(x86::M& m);
 void h_gh_42d310(x86::M& m);
 void h_gh_42d420(x86::M& m);
-void h_gh_42f3f0(x86::M& m);
+void h_gh_42d650(x86::M& m);
+void h_gh_42f660(x86::M& m);
 void h_vecSetScaled(x86::M& m);
+void h_gh_4367d0(x86::M& m);
 void h_vecSetTransformed(x86::M& m);
 void h_gh_4368f0(x86::M& m);
 void h_safeAcos(x86::M& m);
@@ -286,6 +289,7 @@ void h_gh_440e00(x86::M& m);
 void h_gh_440e50(x86::M& m);
 void h_gh_440e90(x86::M& m);
 void h_gh_440ed0(x86::M& m);
+void h_gh_440f50(x86::M& m);
 void h_gh_440f90(x86::M& m);
 void h_gh_441050(x86::M& m);
 void h_gh_441090(x86::M& m);
@@ -396,6 +400,7 @@ void h_gh_464160(x86::M& m);
 void h_gh_4643e0(x86::M& m);
 void h_gh_464ff0(x86::M& m);
 void h_gh_4650d0(x86::M& m);
+void h_gh_4652b0(x86::M& m);
 void h_gh_465410(x86::M& m);
 void h_gh_465520(x86::M& m);
 void h_gh_4656d0(x86::M& m);
@@ -413,6 +418,7 @@ void h_gh_4684a0(x86::M& m);
 void h_gh_468570(x86::M& m);
 void h_gh_4687f0(x86::M& m);
 void h_gh_468990(x86::M& m);
+void h_gh_468c50(x86::M& m);
 void h_gh_4690a0(x86::M& m);
 void h_gh_469120(x86::M& m);
 void h_gh_4691f0(x86::M& m);
@@ -454,6 +460,7 @@ void h_gh_46f5f0(x86::M& m);
 void h_gh_46f890(x86::M& m);
 void h_gh_46f900(x86::M& m);
 void h_gh_4702c0(x86::M& m);
+void h_gh_470480(x86::M& m);
 void h_gh_4707d0(x86::M& m);
 void h_gh_470cc0(x86::M& m);
 void h_gh_471cf0(x86::M& m);
@@ -479,11 +486,13 @@ void h_gh_477a00(x86::M& m);
 void h_gh_477bc0(x86::M& m);
 void h_gh_477cb0(x86::M& m);
 void h_gh_479ba0(x86::M& m);
+void h_gh_479e60(x86::M& m);
 void h_gh_47a5f0(x86::M& m);
 void h_gh_47a780(x86::M& m);
 void h_gh_47b220(x86::M& m);
 void h_gh_47b520(x86::M& m);
 void h_gh_47b550(x86::M& m);
+void h_gh_47b8a0(x86::M& m);
 void h_gh_47bb30(x86::M& m);
 void h_gh_47bbb0(x86::M& m);
 void h_gh_47bc40(x86::M& m);
@@ -508,6 +517,7 @@ void h_gh_47c3b0(x86::M& m);
 void h_gh_47c450(x86::M& m);
 void h_gh_47c460(x86::M& m);
 void h_gh_47c4b0(x86::M& m);
+void h_gh_47c500(x86::M& m);
 void h_gh_47c510(x86::M& m);
 void h_gh_47c570(x86::M& m);
 void h_gh_47c600(x86::M& m);
@@ -522,6 +532,7 @@ void h_gh_47c970(x86::M& m);
 void h_gh_47c9c0(x86::M& m);
 void h_gh_47cae0(x86::M& m);
 void h_gh_47cb00(x86::M& m);
+void h_gh_47cb50(x86::M& m);
 void h_gh_47cc10(x86::M& m);
 void h_gh_47ce80(x86::M& m);
 void h_gh_47cea0(x86::M& m);
@@ -552,12 +563,17 @@ void h_gh_47e260(x86::M& m);
 void h_gh_47e2d0(x86::M& m);
 void h_gh_47e8d0(x86::M& m);
 void h_gh_47e950(x86::M& m);
+void h_gh_47ea10(x86::M& m);
+void h_gh_47ec00(x86::M& m);
+void h_gh_47ee30(x86::M& m);
+void h_gh_47ffe0(x86::M& m);
 void h_gh_480220(x86::M& m);
 void h_gh_4802c0(x86::M& m);
 void h_gh_480310(x86::M& m);
 void h_gh_480390(x86::M& m);
 void h_gh_4805b0(x86::M& m);
 void h_gh_480920(x86::M& m);
+void h_gh_480b00(x86::M& m);
 void h_gh_480d40(x86::M& m);
 void h_gh_480e60(x86::M& m);
 void h_gh_480ee0(x86::M& m);
@@ -566,6 +582,7 @@ void h_gh_4814e0(x86::M& m);
 void h_gh_481600(x86::M& m);
 void h_gh_481680(x86::M& m);
 void h_gh_4816c0(x86::M& m);
+void h_gh_481700(x86::M& m);
 void h_gh_4817b0(x86::M& m);
 void h_gh_4817f0(x86::M& m);
 void h_gh_481870(x86::M& m);
@@ -589,7 +606,9 @@ void h_gh_482280(x86::M& m);
 void h_gh_4823e0(x86::M& m);
 void h_gh_482610(x86::M& m);
 void h_gh_4826c0(x86::M& m);
+void h_gh_4827d0(x86::M& m);
 void h_gh_483700(x86::M& m);
+void h_gh_483960(x86::M& m);
 void h_gh_483d00(x86::M& m);
 void h_gh_484af0(x86::M& m);
 void h_gh_484b90(x86::M& m);
@@ -659,7 +678,6 @@ void h_gh_48bd30(x86::M& m);
 void h_gh_48be10(x86::M& m);
 void h_gh_48bf50(x86::M& m);
 void h_gh_48c0f0(x86::M& m);
-void h_gh_48c270(x86::M& m);
 void h_gh_48c3d0(x86::M& m);
 void h_gh_48c4b0(x86::M& m);
 void h_gh_48c670(x86::M& m);
@@ -686,7 +704,6 @@ void h_gh_48f470(x86::M& m);
 void h_gh_48fcd0(x86::M& m);
 void h_gh_490800(x86::M& m);
 void h_gh_490910(x86::M& m);
-void h_gh_490930(x86::M& m);
 void h_gh_491070(x86::M& m);
 void h_gh_4910a0(x86::M& m);
 void h_gh_4910c0(x86::M& m);
@@ -718,6 +735,7 @@ void h_gh_498210(x86::M& m);
 void h_gh_498220(x86::M& m);
 void h_gh_498230(x86::M& m);
 void h_bodyUpdateBounds(x86::M& m);
+void h_gh_498810(x86::M& m);
 void h_resNodeUnionChildAabb(x86::M& m);
 void h_resNodeDrainSpatial(x86::M& m);
 void h_gh_498d70(x86::M& m);
@@ -737,13 +755,13 @@ void h_gh_49eb10(x86::M& m);
 void h_gh_49f4d0(x86::M& m);
 void h_gh_4a07f0(x86::M& m);
 void h_gh_4a1560(x86::M& m);
-void h_gh_4a1da0(x86::M& m);
 void h_gh_4a1f70(x86::M& m);
 void h_gh_4a2540(x86::M& m);
 void h_gh_4a2720(x86::M& m);
 void h_gh_4a2820(x86::M& m);
 void h_gh_4a3900(x86::M& m);
 void h_gh_4a5180(x86::M& m);
+void h_gh_4a54b0(x86::M& m);
 void h_gh_4a5580(x86::M& m);
 void h_gh_4a5930(x86::M& m);
 void h_gh_4a5950(x86::M& m);
@@ -760,7 +778,6 @@ void h_gh_4a6ef0(x86::M& m);
 void h_gh_4a6f30(x86::M& m);
 void h_bodyLocalToWorld(x86::M& m);
 void h_gh_4a76d0(x86::M& m);
-void h_gh_4a7a80(x86::M& m);
 void h_gh_4a7b60(x86::M& m);
 void h_gh_4a7b70(x86::M& m);
 void h_gh_4a7ba0(x86::M& m);
@@ -868,6 +885,7 @@ void h_gh_4ca0e0(x86::M& m);
 void h_gh_4ca140(x86::M& m);
 void h_gh_4ca300(x86::M& m);
 void h_gh_4cc780(x86::M& m);
+void h_gh_4cc840(x86::M& m);
 void h_gh_4cc8a0(x86::M& m);
 void h_gh_4cc8c0(x86::M& m);
 void h_gh_4cca60(x86::M& m);
@@ -946,6 +964,7 @@ void h_gh_4e6ab0(x86::M& m);
 void h_gh_4e6ad0(x86::M& m);
 void h_gh_4e6b50(x86::M& m);
 void h_gh_4e6b60(x86::M& m);
+void h_gh_4e6ba0(x86::M& m);
 void h_ctor4e6bf0(x86::M& m);
 void h_gh_4e6c50(x86::M& m);
 void h_gh_4e6df0(x86::M& m);
@@ -1031,9 +1050,11 @@ void h_gh_4fbce0(x86::M& m);
 void h_gh_4fc590(x86::M& m);
 void h_gh_4fce00(x86::M& m);
 void h_gh_4fcf10(x86::M& m);
+void h_gh_4fcfa0(x86::M& m);
 void h_gh_4fd020(x86::M& m);
 void h_gh_4fd050(x86::M& m);
 void h_gh_4fd150(x86::M& m);
+void h_gh_4fd1a0(x86::M& m);
 void h_gh_4fd220(x86::M& m);
 void h_gh_4fd280(x86::M& m);
 void h_gh_4fdb40(x86::M& m);
@@ -1081,7 +1102,6 @@ void h_gh_501500(x86::M& m);
 void h_gh_501590(x86::M& m);
 void h_gh_501920(x86::M& m);
 void h_gh_501970(x86::M& m);
-void h_gh_501a70(x86::M& m);
 void h_gh_502000(x86::M& m);
 void h_gh_5038e0(x86::M& m);
 void h_gh_503a00(x86::M& m);
@@ -1127,12 +1147,10 @@ void h_gh_5080c0(x86::M& m);
 void h_gh_5080f0(x86::M& m);
 void h_gh_508100(x86::M& m);
 void h_gh_508160(x86::M& m);
-void h_gh_509110(x86::M& m);
 void h_gh_5092c0(x86::M& m);
 void h_gh_509310(x86::M& m);
 void h_gh_509360(x86::M& m);
 void h_gh_5093b0(x86::M& m);
-void h_gh_509510(x86::M& m);
 void h_gh_509730(x86::M& m);
 void h_gh_509940(x86::M& m);
 void h_gh_509e80(x86::M& m);
@@ -1144,7 +1162,6 @@ void h_gh_50b3f0(x86::M& m);
 void h_gh_50cad0(x86::M& m);
 void h_gh_50cbd0(x86::M& m);
 void h_gh_50cef0(x86::M& m);
-void h_gh_50d040(x86::M& m);
 void h_gh_50d060(x86::M& m);
 void h_gh_50d330(x86::M& m);
 void h_gh_50d350(x86::M& m);
@@ -1377,7 +1394,6 @@ void h_gh_535a40(x86::M& m);
 void h_gh_535a70(x86::M& m);
 void h_gh_535e70(x86::M& m);
 void h_gh_536890(x86::M& m);
-void h_gh_536900(x86::M& m);
 void h_gh_536ed0(x86::M& m);
 void h_gh_536f90(x86::M& m);
 void h_passEnqueueLodLoad(x86::M& m);
@@ -1397,6 +1413,7 @@ void h_gh_5389e0(x86::M& m);
 void h_gh_538aa0(x86::M& m);
 void h_gh_538b40(x86::M& m);
 void h_gh_538d60(x86::M& m);
+void h_gh_539170(x86::M& m);
 void h_gh_539500(x86::M& m);
 void h_gh_53b380(x86::M& m);
 void h_gh_53b520(x86::M& m);
@@ -1413,6 +1430,7 @@ void h_gh_53bff0(x86::M& m);
 void h_gh_53c060(x86::M& m);
 void h_gh_53c0a0(x86::M& m);
 void h_gh_53c0b0(x86::M& m);
+void h_gh_53d000(x86::M& m);
 void h_gh_53d060(x86::M& m);
 void h_gh_53d1a0(x86::M& m);
 void h_gh_53d310(x86::M& m);
@@ -1657,6 +1675,7 @@ void h_gh_57f4d0(x86::M& m);
 void h_gh_57f570(x86::M& m);
 void h_gh_57f7f0(x86::M& m);
 void h_gh_57fa30(x86::M& m);
+void h_gh_57fa60(x86::M& m);
 void h_gh_57fae0(x86::M& m);
 void h_gh_57fb90(x86::M& m);
 void h_gh_57fdb0(x86::M& m);
@@ -1675,6 +1694,7 @@ void h_gh_5856c0(x86::M& m);
 void h_gh_585710(x86::M& m);
 void h_gh_5861d0(x86::M& m);
 void h_gh_586af0(x86::M& m);
+void h_gh_588320(x86::M& m);
 void h_gh_588790(x86::M& m);
 void h_gh_588aa0(x86::M& m);
 void h_gh_589850(x86::M& m);
@@ -1909,6 +1929,7 @@ void f_41ab20(x86::M& m) { h_gh_41ab20(m); }
 void f_41ab60(x86::M& m) { h_gh_41ab60(m); }
 void f_41acb0(x86::M& m) { h_gh_41acb0(m); }
 void f_41aff0(x86::M& m) { h_gh_41aff0(m); }
+void f_41b0e0(x86::M& m) { h_gh_41b0e0(m); }
 void f_41b1d0(x86::M& m) { h_gh_41b1d0(m); }
 void f_41b2d0(x86::M& m) { h_gh_41b2d0(m); }
 void f_41b3d0(x86::M& m) { h_gh_41b3d0(m); }
@@ -2045,8 +2066,10 @@ void f_42d240(x86::M& m) { h_gh_42d240(m); }
 void f_42d280(x86::M& m) { h_gh_42d280(m); }
 void f_42d310(x86::M& m) { h_gh_42d310(m); }
 void f_42d420(x86::M& m) { h_gh_42d420(m); }
-void f_42f3f0(x86::M& m) { h_gh_42f3f0(m); }
+void f_42d650(x86::M& m) { h_gh_42d650(m); }
+void f_42f660(x86::M& m) { h_gh_42f660(m); }
 void f_4367a0(x86::M& m) { h_vecSetScaled(m); }
+void f_4367d0(x86::M& m) { h_gh_4367d0(m); }
 void f_436880(x86::M& m) { h_vecSetTransformed(m); }
 void f_4368f0(x86::M& m) { h_gh_4368f0(m); }
 void f_436910(x86::M& m) { h_safeAcos(m); }
@@ -2101,6 +2124,7 @@ void f_440e00(x86::M& m) { h_gh_440e00(m); }
 void f_440e50(x86::M& m) { h_gh_440e50(m); }
 void f_440e90(x86::M& m) { h_gh_440e90(m); }
 void f_440ed0(x86::M& m) { h_gh_440ed0(m); }
+void f_440f50(x86::M& m) { h_gh_440f50(m); }
 void f_440f90(x86::M& m) { h_gh_440f90(m); }
 void f_441050(x86::M& m) { h_gh_441050(m); }
 void f_441090(x86::M& m) { h_gh_441090(m); }
@@ -2211,6 +2235,7 @@ void f_464160(x86::M& m) { h_gh_464160(m); }
 void f_4643e0(x86::M& m) { h_gh_4643e0(m); }
 void f_464ff0(x86::M& m) { h_gh_464ff0(m); }
 void f_4650d0(x86::M& m) { h_gh_4650d0(m); }
+void f_4652b0(x86::M& m) { h_gh_4652b0(m); }
 void f_465410(x86::M& m) { h_gh_465410(m); }
 void f_465520(x86::M& m) { h_gh_465520(m); }
 void f_4656d0(x86::M& m) { h_gh_4656d0(m); }
@@ -2228,6 +2253,7 @@ void f_4684a0(x86::M& m) { h_gh_4684a0(m); }
 void f_468570(x86::M& m) { h_gh_468570(m); }
 void f_4687f0(x86::M& m) { h_gh_4687f0(m); }
 void f_468990(x86::M& m) { h_gh_468990(m); }
+void f_468c50(x86::M& m) { h_gh_468c50(m); }
 void f_4690a0(x86::M& m) { h_gh_4690a0(m); }
 void f_469120(x86::M& m) { h_gh_469120(m); }
 void f_4691f0(x86::M& m) { h_gh_4691f0(m); }
@@ -2269,6 +2295,7 @@ void f_46f5f0(x86::M& m) { h_gh_46f5f0(m); }
 void f_46f890(x86::M& m) { h_gh_46f890(m); }
 void f_46f900(x86::M& m) { h_gh_46f900(m); }
 void f_4702c0(x86::M& m) { h_gh_4702c0(m); }
+void f_470480(x86::M& m) { h_gh_470480(m); }
 void f_4707d0(x86::M& m) { h_gh_4707d0(m); }
 void f_470cc0(x86::M& m) { h_gh_470cc0(m); }
 void f_471cf0(x86::M& m) { h_gh_471cf0(m); }
@@ -2294,11 +2321,13 @@ void f_477a00(x86::M& m) { h_gh_477a00(m); }
 void f_477bc0(x86::M& m) { h_gh_477bc0(m); }
 void f_477cb0(x86::M& m) { h_gh_477cb0(m); }
 void f_479ba0(x86::M& m) { h_gh_479ba0(m); }
+void f_479e60(x86::M& m) { h_gh_479e60(m); }
 void f_47a5f0(x86::M& m) { h_gh_47a5f0(m); }
 void f_47a780(x86::M& m) { h_gh_47a780(m); }
 void f_47b220(x86::M& m) { h_gh_47b220(m); }
 void f_47b520(x86::M& m) { h_gh_47b520(m); }
 void f_47b550(x86::M& m) { h_gh_47b550(m); }
+void f_47b8a0(x86::M& m) { h_gh_47b8a0(m); }
 void f_47bb30(x86::M& m) { h_gh_47bb30(m); }
 void f_47bbb0(x86::M& m) { h_gh_47bbb0(m); }
 void f_47bc40(x86::M& m) { h_gh_47bc40(m); }
@@ -2323,6 +2352,7 @@ void f_47c3b0(x86::M& m) { h_gh_47c3b0(m); }
 void f_47c450(x86::M& m) { h_gh_47c450(m); }
 void f_47c460(x86::M& m) { h_gh_47c460(m); }
 void f_47c4b0(x86::M& m) { h_gh_47c4b0(m); }
+void f_47c500(x86::M& m) { h_gh_47c500(m); }
 void f_47c510(x86::M& m) { h_gh_47c510(m); }
 void f_47c570(x86::M& m) { h_gh_47c570(m); }
 void f_47c600(x86::M& m) { h_gh_47c600(m); }
@@ -2337,6 +2367,7 @@ void f_47c970(x86::M& m) { h_gh_47c970(m); }
 void f_47c9c0(x86::M& m) { h_gh_47c9c0(m); }
 void f_47cae0(x86::M& m) { h_gh_47cae0(m); }
 void f_47cb00(x86::M& m) { h_gh_47cb00(m); }
+void f_47cb50(x86::M& m) { h_gh_47cb50(m); }
 void f_47cc10(x86::M& m) { h_gh_47cc10(m); }
 void f_47ce80(x86::M& m) { h_gh_47ce80(m); }
 void f_47cea0(x86::M& m) { h_gh_47cea0(m); }
@@ -2367,12 +2398,17 @@ void f_47e260(x86::M& m) { h_gh_47e260(m); }
 void f_47e2d0(x86::M& m) { h_gh_47e2d0(m); }
 void f_47e8d0(x86::M& m) { h_gh_47e8d0(m); }
 void f_47e950(x86::M& m) { h_gh_47e950(m); }
+void f_47ea10(x86::M& m) { h_gh_47ea10(m); }
+void f_47ec00(x86::M& m) { h_gh_47ec00(m); }
+void f_47ee30(x86::M& m) { h_gh_47ee30(m); }
+void f_47ffe0(x86::M& m) { h_gh_47ffe0(m); }
 void f_480220(x86::M& m) { h_gh_480220(m); }
 void f_4802c0(x86::M& m) { h_gh_4802c0(m); }
 void f_480310(x86::M& m) { h_gh_480310(m); }
 void f_480390(x86::M& m) { h_gh_480390(m); }
 void f_4805b0(x86::M& m) { h_gh_4805b0(m); }
 void f_480920(x86::M& m) { h_gh_480920(m); }
+void f_480b00(x86::M& m) { h_gh_480b00(m); }
 void f_480d40(x86::M& m) { h_gh_480d40(m); }
 void f_480e60(x86::M& m) { h_gh_480e60(m); }
 void f_480ee0(x86::M& m) { h_gh_480ee0(m); }
@@ -2381,6 +2417,7 @@ void f_4814e0(x86::M& m) { h_gh_4814e0(m); }
 void f_481600(x86::M& m) { h_gh_481600(m); }
 void f_481680(x86::M& m) { h_gh_481680(m); }
 void f_4816c0(x86::M& m) { h_gh_4816c0(m); }
+void f_481700(x86::M& m) { h_gh_481700(m); }
 void f_4817b0(x86::M& m) { h_gh_4817b0(m); }
 void f_4817f0(x86::M& m) { h_gh_4817f0(m); }
 void f_481870(x86::M& m) { h_gh_481870(m); }
@@ -2404,7 +2441,9 @@ void f_482280(x86::M& m) { h_gh_482280(m); }
 void f_4823e0(x86::M& m) { h_gh_4823e0(m); }
 void f_482610(x86::M& m) { h_gh_482610(m); }
 void f_4826c0(x86::M& m) { h_gh_4826c0(m); }
+void f_4827d0(x86::M& m) { h_gh_4827d0(m); }
 void f_483700(x86::M& m) { h_gh_483700(m); }
+void f_483960(x86::M& m) { h_gh_483960(m); }
 void f_483d00(x86::M& m) { h_gh_483d00(m); }
 void f_484af0(x86::M& m) { h_gh_484af0(m); }
 void f_484b90(x86::M& m) { h_gh_484b90(m); }
@@ -2474,7 +2513,6 @@ void f_48bd30(x86::M& m) { h_gh_48bd30(m); }
 void f_48be10(x86::M& m) { h_gh_48be10(m); }
 void f_48bf50(x86::M& m) { h_gh_48bf50(m); }
 void f_48c0f0(x86::M& m) { h_gh_48c0f0(m); }
-void f_48c270(x86::M& m) { h_gh_48c270(m); }
 void f_48c3d0(x86::M& m) { h_gh_48c3d0(m); }
 void f_48c4b0(x86::M& m) { h_gh_48c4b0(m); }
 void f_48c670(x86::M& m) { h_gh_48c670(m); }
@@ -2501,7 +2539,6 @@ void f_48f470(x86::M& m) { h_gh_48f470(m); }
 void f_48fcd0(x86::M& m) { h_gh_48fcd0(m); }
 void f_490800(x86::M& m) { h_gh_490800(m); }
 void f_490910(x86::M& m) { h_gh_490910(m); }
-void f_490930(x86::M& m) { h_gh_490930(m); }
 void f_491070(x86::M& m) { h_gh_491070(m); }
 void f_4910a0(x86::M& m) { h_gh_4910a0(m); }
 void f_4910c0(x86::M& m) { h_gh_4910c0(m); }
@@ -2533,6 +2570,7 @@ void f_498210(x86::M& m) { h_gh_498210(m); }
 void f_498220(x86::M& m) { h_gh_498220(m); }
 void f_498230(x86::M& m) { h_gh_498230(m); }
 void f_4986f0(x86::M& m) { h_bodyUpdateBounds(m); }
+void f_498810(x86::M& m) { h_gh_498810(m); }
 void f_4988a0(x86::M& m) { h_resNodeUnionChildAabb(m); }
 void f_498b10(x86::M& m) { h_resNodeDrainSpatial(m); }
 void f_498d70(x86::M& m) { h_gh_498d70(m); }
@@ -2552,13 +2590,13 @@ void f_49eb10(x86::M& m) { h_gh_49eb10(m); }
 void f_49f4d0(x86::M& m) { h_gh_49f4d0(m); }
 void f_4a07f0(x86::M& m) { h_gh_4a07f0(m); }
 void f_4a1560(x86::M& m) { h_gh_4a1560(m); }
-void f_4a1da0(x86::M& m) { h_gh_4a1da0(m); }
 void f_4a1f70(x86::M& m) { h_gh_4a1f70(m); }
 void f_4a2540(x86::M& m) { h_gh_4a2540(m); }
 void f_4a2720(x86::M& m) { h_gh_4a2720(m); }
 void f_4a2820(x86::M& m) { h_gh_4a2820(m); }
 void f_4a3900(x86::M& m) { h_gh_4a3900(m); }
 void f_4a5180(x86::M& m) { h_gh_4a5180(m); }
+void f_4a54b0(x86::M& m) { h_gh_4a54b0(m); }
 void f_4a5580(x86::M& m) { h_gh_4a5580(m); }
 void f_4a5930(x86::M& m) { h_gh_4a5930(m); }
 void f_4a5950(x86::M& m) { h_gh_4a5950(m); }
@@ -2575,7 +2613,6 @@ void f_4a6ef0(x86::M& m) { h_gh_4a6ef0(m); }
 void f_4a6f30(x86::M& m) { h_gh_4a6f30(m); }
 void f_4a7190(x86::M& m) { h_bodyLocalToWorld(m); }
 void f_4a76d0(x86::M& m) { h_gh_4a76d0(m); }
-void f_4a7a80(x86::M& m) { h_gh_4a7a80(m); }
 void f_4a7b60(x86::M& m) { h_gh_4a7b60(m); }
 void f_4a7b70(x86::M& m) { h_gh_4a7b70(m); }
 void f_4a7ba0(x86::M& m) { h_gh_4a7ba0(m); }
@@ -2683,6 +2720,7 @@ void f_4ca0e0(x86::M& m) { h_gh_4ca0e0(m); }
 void f_4ca140(x86::M& m) { h_gh_4ca140(m); }
 void f_4ca300(x86::M& m) { h_gh_4ca300(m); }
 void f_4cc780(x86::M& m) { h_gh_4cc780(m); }
+void f_4cc840(x86::M& m) { h_gh_4cc840(m); }
 void f_4cc8a0(x86::M& m) { h_gh_4cc8a0(m); }
 void f_4cc8c0(x86::M& m) { h_gh_4cc8c0(m); }
 void f_4cca60(x86::M& m) { h_gh_4cca60(m); }
@@ -2761,6 +2799,7 @@ void f_4e6ab0(x86::M& m) { h_gh_4e6ab0(m); }
 void f_4e6ad0(x86::M& m) { h_gh_4e6ad0(m); }
 void f_4e6b50(x86::M& m) { h_gh_4e6b50(m); }
 void f_4e6b60(x86::M& m) { h_gh_4e6b60(m); }
+void f_4e6ba0(x86::M& m) { h_gh_4e6ba0(m); }
 void f_4e6bf0(x86::M& m) { h_ctor4e6bf0(m); }
 void f_4e6c50(x86::M& m) { h_gh_4e6c50(m); }
 void f_4e6df0(x86::M& m) { h_gh_4e6df0(m); }
@@ -2846,9 +2885,11 @@ void f_4fbce0(x86::M& m) { h_gh_4fbce0(m); }
 void f_4fc590(x86::M& m) { h_gh_4fc590(m); }
 void f_4fce00(x86::M& m) { h_gh_4fce00(m); }
 void f_4fcf10(x86::M& m) { h_gh_4fcf10(m); }
+void f_4fcfa0(x86::M& m) { h_gh_4fcfa0(m); }
 void f_4fd020(x86::M& m) { h_gh_4fd020(m); }
 void f_4fd050(x86::M& m) { h_gh_4fd050(m); }
 void f_4fd150(x86::M& m) { h_gh_4fd150(m); }
+void f_4fd1a0(x86::M& m) { h_gh_4fd1a0(m); }
 void f_4fd220(x86::M& m) { h_gh_4fd220(m); }
 void f_4fd280(x86::M& m) { h_gh_4fd280(m); }
 void f_4fdb40(x86::M& m) { h_gh_4fdb40(m); }
@@ -2896,7 +2937,6 @@ void f_501500(x86::M& m) { h_gh_501500(m); }
 void f_501590(x86::M& m) { h_gh_501590(m); }
 void f_501920(x86::M& m) { h_gh_501920(m); }
 void f_501970(x86::M& m) { h_gh_501970(m); }
-void f_501a70(x86::M& m) { h_gh_501a70(m); }
 void f_502000(x86::M& m) { h_gh_502000(m); }
 void f_5038e0(x86::M& m) { h_gh_5038e0(m); }
 void f_503a00(x86::M& m) { h_gh_503a00(m); }
@@ -2942,12 +2982,10 @@ void f_5080c0(x86::M& m) { h_gh_5080c0(m); }
 void f_5080f0(x86::M& m) { h_gh_5080f0(m); }
 void f_508100(x86::M& m) { h_gh_508100(m); }
 void f_508160(x86::M& m) { h_gh_508160(m); }
-void f_509110(x86::M& m) { h_gh_509110(m); }
 void f_5092c0(x86::M& m) { h_gh_5092c0(m); }
 void f_509310(x86::M& m) { h_gh_509310(m); }
 void f_509360(x86::M& m) { h_gh_509360(m); }
 void f_5093b0(x86::M& m) { h_gh_5093b0(m); }
-void f_509510(x86::M& m) { h_gh_509510(m); }
 void f_509730(x86::M& m) { h_gh_509730(m); }
 void f_509940(x86::M& m) { h_gh_509940(m); }
 void f_509e80(x86::M& m) { h_gh_509e80(m); }
@@ -2959,7 +2997,6 @@ void f_50b3f0(x86::M& m) { h_gh_50b3f0(m); }
 void f_50cad0(x86::M& m) { h_gh_50cad0(m); }
 void f_50cbd0(x86::M& m) { h_gh_50cbd0(m); }
 void f_50cef0(x86::M& m) { h_gh_50cef0(m); }
-void f_50d040(x86::M& m) { h_gh_50d040(m); }
 void f_50d060(x86::M& m) { h_gh_50d060(m); }
 void f_50d330(x86::M& m) { h_gh_50d330(m); }
 void f_50d350(x86::M& m) { h_gh_50d350(m); }
@@ -3192,7 +3229,6 @@ void f_535a40(x86::M& m) { h_gh_535a40(m); }
 void f_535a70(x86::M& m) { h_gh_535a70(m); }
 void f_535e70(x86::M& m) { h_gh_535e70(m); }
 void f_536890(x86::M& m) { h_gh_536890(m); }
-void f_536900(x86::M& m) { h_gh_536900(m); }
 void f_536ed0(x86::M& m) { h_gh_536ed0(m); }
 void f_536f90(x86::M& m) { h_gh_536f90(m); }
 void f_537240(x86::M& m) { h_passEnqueueLodLoad(m); }
@@ -3212,6 +3248,7 @@ void f_5389e0(x86::M& m) { h_gh_5389e0(m); }
 void f_538aa0(x86::M& m) { h_gh_538aa0(m); }
 void f_538b40(x86::M& m) { h_gh_538b40(m); }
 void f_538d60(x86::M& m) { h_gh_538d60(m); }
+void f_539170(x86::M& m) { h_gh_539170(m); }
 void f_539500(x86::M& m) { h_gh_539500(m); }
 void f_53b380(x86::M& m) { h_gh_53b380(m); }
 void f_53b520(x86::M& m) { h_gh_53b520(m); }
@@ -3228,6 +3265,7 @@ void f_53bff0(x86::M& m) { h_gh_53bff0(m); }
 void f_53c060(x86::M& m) { h_gh_53c060(m); }
 void f_53c0a0(x86::M& m) { h_gh_53c0a0(m); }
 void f_53c0b0(x86::M& m) { h_gh_53c0b0(m); }
+void f_53d000(x86::M& m) { h_gh_53d000(m); }
 void f_53d060(x86::M& m) { h_gh_53d060(m); }
 void f_53d1a0(x86::M& m) { h_gh_53d1a0(m); }
 void f_53d310(x86::M& m) { h_gh_53d310(m); }
@@ -3472,6 +3510,7 @@ void f_57f4d0(x86::M& m) { h_gh_57f4d0(m); }
 void f_57f570(x86::M& m) { h_gh_57f570(m); }
 void f_57f7f0(x86::M& m) { h_gh_57f7f0(m); }
 void f_57fa30(x86::M& m) { h_gh_57fa30(m); }
+void f_57fa60(x86::M& m) { h_gh_57fa60(m); }
 void f_57fae0(x86::M& m) { h_gh_57fae0(m); }
 void f_57fb90(x86::M& m) { h_gh_57fb90(m); }
 void f_57fdb0(x86::M& m) { h_gh_57fdb0(m); }
@@ -3490,6 +3529,7 @@ void f_5856c0(x86::M& m) { h_gh_5856c0(m); }
 void f_585710(x86::M& m) { h_gh_585710(m); }
 void f_5861d0(x86::M& m) { h_gh_5861d0(m); }
 void f_586af0(x86::M& m) { h_gh_586af0(m); }
+void f_588320(x86::M& m) { h_gh_588320(m); }
 void f_588790(x86::M& m) { h_gh_588790(m); }
 void f_588aa0(x86::M& m) { h_gh_588aa0(m); }
 void f_589850(x86::M& m) { h_gh_589850(m); }

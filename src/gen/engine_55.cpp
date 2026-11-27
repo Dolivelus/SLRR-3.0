@@ -70,6 +70,7 @@ void f_4f6700(x86::M& m);
 void f_4f98d0(x86::M& m);
 void f_4fc630(x86::M& m);
 void f_501120(x86::M& m);
+void f_501a70(x86::M& m);
 void f_505310(x86::M& m);
 void f_505860(x86::M& m);
 void f_507b40(x86::M& m);
@@ -3025,7 +3026,7 @@ L_501190: X86_PCL(0x501190u);
 L_5011a0: X86_PCL(0x5011a0u);
     esp += 4u; { X86_SO; return; }  // 5011a0 ret 
 }
-void t_501a70(x86::M& m) {  // IDA: AsyncLoad_Type3_Pump
+void f_501a70(x86::M& m) {  // IDA: AsyncLoad_Type3_Pump
     X86_LOCALS;
     X86_PCL(0x501a70u);
 L_501a70: X86_PCL(0x501a70u);

@@ -1782,7 +1782,7 @@ L_492588: X86_PCL(0x492588u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 49259e pop ebx
     esp += 4u; { X86_SO; return; }  // 49259f ret 
 }
-void t_4a7a80(x86::M& m) {  // IDA: Physics_sleepBodyChain
+void f_4a7a80(x86::M& m) {  // IDA: Physics_sleepBodyChain
     X86_LOCALS;
     X86_PCL(0x4a7a80u);
 L_4a7a80: X86_PCL(0x4a7a80u);

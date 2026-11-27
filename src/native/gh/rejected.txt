@@ -112,7 +112,6 @@
 461d20 compile: error: ‘s_’ was not declared in this scope
 4666c0 compile: error: ‘s_’ was not declared in this scope
 468ab0 compile: error: ‘s_’ was not declared in this scope
-468c50 compile: error: ‘s_’ was not declared in this scope
 442f90 its rewrite takes the engine's fatal path (Missing mesh file) during the check
 427bf0 check: 1 of 1 calls differ
 4433e0 check: 1 of 1 calls differ
@@ -5123,3 +5122,40 @@
 5a195d det: the game's memory differs or it crashes with it native (the whole-state check)
 5b0039 det: the game's memory differs or it crashes with it native (the whole-state check)
 5d8d92 det: the game's memory differs or it crashes with it native (the whole-state check)
+4250b0 convert: global DAT_00636474 of unknown type, indexed
+430ba0 convert: purge unknown (a tail jump Ghidra could not follow)
+432070 convert: call to GameInstance_orEventMask with fewer arguments than it takes
+433670 convert: global DAT_0060d6e4 of unknown type, indexed
+433be0 convert: register extraout_ST0
+435070 convert: global DAT_0060d6e4 of unknown type, indexed
+437690 convert: call to Util_stricmp with fewer arguments than it takes
+47e350 convert: call to JVM_UnboxArg with fewer arguments than it takes
+48a860 convert: unaff_retaddr
+4f6700 convert: returns nothing, but callers read eax
+506750 convert: call through a pointer left untranslated
+5797d0 convert: purge unknown (a tail jump Ghidra could not follow)
+57ec40 convert: register extraout_ST0
+57ecf0 convert: register extraout_ST0
+57ed70 convert: register extraout_ST0
+57edf0 convert: register extraout_ST0
+581b70 convert: int3
+58c570 convert: returns nothing, but callers read eax
+42f770 check: 106 of 252 calls differ
+436210 check: 3 of 1706 calls differ
+4385b0 check: 2 of 2 calls differ
+469d90 check: 1 of 1 calls differ
+46b210 check: 128 of 128 calls differ
+47b980 check: 128 of 131 calls differ
+484b50 check: 1 of 1 calls differ
+48cbd0 check: 4 of 4 calls differ
+580250 check: 1 of 1 calls differ
+42f3f0 det: the demo/quick race/ROC state differs (whole-state check on races)
+490930 det: the demo/quick race/ROC state differs (whole-state check on races)
+4a7a80 det: the demo/quick race/ROC state differs (whole-state check on races)
+501a70 det: the demo/quick race/ROC state differs (whole-state check on races)
+509110 det: the demo/quick race/ROC state differs (whole-state check on races)
+509510 det: the demo/quick race/ROC state differs (whole-state check on races)
+50d040 det: the demo/quick race/ROC state differs (whole-state check on races)
+536900 det: the demo/quick race/ROC state differs (whole-state check on races)
+48c270 det: the quick race's state differs (whole-state check on races)
+4a1da0 det: the quick race's state differs (whole-state check on races)

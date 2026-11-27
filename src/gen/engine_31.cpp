@@ -53,7 +53,6 @@ void f_45fa70(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_465aa0(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_47ee30(x86::M& m);
 void f_4835e0(x86::M& m);
 void f_48a610(x86::M& m);
 void f_48a800(x86::M& m);
@@ -61,6 +60,7 @@ void f_48a8d0(x86::M& m);
 void f_48bc40(x86::M& m);
 void f_48bd30(x86::M& m);
 void f_48be10(x86::M& m);
+void f_48c270(x86::M& m);
 void f_4980d0(x86::M& m);
 void f_49b670(x86::M& m);
 void f_4a8f00(x86::M& m);
@@ -2096,7 +2096,7 @@ L_47cf69: X86_PCL(0x47cf69u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47cf7d pop esi
     esp += 4u; { X86_SO; return; }  // 47cf7e ret 
 }
-void f_47ee30(x86::M& m) {  // IDA: java_util_resource_Animation_loopPlay
+void t_47ee30(x86::M& m) {  // IDA: java_util_resource_Animation_loopPlay
     X86_LOCALS;
     X86_PCL(0x47ee30u);
 L_47ee30: X86_PCL(0x47ee30u);
@@ -2318,7 +2318,7 @@ L_48ab79: X86_PCL(0x48ab79u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48ab7b pop esi
     esp += 8u; { X86_SO; return; }  // 48ab7c ret 4
 }
-void t_48c270(x86::M& m) {  // IDA: RenderInst_SetLocalMatrix
+void f_48c270(x86::M& m) {  // IDA: RenderInst_SetLocalMatrix
     X86_LOCALS;
     X86_PCL(0x48c270u);
 L_48c270: X86_PCL(0x48c270u);

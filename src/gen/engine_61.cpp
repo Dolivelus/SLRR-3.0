@@ -42,7 +42,6 @@ void f_4293b0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42c210(x86::M& m);
 void f_42cec0(x86::M& m);
-void f_42d650(x86::M& m);
 void f_436590(x86::M& m);
 void f_4368f0(x86::M& m);
 void f_4369b0(x86::M& m);
@@ -80,7 +79,6 @@ void f_498d70(x86::M& m);
 void f_4a3bc0(x86::M& m);
 void f_4a3f90(x86::M& m);
 void f_4a4ed0(x86::M& m);
-void f_4a54b0(x86::M& m);
 void f_4a6520(x86::M& m);
 void f_4a6600(x86::M& m);
 void f_4a66b0(x86::M& m);
@@ -667,7 +665,7 @@ L_42c210: X86_PCL(0x42c210u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x18u), 0x0u);  // 42c210 mov dword ptr [ecx + 0x18], 0
     esp += 4u; { X86_SO; return; }  // 42c217 ret 
 }
-void f_42d650(x86::M& m) {
+void t_42d650(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42d650u);
 L_42d650: X86_PCL(0x42d650u);
@@ -4063,7 +4061,7 @@ L_49b3e0: X86_PCL(0x49b3e0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 49b408 pop esi
     esp += 8u; { X86_SO; return; }  // 49b409 ret 4
 }
-void f_4a54b0(x86::M& m) {  // IDA: Physics_StepBody
+void t_4a54b0(x86::M& m) {  // IDA: Physics_StepBody
     X86_LOCALS;
     X86_PCL(0x4a54b0u);
 L_4a54b0: X86_PCL(0x4a54b0u);

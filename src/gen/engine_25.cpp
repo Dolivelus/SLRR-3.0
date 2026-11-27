@@ -139,6 +139,7 @@ void f_52bd10(x86::M& m);
 void f_52c140(x86::M& m);
 void f_52ca30(x86::M& m);
 void f_52f0b0(x86::M& m);
+void f_536900(x86::M& m);
 void f_536a10(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_5408d0(x86::M& m);
@@ -8407,7 +8408,7 @@ L_52f0b0: X86_PCL(0x52f0b0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 52f0e6 pop esi
     esp += 8u; { X86_SO; return; }  // 52f0e7 ret 4
 }
-void t_536900(x86::M& m) {  // IDA: ResourceEngine_CreateNodeUnder
+void f_536900(x86::M& m) {  // IDA: ResourceEngine_CreateNodeUnder
     X86_LOCALS;
     X86_PCL(0x536900u);
 L_536900: X86_PCL(0x536900u);

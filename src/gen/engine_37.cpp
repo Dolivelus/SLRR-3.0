@@ -52,7 +52,6 @@ void f_474f46(x86::M& m);
 void f_477580(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_47be50(x86::M& m);
-void f_47ea10(x86::M& m);
 void f_487500(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48b300(x86::M& m);
@@ -1540,7 +1539,7 @@ L_47dc95: X86_PCL(0x47dc95u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 47dcd7 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 47dcda ret 
 }
-void f_47ea10(x86::M& m) {  // IDA: java_util_resource_Animation_init
+void t_47ea10(x86::M& m) {  // IDA: java_util_resource_Animation_init
     X86_LOCALS;
     X86_PCL(0x47ea10u);
 L_47ea10: X86_PCL(0x47ea10u);

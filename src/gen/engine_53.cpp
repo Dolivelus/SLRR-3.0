@@ -63,7 +63,6 @@ void f_470e20(x86::M& m);
 void f_473230(x86::M& m);
 void f_477560(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_47c500(x86::M& m);
 void f_47ed80(x86::M& m);
 void f_480500(x86::M& m);
 void f_487870(x86::M& m);
@@ -5545,7 +5544,7 @@ L_46d83b: X86_PCL(0x46d83bu);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 46d83c add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 46d83f ret 
 }
-void f_47c500(x86::M& m) {  // IDA: java_lang_System_getConfigOptions
+void t_47c500(x86::M& m) {  // IDA: java_lang_System_getConfigOptions
     X86_LOCALS;
     X86_PCL(0x47c500u);
 L_47c500: X86_PCL(0x47c500u);

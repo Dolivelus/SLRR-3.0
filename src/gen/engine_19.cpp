@@ -51,7 +51,6 @@ void f_45fa70(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_464f53(x86::M& m);
 void f_468ab0(x86::M& m);
-void f_468c50(x86::M& m);
 void f_46e610(x86::M& m);
 void f_470910(x86::M& m);
 void f_471c90(x86::M& m);
@@ -1854,7 +1853,7 @@ L_468c2e: X86_PCL(0x468c2eu);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 468c41 pop ebp
     esp += 4u; { X86_SO; return; }  // 468c42 ret 
 }
-void f_468c50(x86::M& m) {  // IDA: java_game_parts_Part_setSlotDamage
+void t_468c50(x86::M& m) {  // IDA: java_game_parts_Part_setSlotDamage
     X86_LOCALS;
     X86_PCL(0x468c50u);
 L_468c50: X86_PCL(0x468c50u);

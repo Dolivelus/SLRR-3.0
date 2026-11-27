@@ -54,7 +54,6 @@ void f_46f9e0(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_47bfe0(x86::M& m);
 void f_47eba0(x86::M& m);
-void f_47ffe0(x86::M& m);
 void f_486ba0(x86::M& m);
 void f_48a610(x86::M& m);
 void f_48a800(x86::M& m);
@@ -105,7 +104,6 @@ void f_4e5eb0(x86::M& m);
 void f_4e6a80(x86::M& m);
 void f_4e6ab0(x86::M& m);
 void f_4e6ad0(x86::M& m);
-void f_4e6ba0(x86::M& m);
 void f_4e6bf0(x86::M& m);
 void f_4eada0(x86::M& m);
 void f_4eb730(x86::M& m);
@@ -193,7 +191,6 @@ void f_56f830(x86::M& m);
 void f_570360(x86::M& m);
 void f_57cf10(x86::M& m);
 void f_57eba0(x86::M& m);
-void f_588320(x86::M& m);
 void f_58d001(x86::M& m);
 void f_58e209(x86::M& m);
 void f_58efb8(x86::M& m);
@@ -3627,7 +3624,7 @@ L_47ebfa: X86_PCL(0x47ebfau);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47ebfa pop esi
     esp += 4u; { X86_SO; return; }  // 47ebfb ret 
 }
-void f_47ffe0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_makeTexture
+void t_47ffe0(x86::M& m) {  // IDA: java_util_resource_ResourceRef_makeTexture
     X86_LOCALS;
     X86_PCL(0x47ffe0u);
 L_47ffe0: X86_PCL(0x47ffe0u);
@@ -4813,7 +4810,7 @@ L_4e4bf1: X86_PCL(0x4e4bf1u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e4bf1 pop esi
     esp += 4u; { X86_SO; return; }  // 4e4bf2 ret 
 }
-void f_4e6ba0(x86::M& m) {
+void t_4e6ba0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e6ba0u);
 L_4e6ba0: X86_PCL(0x4e6ba0u);
@@ -8915,7 +8912,7 @@ L_57ec33: X86_PCL(0x57ec33u);
     m.ST(0) = m.ST(0); m.fpop();  // 57ec33 fstp st(0)
     goto L_57ec0b;  // 57ec35 jmp 0x57ec0b
 }
-void f_588320(x86::M& m) {
+void t_588320(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x588320u);
 L_588320: X86_PCL(0x588320u);

@@ -44,7 +44,6 @@ void f_436880(x86::M& m);
 void f_4368f0(x86::M& m);
 void f_4369b0(x86::M& m);
 void f_43f280(x86::M& m);
-void f_440f50(x86::M& m);
 void f_44c460(x86::M& m);
 void f_44f4e0(x86::M& m);
 void f_45d910(x86::M& m);
@@ -827,7 +826,7 @@ L_428399: X86_PCL(0x428399u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4283a4 pop esi
     esp += 4u; { X86_SO; return; }  // 4283a5 ret 
 }
-void f_440f50(x86::M& m) {  // IDA: WheelRef_getRadius
+void t_440f50(x86::M& m) {  // IDA: WheelRef_getRadius
     X86_LOCALS;
     X86_PCL(0x440f50u);
 L_440f50: X86_PCL(0x440f50u);

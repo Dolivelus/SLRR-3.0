@@ -102,7 +102,6 @@ void f_42a040(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_433460(x86::M& m);
-void f_4367d0(x86::M& m);
 void f_436970(x86::M& m);
 void f_443f50(x86::M& m);
 void f_45d910(x86::M& m);
@@ -112,7 +111,6 @@ void f_45f6e0(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_477600(x86::M& m);
 void f_47fdb0(x86::M& m);
-void f_4827d0(x86::M& m);
 void f_48a020(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48be10(x86::M& m);
@@ -5627,7 +5625,7 @@ L_433530: X86_PCL(0x433530u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 433581 pop ebx
     esp += 4u; { X86_SO; return; }  // 433582 ret 
 }
-void f_4367d0(x86::M& m) {
+void t_4367d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4367d0u);
 L_4367d0: X86_PCL(0x4367d0u);
@@ -6316,7 +6314,7 @@ L_482020: X86_PCL(0x482020u);
     { uint32_t a_ = esp, b_ = 0x70u, r_ = (a_ + b_);  esp = r_; }  // 4820ff add esp, 0x70
     esp += 4u; { X86_SO; return; }  // 482102 ret 
 }
-void f_4827d0(x86::M& m) {  // IDA: java_game_Painter_paintPart
+void t_4827d0(x86::M& m) {  // IDA: java_game_Painter_paintPart
     X86_LOCALS;
     X86_PCL(0x4827d0u);
 L_4827d0: X86_PCL(0x4827d0u);

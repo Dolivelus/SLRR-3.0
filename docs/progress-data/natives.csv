@@ -243,7 +243,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x4774A0,gh_4774a0,GameRef_physDcList_ctor,Decompiled,18,0.0,1024,0,
 0x47B520,gh_47b520,GameTypeCtor_factory_trigger,Decompiled,17,0.0,1,0,
 0x47B550,gh_47b550,,Decompiled,2,0.0,1,0,
-0x484FA0,gh_484fa0,File_SdatType2_WriteUnsavedList,Decompiled,181,0.0,1,0,
 0x48C8C0,gh_48c8c0,Text_setColorARGB,Decompiled,27,0.01,32768,0,
 0x48CDA0,gh_48cda0,Viewport_getAspect_inner,Decompiled,45,0.0,1,0,
 0x48D420,gh_48d420,GameInstance_clearEventMask,Decompiled,16,0.0,1,0,
@@ -292,8 +291,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x4E44F0,gh_4e44f0,,Decompiled,11,0.0,1,0,
 0x4E48B0,gh_4e48b0,,Decompiled,26,0.0,1,0,
 0x4E4D10,gh_4e4d10,,Decompiled,26,0.0,1,0,
-0x4E4E60,gh_4e4e60,,Decompiled,128,0.0,1,0,
-0x4E5040,gh_4e5040,,Decompiled,137,0.0,1,0,
 0x4E55D0,gh_4e55d0,,Decompiled,90,0.0,256,0,
 0x4E5830,gh_4e5830,,Decompiled,38,0.0,1,0,
 0x4E5A80,gh_4e5a80,,Decompiled,47,0.0,65536,0,
@@ -725,7 +722,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x49A760,gh_49a760,,Decompiled,59,0.0,57,0,
 0x49B230,gh_49b230,,Decompiled,74,0.0,2880,0,differs only on the dead stack: cleared by the whole-state check
 0x49B300,gh_49b300,,Decompiled,79,0.0,57,0,differs only on the dead stack: cleared by the whole-state check
-0x4A7A80,gh_4a7a80,,Decompiled,66,0.0,12797,0,differs only on the dead stack: cleared by the whole-state check
 0x4BE950,gh_4be950,,Decompiled,537,0.0,2639,0,differs only on the dead stack: cleared by the whole-state check
 0x4BEEF0,gh_4beef0,,Decompiled,74,0.0,5165,0,differs only on the dead stack: cleared by the whole-state check
 0x4BEFC0,gh_4befc0,,Decompiled,576,0.0,84,0,differs only on the dead stack: cleared by the whole-state check
@@ -747,7 +743,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x4E1400,gh_4e1400,,Decompiled,103,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
 0x4E1570,gh_4e1570,,Decompiled,174,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
 0x4E4310,gh_4e4310,,Decompiled,133,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
-0x4E5250,gh_4e5250,,Decompiled,90,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
 0x4E9BD0,gh_4e9bd0,,Decompiled,16,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
 0x4FDB70,gh_4fdb70,,Decompiled,14,0.0,103256,0,
 0x4FF710,gh_4ff710,,Decompiled,122,0.0,9800897,0,differs only on the dead stack: cleared by the whole-state check
@@ -813,7 +808,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x513FB0,gh_513fb0,,Decompiled,85,0.0,271,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x516A90,gh_516a90,,Decompiled,91,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x535E70,gh_535e70,,Decompiled,179,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
-0x536900,gh_536900,,Decompiled,34,0.0,87041,0,differs only on the dead stack: cleared by the whole-state check
 0x538440,gh_538440,,Decompiled,75,0.0,3351,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x538AA0,gh_538aa0,,Decompiled,24,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x53B710,gh_53b710,,Decompiled,69,0.0,13,0,draws or calls files: cleared by the whole-state check (screenshots too)
@@ -825,18 +819,15 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x5443D0,gh_5443d0,,Decompiled,84,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x545230,gh_545230,,Decompiled,168,0.0,3434,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x54C0A0,gh_54c0a0,,Decompiled,7,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
-0x54C170,gh_54c170,,Decompiled,38,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x54DD50,gh_54dd50,,Decompiled,9,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x550480,gh_550480,,Decompiled,19,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x5504C0,gh_5504c0,,Decompiled,15,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x5504F0,gh_5504f0,,Decompiled,8,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x550BE0,gh_550be0,,Decompiled,43,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x5513F0,gh_5513f0,,Decompiled,15,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
-0x551730,gh_551730,,Decompiled,6,0.0,0,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x42A690,gh_42a690,,Decompiled,100,0.0,338093,0,differs only on the dead stack: cleared by the whole-state check
 0x42B1E0,gh_42b1e0,,Decompiled,67,0.0,6,0,differs only on the dead stack: cleared by the whole-state check
 0x42C880,gh_42c880,,Decompiled,127,0.0,220,0,differs only on the dead stack: cleared by the whole-state check
-0x42D6A0,gh_42d6a0,,Decompiled,590,0.0,5410,0,differs only on the dead stack: cleared by the whole-state check
 0x46B950,gh_46b950,,Decompiled,182,0.0,732,0,draws or calls files: cleared by the whole-state check (screenshots too)
 0x46F5F0,gh_46f5f0,,Decompiled,217,0.0,3468,0,differs only on the dead stack: cleared by the whole-state check
 0x4A07F0,gh_4a07f0,,Decompiled,28,0.0,12,0,differs only on the dead stack: cleared by the whole-state check
@@ -992,7 +983,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x489E70,gh_489e70,,Decompiled,50,0.0,10087,0,reached once the coverage build showed it runs
 0x48AAF0,gh_48aaf0,ResourceRef_getParentNode,Decompiled,61,0.0,18328,0,reached once the coverage build showed it runs
 0x48B280,gh_48b280,GameRef_GetWorldPos,Decompiled,31,0.0,182463,0,reached once the coverage build showed it runs
-0x48C270,gh_48c270,RenderInst_SetLocalMatrix,Decompiled,108,0.0,126040,0,reached once the coverage build showed it runs
 0x48C4B0,gh_48c4b0,Text_createRenderInst,Decompiled,138,0.0,7684,0,reached once the coverage build showed it runs
 0x48C670,gh_48c670,Text_createRText2Inst,Decompiled,152,0.0,0,0,reached once the coverage build showed it runs
 0x48C9D0,gh_48c9d0,RenderRef_applyLight,Decompiled,95,0.0,23,0,reached once the coverage build showed it runs
@@ -1007,7 +997,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x42CBA0,gh_42cba0,,Decompiled,80,0.0,209,0,reached once the coverage build showed it runs
 0x42D150,gh_42d150,,Decompiled,70,0.0,481027,0,reached once the coverage build showed it runs
 0x42D310,gh_42d310,GameTypeCtor_factory_bot,Decompiled,94,0.0,2,0,reached once the coverage build showed it runs
-0x42F3F0,gh_42f3f0,,Decompiled,111,0.0,64758,0,reached once the coverage build showed it runs
 0x436F30,gh_436f30,GameTypeCtor_factory_button,Decompiled,102,0.0,12,0,reached once the coverage build showed it runs
 0x437DA0,gh_437da0,,Decompiled,66,0.0,12,0,reached once the coverage build showed it runs
 0x4386A0,gh_4386a0,,Decompiled,307,0.0,42299,0,reached once the coverage build showed it runs
@@ -1078,7 +1067,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x48D300,gh_48d300,ResourceRef_getNextChildNode,Decompiled,84,0.0,1516,0,reached once the coverage build showed it runs
 0x48DBB0,gh_48dbb0,,Decompiled,301,0.0,0,0,reached once the coverage build showed it runs
 0x48E7F0,gh_48e7f0,,Decompiled,58,0.0,2692,0,reached once the coverage build showed it runs
-0x490930,gh_490930,,Decompiled,356,0.0,350734,0,reached once the coverage build showed it runs
 0x491070,gh_491070,,Decompiled,14,0.0,192,0,reached once the coverage build showed it runs
 0x4922E0,gh_4922e0,,Decompiled,147,0.0,373352,0,reached once the coverage build showed it runs
 0x4924A0,gh_4924a0,,Decompiled,98,0.0,376294,0,reached once the coverage build showed it runs
@@ -1088,7 +1076,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x49B5C0,gh_49b5c0,,Decompiled,64,0.0,6908,0,reached once the coverage build showed it runs
 0x49DB30,gh_49db30,Physics_destroyBody,Decompiled,39,0.0,972,0,reached once the coverage build showed it runs
 0x4A1560,gh_4a1560,,Decompiled,295,0.0,1898994,0,reached once the coverage build showed it runs
-0x4A1DA0,gh_4a1da0,,Decompiled,123,0.0,539866,0,reached once the coverage build showed it runs
 0x4A1F70,gh_4a1f70,,Decompiled,44,0.0,17071,0,reached once the coverage build showed it runs
 0x4A5B80,gh_4a5b80,,Decompiled,88,0.0,2052561,0,reached once the coverage build showed it runs
 0x4A6350,gh_4a6350,,Decompiled,47,0.0,5001,0,reached once the coverage build showed it runs
@@ -1138,7 +1125,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x5007C0,gh_5007c0,,Decompiled,235,0.0,6485,0,reached once the coverage build showed it runs
 0x501920,gh_501920,,Decompiled,33,0.0,49433,0,reached once the coverage build showed it runs
 0x501970,gh_501970,,Decompiled,41,0.0,31617,0,reached once the coverage build showed it runs
-0x501A70,gh_501a70,AsyncLoad_Type3_Pump,Decompiled,100,0.0,23177,0,reached once the coverage build showed it runs
 0x503A00,gh_503a00,AsyncLoad_Type4_Pump,Decompiled,84,0.0,60,0,reached once the coverage build showed it runs
 0x5041C0,gh_5041c0,,Decompiled,49,0.0,1,0,reached once the coverage build showed it runs
 0x5043F0,gh_5043f0,,Decompiled,82,0.0,398734,0,reached once the coverage build showed it runs
@@ -1150,10 +1136,8 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x507FA0,gh_507fa0,AsyncLoad_Type0_scalar_dtor,Decompiled,14,0.0,471,0,reached once the coverage build showed it runs
 0x5080C0,gh_5080c0,,Decompiled,14,0.0,1250,0,reached once the coverage build showed it runs
 0x508160,gh_508160,AsyncLoad_Mesh_MatHdr_CopyV3,Decompiled,60,0.0,2677,0,reached once the coverage build showed it runs
-0x509110,gh_509110,,Decompiled,134,0.0,4185096,0,reached once the coverage build showed it runs
 0x50B2D0,gh_50b2d0,,Decompiled,72,0.0,104980,0,reached once the coverage build showed it runs
 0x50CAD0,gh_50cad0,,Decompiled,56,0.0,1186,0,reached once the coverage build showed it runs
-0x50D040,gh_50d040,,Decompiled,11,0.0,35902,0,reached once the coverage build showed it runs
 0x50D600,gh_50d600,,Decompiled,48,0.0,26580,0,reached once the coverage build showed it runs
 0x5141F0,gh_5141f0,,Decompiled,40,0.0,174314,0,reached once the coverage build showed it runs
 0x514360,gh_514360,,Decompiled,19,0.0,1041502,0,reached once the coverage build showed it runs
@@ -1237,7 +1221,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x54B100,gh_54b100,,Decompiled,33,0.0,257992,0,reached once the coverage build showed it runs
 0x54BED0,gh_54bed0,LogStream_WriteCstr,Decompiled,13,0.0,0,0,reached once the coverage build showed it runs
 0x54BF00,gh_54bf00,LogStream_Writef,Decompiled,23,0.0,0,0,reached once the coverage build showed it runs
-0x54C650,gh_54c650,File_movePaths,Decompiled,111,0.0,0,0,reached once the coverage build showed it runs
 0x550FE0,gh_550fe0,MusicSet_applyVolume,Decompiled,34,0.0,35,0,reached once the coverage build showed it runs
 0x5511A0,gh_5511a0,Util_str_tolower,Decompiled,5,0.0,9097,0,reached once the coverage build showed it runs
 0x5517F0,gh_5517f0,,Decompiled,72,0.0,140982,0,reached once the coverage build showed it runs
@@ -1333,7 +1316,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x4FF9B0,gh_4ff9b0,,Decompiled,61,0.0,73464,0,
 0x5011B0,gh_5011b0,GfxMeshIdle_UnloadFrame,Decompiled,70,0.0,53358,0,
 0x506070,gh_506070,AsyncLoad_Type4_scalar_dtor,Decompiled,75,0.0,47,0,
-0x509510,gh_509510,,Decompiled,126,0.0,17078,0,
 0x509730,gh_509730,,Decompiled,157,0.0,10454,0,
 0x50CEF0,gh_50cef0,,Decompiled,25,0.0,7541,0,
 0x50E030,gh_50e030,,Decompiled,319,0.0,599,0,
@@ -1397,7 +1379,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x47D7B0,gh_47d7b0,java_util_resource_GameRef_create,Decompiled,116,0.0,3619,0,
 0x4805B0,gh_4805b0,java_util_resource_PhysicsRef_createBox,Decompiled,89,0.0,2676,0,
 0x480920,gh_480920,java_util_resource_PhysicsRef_setMatrix,Decompiled,137,0.0,5391,0,
-0x483750,gh_483750,java_util_resource_GroundRef_findRoute,Decompiled,154,0.0,6,0,
 0x48FCD0,gh_48fcd0,,Decompiled,10,0.0,22573,0,
 0x492110,gh_492110,,Decompiled,13,0.0,704512,0,
 0x4A5930,gh_4a5930,,Decompiled,11,0.0,49423,0,
@@ -1474,7 +1455,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x40FB50,gh_40fb50,JVM_ctor,Decompiled,250,0.0,0,0,script VM
 0x40FE70,gh_40fe70,JVM_bootstrap_GameRef,Decompiled,128,0.0,0,0,script VM
 0x410430,gh_410430,JavaMachine_loadClass,Decompiled,139,0.0,0,0,script VM
-0x410630,gh_410630,JVM_loadClassByFqn,Decompiled,84,0.0,0,0,script VM
 0x410890,gh_410890,JVM_getClass,Decompiled,94,0.0,7400321,0,script VM
 0x4109E0,gh_4109e0,JVM_getArrayClass,Decompiled,340,0.0,136018,0,script VM
 0x412670,gh_412670,JVM_findOrLoadClassByName,Decompiled,168,0.0,2983276,0,script VM
@@ -1558,7 +1538,6 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x41F7D0,gh_41f7d0,VMThread_popOperand,Decompiled,93,0.0,8314350,0,script VM
 0x41F8E0,gh_41f8e0,,Decompiled,43,0.0,325588,0,script VM
 0x41F9F0,gh_41f9f0,VMThread_pushCallFrame,Decompiled,155,0.0,362390,0,script VM
-0x4208E0,gh_4208e0,Thread_evalName,Decompiled,370,0.0,2864228,0,script VM
 0x423B60,gh_423b60,,Decompiled,11,0.0,202920,0,script VM
 0x423B80,gh_423b80,TreeInsn_getOperand,Decompiled,2,0.0,2613935,0,script VM
 0x423B90,gh_423b90,VMThread_canContinue,Decompiled,6,0.0,48924319,0,script VM
@@ -1813,14 +1792,42 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x5D1A00,gh_5d1a00,,Decompiled,2,0.0,4401906,0,DirectX glue / C runtime
 0x5D1A10,gh_5d1a10,,Decompiled,1,0.0,0,0,DirectX glue / C runtime
 0x5D73FB,gh_5d73fb,CRT_srand,Decompiled,4,0.0,0,0,DirectX glue / C runtime
-0x5D782B,gh_5d782b,,Decompiled,32,0.0,71,0,DirectX glue / C runtime
 0x5D86C8,gh_5d86c8,,Decompiled,12,0.0,0,0,DirectX glue / C runtime
 0x5D86E9,gh_5d86e9,,Decompiled,51,0.0,1616,0,DirectX glue / C runtime
 0x5D8857,gh_5d8857,,Decompiled,58,0.0,144,0,DirectX glue / C runtime
 0x5D88E9,gh_5d88e9,,Decompiled,53,0.0,144,0,DirectX glue / C runtime
 0x5D8D67,gh_5d8d67,,Decompiled,23,0.0,48,0,DirectX glue / C runtime
-0x5D945B,gh_5d945b,,Decompiled,33,0.0,48,0,DirectX glue / C runtime
 0x5DB3A8,gh_5db3a8,,Decompiled,5,0.0,249,0,DirectX glue / C runtime
 0x5DD8C0,gh_5dd8c0,,Decompiled,4,0.0,12,0,DirectX glue / C runtime
 0x5E5ED8,gh_5e5ed8,,Decompiled,5,0.0,12,0,DirectX glue / C runtime
 0x5E5F81,gh_5e5f81,,Decompiled,31,0.0,12,0,DirectX glue / C runtime
+0x41B0E0,gh_41b0e0,,Decompiled,,0.0,80,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x42D650,gh_42d650,,Decompiled,,0.0,3,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x42F660,gh_42f660,,Decompiled,,0.0,2350,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x4367D0,gh_4367d0,,Decompiled,,0.0,1622,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x440F50,gh_440f50,,Decompiled,,0.0,8,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x4652B0,gh_4652b0,,Decompiled,,0.0,2,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x468C50,gh_468c50,,Decompiled,,0.0,,,"reached by the new scripted runs (demo, quick race, ROC)"
+0x470480,gh_470480,,Decompiled,,0.0,4,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x479E60,gh_479e60,,Decompiled,,0.0,2,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x47B8A0,gh_47b8a0,,Decompiled,,0.0,5,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x47C500,gh_47c500,,Decompiled,,0.0,0,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x47CB50,gh_47cb50,,Decompiled,,0.0,3,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x47EA10,gh_47ea10,,Decompiled,,0.0,,,"reached by the new scripted runs (demo, quick race, ROC)"
+0x47EC00,gh_47ec00,,Decompiled,,0.0,,,"reached by the new scripted runs (demo, quick race, ROC)"
+0x47EE30,gh_47ee30,,Decompiled,,0.0,,,"reached by the new scripted runs (demo, quick race, ROC)"
+0x47FFE0,gh_47ffe0,,Decompiled,,0.0,1,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x480B00,gh_480b00,,Decompiled,,0.0,1,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x481700,gh_481700,,Decompiled,,0.0,3,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x4827D0,gh_4827d0,,Decompiled,,0.0,,,"reached by the new scripted runs (demo, quick race, ROC)"
+0x483960,gh_483960,,Decompiled,,0.0,2,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x498810,gh_498810,,Decompiled,,0.0,1706,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x4A54B0,gh_4a54b0,,Decompiled,,0.0,821,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x4CC840,gh_4cc840,,Decompiled,,0.0,20,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x4E6BA0,gh_4e6ba0,,Decompiled,,0.0,24,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x4FCFA0,gh_4fcfa0,,Decompiled,,0.0,12,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x4FD1A0,gh_4fd1a0,,Decompiled,,0.0,2,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x539170,gh_539170,,Decompiled,,0.0,,,"reached by the new scripted runs (demo, quick race, ROC)"
+0x53D000,gh_53d000,,Decompiled,,0.0,,,"reached by the new scripted runs (demo, quick race, ROC)"
+0x57FA60,gh_57fa60,,Decompiled,,0.0,7,0,"reached by the new scripted runs (demo, quick race, ROC)"
+0x588320,gh_588320,,Decompiled,,0.0,1,0,"reached by the new scripted runs (demo, quick race, ROC)"

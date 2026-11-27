@@ -26,7 +26,6 @@ void f_429ee0(x86::M& m);
 void f_42a430(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
-void f_42f660(x86::M& m);
 void f_431990(x86::M& m);
 void f_433be0(x86::M& m);
 void f_4353f0(x86::M& m);
@@ -916,7 +915,7 @@ L_429f4f: X86_PCL(0x429f4fu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 429f4f pop esi
     esp += 16u; { X86_SO; return; }  // 429f50 ret 0xc
 }
-void f_42f660(x86::M& m) {
+void t_42f660(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42f660u);
 L_42f660: X86_PCL(0x42f660u);

@@ -119,7 +119,6 @@ void f_4ed1a0(x86::M& m);
 void f_4f3410(x86::M& m);
 void f_4f3bc0(x86::M& m);
 void f_4f7aa4(x86::M& m);
-void f_4fd1a0(x86::M& m);
 void f_4fd220(x86::M& m);
 void f_4fde50(x86::M& m);
 void f_4ff4f0(x86::M& m);
@@ -5707,7 +5706,7 @@ L_4f7ce1: X86_PCL(0x4f7ce1u);
     { uint32_t a_ = esp, b_ = 0x4cu, r_ = (a_ + b_);  esp = r_; }  // 4f7cf7 add esp, 0x4c
     esp += 20u; { X86_SO; return; }  // 4f7cfa ret 0x10
 }
-void f_4fd1a0(x86::M& m) {  // IDA: GfxEngine_unregisterCameraPri
+void t_4fd1a0(x86::M& m) {  // IDA: GfxEngine_unregisterCameraPri
     X86_LOCALS;
     X86_PCL(0x4fd1a0u);
 L_4fd1a0: X86_PCL(0x4fd1a0u);

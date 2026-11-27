@@ -50,7 +50,6 @@ void f_45dc80(x86::M& m);
 void f_45f880(x86::M& m);
 void f_46da30(x86::M& m);
 void f_47d300(x86::M& m);
-void f_483960(x86::M& m);
 void f_48a670(x86::M& m);
 void f_48a860(x86::M& m);
 void f_48a920(x86::M& m);
@@ -2231,7 +2230,7 @@ L_481a30: X86_PCL(0x481a30u);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 481a60 add esp, 0x20
     esp += 4u; { X86_SO; return; }  // 481a63 ret 
 }
-void f_483960(x86::M& m) {  // IDA: java_util_resource_RenderRef_plotRoute
+void t_483960(x86::M& m) {  // IDA: java_util_resource_RenderRef_plotRoute
     X86_LOCALS;
     X86_PCL(0x483960u);
 L_483960: X86_PCL(0x483960u);

@@ -64,7 +64,6 @@ void f_48c8c0(x86::M& m);
 void f_48d1f0(x86::M& m);
 void f_48d210(x86::M& m);
 void f_48d860(x86::M& m);
-void f_498810(x86::M& m);
 void f_49a050(x86::M& m);
 void f_49a760(x86::M& m);
 void f_49a810(x86::M& m);
@@ -3124,7 +3123,7 @@ L_4925c4: X86_PCL(0x4925c4u);
 L_4925c6: X86_PCL(0x4925c6u);
     esp += 4u; { X86_SO; return; }  // 4925c6 ret 
 }
-void f_498810(x86::M& m) {  // IDA: GameRef_queueActiveCollision
+void t_498810(x86::M& m) {  // IDA: GameRef_queueActiveCollision
     X86_LOCALS;
     X86_PCL(0x498810u);
 L_498810: X86_PCL(0x498810u);
