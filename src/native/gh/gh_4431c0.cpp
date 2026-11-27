@@ -43,15 +43,15 @@ void body(uint32_t esp0, const Entry& e) {
     } while (cVar5 != '\0');
     Util_sscanf(Site{-36}, param_1 + ~uVar6,s_0060f464,pfVar3,pfVar2,pfVar1);
     if (*pfVar3 <= 0.0) {
-      Engine_ErrorLogMsgBox(Site{-28}, s_str_0060f470,(double)*pfVar3);
+      Engine_ErrorLogMsgBox(Site{-28}, s_str_0060f470,Dbl{(double)*pfVar3});
       *pfVar3 = 0.1;
     }
     if (*pfVar2 <= 0.0) {
-      Engine_ErrorLogMsgBox(Site{-28}, s_str_0060f4a0,(double)*pfVar2);
+      Engine_ErrorLogMsgBox(Site{-28}, s_str_0060f4a0,Dbl{(double)*pfVar2});
       *pfVar2 = 0.2;
     }
     if (*pfVar1 <= 0.0) {
-      Engine_ErrorLogMsgBox(Site{-16}, s_str_0060f4d0,(double)*pfVar1);
+      Engine_ErrorLogMsgBox(Site{-16}, s_str_0060f4d0,Dbl{(double)*pfVar1});
       *pfVar1 = 0.05;
     }
   }

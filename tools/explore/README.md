@@ -47,3 +47,5 @@ Joe's, back in the garage by frame 1450), then click one thing.
 | x_shope2 | catalog: Engine, I4 and rotary engine, buying a part, then install mode |
 | x_shopb | catalog: Body, Body panels, buying the trunk door |
 | x_inst, x_inst2 | after buying: back to the garage, install mode, parts from the bin, parts taken off the car |
+| x_pt0, x_pt2 | paint mode with the first and third tool buttons (the spray: Painter at the picked point on the car) and a burst of clicks across the car; crashed in the allocator until arguments cast to (double) went as 8 bytes (rewrite 0x4291E0's call of Engine_CallNamedMethod) |
+| x_ftd2 | fine tune mode: parts clicked, the TUNE PART dialog's slider, OK; then paint mode and a burst of clicks |

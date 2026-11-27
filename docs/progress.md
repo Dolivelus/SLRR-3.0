@@ -153,6 +153,18 @@ copy); no caller reads ecx or edx after them. Checked on the 12 scripts,
 the races and the shop: no difference in 18 million calls (_stricmp alone
 16 million), and the whole-state check passes.
 
+Painting with the spray tool crashed in the allocator (found by playing the
+coverage build). Rewrite 0x4291E0 (Engine_TickSimObject) calls a script
+method through Engine_CallNamedMethod(obj, "control", 0, 3, (double)t, 0x4f):
+a float through `...`, which the original pushes as an 8-byte double (fstp
+qword). The rewrite runtime passed every double argument as a 4-byte float
+(right for the x87 values Ghidra passes to float parameters), so the
+arguments after it shifted and the script call asked for a huge block. The
+converter now passes an argument Ghidra casts to (double) in a call into
+engine code as 8 bytes (gh.h Dbl; not for the x87 helpers such as __ftol,
+nor for casts); 0x4291E0 and 0x4431C0 regenerated. tools/explore/x_pt0.args
+reproduces it.
+
 To play with coverage logging: PLAY-coverage.bat (bin/slrr_vm_trace.exe,
 traced at the 3,130 functions no scripted run reaches, listed in
 tools/ghidra/never_run.txt); a log per session in logs/coverage/.

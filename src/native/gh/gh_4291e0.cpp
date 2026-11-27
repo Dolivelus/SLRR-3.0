@@ -70,7 +70,7 @@ void body(uint32_t esp0, const Entry& e) {
       if (iVar4 != 0) {
         if (*(P<int32_t>)(iVar4 + 0x4c) == 0) {
           if (*(P<int32_t>)(iVar4 + 0x50) != 0) {
-            Engine_CallNamedMethod(Site{-56}, iVar4,s_0060cf38,0,3,(double)param_1,0x4f);
+            Engine_CallNamedMethod(Site{-56}, iVar4,s_0060cf38,0,3,Dbl{(double)param_1},0x4f);
           }
         }
         else {

@@ -79,6 +79,62 @@ def split_args(s):
     return out
 
 
+def wrap_double_args(s, callees=None):
+    """Dbl{...} around each argument of a call into engine code that starts with a (double)
+    cast (callees: the engine functions' names; FUN_ and calls through pointers count too;
+    the math helpers, ABS, fsin..., do not)."""
+    out, i, n = [], 0, len(s)
+    while True:
+        j = s.find('(double)', i)
+        if j < 0: out.append(s[i:]); break
+        # the start of an argument: after '(' or ',' (spaces aside)
+        k = j - 1
+        while k >= 0 and s[k] in ' \t\n': k -= 1
+        call = False
+        if k >= 0 and s[k] in '(,':
+            # find the paren that opens this argument list, and what precedes it
+            depth, q = 0, k if s[k] == '(' else k
+            if s[k] == ',':
+                q = k - 1
+                while q >= 0:
+                    if s[q] == ')': depth += 1
+                    elif s[q] == '(':
+                        if depth == 0: break
+                        depth -= 1
+                    q -= 1
+            if q >= 0 and s[q] == '(':
+                r = q - 1
+                while r >= 0 and s[r] in ' \t': r -= 1
+                m = re.search(r'([A-Za-z_]\w*)$', s[:r + 1])
+                if m and not m.group(1).startswith(('__', '_CI')) and (re.match(r'^FUN_[0-9a-f]{8}$', m.group(1)) or (callees is not None and m.group(1) in callees)):
+                    call = True   # (the x87 helpers, __ftol, _CIpow..., take the value on the FPU stack)
+                elif r >= 0 and s[r] == ')':
+                    # a call through a pointer, vcall(...)(args) / pcall(...)(args), not a cast
+                    d2, t = 0, r
+                    while t >= 0:
+                        if s[t] == ')': d2 += 1
+                        elif s[t] == '(':
+                            d2 -= 1
+                            if d2 == 0: break
+                        t -= 1
+                    m2 = re.search(r'([A-Za-z_]\w*)\s*$', s[:t]) if t > 0 else None
+                    call = bool(m2 and m2.group(1) in ('vcall', 'pcall', 'pcallThis'))
+        if not call: out.append(s[i:j + 8]); i = j + 8; continue
+        # the argument's end: the next ',' or ')' at this depth
+        depth, e = 0, j + 8
+        while e < n:
+            c = s[e]
+            if c in '([': depth += 1
+            elif c in ')]':
+                if depth == 0: break
+                depth -= 1
+            elif c == ',' and depth == 0: break
+            e += 1
+        out.append(s[i:j]); out.append('Dbl{' + s[j:e].rstrip() + '}'); out.append(s[e:] if False else '')
+        i = e
+    return ''.join(out)
+
+
 def match_paren(s, i):
     """index of the bracket closing the one at s[i]"""
     depth = 0
@@ -630,6 +686,11 @@ def convert(f, funcs, natives_names):
         w = wrapper(g)
         if w is None: return None, 'callee ' + n
         wraps.append(w)
+    # an argument Ghidra casts to (double) in a call: the original pushes 8 bytes (fstp qword):
+    # a float through `...` promoted to double (0x4291E0 calls Engine_CallNamedMethod(obj,
+    # "control", 0, 3, (double)t, 0x4f): passed as 4 bytes the arguments after it shifted, and
+    # painting the car crashed in the allocator). A plain double argument stays a float (x87).
+    s = wrap_double_args(s, set(by_name) | set(import_slots()))
     # a call given fewer arguments than the callee takes: Ghidra lost them (0x42D6A0's
     # `GameRef_queueActiveCollision();` for `push edi; call 0x498810`): the callee would read
     # whatever was on the stack. The quick race and the demo crashed on it.

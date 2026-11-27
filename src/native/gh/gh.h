@@ -288,9 +288,13 @@ struct CallR {
 };
 
 // arguments as the dwords pushed for them
+// an argument the original pushes as an 8-byte double: Ghidra's explicit (double) cast in a
+// call (a float passed through `...`, promoted to double: Engine_CallNamedMethod's arguments)
+struct Dbl { double v; };
 struct Args {
     uint32_t w[24]; int n = 0;
     void add(uint32_t x) { if (n < 24) w[n++] = x; }
+    void put(const Dbl& d) { uint64_t u; std::memcpy(&u, &d.v, 8); add((uint32_t)u); add((uint32_t)(u >> 32)); }
     void put(const gfloat& g) { const float f = (float)g.v; uint32_t u; std::memcpy(&u, &f, 4); add(u); }
     void put(double d) { put(gfloat(d)); }                    // float arguments (Ghidra's double here is the x87's)
     void put(const U8& u) { add((uint32_t)u.v); add((uint32_t)(u.v >> 32)); }
