@@ -142,8 +142,20 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,340 decompiled rewrites are in the game (1,393
+State (2026-11-27): 1,372 decompiled rewrites are in the game (1,425
 natives in all; see the progress page).
+
+Twentieth batch: the ones that wrote different memory.
+- **A float pointer's step was 8 bytes.** gh.h keeps a float in a double
+  (gfloat), and P<gfloat> stepped by sizeof: p[1] read the element after
+  next. Sz<gfloat> is 4 now. Six rewrites already in the game index floats
+  (param_4[1], local_e4[1] = 0.0): wrong where those paths ran, which the
+  tests evidently never reached; the whole-state check passes with them
+  corrected.
+- **"Load size is inaccurate", in general**: in a store through
+  *(T *)X, a bare *X of an untyped pointer (void *this) on the right side
+  reads a T (param_1 * *this, *this - *param_1), not 4 raw bytes.
+40 more passed the check, 32 the whole-state check.
 
 Nineteenth batch: register liveness. The check compares the eax, ecx and
 edx a rewrite leaves only where some caller reads them (tools/retlive.py);

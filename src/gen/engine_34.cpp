@@ -113,7 +113,6 @@ void f_54cdd0(x86::M& m);
 void f_54cec0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54f140(x86::M& m);
-void f_54f3d0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_54f680(x86::M& m);
 void f_551120(x86::M& m);
@@ -6961,7 +6960,7 @@ L_54ac43: X86_PCL(0x54ac43u);
 L_54ac4f: X86_PCL(0x54ac4fu);
     esp += 4u; { X86_SO; return; }  // 54ac4f ret 
 }
-void f_54f3d0(x86::M& m) {
+void t_54f3d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x54f3d0u);
 L_54f3d0: X86_PCL(0x54f3d0u);

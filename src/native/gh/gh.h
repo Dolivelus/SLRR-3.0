@@ -46,6 +46,9 @@ template <class T> struct IsP<P<T>> : std::true_type {};
 template <class T> struct Sz { static constexpr uint32_t v = sizeof(T); };
 template <> struct Sz<void> { static constexpr uint32_t v = 1; };
 template <> struct Sz<code> { static constexpr uint32_t v = 1; };
+// a float in memory is 4 bytes (gfloat keeps it in a double: sizeof would say 8 and p[1] would
+// read the element after next)
+template <> struct Sz<gfloat> { static constexpr uint32_t v = 4; };
 
 // ---- values -----------------------------------------------------------
 struct U4 {                          // undefined4: four bytes of no particular type

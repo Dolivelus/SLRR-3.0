@@ -158,7 +158,6 @@ void f_5512d0(x86::M& m);
 void f_5513b0(x86::M& m);
 void f_551c70(x86::M& m);
 void f_551c90(x86::M& m);
-void f_551d20(x86::M& m);
 void f_552310(x86::M& m);
 void f_552330(x86::M& m);
 void f_554740(x86::M& m);
@@ -4926,7 +4925,7 @@ L_545dac: X86_PCL(0x545dacu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 545dad pop esi
     esp += 4u; { X86_SO; return; }  // 545dae ret 
 }
-void f_551d20(x86::M& m) {  // IDA: Ypr_fromDirection
+void t_551d20(x86::M& m) {  // IDA: Ypr_fromDirection
     X86_LOCALS;
     X86_PCL(0x551d20u);
 L_551d20: X86_PCL(0x551d20u);

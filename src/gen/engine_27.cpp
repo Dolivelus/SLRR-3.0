@@ -72,7 +72,6 @@ void f_48aea0(x86::M& m);
 void f_48d450(x86::M& m);
 void f_48e9a2(x86::M& m);
 void f_48f0c4(x86::M& m);
-void f_48fcd0(x86::M& m);
 void f_49e3d0(x86::M& m);
 void f_4a6520(x86::M& m);
 void f_4a6ff0(x86::M& m);
@@ -2496,7 +2495,7 @@ L_48f0c4: X86_PCL(0x48f0c4u);
     goto L_eb84f11a;  // 48f0cd jmp 0xeb84f11a
 L_eb84f11a: m.bad("undecodable", 0xeb84f11au);
 }
-void f_48fcd0(x86::M& m) {
+void t_48fcd0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x48fcd0u);
 L_48fcd0: X86_PCL(0x48fcd0u);

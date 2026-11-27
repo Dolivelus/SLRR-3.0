@@ -58,7 +58,6 @@ void f_470720(x86::M& m);
 void f_4707d0(x86::M& m);
 void f_4720a0(x86::M& m);
 void f_472370(x86::M& m);
-void f_47d7b0(x86::M& m);
 void f_48a610(x86::M& m);
 void f_48a800(x86::M& m);
 void f_48aa70(x86::M& m);
@@ -80,7 +79,6 @@ void f_4986f0(x86::M& m);
 void f_4988a0(x86::M& m);
 void f_498b10(x86::M& m);
 void f_4a3a20(x86::M& m);
-void f_4a5950(x86::M& m);
 void f_4a5ec8(x86::M& m);
 void f_4a5fe4(x86::M& m);
 void f_4a6470(x86::M& m);
@@ -88,7 +86,6 @@ void f_4a6f30(x86::M& m);
 void f_4a7880(x86::M& m);
 void f_4a7990(x86::M& m);
 void f_4a7a80(x86::M& m);
-void f_4a9000(x86::M& m);
 void f_4ac440(x86::M& m);
 void f_4ac6e0(x86::M& m);
 void f_4b22a0(x86::M& m);
@@ -3224,7 +3221,7 @@ L_47c54b: X86_PCL(0x47c54bu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 47c567 pop ecx
     esp += 4u; { X86_SO; return; }  // 47c568 ret 
 }
-void f_47d7b0(x86::M& m) {  // IDA: java_util_resource_GameRef_create
+void t_47d7b0(x86::M& m) {  // IDA: java_util_resource_GameRef_create
     X86_LOCALS;
     X86_PCL(0x47d7b0u);
 L_47d7b0: X86_PCL(0x47d7b0u);
@@ -4026,7 +4023,7 @@ L_4a3baf: X86_PCL(0x4a3bafu);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 4a3bb2 add esp, 0x10
     esp += 8u; { X86_SO; return; }  // 4a3bb5 ret 4
 }
-void f_4a5950(x86::M& m) {
+void t_4a5950(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4a5950u);
 L_4a5950: X86_PCL(0x4a5950u);
@@ -4134,7 +4131,7 @@ L_4a5fe4: X86_PCL(0x4a5fe4u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 4a5fe8 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 4a5feb ret 
 }
-void f_4a6f30(x86::M& m) {  // IDA: Phys_localToWorldPoint
+void t_4a6f30(x86::M& m) {  // IDA: Phys_localToWorldPoint
     X86_LOCALS;
     X86_PCL(0x4a6f30u);
 L_4a6f30: X86_PCL(0x4a6f30u);
@@ -4301,7 +4298,7 @@ L_4a7981: X86_PCL(0x4a7981u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 4a7982 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 4a7985 ret 
 }
-void f_4a9000(x86::M& m) {
+void t_4a9000(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4a9000u);
 L_4a9000: X86_PCL(0x4a9000u);

@@ -50,7 +50,6 @@ void f_45fb80(x86::M& m);
 void f_46cb90(x86::M& m);
 void f_47c9f0(x86::M& m);
 void f_47d3c4(x86::M& m);
-void f_483750(x86::M& m);
 void f_48a3b0(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48ab80(x86::M& m);
@@ -2663,7 +2662,7 @@ L_4816bc: X86_PCL(0x4816bcu);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4816bc pop ecx
     esp += 4u; { X86_SO; return; }  // 4816bd ret 
 }
-void f_483750(x86::M& m) {  // IDA: java_util_resource_GroundRef_findRoute
+void t_483750(x86::M& m) {  // IDA: java_util_resource_GroundRef_findRoute
     X86_LOCALS;
     X86_PCL(0x483750u);
 L_483750: X86_PCL(0x483750u);

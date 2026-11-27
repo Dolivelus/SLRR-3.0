@@ -154,7 +154,6 @@ void f_54beb0(x86::M& m);
 void f_54c120(x86::M& m);
 void f_54e220(x86::M& m);
 void f_54eda0(x86::M& m);
-void f_54f4c0(x86::M& m);
 void f_54f550(x86::M& m);
 void f_54f580(x86::M& m);
 void f_54f660(x86::M& m);
@@ -9089,7 +9088,7 @@ L_54e220: X86_PCL(0x54e220u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 54e23c pop esi
     esp += 12u; { X86_SO; return; }  // 54e23d ret 8
 }
-void f_54f4c0(x86::M& m) {  // IDA: Mat3x4_setBasis_posScaled10
+void t_54f4c0(x86::M& m) {  // IDA: Mat3x4_setBasis_posScaled10
     X86_LOCALS;
     X86_PCL(0x54f4c0u);
 L_54f4c0: X86_PCL(0x54f4c0u);

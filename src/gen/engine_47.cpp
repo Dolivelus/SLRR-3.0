@@ -33,7 +33,6 @@ void f_445f00(x86::M& m);
 void f_44d410(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
-void f_480920(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_491f80(x86::M& m);
 void f_4986f0(x86::M& m);
@@ -87,7 +86,6 @@ void f_546070(x86::M& m);
 void f_54cf00(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54f580(x86::M& m);
-void f_54faf0(x86::M& m);
 void f_54ff20(x86::M& m);
 void f_5505e0(x86::M& m);
 void f_550810(x86::M& m);
@@ -1156,7 +1154,7 @@ L_47c920: X86_PCL(0x47c920u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47c940 pop esi
     esp += 4u; { X86_SO; return; }  // 47c941 ret 
 }
-void f_480920(x86::M& m) {  // IDA: java_util_resource_PhysicsRef_setMatrix
+void t_480920(x86::M& m) {  // IDA: java_util_resource_PhysicsRef_setMatrix
     X86_LOCALS;
     X86_PCL(0x480920u);
 L_480920: X86_PCL(0x480920u);
@@ -3150,7 +3148,7 @@ L_544799: X86_PCL(0x544799u);
 L_5447a0: X86_PCL(0x5447a0u);
     esp += 8u; { X86_SO; return; }  // 5447a0 ret 4
 }
-void f_54faf0(x86::M& m) {
+void t_54faf0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x54faf0u);
 L_54faf0: X86_PCL(0x54faf0u);

@@ -47,7 +47,6 @@ void f_436950(x86::M& m);
 void f_436970(x86::M& m);
 void f_4385b0(x86::M& m);
 void f_45d910(x86::M& m);
-void f_45db90(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_45e5f0(x86::M& m);
 void f_45fb80(x86::M& m);
@@ -58,7 +57,6 @@ void f_46a680(x86::M& m);
 void f_473b10(x86::M& m);
 void f_477e00(x86::M& m);
 void f_47d0a0(x86::M& m);
-void f_4805b0(x86::M& m);
 void f_48a1e0(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48af20(x86::M& m);
@@ -1015,7 +1013,7 @@ L_443310: X86_PCL(0x443310u);
 L_443380: X86_PCL(0x443380u);
     esp += 4u; { X86_SO; return; }  // 443380 ret 
 }
-void f_45db90(x86::M& m) {  // IDA: Vec3_sub
+void t_45db90(x86::M& m) {  // IDA: Vec3_sub
     X86_LOCALS;
     X86_PCL(0x45db90u);
 L_45db90: X86_PCL(0x45db90u);
@@ -3975,7 +3973,7 @@ L_47d166: X86_PCL(0x47d166u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47d166 pop esi
     esp += 4u; { X86_SO; return; }  // 47d167 ret 
 }
-void f_4805b0(x86::M& m) {  // IDA: java_util_resource_PhysicsRef_createBox
+void t_4805b0(x86::M& m) {  // IDA: java_util_resource_PhysicsRef_createBox
     X86_LOCALS;
     X86_PCL(0x4805b0u);
 L_4805b0: X86_PCL(0x4805b0u);

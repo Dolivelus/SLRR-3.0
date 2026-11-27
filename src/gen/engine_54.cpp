@@ -86,7 +86,6 @@ void f_49b5c0(x86::M& m);
 void f_4a5d00(x86::M& m);
 void f_4a5d20(x86::M& m);
 void f_4ad600(x86::M& m);
-void f_4b1460(x86::M& m);
 void f_4b14f0(x86::M& m);
 void f_4b3ee0(x86::M& m);
 void f_4b86b0(x86::M& m);
@@ -3295,7 +3294,7 @@ L_4ad6ab: X86_PCL(0x4ad6abu);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4ad6b2 pop ebp
     esp += 4u; { X86_SO; return; }  // 4ad6b3 ret 
 }
-void f_4b1460(x86::M& m) {
+void t_4b1460(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4b1460u);
 L_4b1460: X86_PCL(0x4b1460u);

@@ -490,8 +490,15 @@ def convert(f, funcs, natives_names):
     # string labels carry the text (dots, backslashes, %...): name them by address
     stmts = re.sub(r'\b([su])_[^\s,;()\[\]{}]*?_([0-9a-f]{8})\b', lambda mo: '%s_%s' % (mo.group(1), mo.group(2)), stmts)
     stmts = float_literals(stmts, f, funcs)
-    # "Load size is inaccurate": *(float *)this = -*this; reads the right side at the left's type
-    stmts = re.sub(r'\*\(([\w ]+\*)\)(\w+)(\s*=\s*-)\*\2\b(?!\s*[+\[(.])', r'*(\1)\2\3*(\1)\2', stmts)
+    # "Load size is inaccurate": *(float *)this = param_1 * *this; a bare *X of an untyped pointer
+    # (void *) on the right of a store through *(T *)X reads a T, not the 4 bytes C++ would take
+    voids = {n for t, n in f.params if re.sub(r'\s', '', t) in ('void*', 'undefined*')}
+    voids |= {m.group(3) for m in map(DECL_RE.match, decls) if m and re.sub(r'\s', '', m.group(1)) in ('void', 'undefined') and m.group(2) == '*'}
+    def _rhs(mo):
+        t, x, rhs = mo.group(1), mo.group(2), mo.group(3)
+        if x not in voids: return mo.group(0)
+        return '*(%s)%s =%s' % (t, x, re.sub(r'(?<![\w)\]])\*%s\b(?!\s*[\[(.])' % re.escape(x), '*(%s)%s' % (t, x), rhs))
+    stmts = re.sub(r'\*\(([\w ]+\*)\)(\w+) =([^;\n]*)', _rhs, stmts)
     pre = []          # C++ declarations
     subst = {}        # names replaced in the statements
     frame = 0          # deepest stack variable
