@@ -56,6 +56,14 @@ function Start-Job1($j) {
     # a deterministic run: its screenshots as hashes in the log (the PNGs of two dozen runs filled the disk)
     if ($j.Det) { $env:SLRR_DETERMINISTIC = '1'; $env:SLRR_STATE_HASH = '100'; $env:SLRR_SHOT_HASH = '1' }
     if ($j.Png) { $env:SLRR_DETERMINISTIC = '1'; $env:SLRR_STATE_HASH = '100' }   # detpng: deterministic, real screenshots (writing scripts)
+    # checks\NAME.env: KEY=VALUE lines for that run only (a trace: X86_FILE_TRACE=1)
+    foreach ($k in $script:runEnv) { Remove-Item "env:$k" -ErrorAction SilentlyContinue }
+    $script:runEnv = @()
+    if (Test-Path "$checks\$name.env") {
+        foreach ($l in Get-Content "$checks\$name.env") {
+            if ($l -match '^\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)$') { Set-Item "env:$($Matches[1])" $Matches[2]; $script:runEnv += $Matches[1] }
+        }
+    }
     $exe = 'bin\slrr_vm_check.exe'
     $rec = ''
     switch ($j.Mode) {
