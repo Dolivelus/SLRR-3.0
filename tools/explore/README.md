@@ -39,6 +39,11 @@ Joe's, back in the garage by frame 1450), then click one thing.
 | x_info | car information: engine, financial, records pages |
 | x_lot | car lot: arrows through the cars |
 | x_dyno | dyno and its buttons |
-| x_paint | paint mode, a colour, painting the car (crashes in the translation too: a call to address 0 after a Direct3D call fails) |
+| x_paint, x_paint2 | paint mode, a colour, painting the car (crashed until a Direct3D resource's GetDevice returned the device and StretchRect copied) |
 | x_qr2 | quick race against Joe Robertson, driving, Enter at the end |
 | x_roc4..8 | the `letmeroc` cheat (typed in the garage; the game checks it when the fine-tune button is pressed), the ROC pit garage, the bracket (x_roc8); x_roc6 starts the ROC race: a script error loading an opponent's car (Part.load line 149: a part type the engine cannot resolve) and then a fault in Thread_evalName |
+| x_shopv | parts catalog: Vehicle, every chassis of the two pages (each loads its model), the Chassis tab |
+| x_shopr | catalog: Running gear, Rims 17 inch, buying a rim |
+| x_shope2 | catalog: Engine, I4 and rotary engine, buying a part, then install mode |
+| x_shopb | catalog: Body, Body panels, buying the trunk door |
+| x_inst, x_inst2 | after buying: back to the garage, install mode, parts from the bin, parts taken off the car |
