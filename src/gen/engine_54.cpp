@@ -69,7 +69,6 @@ void f_4367a0(x86::M& m);
 void f_437390(x86::M& m);
 void f_437e80(x86::M& m);
 void f_43d600(x86::M& m);
-void f_441460(x86::M& m);
 void f_441600(x86::M& m);
 void f_443390(x86::M& m);
 void f_447530(x86::M& m);
@@ -97,7 +96,6 @@ void f_4bb390(x86::M& m);
 void f_4bbe80(x86::M& m);
 void f_4bd7d0(x86::M& m);
 void f_4d0020(x86::M& m);
-void f_4d71f0(x86::M& m);
 void f_4e0b10(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5890(x86::M& m);
@@ -116,7 +114,6 @@ void f_4ec4e0(x86::M& m);
 void f_4ec600(x86::M& m);
 void f_4ec770(x86::M& m);
 void f_4ec7e0(x86::M& m);
-void f_4ed2c0(x86::M& m);
 void f_4eea40(x86::M& m);
 void f_4eefd0(x86::M& m);
 void f_4ef740(x86::M& m);
@@ -130,10 +127,8 @@ void f_4fd600(x86::M& m);
 void f_505860(x86::M& m);
 void f_505db0(x86::M& m);
 void f_50cbd0(x86::M& m);
-void f_50d600(x86::M& m);
 void f_5168a0(x86::M& m);
 void f_5207d0(x86::M& m);
-void f_52b390(x86::M& m);
 void f_52df50(x86::M& m);
 void f_52eb60(x86::M& m);
 void f_535600(x86::M& m);
@@ -147,7 +142,6 @@ void f_5383f0(x86::M& m);
 void f_53d460(x86::M& m);
 void f_53f530(x86::M& m);
 void f_540440(x86::M& m);
-void f_541600(x86::M& m);
 void f_543690(x86::M& m);
 void f_5439e0(x86::M& m);
 void f_544700(x86::M& m);
@@ -2113,7 +2107,7 @@ L_43d86d: X86_PCL(0x43d86du);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 43d8a5 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 43d8a8 ret 
 }
-void f_441460(x86::M& m) {  // IDA: java_game_parts_WheelRef_setMinLen
+void t_441460(x86::M& m) {  // IDA: java_game_parts_WheelRef_setMinLen
     X86_LOCALS;
     X86_PCL(0x441460u);
 L_441460: X86_PCL(0x441460u);
@@ -4326,7 +4320,7 @@ L_4d0573: X86_PCL(0x4d0573u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 4d0576 add esp, 0xc
     esp += 8u; { X86_SO; return; }  // 4d0579 ret 4
 }
-void f_4d71f0(x86::M& m) {
+void t_4d71f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d71f0u);
 L_4d71f0: X86_PCL(0x4d71f0u);
@@ -4769,7 +4763,7 @@ L_4e9460: X86_PCL(0x4e9460u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e9645 pop esi
     esp += 4u; { X86_SO; return; }  // 4e9646 ret 
 }
-void f_4ed2c0(x86::M& m) {
+void t_4ed2c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4ed2c0u);
 L_4ed2c0: X86_PCL(0x4ed2c0u);
@@ -5877,7 +5871,7 @@ L_5092c0: X86_PCL(0x5092c0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 5092db pop ecx
     esp += 4u; { X86_SO; return; }  // 5092dc ret 
 }
-void f_50d600(x86::M& m) {
+void t_50d600(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x50d600u);
 L_50d600: X86_PCL(0x50d600u);
@@ -6095,7 +6089,7 @@ L_52aac8: X86_PCL(0x52aac8u);
     { uint32_t a_ = esp, b_ = 0x84u, r_ = (a_ + b_);  esp = r_; }  // 52aad6 add esp, 0x84
     esp += 4u; { X86_SO; return; }  // 52aadc ret 
 }
-void f_52b390(x86::M& m) {
+void t_52b390(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52b390u);
 L_52b390: X86_PCL(0x52b390u);
@@ -6868,7 +6862,7 @@ L_53fd0f: X86_PCL(0x53fd0fu);
     eax = 0x1u;  // 53fd0f mov eax, 1
     esp += 16u; { X86_SO; return; }  // 53fd14 ret 0xc
 }
-void f_541600(x86::M& m) {  // IDA: Animation_createLinkedHandle
+void t_541600(x86::M& m) {  // IDA: Animation_createLinkedHandle
     X86_LOCALS;
     X86_PCL(0x541600u);
 L_541600: X86_PCL(0x541600u);

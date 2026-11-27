@@ -51,7 +51,6 @@ void f_42b000(x86::M& m);
 void f_431640(x86::M& m);
 void f_4369e0(x86::M& m);
 void f_43f490(x86::M& m);
-void f_441640(x86::M& m);
 void f_444200(x86::M& m);
 void f_445640(x86::M& m);
 void f_45d910(x86::M& m);
@@ -106,7 +105,6 @@ void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
 void f_545cb0(x86::M& m);
 void f_546070(x86::M& m);
-void f_5473d0(x86::M& m);
 void f_54ac20(x86::M& m);
 void f_54c170(x86::M& m);
 void f_54c250(x86::M& m);
@@ -1445,7 +1443,7 @@ L_43f847: X86_PCL(0x43f847u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 43f84b pop ecx
     esp += 12u; { X86_SO; return; }  // 43f84c ret 8
 }
-void f_441640(x86::M& m) {  // IDA: java_game_parts_WheelRef_setHBrake
+void t_441640(x86::M& m) {  // IDA: java_game_parts_WheelRef_setHBrake
     X86_LOCALS;
     X86_PCL(0x441640u);
 L_441640: X86_PCL(0x441640u);
@@ -6902,7 +6900,7 @@ L_5433d0: X86_PCL(0x5433d0u);
     eax = (uint32_t)(ecx + 0xd8u);  // 5433d0 lea eax, [ecx + 0xd8]
     esp += 8u; { X86_SO; return; }  // 5433d6 ret 4
 }
-void f_5473d0(x86::M& m) {
+void t_5473d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5473d0u);
 L_5473d0: X86_PCL(0x5473d0u);

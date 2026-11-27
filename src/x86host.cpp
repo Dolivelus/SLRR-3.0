@@ -308,6 +308,7 @@ namespace { IcallObserver gIcallObs = nullptr; std::mutex gTraceMu; std::map<uin
 void traceHit(M& m, uint32_t at) {
     std::lock_guard<std::mutex> lk(gTraceMu);
     const uint64_t n = ++gTraceHits[at];
+    if (n == 1) std::fprintf(stderr, "[cover] %08x\n", at);   // the first time: a coverage build's log lists what ran
     static const bool regs = std::getenv("X86_TRACE_REGS") != nullptr;
     if (regs && n <= 50) {
         std::fprintf(stderr, "  hit %08x #%llu eax %08x ecx %08x edx %08x ebx %08x esi %08x edi %08x esp %08x | stack", at, (unsigned long long)n, m.eax, m.ecx, m.edx, m.ebx, m.esi, m.edi, m.esp);

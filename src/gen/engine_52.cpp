@@ -98,14 +98,10 @@ void f_429330(x86::M& m);
 void f_429390(x86::M& m);
 void f_4293a0(x86::M& m);
 void f_4293b0(x86::M& m);
-void f_429c80(x86::M& m);
 void f_42a040(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_4369b0(x86::M& m);
-void f_4386a0(x86::M& m);
-void f_441190(x86::M& m);
-void f_445c80(x86::M& m);
 void f_44d260(x86::M& m);
 void f_44d330(x86::M& m);
 void f_45d910(x86::M& m);
@@ -212,14 +208,12 @@ void f_52c260(x86::M& m);
 void f_52cad0(x86::M& m);
 void f_52cb50(x86::M& m);
 void f_52ced0(x86::M& m);
-void f_52de20(x86::M& m);
 void f_52fbb0(x86::M& m);
 void f_532770(x86::M& m);
 void f_532b80(x86::M& m);
 void f_532e70(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_538440(x86::M& m);
-void f_538840(x86::M& m);
 void f_539080(x86::M& m);
 void f_539170(x86::M& m);
 void f_5406a0(x86::M& m);
@@ -4521,7 +4515,7 @@ L_429330: X86_PCL(0x429330u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x4u), ecx);  // 42933d mov dword ptr [eax + 4], ecx
     esp += 4u; { X86_SO; return; }  // 429340 ret 
 }
-void f_429c80(x86::M& m) {  // IDA: GameRef_handleAttachUnderParent
+void t_429c80(x86::M& m) {  // IDA: GameRef_handleAttachUnderParent
     X86_LOCALS;
     X86_PCL(0x429c80u);
 L_429c80: X86_PCL(0x429c80u);
@@ -4597,7 +4591,7 @@ L_436940: X86_PCL(0x436940u);
     esp -= 4; X86_SO; h_acos(m); X86_SI;  // 436944 call 0x5d7330
     esp += 4u; { X86_SO; return; }  // 436949 ret 
 }
-void f_4386a0(x86::M& m) {
+void t_4386a0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4386a0u);
 L_4386a0: X86_PCL(0x4386a0u);
@@ -4922,7 +4916,7 @@ L_438b04: X86_PCL(0x438b04u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 438b56 pop ecx
     esp += 12u; { X86_SO; return; }  // 438b57 ret 8
 }
-void f_441190(x86::M& m) {  // IDA: java_game_parts_WheelRef_setMaxLoad
+void t_441190(x86::M& m) {  // IDA: java_game_parts_WheelRef_setMaxLoad
     X86_LOCALS;
     X86_PCL(0x441190u);
 L_441190: X86_PCL(0x441190u);
@@ -4948,7 +4942,7 @@ L_4411c6: X86_PCL(0x4411c6u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4411c6 pop ecx
     esp += 4u; { X86_SO; return; }  // 4411c7 ret 
 }
-void f_445c80(x86::M& m) {
+void t_445c80(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x445c80u);
 L_445c80: X86_PCL(0x445c80u);
@@ -12138,7 +12132,7 @@ L_52a7f8: X86_PCL(0x52a7f8u);
     { uint32_t a_ = esp, b_ = 0xc8u, r_ = (a_ + b_);  esp = r_; }  // 52a7f9 add esp, 0xc8
     esp += 4u; { X86_SO; return; }  // 52a7ff ret 
 }
-void f_52de20(x86::M& m) {
+void t_52de20(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52de20u);
 L_52de20: X86_PCL(0x52de20u);
@@ -12443,7 +12437,7 @@ L_533409: X86_PCL(0x533409u);
 L_533418: X86_PCL(0x533418u);
     esp += 4u; { X86_SO; return; }  // 533418 ret 
 }
-void f_538840(x86::M& m) {  // IDA: Resource_loadSourcefilePayload
+void t_538840(x86::M& m) {  // IDA: Resource_loadSourcefilePayload
     X86_LOCALS;
     X86_PCL(0x538840u);
 L_538840: X86_PCL(0x538840u);

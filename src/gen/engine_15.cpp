@@ -80,18 +80,15 @@ void f_465340(x86::M& m);
 void f_470910(x86::M& m);
 void f_471c90(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_477bc0(x86::M& m);
 void f_477e00(x86::M& m);
 void f_479ba0(x86::M& m);
 void f_479cf0(x86::M& m);
 void f_479e60(x86::M& m);
 void f_479fb0(x86::M& m);
 void f_47a920(x86::M& m);
-void f_47bd60(x86::M& m);
 void f_47c6b0(x86::M& m);
 void f_47f270(x86::M& m);
 void f_4870d0(x86::M& m);
-void f_487410(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48a920(x86::M& m);
 void f_48ae40(x86::M& m);
@@ -112,7 +109,6 @@ void f_4bb410(x86::M& m);
 void f_4bc140(x86::M& m);
 void f_4bc510(x86::M& m);
 void f_4bd340(x86::M& m);
-void f_4be780(x86::M& m);
 void f_4dbd60(x86::M& m);
 void f_4dfd60(x86::M& m);
 void f_4e5810(x86::M& m);
@@ -148,7 +144,6 @@ void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
 void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
-void f_54bf00(x86::M& m);
 void f_54cf00(x86::M& m);
 void f_54d1a0(x86::M& m);
 void f_54e1d0(x86::M& m);
@@ -158,7 +153,6 @@ void f_54f680(x86::M& m);
 void f_54fb50(x86::M& m);
 void f_550be0(x86::M& m);
 void f_551120(x86::M& m);
-void f_5511a0(x86::M& m);
 void f_551220(x86::M& m);
 void f_551240(x86::M& m);
 void f_551260(x86::M& m);
@@ -2152,7 +2146,7 @@ L_471ce2: X86_PCL(0x471ce2u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 471ce8 pop ebx
     esp += 12u; { X86_SO; return; }  // 471ce9 ret 8
 }
-void f_477bc0(x86::M& m) {  // IDA: GameTypeCtor_factory_player
+void t_477bc0(x86::M& m) {  // IDA: GameTypeCtor_factory_player
     X86_LOCALS;
     X86_PCL(0x477bc0u);
 L_477bc0: X86_PCL(0x477bc0u);
@@ -3211,7 +3205,7 @@ L_47b206: X86_PCL(0x47b206u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 47b210 pop ebp
     esp += 20u; { X86_SO; return; }  // 47b211 ret 0x10
 }
-void f_47bd60(x86::M& m) {  // IDA: Sound_initMusicSetMenu
+void t_47bd60(x86::M& m) {  // IDA: Sound_initMusicSetMenu
     X86_LOCALS;
     X86_PCL(0x47bd60u);
 L_47bd60: X86_PCL(0x47bd60u);
@@ -3798,7 +3792,7 @@ L_4870d0: X86_PCL(0x4870d0u);
     { uint32_t a_ = esp, b_ = 0x44u, r_ = (a_ + b_);  esp = r_; }  // 487143 add esp, 0x44
     esp += 4u; { X86_SO; return; }  // 487146 ret 
 }
-void f_487410(x86::M& m) {  // IDA: java_render_Text_getWidthPixels
+void t_487410(x86::M& m) {  // IDA: java_render_Text_getWidthPixels
     X86_LOCALS;
     X86_PCL(0x487410u);
 L_487410: X86_PCL(0x487410u);
@@ -4873,7 +4867,7 @@ L_4bd37d: X86_PCL(0x4bd37du);
     { uint32_t a_ = esp, b_ = 0x28u, r_ = (a_ + b_);  esp = r_; }  // 4bd37d add esp, 0x28
     esp += 4u; { X86_SO; return; }  // 4bd380 ret 
 }
-void f_4be780(x86::M& m) {
+void t_4be780(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4be780u);
 L_4be780: X86_PCL(0x4be780u);
@@ -6997,7 +6991,7 @@ L_53dc90: X86_PCL(0x53dc90u);
     eax = (uint32_t)(ecx + 0x80u);  // 53dc90 lea eax, [ecx + 0x80]
     esp += 8u; { X86_SO; return; }  // 53dc96 ret 4
 }
-void f_54bf00(x86::M& m) {  // IDA: LogStream_Writef
+void t_54bf00(x86::M& m) {  // IDA: LogStream_Writef
     X86_LOCALS;
     X86_PCL(0x54bf00u);
 L_54bf00: X86_PCL(0x54bf00u);
@@ -7054,7 +7048,7 @@ L_54f0d0: X86_PCL(0x54f0d0u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x8u), eax);  // 54f0eb mov dword ptr [ecx + 8], eax
     esp += 12u; { X86_SO; return; }  // 54f0ee ret 8
 }
-void f_5511a0(x86::M& m) {  // IDA: Util_str_tolower
+void t_5511a0(x86::M& m) {  // IDA: Util_str_tolower
     X86_LOCALS;
     X86_PCL(0x5511a0u);
 L_5511a0: X86_PCL(0x5511a0u);

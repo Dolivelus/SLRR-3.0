@@ -63,7 +63,6 @@ void f_45fb80(x86::M& m);
 void f_4652b0(x86::M& m);
 void f_473230(x86::M& m);
 void f_474b00(x86::M& m);
-void f_47bcd0(x86::M& m);
 void f_47fcd0(x86::M& m);
 void f_47fe70(x86::M& m);
 void f_480b00(x86::M& m);
@@ -75,7 +74,6 @@ void f_48e9a2(x86::M& m);
 void f_48f0c4(x86::M& m);
 void f_48fcd0(x86::M& m);
 void f_49e3d0(x86::M& m);
-void f_4a1da0(x86::M& m);
 void f_4a6520(x86::M& m);
 void f_4a6ff0(x86::M& m);
 void f_4b1380(x86::M& m);
@@ -119,7 +117,6 @@ void f_4fdca0(x86::M& m);
 void f_4ff380(x86::M& m);
 void f_4ff590(x86::M& m);
 void f_4ffdc0(x86::M& m);
-void f_5007c0(x86::M& m);
 void f_5012b0(x86::M& m);
 void f_505160(x86::M& m);
 void f_505cd0(x86::M& m);
@@ -128,14 +125,12 @@ void f_505db0(x86::M& m);
 void f_51fcd0(x86::M& m);
 void f_52b250(x86::M& m);
 void f_532e50(x86::M& m);
-void f_536890(x86::M& m);
 void f_536900(x86::M& m);
 void f_536a10(x86::M& m);
 void f_5378d0(x86::M& m);
 void f_537b40(x86::M& m);
 void f_53a5e0(x86::M& m);
 void f_53b380(x86::M& m);
-void f_53b520(x86::M& m);
 void f_53fe70(x86::M& m);
 void f_541da0(x86::M& m);
 void f_544010(x86::M& m);
@@ -1715,7 +1710,7 @@ L_47b549: X86_PCL(0x47b549u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 47b54b pop esi
     esp += 4u; { X86_SO; return; }  // 47b54c ret 
 }
-void f_47bcd0(x86::M& m) {  // IDA: Sound_initMusicSetGarage
+void t_47bcd0(x86::M& m) {  // IDA: Sound_initMusicSetGarage
     X86_LOCALS;
     X86_PCL(0x47bcd0u);
 L_47bcd0: X86_PCL(0x47bcd0u);
@@ -2529,7 +2524,7 @@ L_498010: X86_PCL(0x498010u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x8u), ecx);  // 498019 mov dword ptr [eax + 8], ecx
     esp += 4u; { X86_SO; return; }  // 49801c ret 
 }
-void f_4a1da0(x86::M& m) {
+void t_4a1da0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4a1da0u);
 L_4a1da0: X86_PCL(0x4a1da0u);
@@ -6753,7 +6748,7 @@ L_4ff4e7: X86_PCL(0x4ff4e7u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4ff4eb pop ebx
     esp += 12u; { X86_SO; return; }  // 4ff4ec ret 8
 }
-void f_5007c0(x86::M& m) {
+void t_5007c0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5007c0u);
 L_5007c0: X86_PCL(0x5007c0u);
@@ -7183,7 +7178,7 @@ L_52c010: X86_PCL(0x52c010u);
     eax = x86::rd32(MEM, (uint32_t)(edx + eax*4u));  // 52c01d mov eax, dword ptr [edx + eax*4]
     esp += 8u; { X86_SO; return; }  // 52c020 ret 4
 }
-void f_536890(x86::M& m) {  // IDA: ResourceEngine_CreateNode
+void t_536890(x86::M& m) {  // IDA: ResourceEngine_CreateNode
     X86_LOCALS;
     X86_PCL(0x536890u);
 L_536890: X86_PCL(0x536890u);
@@ -7316,7 +7311,7 @@ L_53b509: X86_PCL(0x53b509u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 53b511 pop ebx
     esp += 8u; { X86_SO; return; }  // 53b512 ret 4
 }
-void f_53b520(x86::M& m) {
+void t_53b520(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x53b520u);
 L_53b520: X86_PCL(0x53b520u);

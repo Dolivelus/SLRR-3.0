@@ -72,16 +72,12 @@ void f_45dc30(x86::M& m);
 void f_45dc70(x86::M& m);
 void f_45e520(x86::M& m);
 void f_45f210(x86::M& m);
-void f_45fd00(x86::M& m);
 void f_46b210(x86::M& m);
 void f_470650(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_47bd00(x86::M& m);
-void f_47c4b0(x86::M& m);
 void f_47c650(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48c0f0(x86::M& m);
-void f_48c4b0(x86::M& m);
 void f_48cfb0(x86::M& m);
 void f_48da30(x86::M& m);
 void f_48daa0(x86::M& m);
@@ -99,9 +95,6 @@ void f_50cbd0(x86::M& m);
 void f_516880(x86::M& m);
 void f_5168a0(x86::M& m);
 void f_520650(x86::M& m);
-void f_520fa0(x86::M& m);
-void f_52c4b0(x86::M& m);
-void f_5358f0(x86::M& m);
 void f_536ed0(x86::M& m);
 void f_5383f0(x86::M& m);
 void f_538440(x86::M& m);
@@ -112,7 +105,6 @@ void f_5447d0(x86::M& m);
 void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
 void f_54c300(x86::M& m);
-void f_54c650(x86::M& m);
 void f_54cf00(x86::M& m);
 void f_54e1b0(x86::M& m);
 void f_54e1d0(x86::M& m);
@@ -2425,7 +2417,7 @@ L_45f25f: X86_PCL(0x45f25fu);
     eax = 0u;   // 45f25f xor eax, eax
     esp += 8u; { X86_SO; return; }  // 45f261 ret 4
 }
-void f_45fd00(x86::M& m) {  // IDA: GameTypeCtor_factory_cursor
+void t_45fd00(x86::M& m) {  // IDA: GameTypeCtor_factory_cursor
     X86_LOCALS;
     X86_PCL(0x45fd00u);
 L_45fd00: X86_PCL(0x45fd00u);
@@ -2672,7 +2664,7 @@ L_4706d4: X86_PCL(0x4706d4u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 4706d6 add esp, 0xc
     esp += 12u; { X86_SO; return; }  // 4706d9 ret 8
 }
-void f_47bd00(x86::M& m) {  // IDA: Sound_initMusicSetDriving
+void t_47bd00(x86::M& m) {  // IDA: Sound_initMusicSetDriving
     X86_LOCALS;
     X86_PCL(0x47bd00u);
 L_47bd00: X86_PCL(0x47bd00u);
@@ -2684,7 +2676,7 @@ L_47bd00: X86_PCL(0x47bd00u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 47bd19 pop ecx
     esp += 4u; { X86_SO; return; }  // 47bd1a ret 
 }
-void f_47c4b0(x86::M& m) {  // IDA: java_lang_System_setMeasure
+void t_47c4b0(x86::M& m) {  // IDA: java_lang_System_setMeasure
     X86_LOCALS;
     X86_PCL(0x47c4b0u);
 L_47c4b0: X86_PCL(0x47c4b0u);
@@ -3135,7 +3127,7 @@ L_485185: X86_PCL(0x485185u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 48518c pop ebp
     esp += 4u; { X86_SO; return; }  // 48518d ret 
 }
-void f_48c4b0(x86::M& m) {  // IDA: Text_createRenderInst
+void t_48c4b0(x86::M& m) {  // IDA: Text_createRenderInst
     X86_LOCALS;
     X86_PCL(0x48c4b0u);
 L_48c4b0: X86_PCL(0x48c4b0u);
@@ -4480,7 +4472,7 @@ L_5206a1: X86_PCL(0x5206a1u);
     eax = 0x1u;  // 5206e6 mov eax, 1
     esp += 20u; { X86_SO; return; }  // 5206eb ret 0x10
 }
-void f_520fa0(x86::M& m) {
+void t_520fa0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x520fa0u);
 L_520fa0: X86_PCL(0x520fa0u);
@@ -4717,7 +4709,7 @@ L_525206: X86_PCL(0x525206u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 52520e pop ebx
     esp += 4u; { X86_SO; return; }  // 52520f ret 
 }
-void f_52c4b0(x86::M& m) {
+void t_52c4b0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52c4b0u);
 L_52c4b0: X86_PCL(0x52c4b0u);
@@ -4797,7 +4789,7 @@ L_52c57e: X86_PCL(0x52c57eu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 52c580 pop esi
     esp += 8u; { X86_SO; return; }  // 52c581 ret 4
 }
-void f_5358f0(x86::M& m) {
+void t_5358f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5358f0u);
 L_5358f0: X86_PCL(0x5358f0u);
@@ -4944,7 +4936,7 @@ L_536f78: X86_PCL(0x536f78u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 536f85 pop esi
     esp += 4u; { X86_SO; return; }  // 536f86 ret 
 }
-void f_54c650(x86::M& m) {  // IDA: File_movePaths
+void t_54c650(x86::M& m) {  // IDA: File_movePaths
     X86_LOCALS;
     X86_PCL(0x54c650u);
 L_54c650: X86_PCL(0x54c650u);

@@ -50,21 +50,17 @@ void f_45e520(x86::M& m);
 void f_45e5f0(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_469290(x86::M& m);
-void f_46d290(x86::M& m);
 void f_474f46(x86::M& m);
 void f_477580(x86::M& m);
 void f_4776f0(x86::M& m);
-void f_477cb0(x86::M& m);
 void f_47be50(x86::M& m);
 void f_47ea10(x86::M& m);
 void f_487500(x86::M& m);
-void f_487cb0(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48b300(x86::M& m);
 void f_48b500(x86::M& m);
 void f_48f270(x86::M& m);
 void f_498010(x86::M& m);
-void f_4b7cb0(x86::M& m);
 void f_4be840(x86::M& m);
 void f_4c0180(x86::M& m);
 void f_4c0260(x86::M& m);
@@ -78,7 +74,6 @@ void f_4e6ad0(x86::M& m);
 void f_4e6bf0(x86::M& m);
 void f_4e72c0(x86::M& m);
 void f_4e7440(x86::M& m);
-void f_4e7500(x86::M& m);
 void f_4e7660(x86::M& m);
 void f_4e7730(x86::M& m);
 void f_4e7760(x86::M& m);
@@ -118,7 +113,6 @@ void f_53c3d0(x86::M& m);
 void f_53c940(x86::M& m);
 void f_53d060(x86::M& m);
 void f_53d990(x86::M& m);
-void f_53dd80(x86::M& m);
 void f_53e6e0(x86::M& m);
 void f_53f8b0(x86::M& m);
 void f_5410d0(x86::M& m);
@@ -1123,7 +1117,7 @@ L_469335: X86_PCL(0x469335u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 46933a pop ecx
     esp += 4u; { X86_SO; return; }  // 46933b ret 
 }
-void f_46d290(x86::M& m) {
+void t_46d290(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x46d290u);
 L_46d290: X86_PCL(0x46d290u);
@@ -1352,7 +1346,7 @@ L_47512a: X86_PCL(0x47512au);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 475140 pop ebp
     esp += 20u; { X86_SO; return; }  // 475141 ret 0x10
 }
-void f_477cb0(x86::M& m) {  // IDA: Natives_Register_Controller
+void t_477cb0(x86::M& m) {  // IDA: Natives_Register_Controller
     X86_LOCALS;
     X86_PCL(0x477cb0u);
 L_477cb0: X86_PCL(0x477cb0u);
@@ -1746,7 +1740,7 @@ L_550f40: X86_PCL(0x550f40u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 550f59 pop esi
     esp += 4u; { X86_SO; return; }  // 550f5a ret 
 }
-void f_487cb0(x86::M& m) {  // IDA: java_io_FindFile_first
+void t_487cb0(x86::M& m) {  // IDA: java_io_FindFile_first
     X86_LOCALS;
     X86_PCL(0x487cb0u);
 L_487cb0: X86_PCL(0x487cb0u);
@@ -2286,7 +2280,7 @@ L_49dd80: X86_PCL(0x49dd80u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 49ddf0 pop ecx
     esp += 4u; { X86_SO; return; }  // 49ddf1 ret 
 }
-void f_4b7cb0(x86::M& m) {
+void t_4b7cb0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4b7cb0u);
 L_4b7cb0: X86_PCL(0x4b7cb0u);
@@ -3856,7 +3850,7 @@ L_4ddcb9: X86_PCL(0x4ddcb9u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4ddd3e pop esi
     esp += 4u; { X86_SO; return; }  // 4ddd3f ret 
 }
-void f_4e7500(x86::M& m) {
+void t_4e7500(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e7500u);
 L_4e7500: X86_PCL(0x4e7500u);
@@ -5464,7 +5458,7 @@ L_53c982: X86_PCL(0x53c982u);
 L_53c9a6: X86_PCL(0x53c9a6u);
     esp += 4u; { X86_SO; return; }  // 53c9a6 ret 
 }
-void f_53dd80(x86::M& m) {  // IDA: InstanceNode_auxInit
+void t_53dd80(x86::M& m) {  // IDA: InstanceNode_auxInit
     X86_LOCALS;
     X86_PCL(0x53dd80u);
 L_53dd80: X86_PCL(0x53dd80u);
@@ -5519,7 +5513,7 @@ L_53fcb0: X86_PCL(0x53fcb0u);
     eax = (uint32_t)(ecx + 0xd8u);  // 53fcb0 lea eax, [ecx + 0xd8]
     esp += 8u; { X86_SO; return; }  // 53fcb6 ret 4
 }
-void f_549430(x86::M& m) {
+void t_549430(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x549430u);
 L_549430: X86_PCL(0x549430u);

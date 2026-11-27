@@ -1262,6 +1262,43 @@ public class GameLogic extends GameType implements Runnable
 		System.log( "harness: track " + len );
 		harnessFile( "harness_track", len, 1, wt );
 		harnessMisc( g, p, q );
+		harnessMore( g, p, q );
+	}
+
+	// round 4: the car's parts, the dyno, routes, file copies, objects and strings
+	public static void harnessMore( GroundRef g, Vector3 p, Vector3 q )
+	{
+		Chassis c = player.car.chassis;
+		if( c )
+		{
+			Vector3 cm = c.getCM();
+			float ms = c.getMass();
+			int sx = c.getSlotIndex( 1 );
+			int sd = c.slotIDOnSlot( 1 );
+			if( c.dynodata )
+			{
+				float tq = c.dynodata.getTorque( 3000.0, 1.0 );
+				System.log( "harness: dyno " + tq );
+			}
+		}
+		float rl = g.findRoute( p, q );
+		Vector3 rp = g.getRoutePos( 0.5 );
+		float rlen = g.getRouteLength();
+		float rd = g.getRouteDist( p );
+		float st = System.simTime();
+		GfxEngine.flush();
+		Object o = new Object();
+		int hc = o.hashCode();
+		o.disableGC();
+		o.enableGC();
+		String fs = "1.5";
+		float fv = fs.floatValue();
+		File.copy( "save/harness_car.txt", "save/harness_copy.txt" );
+		int ex = File.exists( "save/harness_copy.txt" );
+		File.move( "save/harness_copy.txt", "save/harness_moved.txt" );
+		File.delete( "save/harness_moved.txt" );
+		System.log( "harness: more " + rl + " " + rlen + " " + rd + " " + fv + " " + ex );
+		harnessFile( "harness_more", rl, ex, null );
 	}
 
 	// script natives with no other caller in the scripted runs: math, strings, queries, the road network

@@ -49,7 +49,6 @@ void f_43a3b0(x86::M& m);
 void f_43b990(x86::M& m);
 void f_43bb30(x86::M& m);
 void f_43c0a0(x86::M& m);
-void f_43dc00(x86::M& m);
 void f_441110(x86::M& m);
 void f_447b30(x86::M& m);
 void f_448430(x86::M& m);
@@ -62,7 +61,6 @@ void f_45faf0(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_470480(x86::M& m);
 void f_4707d0(x86::M& m);
-void f_47bb30(x86::M& m);
 void f_482550(x86::M& m);
 void f_483b30(x86::M& m);
 void f_487040(x86::M& m);
@@ -91,7 +89,6 @@ void f_492030(x86::M& m);
 void f_4988a0(x86::M& m);
 void f_498b10(x86::M& m);
 void f_498d70(x86::M& m);
-void f_498dd0(x86::M& m);
 void f_49a760(x86::M& m);
 void f_49a810(x86::M& m);
 void f_49e3b0(x86::M& m);
@@ -131,7 +128,6 @@ void f_4f9800(x86::M& m);
 void f_4f9960(x86::M& m);
 void f_4fda60(x86::M& m);
 void f_5063b0(x86::M& m);
-void f_509110(x86::M& m);
 void f_50d8c0(x86::M& m);
 void f_518dd0(x86::M& m);
 void f_519110(x86::M& m);
@@ -935,7 +931,7 @@ L_43bb58: X86_PCL(0x43bb58u);
     { double A = m.ST(1), B = m.ST(0); m.ST(1) = A * B; m.fpop(); }  // 43bbc6 fmulp st(1)
     esp += 12u; { X86_SO; return; }  // 43bbc8 ret 8
 }
-void f_43dc00(x86::M& m) {  // IDA: Chassis_setHornSFX
+void t_43dc00(x86::M& m) {  // IDA: Chassis_setHornSFX
     X86_LOCALS;
     X86_PCL(0x43dc00u);
 L_43dc00: X86_PCL(0x43dc00u);
@@ -5035,7 +5031,7 @@ L_47598b: X86_PCL(0x47598bu);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 4759b2 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 4759b5 ret 
 }
-void f_47bb30(x86::M& m) {
+void t_47bb30(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x47bb30u);
 L_47bb30: X86_PCL(0x47bb30u);
@@ -5418,7 +5414,7 @@ L_48e3ff: X86_PCL(0x48e3ffu);
     x86::wrf(m, MEM, (uint32_t)(eax + 0x8u), m.ST(0)); m.fpop();  // 48e436 fstp dword ptr [eax + 8]
     esp += 4u; { X86_SO; return; }  // 48e439 ret 
 }
-void f_498dd0(x86::M& m) {  // IDA: Engine_drainSimCallbackSpatial
+void t_498dd0(x86::M& m) {  // IDA: Engine_drainSimCallbackSpatial
     X86_LOCALS;
     X86_PCL(0x498dd0u);
 L_498dd0: X86_PCL(0x498dd0u);
@@ -9877,7 +9873,7 @@ L_506400: X86_PCL(0x506400u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 506402 add esp, 0xc
     esp += 8u; { X86_SO; return; }  // 506405 ret 4
 }
-void f_509110(x86::M& m) {
+void t_509110(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x509110u);
 L_509110: X86_PCL(0x509110u);

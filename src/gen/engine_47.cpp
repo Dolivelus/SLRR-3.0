@@ -29,22 +29,17 @@ void f_429330(x86::M& m);
 void f_429bc0(x86::M& m);
 void f_42a560(x86::M& m);
 void f_42ab50(x86::M& m);
-void f_4410d0(x86::M& m);
 void f_441270(x86::M& m);
 void f_445f00(x86::M& m);
 void f_44d410(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
-void f_4650d0(x86::M& m);
-void f_465410(x86::M& m);
 void f_480920(x86::M& m);
-void f_485bc0(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_491f80(x86::M& m);
 void f_4986f0(x86::M& m);
 void f_4a66b0(x86::M& m);
 void f_4b7c90(x86::M& m);
-void f_4b9f00(x86::M& m);
 void f_4ba850(x86::M& m);
 void f_4df340(x86::M& m);
 void f_4dfe30(x86::M& m);
@@ -68,7 +63,6 @@ void f_4fe6b0(x86::M& m);
 void f_504780(x86::M& m);
 void f_505270(x86::M& m);
 void f_50cbd0(x86::M& m);
-void f_514780(x86::M& m);
 void f_5150d0(x86::M& m);
 void f_515410(x86::M& m);
 void f_5232a0(x86::M& m);
@@ -742,7 +736,7 @@ L_429c1b: X86_PCL(0x429c1bu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 429c1b pop esi
     esp += 12u; { X86_SO; return; }  // 429c1c ret 8
 }
-void f_4410d0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setStiffness
+void t_4410d0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setStiffness
     X86_LOCALS;
     X86_PCL(0x4410d0u);
 L_4410d0: X86_PCL(0x4410d0u);
@@ -1002,7 +996,7 @@ L_45faf0: X86_PCL(0x45faf0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 45fb07 pop esi
     esp += 8u; { X86_SO; return; }  // 45fb08 ret 4
 }
-void f_4650d0(x86::M& m) {
+void t_4650d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4650d0u);
 L_4650d0: X86_PCL(0x4650d0u);
@@ -1045,7 +1039,7 @@ L_46513e: X86_PCL(0x46513eu);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 465148 add esp, 8
     esp += 4u; { X86_SO; return; }  // 46514b ret 
 }
-void f_465410(x86::M& m) {
+void t_465410(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x465410u);
 L_465410: X86_PCL(0x465410u);
@@ -1310,7 +1304,7 @@ L_480af7: X86_PCL(0x480af7u);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 480af8 add esp, 0x20
     esp += 4u; { X86_SO; return; }  // 480afb ret 
 }
-void f_485bc0(x86::M& m) {  // IDA: java_io_File_write__F_I
+void t_485bc0(x86::M& m) {  // IDA: java_io_File_write__F_I
     X86_LOCALS;
     X86_PCL(0x485bc0u);
 L_485bc0: X86_PCL(0x485bc0u);
@@ -1612,7 +1606,7 @@ L_4b7c90: X86_PCL(0x4b7c90u);
     esp -= 4; X86_SO; x86::import(m, 0x5e72a0u, "ClipCursor"); X86_SI;  // 4b7c9c call dword ptr [0x5e72a0]
     esp += 4u; { X86_SO; return; }  // 4b7ca2 ret 
 }
-void f_4b9f00(x86::M& m) {
+void t_4b9f00(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4b9f00u);
 L_4b9f00: X86_PCL(0x4b9f00u);
@@ -2612,7 +2606,7 @@ L_514659: X86_PCL(0x514659u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 514673 pop ebx
     esp += 8u; { X86_SO; return; }  // 514674 ret 4
 }
-void f_514780(x86::M& m) {
+void t_514780(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x514780u);
 L_514780: X86_PCL(0x514780u);

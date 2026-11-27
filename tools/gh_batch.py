@@ -93,6 +93,10 @@ def stage(decomp, profile, n):
         rej = {e: w for e, w in rej.items() if not w.startswith(('convert:', 'compile:'))}
     if os.environ.get('GH_RETRY_EFFECTS'):   # draws or file calls: for the whole-state check (gh_detcheck.py)
         rej = {e: w for e, w in rej.items() if not w.startswith(('draws ', 'draws or touches'))}
+    only = None
+    if os.environ.get('GH_ONLY'):   # =FILE of addresses (a coverage run's [cover] lines): those, whatever they were rejected for before but the whole-state check
+        only = {int(l.split()[-1], 16) for l in open(os.environ['GH_ONLY']) if l.strip()}
+        rej = {e: w for e, w in rej.items() if w.startswith(('det', 'draws'))}
     os.makedirs(STAGE, exist_ok=True)
     import shutil
     shutil.copy(os.path.join(GH, 'gh.h'), os.path.join(STAGE, 'gh.h'))   # what the staged files include
@@ -101,7 +105,8 @@ def stage(decomp, profile, n):
     # the engine proper; the script VM and the file/thread layer below and above it
     # depend on registers and uninitialised stack in ways a decompiled C function does not keep
     lo, hi = 0x426000, 0x553000
-    todo = [e for e in ents if lo <= e < hi and e in funcs and e not in nat and e not in rej and e not in hk][:n]
+    todo = [e for e in ents if lo <= e < hi and e in funcs and e not in nat and e not in rej and e not in hk
+            and (only is None or e in only)][:n]
     files, newrej = {}, {}
     for e in todo:
         src, why = g2n.convert(funcs[e], funcs, None)

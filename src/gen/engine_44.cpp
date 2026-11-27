@@ -75,7 +75,6 @@ void f_43bee0(x86::M& m);
 void f_43c71b(x86::M& m);
 void f_43e110(x86::M& m);
 void f_4412e0(x86::M& m);
-void f_444990(x86::M& m);
 void f_44d040(x86::M& m);
 void f_44d620(x86::M& m);
 void f_44df70(x86::M& m);
@@ -88,7 +87,6 @@ void f_45f3b0(x86::M& m);
 void f_45fb80(x86::M& m);
 void f_460040(x86::M& m);
 void f_4652e0(x86::M& m);
-void f_468990(x86::M& m);
 void f_46bb80(x86::M& m);
 void f_46cb30(x86::M& m);
 void f_46f9e0(x86::M& m);
@@ -128,7 +126,6 @@ void f_497910(x86::M& m);
 void f_49a990(x86::M& m);
 void f_49b830(x86::M& m);
 void f_49ec00(x86::M& m);
-void f_4a1f70(x86::M& m);
 void f_4a5d00(x86::M& m);
 void f_4a63e0(x86::M& m);
 void f_4a72f0(x86::M& m);
@@ -161,7 +158,6 @@ void f_51fea0(x86::M& m);
 void f_521620(x86::M& m);
 void f_52fea0(x86::M& m);
 void f_530aa0(x86::M& m);
-void f_532a60(x86::M& m);
 void f_537d10(x86::M& m);
 void f_537ea0(x86::M& m);
 void f_5383f0(x86::M& m);
@@ -4257,7 +4253,7 @@ L_443eeb: X86_PCL(0x443eebu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 443eeb pop esi
     esp += 4u; { X86_SO; return; }  // 443eec ret 
 }
-void f_444990(x86::M& m) {
+void t_444990(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x444990u);
 L_444990: X86_PCL(0x444990u);
@@ -5012,7 +5008,7 @@ L_468983: X86_PCL(0x468983u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 46898b add esp, 8
     esp += 4u; { X86_SO; return; }  // 46898e ret 
 }
-void f_468990(x86::M& m) {  // IDA: java_game_parts_Part_slotIDOnSlot
+void t_468990(x86::M& m) {  // IDA: java_game_parts_Part_slotIDOnSlot
     X86_LOCALS;
     X86_PCL(0x468990u);
 L_468990: X86_PCL(0x468990u);
@@ -7324,7 +7320,7 @@ L_4a07fc: X86_PCL(0x4a07fcu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4a0840 pop esi
     esp += 4u; { X86_SO; return; }  // 4a0841 ret 
 }
-void f_4a1f70(x86::M& m) {
+void t_4a1f70(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4a1f70u);
 L_4a1f70: X86_PCL(0x4a1f70u);
@@ -9413,7 +9409,7 @@ L_5300f8: X86_PCL(0x5300f8u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 5300fd add esp, 0xc
     esp += 8u; { X86_SO; return; }  // 530100 ret 4
 }
-void f_532a60(x86::M& m) {
+void t_532a60(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x532a60u);
 L_532a60: X86_PCL(0x532a60u);

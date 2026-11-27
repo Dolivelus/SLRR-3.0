@@ -44,11 +44,9 @@ void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_4627a0(x86::M& m);
 void f_467d30(x86::M& m);
-void f_467f20(x86::M& m);
 void f_46b0f0(x86::M& m);
 void f_47bbe0(x86::M& m);
 void f_47bd80(x86::M& m);
-void f_487be0(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48d860(x86::M& m);
 void f_491f80(x86::M& m);
@@ -2641,7 +2639,7 @@ L_4627b8: X86_PCL(0x4627b8u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4627ba pop esi
     esp += 8u; { X86_SO; return; }  // 4627bb ret 4
 }
-void f_467f20(x86::M& m) {
+void t_467f20(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x467f20u);
 L_467f20: X86_PCL(0x467f20u);
@@ -2986,7 +2984,7 @@ L_47c870: X86_PCL(0x47c870u);
     { uint32_t a_ = esp, b_ = 0x104u, r_ = (a_ + b_);  esp = r_; }  // 47c8b9 add esp, 0x104
     esp += 4u; { X86_SO; return; }  // 47c8bf ret 
 }
-void f_487be0(x86::M& m) {  // IDA: java_lang_System_openLib
+void t_487be0(x86::M& m) {  // IDA: java_lang_System_openLib
     X86_LOCALS;
     X86_PCL(0x487be0u);
 L_487be0: X86_PCL(0x487be0u);

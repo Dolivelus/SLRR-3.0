@@ -80,7 +80,6 @@ void f_45e070(x86::M& m);
 void f_45e520(x86::M& m);
 void f_45f7a0(x86::M& m);
 void f_45fa70(x86::M& m);
-void f_4656d0(x86::M& m);
 void f_4707d0(x86::M& m);
 void f_484fa0(x86::M& m);
 void f_48aa70(x86::M& m);
@@ -2917,7 +2916,7 @@ L_45f7b2: X86_PCL(0x45f7b2u);
     m.fpush((double)x86f(0x00000000u));  // 45f7b2 fld dword ptr [0x5e73cc]
     esp += 4u; { X86_SO; return; }  // 45f7b8 ret 
 }
-void f_4656d0(x86::M& m) {
+void t_4656d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4656d0u);
 L_4656d0: X86_PCL(0x4656d0u);

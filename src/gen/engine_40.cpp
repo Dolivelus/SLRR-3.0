@@ -61,7 +61,6 @@ void f_47c730(x86::M& m);
 void f_47f150(x86::M& m);
 void f_480ee0(x86::M& m);
 void f_484730(x86::M& m);
-void f_485b70(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aba0(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -84,7 +83,6 @@ void f_4b13d0(x86::M& m);
 void f_4b3120(x86::M& m);
 void f_4b33a0(x86::M& m);
 void f_4b36b0(x86::M& m);
-void f_4b3c40(x86::M& m);
 void f_4b5b20(x86::M& m);
 void f_4b5b40(x86::M& m);
 void f_4c0180(x86::M& m);
@@ -117,7 +115,6 @@ void f_4fd580(x86::M& m);
 void f_4fe540(x86::M& m);
 void f_4ffa90(x86::M& m);
 void f_4ffd30(x86::M& m);
-void f_5043f0(x86::M& m);
 void f_50db70(x86::M& m);
 void f_513840(x86::M& m);
 void f_515220(x86::M& m);
@@ -1495,7 +1492,7 @@ L_484a77: X86_PCL(0x484a77u);
     { uint32_t a_ = esp, b_ = 0x24u, r_ = (a_ + b_);  esp = r_; }  // 484a7d add esp, 0x24
     esp += 4u; { X86_SO; return; }  // 484a80 ret 
 }
-void f_485b70(x86::M& m) {  // IDA: java_io_File_readInt
+void t_485b70(x86::M& m) {  // IDA: java_io_File_readInt
     X86_LOCALS;
     X86_PCL(0x485b70u);
 L_485b70: X86_PCL(0x485b70u);
@@ -3192,7 +3189,7 @@ L_4ad220: X86_PCL(0x4ad220u);
     { uint32_t a_ = esp, b_ = 0x7cu, r_ = (a_ + b_);  esp = r_; }  // 4ad482 add esp, 0x7c
     esp += 4u; { X86_SO; return; }  // 4ad485 ret 
 }
-void f_4b3c40(x86::M& m) {  // IDA: Type53_ensureActiveSlot
+void t_4b3c40(x86::M& m) {  // IDA: Type53_ensureActiveSlot
     X86_LOCALS;
     X86_PCL(0x4b3c40u);
 L_4b3c40: X86_PCL(0x4b3c40u);
@@ -6153,7 +6150,7 @@ L_4fdb8e: X86_PCL(0x4fdb8eu);
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x8u));  // 4fdb8e mov eax, dword ptr [esp + 8]
     esp += 16u; { X86_SO; return; }  // 4fdb92 ret 0xc
 }
-void f_5043f0(x86::M& m) {
+void t_5043f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5043f0u);
 L_5043f0: X86_PCL(0x5043f0u);

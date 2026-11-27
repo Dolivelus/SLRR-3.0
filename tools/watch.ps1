@@ -11,6 +11,7 @@
 #         native the list run natively, unchecked
 #         shots  the list native, a screenshot every EVERY frames in checks\NAME\shots
 #         record the normal build, screenshots every EVERY frames
+#         trace  the coverage build (bin\slrr_vm_trace.exe): what ran that never had, as [cover] lines
 #   NAME wsl  runs checks\NAME.sh in WSL as root (builds: tools/pc_build.sh), log checks\NAME.log
 #   det   the threads scheduled the same way every run and a hash of the engine's memory every
 #         100 frames (SLRR_DETERMINISTIC, SLRR_STATE_HASH): runs to hold against each other;
@@ -59,6 +60,7 @@ function Start-Job1($j) {
         'record' { $exe = 'bin\slrr_vm.exe'; New-Item -ItemType Directory -Force "$dir\shots" | Out-Null; $rec = "record checks\$name\shots every $($j.Every)" }
         'shots'  { $env:SLRR_NATIVE = "@checks\$name.list"; $env:SLRR_VERIFY = 'nothing'; New-Item -ItemType Directory -Force "$dir\shots" | Out-Null; $rec = "record checks\$name\shots every $($j.Every)" }
         'native' { $env:SLRR_NATIVE = "@checks\$name.list"; $env:SLRR_VERIFY = 'nothing' }
+        'trace'  { $exe = 'bin\slrr_vm_trace.exe' }   # the coverage build: [cover] lines in the log
         default  { $env:SLRR_VERIFY = "@checks\$name.list" }
     }
     # windowed and drawing only what is recorded: the GPU stays out of it (a check run draws nothing)

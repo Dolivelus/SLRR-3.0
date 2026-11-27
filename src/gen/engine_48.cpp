@@ -46,13 +46,11 @@ void f_43bb30(x86::M& m);
 void f_43bbd0(x86::M& m);
 void f_43c260(x86::M& m);
 void f_43f850(x86::M& m);
-void f_440bf0(x86::M& m);
 void f_441880(x86::M& m);
 void f_447830(x86::M& m);
 void f_454d49(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
-void f_4682a0(x86::M& m);
 void f_4707d0(x86::M& m);
 void f_470e20(x86::M& m);
 void f_471cf0(x86::M& m);
@@ -62,7 +60,6 @@ void f_4776f0(x86::M& m);
 void f_47c440(x86::M& m);
 void f_47ecc0(x86::M& m);
 void f_480440(x86::M& m);
-void f_484d90(x86::M& m);
 void f_48cfb0(x86::M& m);
 void f_48e880(x86::M& m);
 void f_48f470(x86::M& m);
@@ -86,7 +83,6 @@ void f_4ac6e0(x86::M& m);
 void f_4b1210(x86::M& m);
 void f_4b1280(x86::M& m);
 void f_4b2be0(x86::M& m);
-void f_4b5a20(x86::M& m);
 void f_4bd340(x86::M& m);
 void f_4bd6e0(x86::M& m);
 void f_4e7950(x86::M& m);
@@ -102,7 +98,6 @@ void f_5093b0(x86::M& m);
 void f_509a00(x86::M& m);
 void f_50d880(x86::M& m);
 void f_50e770(x86::M& m);
-void f_5161d0(x86::M& m);
 void f_5189c0(x86::M& m);
 void f_518bf0(x86::M& m);
 void f_51d6e0(x86::M& m);
@@ -675,7 +670,7 @@ L_43b7b0: X86_PCL(0x43b7b0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 43b7d0 pop ecx
     esp += 4u; { X86_SO; return; }  // 43b7d1 ret 
 }
-void f_440bf0(x86::M& m) {  // IDA: java_game_Vehicle_hasCrime
+void t_440bf0(x86::M& m) {  // IDA: java_game_Vehicle_hasCrime
     X86_LOCALS;
     X86_PCL(0x440bf0u);
 L_440bf0: X86_PCL(0x440bf0u);
@@ -4122,7 +4117,7 @@ L_7c036d: X86_PCL(0x7c036du);
     { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(0x618010u)); m.ST(0) = A * B; }  // 7c0373 fmul dword ptr [0x618010]
     goto L_7c0347;  // 7c0379 jmp 0x7c0347
 }
-void f_4682a0(x86::M& m) {  // IDA: Part_rebindRenderTypeRes
+void t_4682a0(x86::M& m) {  // IDA: Part_rebindRenderTypeRes
     X86_LOCALS;
     X86_PCL(0x4682a0u);
 L_4682a0: X86_PCL(0x4682a0u);
@@ -4736,7 +4731,7 @@ L_4804d3: X86_PCL(0x4804d3u);
     x86::wr8(m, MEM, (uint32_t)(0x62e018u), 0x0u);  // 4804f3 mov byte ptr [0x62e018], 0
     esp += 4u; { X86_SO; return; }  // 4804fa ret 
 }
-void f_484d90(x86::M& m) {  // IDA: java_util_resource_GroundRef_addPedestrianType
+void t_484d90(x86::M& m) {  // IDA: java_util_resource_GroundRef_addPedestrianType
     X86_LOCALS;
     X86_PCL(0x484d90u);
 L_484d90: X86_PCL(0x484d90u);
@@ -5492,7 +5487,7 @@ L_4ac689: X86_PCL(0x4ac689u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 4ac6cc add esp, 0xc
     esp += 12u; { X86_SO; return; }  // 4ac6cf ret 8
 }
-void f_4b5a20(x86::M& m) {
+void t_4b5a20(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4b5a20u);
 L_4b5a20: X86_PCL(0x4b5a20u);
@@ -6160,7 +6155,7 @@ L_50d8a7: X86_PCL(0x50d8a7u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 50d8b6 pop esi
     esp += 4u; { X86_SO; return; }  // 50d8b7 ret 
 }
-void f_5161d0(x86::M& m) {
+void t_5161d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5161d0u);
 L_5161d0: X86_PCL(0x5161d0u);

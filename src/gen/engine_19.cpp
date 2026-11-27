@@ -86,7 +86,6 @@ void f_4c15a0(x86::M& m);
 void f_4c1d50(x86::M& m);
 void f_4c32c0(x86::M& m);
 void f_4c74d0(x86::M& m);
-void f_4d0ab0(x86::M& m);
 void f_4db4d0(x86::M& m);
 void f_4e0ab0(x86::M& m);
 void f_4e5810(x86::M& m);
@@ -108,7 +107,6 @@ void f_4fd5a0(x86::M& m);
 void f_4fd5c0(x86::M& m);
 void f_4fd5e0(x86::M& m);
 void f_4fd600(x86::M& m);
-void f_508160(x86::M& m);
 void f_50b4d0(x86::M& m);
 void f_50b610(x86::M& m);
 void f_50b7c0(x86::M& m);
@@ -5320,7 +5318,7 @@ L_4c7cff: X86_PCL(0x4c7cffu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4c7d02 pop ebx
     esp += 8u; { X86_SO; return; }  // 4c7d03 ret 4
 }
-void f_4d0ab0(x86::M& m) {
+void t_4d0ab0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4d0ab0u);
 L_4d0ab0: X86_PCL(0x4d0ab0u);
@@ -6204,7 +6202,7 @@ L_4fd5a0: X86_PCL(0x4fd5a0u);
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x88u)); esp -= 4; m.site = 0x4fd5b2u; X86_SO; m.icall(t_); X86_SI; }  // 4fd5b2 call dword ptr [eax + 0x88]
     esp += 12u; { X86_SO; return; }  // 4fd5b8 ret 8
 }
-void f_508160(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatHdr_CopyV3
+void t_508160(x86::M& m) {  // IDA: AsyncLoad_Mesh_MatHdr_CopyV3
     X86_LOCALS;
     X86_PCL(0x508160u);
 L_508160: X86_PCL(0x508160u);

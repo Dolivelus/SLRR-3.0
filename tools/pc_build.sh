@@ -8,6 +8,7 @@
 #     BUNDLE       a git bundle (in the project folder) holding REF
 #     KIND         check   bin/slrr_vm_check.exe (-DSLRR_VERIFY_BUILD=ON)
 #                  release bin/slrr_vm.exe
+#                  trace   bin/slrr_vm_trace.exe (a source lifted with --trace: a coverage build)
 # The source lives in /root/slrr-src (the WSL disk, fast); the builds in /root/slrr-build-KIND.
 set -e
 PROJ="$1"; BUNDLE="$2"; REF="$3"; shift 3
@@ -24,6 +25,7 @@ for KIND in "$@"; do
     B=/root/slrr-build-$KIND
     EXTRA=""; OUT=slrr_vm.exe
     if [ "$KIND" = check ]; then EXTRA="-DSLRR_VERIFY_BUILD=ON"; OUT=slrr_vm_check.exe; fi
+    if [ "$KIND" = trace ]; then OUT=slrr_vm_trace.exe; fi   # a coverage build (lifted with --trace): [cover] lines
     cmake -S "$SRC" -B "$B" -DCMAKE_TOOLCHAIN_FILE="$SRC/tools/mingw-w64.cmake" -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++" -DSLRR_GL_DESKTOP=ON -DSLRR_ENGINE=ON $EXTRA > /dev/null
     t0=$(date +%s)

@@ -44,11 +44,9 @@ void f_47b560(x86::M& m);
 void f_47d300(x86::M& m);
 void f_47df80(x86::M& m);
 void f_484050(x86::M& m);
-void f_486120(x86::M& m);
 void f_487560(x86::M& m);
 void f_48a920(x86::M& m);
 void f_48aa70(x86::M& m);
-void f_48cb40(x86::M& m);
 void f_48d230(x86::M& m);
 void f_48ed73(x86::M& m);
 void f_498810(x86::M& m);
@@ -1973,7 +1971,7 @@ L_484413: X86_PCL(0x484413u);
     { uint32_t a_ = esp, b_ = 0x4cu, r_ = (a_ + b_);  esp = r_; }  // 484418 add esp, 0x4c
     esp += 4u; { X86_SO; return; }  // 48441b ret 
 }
-void f_486120(x86::M& m) {  // IDA: java_io_File_move
+void t_486120(x86::M& m) {  // IDA: java_io_File_move
     X86_LOCALS;
     X86_PCL(0x486120u);
 L_486120: X86_PCL(0x486120u);
@@ -2079,7 +2077,7 @@ L_48aae7: X86_PCL(0x48aae7u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48aae9 pop esi
     esp += 8u; { X86_SO; return; }  // 48aaea ret 4
 }
-void f_48cb40(x86::M& m) {  // IDA: RenderRef_applyFlare
+void t_48cb40(x86::M& m) {  // IDA: RenderRef_applyFlare
     X86_LOCALS;
     X86_PCL(0x48cb40u);
 L_48cb40: X86_PCL(0x48cb40u);

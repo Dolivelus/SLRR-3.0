@@ -64,7 +64,6 @@ void f_449d00(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dc70(x86::M& m);
 void f_462fa0(x86::M& m);
-void f_4643e0(x86::M& m);
 void f_465070(x86::M& m);
 void f_470720(x86::M& m);
 void f_48a8d0(x86::M& m);
@@ -72,7 +71,6 @@ void f_48aa70(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48bc40(x86::M& m);
 void f_48bf50(x86::M& m);
-void f_491070(x86::M& m);
 void f_491f80(x86::M& m);
 void f_4944a0(x86::M& m);
 void f_498580(x86::M& m);
@@ -114,7 +112,6 @@ void f_4fd1a0(x86::M& m);
 void f_4ff590(x86::M& m);
 void f_4ff710(x86::M& m);
 void f_4ffa90(x86::M& m);
-void f_505070(x86::M& m);
 void f_506650(x86::M& m);
 void f_50ced0(x86::M& m);
 void f_50cfd0(x86::M& m);
@@ -131,7 +128,6 @@ void f_52ced0(x86::M& m);
 void f_52d0d0(x86::M& m);
 void f_530550(x86::M& m);
 void f_5364b0(x86::M& m);
-void f_538720(x86::M& m);
 void f_53ec20(x86::M& m);
 void f_53f140(x86::M& m);
 void f_544590(x86::M& m);
@@ -3505,7 +3501,7 @@ L_463012: X86_PCL(0x463012u);
     { uint32_t v_ = x86::popL(MEM, esp); edi = v_; }  // 463012 pop edi
     esp += 4u; { X86_SO; return; }  // 463013 ret 
 }
-void f_4643e0(x86::M& m) {  // IDA: GameTypeCtor_factory_object
+void t_4643e0(x86::M& m) {  // IDA: GameTypeCtor_factory_object
     X86_LOCALS;
     X86_PCL(0x4643e0u);
 L_4643e0: X86_PCL(0x4643e0u);
@@ -3835,7 +3831,7 @@ L_48d210: X86_PCL(0x48d210u);
 L_48d229: X86_PCL(0x48d229u);
     esp += 8u; { X86_SO; return; }  // 48d229 ret 4
 }
-void f_491070(x86::M& m) {
+void t_491070(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x491070u);
 L_491070: X86_PCL(0x491070u);
@@ -7639,7 +7635,7 @@ L_4ffc50: X86_PCL(0x4ffc50u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4ffc50 pop esi
     esp += 4u; { X86_SO; return; }  // 4ffc51 ret 
 }
-void f_505070(x86::M& m) {
+void t_505070(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x505070u);
 L_505070: X86_PCL(0x505070u);
@@ -8992,7 +8988,7 @@ L_5364b0: X86_PCL(0x5364b0u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(0x765e88u)), r_ = (a_ - 1u); F.setf(x86::F_DEC, a_, 1u, r_, 32); x86::wr32(m, MEM, (uint32_t)(0x765e88u), r_); }  // 5364b0 dec dword ptr [0x765e88]
     esp += 4u; { X86_SO; return; }  // 5364b6 ret 
 }
-void f_538720(x86::M& m) {  // IDA: InstanceNode_PoolAlloc
+void t_538720(x86::M& m) {  // IDA: InstanceNode_PoolAlloc
     X86_LOCALS;
     X86_PCL(0x538720u);
 L_538720: X86_PCL(0x538720u);

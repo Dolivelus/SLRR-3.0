@@ -68,7 +68,6 @@ void f_477320(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_47bc70(x86::M& m);
 void f_47c760(x86::M& m);
-void f_47c900(x86::M& m);
 void f_4810b0(x86::M& m);
 void f_48bf50(x86::M& m);
 void f_48f470(x86::M& m);
@@ -91,7 +90,6 @@ void f_4c11b0(x86::M& m);
 void f_4c6a10(x86::M& m);
 void f_4ca7ac(x86::M& m);
 void f_4cc8c0(x86::M& m);
-void f_4db180(x86::M& m);
 void f_4db4d0(x86::M& m);
 void f_4dc5c0(x86::M& m);
 void f_4ddd40(x86::M& m);
@@ -2904,7 +2902,7 @@ L_47c78b: X86_PCL(0x47c78bu);
     eax = 0u;   // 47c78b xor eax, eax
     esp += 4u; { X86_SO; return; }  // 47c78d ret 
 }
-void f_47c900(x86::M& m) {  // IDA: java_lang_Object_hashCode
+void t_47c900(x86::M& m) {  // IDA: java_lang_Object_hashCode
     X86_LOCALS;
     X86_PCL(0x47c900u);
 L_47c900: X86_PCL(0x47c900u);
@@ -4770,7 +4768,7 @@ L_4cf563: X86_PCL(0x4cf563u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4cf5fb pop esi
     esp += 4u; { X86_SO; return; }  // 4cf5fc ret 
 }
-void f_4db180(x86::M& m) {
+void t_4db180(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4db180u);
 L_4db180: X86_PCL(0x4db180u);

@@ -42,13 +42,11 @@ void f_42a690(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42b080(x86::M& m);
 void f_42cec0(x86::M& m);
-void f_42d150(x86::M& m);
 void f_433460(x86::M& m);
 void f_436590(x86::M& m);
 void f_436880(x86::M& m);
 void f_4368f0(x86::M& m);
 void f_436a00(x86::M& m);
-void f_441150(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dc80(x86::M& m);
 void f_45e520(x86::M& m);
@@ -122,7 +120,6 @@ void f_516900(x86::M& m);
 void f_5204c0(x86::M& m);
 void f_526760(x86::M& m);
 void f_52bd10(x86::M& m);
-void f_530660(x86::M& m);
 void f_537240(x86::M& m);
 void f_537790(x86::M& m);
 void f_537d10(x86::M& m);
@@ -516,7 +513,7 @@ L_42b080: X86_PCL(0x42b080u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0x8u), ecx);  // 42b092 mov dword ptr [eax + 8], ecx
     esp += 4u; { X86_SO; return; }  // 42b095 ret 
 }
-void f_42d150(x86::M& m) {
+void t_42d150(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42d150u);
 L_42d150: X86_PCL(0x42d150u);
@@ -982,7 +979,7 @@ L_437b83: X86_PCL(0x437b83u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 437b88 pop ebx
     esp += 16u; { X86_SO; return; }  // 437b89 ret 0xc
 }
-void f_441150(x86::M& m) {  // IDA: java_game_parts_WheelRef_setBearing
+void t_441150(x86::M& m) {  // IDA: java_game_parts_WheelRef_setBearing
     X86_LOCALS;
     X86_PCL(0x441150u);
 L_441150: X86_PCL(0x441150u);
@@ -6995,7 +6992,7 @@ L_52f0aa: X86_PCL(0x52f0aau);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 52f0ac pop esi
     esp += 12u; { X86_SO; return; }  // 52f0ad ret 8
 }
-void f_530660(x86::M& m) {
+void t_530660(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x530660u);
 L_530660: X86_PCL(0x530660u);

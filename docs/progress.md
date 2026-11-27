@@ -142,8 +142,26 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-26, night): 893 decompiled rewrites are in the game (946
+State (2026-11-27): 1,194 decompiled rewrites are in the game (1,247
 natives in all; see the progress page).
+
+Sixteenth batch: a coverage build. The list of functions no test run calls
+(src/native/gh/uncalled.txt) had gone stale: 1,733 names, most from before
+the track scripts and the harness. A coverage build (lifted with --trace at
+every one of them; x86::traceHit prints `[cover] ADDRESS` the first time,
+tools/pc_build.sh kind trace, runner mode trace) ran all 12 scripts with
+and without the harness: 828 of them run. Staged exactly those
+(gh_batch.py GH_ONLY=FILE): 717 compile, 320 pass the check, 301 the
+whole-state check (18 differ alone; one, 543000, only together with others,
+found by halving). The harness grew too (round 4: the chassis's centre of
+mass and mass, part slots, the dyno's torque, routes, file copy, move and
+delete, objects and strings); in the original game GameRef.setPos(getPos())
+and WheelRef.setBrake(getBrake()) crash when called from a script, so the
+harness leaves them out.
+
+The Ghidra decompile is reproducible: tools/ghidra/run_decomp.sh (Ghidra
+11.4.2, about five minutes). The functions the translator knows have to be
+made before the auto-analysis, or they come out with an unknown purge.
 
 Fifteenth batch: two converter bugs behind most of the rewrites that
 crashed in the check.

@@ -69,7 +69,6 @@ void f_42ab50(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_436880(x86::M& m);
 void f_4369e0(x86::M& m);
-void f_449570(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45db90(x86::M& m);
 void f_45dbc0(x86::M& m);
@@ -89,9 +88,7 @@ void f_4748f0(x86::M& m);
 void f_474b00(x86::M& m);
 void f_475ec0(x86::M& m);
 void f_477df0(x86::M& m);
-void f_47c8e0(x86::M& m);
 void f_47d300(x86::M& m);
-void f_486060(x86::M& m);
 void f_487640(x86::M& m);
 void f_48aa70(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -1546,7 +1543,7 @@ L_444071: X86_PCL(0x444071u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 444071 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 444074 ret 
 }
-void f_449570(x86::M& m) {
+void t_449570(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x449570u);
 L_449570: X86_PCL(0x449570u);
@@ -3565,7 +3562,7 @@ L_477df0: X86_PCL(0x477df0u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x18u), 0x0u);  // 477df0 mov dword ptr [ecx + 0x18], 0
     esp += 4u; { X86_SO; return; }  // 477df7 ret 
 }
-void f_47c8e0(x86::M& m) {  // IDA: java_lang_Object_enableGC
+void t_47c8e0(x86::M& m) {  // IDA: java_lang_Object_enableGC
     X86_LOCALS;
     X86_PCL(0x47c8e0u);
 L_47c8e0: X86_PCL(0x47c8e0u);
@@ -3674,7 +3671,7 @@ L_47d623: X86_PCL(0x47d623u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 47d628 pop ebx
     esp += 4u; { X86_SO; return; }  // 47d629 ret 
 }
-void f_486060(x86::M& m) {  // IDA: java_io_File_readString
+void t_486060(x86::M& m) {  // IDA: java_io_File_readString
     X86_LOCALS;
     X86_PCL(0x486060u);
 L_486060: X86_PCL(0x486060u);

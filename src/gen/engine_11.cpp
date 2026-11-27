@@ -51,7 +51,6 @@ void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
 void f_45dc80(x86::M& m);
 void f_45e520(x86::M& m);
-void f_45f7c0(x86::M& m);
 void f_45f880(x86::M& m);
 void f_46da30(x86::M& m);
 void f_47d300(x86::M& m);
@@ -128,7 +127,6 @@ void f_50e520(x86::M& m);
 void f_50fb00(x86::M& m);
 void f_513fb0(x86::M& m);
 void f_514f40(x86::M& m);
-void f_5156f0(x86::M& m);
 void f_51fb00(x86::M& m);
 void f_524ca0(x86::M& m);
 void f_5256f0(x86::M& m);
@@ -1939,7 +1937,7 @@ L_45e556: X86_PCL(0x45e556u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 45e559 pop esi
     esp += 4u; { X86_SO; return; }  // 45e55a ret 
 }
-void f_45f7c0(x86::M& m) {  // IDA: GameRef_LightNode_vtbl1
+void t_45f7c0(x86::M& m) {  // IDA: GameRef_LightNode_vtbl1
     X86_LOCALS;
     X86_PCL(0x45f7c0u);
 L_45f7c0: X86_PCL(0x45f7c0u);
@@ -5354,7 +5352,7 @@ L_4e430b: X86_PCL(0x4e430bu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4e430d pop esi
     esp += 4u; { X86_SO; return; }  // 4e430e ret 
 }
-void f_4e5890(x86::M& m) {  // IDA: GfxMat_ApplyStages
+void t_4e5890(x86::M& m) {  // IDA: GfxMat_ApplyStages
     X86_LOCALS;
     X86_PCL(0x4e5890u);
 L_4e5890: X86_PCL(0x4e5890u);
@@ -6802,7 +6800,7 @@ L_514fb9: X86_PCL(0x514fb9u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 514fba pop esi
     esp += 8u; { X86_SO; return; }  // 514fbb ret 4
 }
-void f_5156f0(x86::M& m) {
+void t_5156f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5156f0u);
 L_5156f0: X86_PCL(0x5156f0u);

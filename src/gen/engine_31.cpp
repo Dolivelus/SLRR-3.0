@@ -64,11 +64,9 @@ void f_4835e0(x86::M& m);
 void f_48a610(x86::M& m);
 void f_48a800(x86::M& m);
 void f_48a8d0(x86::M& m);
-void f_48aaf0(x86::M& m);
 void f_48bc40(x86::M& m);
 void f_48bd30(x86::M& m);
 void f_48be10(x86::M& m);
-void f_48c270(x86::M& m);
 void f_4980d0(x86::M& m);
 void f_49b670(x86::M& m);
 void f_4a8410(x86::M& m);
@@ -115,13 +113,11 @@ void f_52ba80(x86::M& m);
 void f_52c6c0(x86::M& m);
 void f_52c9a0(x86::M& m);
 void f_52c9e0(x86::M& m);
-void f_530270(x86::M& m);
 void f_536890(x86::M& m);
 void f_536900(x86::M& m);
 void f_536ed0(x86::M& m);
 void f_538d60(x86::M& m);
 void f_53a1a0(x86::M& m);
-void f_540270(x86::M& m);
 void f_5413c0(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_544b90(x86::M& m);
@@ -2263,7 +2259,7 @@ L_4836f0: X86_PCL(0x4836f0u);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 4836f1 add esp, 0x20
     esp += 4u; { X86_SO; return; }  // 4836f4 ret 
 }
-void f_48aaf0(x86::M& m) {  // IDA: ResourceRef_getParentNode
+void t_48aaf0(x86::M& m) {  // IDA: ResourceRef_getParentNode
     X86_LOCALS;
     X86_PCL(0x48aaf0u);
 L_48aaf0: X86_PCL(0x48aaf0u);
@@ -2337,7 +2333,7 @@ L_48ab79: X86_PCL(0x48ab79u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 48ab7b pop esi
     esp += 8u; { X86_SO; return; }  // 48ab7c ret 4
 }
-void f_48c270(x86::M& m) {  // IDA: RenderInst_SetLocalMatrix
+void t_48c270(x86::M& m) {  // IDA: RenderInst_SetLocalMatrix
     X86_LOCALS;
     X86_PCL(0x48c270u);
 L_48c270: X86_PCL(0x48c270u);
@@ -5068,7 +5064,7 @@ L_527921: X86_PCL(0x527921u);
     { uint32_t a_ = esp, b_ = 0x30u, r_ = (a_ + b_);  esp = r_; }  // 52793f add esp, 0x30
     esp += 4u; { X86_SO; return; }  // 527942 ret 
 }
-void f_530270(x86::M& m) {
+void t_530270(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x530270u);
 L_530270: X86_PCL(0x530270u);
@@ -5358,7 +5354,7 @@ L_53a291: X86_PCL(0x53a291u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 53a294 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 53a297 ret 
 }
-void f_540270(x86::M& m) {
+void t_540270(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x540270u);
 L_540270: X86_PCL(0x540270u);

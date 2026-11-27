@@ -57,7 +57,6 @@ void f_42ab50(x86::M& m);
 void f_42b060(x86::M& m);
 void f_42c140(x86::M& m);
 void f_440f90(x86::M& m);
-void f_441a80(x86::M& m);
 void f_4439b0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45dbc0(x86::M& m);
@@ -65,7 +64,6 @@ void f_45e520(x86::M& m);
 void f_460140(x86::M& m);
 void f_461c20(x86::M& m);
 void f_468df0(x86::M& m);
-void f_46cdf0(x86::M& m);
 void f_46d130(x86::M& m);
 void f_46e320(x86::M& m);
 void f_46e400(x86::M& m);
@@ -88,7 +86,6 @@ void f_4b9a40(x86::M& m);
 void f_4baec0(x86::M& m);
 void f_4bd850(x86::M& m);
 void f_4d5130(x86::M& m);
-void f_4e18e0(x86::M& m);
 void f_4e5810(x86::M& m);
 void f_4e5890(x86::M& m);
 void f_4e6a80(x86::M& m);
@@ -1954,7 +1951,7 @@ L_441046: X86_PCL(0x441046u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 441046 pop ecx
     esp += 4u; { X86_SO; return; }  // 441047 ret 
 }
-void f_441a80(x86::M& m) {  // IDA: java_game_parts_WheelRef_setInstantCenter
+void t_441a80(x86::M& m) {  // IDA: java_game_parts_WheelRef_setInstantCenter
     X86_LOCALS;
     X86_PCL(0x441a80u);
 L_441a80: X86_PCL(0x441a80u);
@@ -2388,7 +2385,7 @@ L_46908c: X86_PCL(0x46908cu);
     { uint32_t a_ = esp, b_ = 0x50u, r_ = (a_ + b_);  esp = r_; }  // 469095 add esp, 0x50
     esp += 4u; { X86_SO; return; }  // 469098 ret 
 }
-void f_46cdf0(x86::M& m) {
+void t_46cdf0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x46cdf0u);
 L_46cdf0: X86_PCL(0x46cdf0u);
@@ -3518,7 +3515,7 @@ L_4d5360: X86_PCL(0x4d5360u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4d53f8 pop esi
     esp += 4u; { X86_SO; return; }  // 4d53f9 ret 
 }
-void f_4e18e0(x86::M& m) {
+void t_4e18e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4e18e0u);
 L_4e18e0: X86_PCL(0x4e18e0u);

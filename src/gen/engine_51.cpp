@@ -55,14 +55,11 @@ void f_42cec0(x86::M& m);
 void f_436880(x86::M& m);
 void f_436ab0(x86::M& m);
 void f_43c4ec(x86::M& m);
-void f_43cb80(x86::M& m);
-void f_4414d0(x86::M& m);
 void f_443ef0(x86::M& m);
 void f_445fc0(x86::M& m);
 void f_45d910(x86::M& m);
 void f_45db90(x86::M& m);
 void f_45dbc0(x86::M& m);
-void f_45f5a0(x86::M& m);
 void f_464d20(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48c9d0(x86::M& m);
@@ -107,8 +104,6 @@ void f_524ca0(x86::M& m);
 void f_52c9e0(x86::M& m);
 void f_530230(x86::M& m);
 void f_536820(x86::M& m);
-void f_5389e0(x86::M& m);
-void f_53fef0(x86::M& m);
 void f_540120(x86::M& m);
 void f_541810(x86::M& m);
 void f_544590(x86::M& m);
@@ -1080,7 +1075,7 @@ L_43c4ec: X86_PCL(0x43c4ecu);
     X86_SOF; m.stosd(); X86_SIF;  // 43c4ec stosd dword ptr es:[edi], eax  ; jump table for switch statement
     esp += 71u; { X86_SO; return; }  // 43c4ed ret 0x43
 }
-void f_43cb80(x86::M& m) {  // IDA: java_game_parts_bodypart_Chassis_getCM
+void t_43cb80(x86::M& m) {  // IDA: java_game_parts_bodypart_Chassis_getCM
     X86_LOCALS;
     X86_PCL(0x43cb80u);
 L_43cb80: X86_PCL(0x43cb80u);
@@ -1231,7 +1226,7 @@ L_43cd34: X86_PCL(0x43cd34u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 43cd6b add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 43cd6e ret 
 }
-void f_4414d0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setMaxLen
+void t_4414d0(x86::M& m) {  // IDA: java_game_parts_WheelRef_setMaxLen
     X86_LOCALS;
     X86_PCL(0x4414d0u);
 L_4414d0: X86_PCL(0x4414d0u);
@@ -1358,7 +1353,7 @@ L_446160: X86_PCL(0x446160u);
 L_446175: X86_PCL(0x446175u);
     esp += 4u; { X86_SO; return; }  // 446175 ret 
 }
-void f_45f5a0(x86::M& m) {
+void t_45f5a0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x45f5a0u);
 L_45f5a0: X86_PCL(0x45f5a0u);
@@ -4915,7 +4910,7 @@ L_530230: X86_PCL(0x530230u);
     eax = x86::rd32(MEM, (uint32_t)(ecx + edx*4u));  // 53023d mov eax, dword ptr [ecx + edx*4]
     esp += 8u; { X86_SO; return; }  // 530240 ret 4
 }
-void f_5389e0(x86::M& m) {
+void t_5389e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5389e0u);
 L_5389e0: X86_PCL(0x5389e0u);
@@ -4935,7 +4930,7 @@ L_5389e0: X86_PCL(0x5389e0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 538a16 pop esi
     esp += 8u; { X86_SO; return; }  // 538a17 ret 4
 }
-void f_53fef0(x86::M& m) {  // IDA: Animation_drainQueue
+void t_53fef0(x86::M& m) {  // IDA: Animation_drainQueue
     X86_LOCALS;
     X86_PCL(0x53fef0u);
 L_53fef0: X86_PCL(0x53fef0u);

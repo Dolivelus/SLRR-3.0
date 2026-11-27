@@ -56,7 +56,6 @@ void f_436880(x86::M& m);
 void f_4368f0(x86::M& m);
 void f_4369b0(x86::M& m);
 void f_43c635(x86::M& m);
-void f_441050(x86::M& m);
 void f_4438d0(x86::M& m);
 void f_4443c0(x86::M& m);
 void f_44c1f0(x86::M& m);
@@ -140,7 +139,6 @@ void f_4efb20(x86::M& m);
 void f_4fbce0(x86::M& m);
 void f_4fc1b0(x86::M& m);
 void f_4fc630(x86::M& m);
-void f_4fdb40(x86::M& m);
 void f_4fdf60(x86::M& m);
 void f_502de0(x86::M& m);
 void f_503358(x86::M& m);
@@ -174,7 +172,6 @@ void f_541050(x86::M& m);
 void f_544170(x86::M& m);
 void f_544570(x86::M& m);
 void f_544590(x86::M& m);
-void f_544700(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_545f70(x86::M& m);
 void f_545fc0(x86::M& m);
@@ -1011,7 +1008,7 @@ L_43c7c3: X86_PCL(0x43c7c3u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 43c7c5 pop ebx
     esp += 4u; { X86_SO; return; }  // 43c7c6 ret 
 }
-void f_441050(x86::M& m) {  // IDA: java_game_parts_WheelRef_setFrictn_x
+void t_441050(x86::M& m) {  // IDA: java_game_parts_WheelRef_setFrictn_x
     X86_LOCALS;
     X86_PCL(0x441050u);
 L_441050: X86_PCL(0x441050u);
@@ -8985,7 +8982,7 @@ L_4fd142: X86_PCL(0x4fd142u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 4fd147 pop ebx
     esp += 8u; { X86_SO; return; }  // 4fd148 ret 4
 }
-void f_4fdb40(x86::M& m) {  // IDA: Camera_projectVec3
+void t_4fdb40(x86::M& m) {  // IDA: Camera_projectVec3
     X86_LOCALS;
     X86_PCL(0x4fdb40u);
 L_4fdb40: X86_PCL(0x4fdb40u);
@@ -10524,7 +10521,7 @@ L_5410be: X86_PCL(0x5410beu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5410be pop esi
     esp += 20u; { X86_SO; return; }  // 5410bf ret 0x10
 }
-void f_544700(x86::M& m) {
+void t_544700(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x544700u);
 L_544700: X86_PCL(0x544700u);

@@ -46,7 +46,6 @@ void f_479a70(x86::M& m);
 void f_47b428(x86::M& m);
 void f_47f050(x86::M& m);
 void f_481a70(x86::M& m);
-void f_485c10(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48c4b0(x86::M& m);
 void f_4a5a70(x86::M& m);
@@ -71,7 +70,6 @@ void f_4f6700(x86::M& m);
 void f_4f98d0(x86::M& m);
 void f_4fc630(x86::M& m);
 void f_501120(x86::M& m);
-void f_501a70(x86::M& m);
 void f_505310(x86::M& m);
 void f_505860(x86::M& m);
 void f_507b40(x86::M& m);
@@ -82,7 +80,6 @@ void f_52c2f0(x86::M& m);
 void f_52d2a0(x86::M& m);
 void f_52de20(x86::M& m);
 void f_5358d0(x86::M& m);
-void f_535a70(x86::M& m);
 void f_537ed0(x86::M& m);
 void f_538520(x86::M& m);
 void f_538640(x86::M& m);
@@ -1351,7 +1348,7 @@ L_481c3b: X86_PCL(0x481c3bu);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 481c3c add esp, 0x20
     esp += 4u; { X86_SO; return; }  // 481c3f ret 
 }
-void f_485c10(x86::M& m) {  // IDA: java_io_File_readFloat
+void t_485c10(x86::M& m) {  // IDA: java_io_File_readFloat
     X86_LOCALS;
     X86_PCL(0x485c10u);
 L_485c10: X86_PCL(0x485c10u);
@@ -3030,7 +3027,7 @@ L_501190: X86_PCL(0x501190u);
 L_5011a0: X86_PCL(0x5011a0u);
     esp += 4u; { X86_SO; return; }  // 5011a0 ret 
 }
-void f_501a70(x86::M& m) {  // IDA: AsyncLoad_Type3_Pump
+void t_501a70(x86::M& m) {  // IDA: AsyncLoad_Type3_Pump
     X86_LOCALS;
     X86_PCL(0x501a70u);
 L_501a70: X86_PCL(0x501a70u);
@@ -3645,7 +3642,7 @@ L_5358d0: X86_PCL(0x5358d0u);
     x86::M::setlo8(eax, (F.c_e()) ? 1u : 0u);  // 5358dc sete al
     esp += 12u; { X86_SO; return; }  // 5358df ret 8
 }
-void f_535a70(x86::M& m) {
+void t_535a70(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x535a70u);
 L_535a70: X86_PCL(0x535a70u);
