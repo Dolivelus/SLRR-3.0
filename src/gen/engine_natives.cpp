@@ -1536,6 +1536,7 @@ void h_gh_538d60(x86::M& m);
 void h_gh_539170(x86::M& m);
 void h_gh_539500(x86::M& m);
 void h_gh_53a1a0(x86::M& m);
+void h_passLoadGameInit(x86::M& m);
 void h_gh_53b380(x86::M& m);
 void h_gh_53b520(x86::M& m);
 void h_gh_53b710(x86::M& m);
@@ -3556,6 +3557,7 @@ void f_538d60(x86::M& m) { h_gh_538d60(m); }
 void f_539170(x86::M& m) { h_gh_539170(m); }
 void f_539500(x86::M& m) { h_gh_539500(m); }
 void f_53a1a0(x86::M& m) { h_gh_53a1a0(m); }
+void f_53a5e0(x86::M& m) { h_passLoadGameInit(m); }
 void f_53b380(x86::M& m) { h_gh_53b380(m); }
 void f_53b520(x86::M& m) { h_gh_53b520(m); }
 void f_53b710(x86::M& m) { h_gh_53b710(m); }

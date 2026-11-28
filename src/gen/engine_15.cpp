@@ -131,7 +131,6 @@ void f_536890(x86::M& m);
 void f_536900(x86::M& m);
 void f_536ed0(x86::M& m);
 void f_5383f0(x86::M& m);
-void f_53a5e0(x86::M& m);
 void f_53cc70(x86::M& m);
 void f_544590(x86::M& m);
 void f_5447d0(x86::M& m);
@@ -6307,7 +6306,7 @@ L_532780: X86_PCL(0x532780u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 532789 pop ecx
     esp += 4u; { X86_SO; return; }  // 53278a ret 
 }
-void f_53a5e0(x86::M& m) {  // IDA: Engine_LoadGameInit
+void t_53a5e0(x86::M& m) {  // IDA: Engine_LoadGameInit
     X86_LOCALS;
     X86_PCL(0x53a5e0u);
 L_53a5e0: X86_PCL(0x53a5e0u);
