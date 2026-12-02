@@ -146,39 +146,57 @@ std::vector<uint8_t>& levelStore(ComInfo& ti, uint32_t key, uint32_t n) {
     return v;
 }
 
+// D3DCAPS9, at its real offsets (the fields used to sit 4 and 8 bytes late, so the engine and
+// D3DX read MaxTextureWidth/Height as 255 and TextureCaps as POW2 | SQUAREONLY: every texture
+// was squeezed square and small - the speedometer's 1024x600 osd.png came out a blurred 256x256
+// - and the shader versions as 0). The shader versions stay at none, which is what the engine
+// has run with all along: its fixed-function path is the one the renderer is checked against.
 void fillCaps(M& m, uint32_t p) {
     std::memset(m.p(p), 0, 304);
-    m.w32(p + 0, 1);                 // DeviceType HAL
-    m.w32(p + 12, 0x00000020);       // Caps2: D3DCAPS2_CANAUTOGENMIPMAP-ish
-    m.w32(p + 28, 0xffffffff);       // PresentationIntervals
-    m.w32(p + 36, 0xffffffffu);      // DevCaps
-    m.w32(p + 40, 0xffffffffu);      // PrimitiveMiscCaps
-    m.w32(p + 44, 0xffffffffu);      // RasterCaps
-    m.w32(p + 48, 0xff); m.w32(p + 52, 0xffffffffu); m.w32(p + 56, 0xffffffffu); m.w32(p + 60, 0xff);   // Z/blend/alpha cmp
-    m.w32(p + 64, 0xff);             // ShadeCaps
-    m.w32(p + 68, 0xffffffffu);      // TextureCaps
-    m.w32(p + 72, 0xffffffffu); m.w32(p + 76, 0xffffffffu); m.w32(p + 80, 0xffffffffu);   // filter caps
-    m.w32(p + 84, 0xff); m.w32(p + 88, 0xff);   // address caps
-    m.w32(p + 92, 0xff);             // LineCaps
-    m.w32(p + 96, 4096); m.w32(p + 100, 4096); m.w32(p + 104, 256);   // MaxTextureWidth/Height, MaxVolumeExtent
-    m.w32(p + 108, 8192); m.w32(p + 112, 16);   // MaxTextureRepeat, MaxTextureAspectRatio
-    m.w32(p + 116, 16);              // MaxAnisotropy
-    float f = 1e10f; std::memcpy(m.p(p + 120), &f, 4);   // MaxVertexW
-    m.w32(p + 140, 0xffffffffu);     // StencilCaps
-    m.w32(p + 144, 0xffffffffu);     // FVFCaps (low bits: 8 texcoords)
-    m.w32(p + 148, 0xffffffffu);     // TextureOpCaps
-    m.w32(p + 152, 8); m.w32(p + 156, 8);   // MaxTextureBlendStages, MaxSimultaneousTextures
-    m.w32(p + 160, 0xffffffffu);     // VertexProcessingCaps
-    m.w32(p + 164, 8); m.w32(p + 168, 6);   // MaxActiveLights, MaxUserClipPlanes
-    m.w32(p + 172, 4); m.w32(p + 176, 0);   // MaxVertexBlendMatrices, MaxVertexBlendMatrixIndex
-    f = 64.f; std::memcpy(m.p(p + 180), &f, 4);   // MaxPointSize
-    m.w32(p + 184, 0xffffff); m.w32(p + 188, 0xffffff);   // MaxPrimitiveCount, MaxVertexIndex
-    m.w32(p + 192, 16); m.w32(p + 196, 1);   // MaxStreams, MaxStreamStride (set below)
-    m.w32(p + 196, 255);
-    m.w32(p + 200, 0xfffe0200);      // VertexShaderVersion 2.0
-    m.w32(p + 204, 256);             // MaxVertexShaderConst
-    m.w32(p + 208, 0xffff0200);      // PixelShaderVersion 2.0
-    f = 8.f; std::memcpy(m.p(p + 212), &f, 4);   // PixelShader1xMaxValue
+    auto f32 = [&](uint32_t o, float v) { std::memcpy(m.p(p + o), &v, 4); };
+    m.w32(p + 0, 1);                 // DeviceType: HAL
+    m.w32(p + 8, 0x00020000);        // Caps: READ_SCANLINE
+    m.w32(p + 12, 0x60020000);       // Caps2: CANAUTOGENMIPMAP, DYNAMICTEXTURES, FULLSCREENGAMMA
+    m.w32(p + 16, 0x000003a0);       // Caps3
+    m.w32(p + 20, 0x8000000f);       // PresentationIntervals
+    m.w32(p + 24, 1);                // CursorCaps
+    m.w32(p + 28, 0x001bbef0);       // DevCaps (hardware T&L, ...)
+    m.w32(p + 32, 0x002fcef2);       // PrimitiveMiscCaps
+    m.w32(p + 36, 0x07732191);       // RasterCaps
+    m.w32(p + 40, 0xff);             // ZCmpCaps
+    m.w32(p + 44, 0x3fff); m.w32(p + 48, 0x3fff);   // Src/DestBlendCaps
+    m.w32(p + 52, 0xff);             // AlphaCmpCaps
+    m.w32(p + 56, 0x00084208);       // ShadeCaps
+    // TextureCaps: PERSPECTIVE, ALPHA, TEXREPEATNOTSCALEDBYSIZE, PROJECTED, CUBEMAP, VOLUMEMAP,
+    // MIPMAP, MIPVOLUMEMAP, MIPCUBEMAP - and neither POW2 nor SQUAREONLY
+    m.w32(p + 60, 0x0001ec45);
+    m.w32(p + 64, 0x03030700); m.w32(p + 68, 0x03030300); m.w32(p + 72, 0x03030300);   // filter caps
+    m.w32(p + 76, 0x3f); m.w32(p + 80, 0x3f);   // address caps
+    m.w32(p + 84, 0x1f);             // LineCaps
+    m.w32(p + 88, 8192); m.w32(p + 92, 8192);   // MaxTextureWidth, MaxTextureHeight
+    m.w32(p + 96, 2048);             // MaxVolumeExtent
+    m.w32(p + 100, 8192); m.w32(p + 104, 8192);   // MaxTextureRepeat, MaxTextureAspectRatio
+    m.w32(p + 108, 16);              // MaxAnisotropy
+    f32(112, 1e10f);                 // MaxVertexW
+    f32(116, -1e8f); f32(120, -1e8f); f32(124, 1e8f); f32(128, 1e8f);   // guard band
+    m.w32(p + 136, 0x1ff);           // StencilCaps
+    m.w32(p + 140, 0x00180008);      // FVFCaps: 8 texture coordinates, PSIZE, DONOTSTRIPELEMENTS
+    m.w32(p + 144, 0x03ffffff);      // TextureOpCaps
+    m.w32(p + 148, 8); m.w32(p + 152, 8);   // MaxTextureBlendStages, MaxSimultaneousTextures
+    m.w32(p + 156, 0x17b);           // VertexProcessingCaps
+    m.w32(p + 160, 8); m.w32(p + 164, 6);   // MaxActiveLights, MaxUserClipPlanes
+    m.w32(p + 168, 4); m.w32(p + 172, 0);   // MaxVertexBlendMatrices, MaxVertexBlendMatrixIndex
+    f32(176, 64.f);                  // MaxPointSize
+    m.w32(p + 180, 0xffffff); m.w32(p + 184, 0xffffff);   // MaxPrimitiveCount, MaxVertexIndex
+    m.w32(p + 188, 16); m.w32(p + 192, 255);   // MaxStreams, MaxStreamStride
+    m.w32(p + 196, 0xfffe0000);      // VertexShaderVersion: none (as the engine has always seen)
+    m.w32(p + 200, 256);             // MaxVertexShaderConst
+    m.w32(p + 204, 0xffff0000);      // PixelShaderVersion: none
+    f32(208, 1.f);                   // PixelShader1xMaxValue
+    m.w32(p + 232, 1);               // NumberOfAdaptersInGroup
+    m.w32(p + 236, 0x30f);           // DeclTypes
+    m.w32(p + 240, 1);               // NumSimultaneousRTs
+    m.w32(p + 244, 0x03000300);      // StretchRectFilterCaps
 }
 
 // the device CreateDevice made: what a resource's GetDevice hands back
