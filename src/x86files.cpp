@@ -171,7 +171,10 @@ bool fileImport(M& m, const char* name) {
         std::string path;
         if (std::getenv("X86_FILE_TRACE")) std::fprintf(stderr, "[x86] CreateFile %s%s disp %u\n", win.c_str(), write ? " (write)" : "", disp);
         // what Windows says when it fails: 2 file not found, 3 a folder on the way is missing
-        auto fail = [&](uint32_t err) { gLastError = err; return done(0xffffffffu, 7); };
+        auto fail = [&](uint32_t err) {
+            if (std::getenv("X86_FILE_TRACE")) std::fprintf(stderr, "[x86]   -> failed (error %u)\n", err);
+            gLastError = err; return done(0xffffffffu, 7);
+        };
         const bool creates = disp == 1 || disp == 2 || disp == 4;   // CREATE_NEW, CREATE_ALWAYS, OPEN_ALWAYS
         if (!resolve(win, path, creates, write)) {
             std::string parent = win;
