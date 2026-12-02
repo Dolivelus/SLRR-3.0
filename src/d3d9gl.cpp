@@ -579,6 +579,28 @@ void gpuCopy(x86::M& m, const uint32_t* a, bool point) {
             what = "blit (destination now a GL texture)";
         }
     } else if (src.gpu || dst.gpu) what = "not copied in GL (a surface GL does not have)";
+    // D3D9GL_RTDUMP=dir: both surfaces after the copy, as PNGs (the first 60 copies)
+    static const char* dumpDir = std::getenv("D3D9GL_RTDUMP");
+    static int dumps = 0;
+    if (dumpDir && dumps < 60) {
+        ++dumps;
+        auto dump = [&](const GlSurf& g, uint32_t surf, const char* tag) {
+            if (!g.ok && !g.gpu) return;
+            Image im; im.width = g.w; im.height = g.h; im.rgba.assign((size_t)g.w * g.h * 4, 0);
+            if (g.gpu || g.ok) {
+                static GLuint fb = 0; if (!fb) glGenFramebuffers(1, &fb);
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, fb);
+                glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, g.target, g.tex, g.level);
+                glPixelStorei(GL_PACK_ALIGNMENT, 1);
+                glReadPixels(0, 0, g.w, g.h, GL_RGBA, GL_UNSIGNED_BYTE, im.rgba.data());
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+                gTargetDirty = true;
+            }
+            char path[512]; std::snprintf(path, sizeof path, "%s/copy%02d_%s_%08x%s.png", dumpDir, dumps, tag, surf, g.gpu ? "_gpu" : "");
+            writePng(path, im);
+        };
+        dump(src, a[0], "src"); dump(dst, a[2], "dst");
+    }
     if (log) std::fprintf(stderr, "[rt] %s %08x%s %dx%d lv%d -> %08x%s %dx%d lv%d (%d,%d,%d,%d)->(%d,%d,%d,%d): %s\n", point ? "UpdateSurface" : "StretchRect",
                           a[0], src.gpu ? " gpu" : "", src.w, src.h, src.level, a[2], dst.gpu ? " gpu" : "", dst.w, dst.h, dst.level,
                           sl, st, sr, sb, dl, dt, dr, db, what);
