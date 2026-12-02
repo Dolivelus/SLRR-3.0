@@ -1516,9 +1516,18 @@ bool prepare(Layout& L, Prog*& P) {
 // time it changes: which draw made what is on screen there.
 void pickCheck(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint32_t data, uint32_t stride, uint32_t first) {
     static int px = -1, py = -1; static long pf = -1;
-    if (pf < 0) { const char* e = std::getenv("D3D9GL_PICK"); if (!e || std::sscanf(e, "%d,%d,%ld", &px, &py, &pf) != 3) { pf = 0x7fffffff; return; } }
-    if ((long)gStats.frames != pf) return;
+    // D3D9GL_PICK=x,y,frame; a frame of -2: every frame that draws (a nodraw run draws only
+    // the frames it records)
+    static bool every = false;
+    if (pf == -1) {
+        const char* e = std::getenv("D3D9GL_PICK");
+        if (!e || std::sscanf(e, "%d,%d,%ld", &px, &py, &pf) != 3) { pf = 0x7fffffff; return; }
+        if (pf == -2) every = true;
+    }
+    if (!every && (long)gStats.frames != pf) return;
     static uint32_t last = 0xdeadbeef;
+    static long lastFrame = -1;
+    if (every && (long)gStats.frames != lastFrame) { lastFrame = (long)gStats.frames; last = 0xdeadbeef; std::fprintf(stderr, "[pick] frame %ld\n", lastFrame); }
     uint8_t c[4] = {0, 0, 0, 0};
     glReadPixels(px, py, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, c);
     const uint32_t v = c[0] | c[1] << 8 | c[2] << 16 | (uint32_t)c[3] << 24;
