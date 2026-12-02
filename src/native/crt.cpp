@@ -194,7 +194,7 @@ void crtAllocaProbe(M& m) {
 void crtQsort(M& m) {
     const uint32_t base = arg(m, 0), num = arg(m, 1), width = arg(m, 2), comp = arg(m, 3);
     const uint32_t esp0 = m.esp;
-    m.esp = esp0 - 0x110;                // the original's frame (two 30-entry stacks, locals)
+    m.esp = esp0 - 0x108;                // the original's frame: ebp, 0xF8 of locals, ebx esi edi
     auto cmp = [&](uint32_t a, uint32_t b) { native::ccall(m, comp, {a, b}); return (int32_t)m.eax; };
     auto swap = [&](uint32_t a, uint32_t b) {
         if (a == b || !width) return;
@@ -237,6 +237,10 @@ void crtQsort(M& m) {
             if (--sp < 0) break;
             lo = lostk[sp]; hi = histk[sp];
         }
+        // the original keeps its two stack pointers in its own argument slots (base and num):
+        // left one entry below each stack's bottom
+        const uint32_t ebp = esp0 - 4;
+        m.w32(esp0 + 4, ebp - 0x84); m.w32(esp0 + 8, ebp - 0xfc);
     }
     m.esp = esp0 + 4;
 }
