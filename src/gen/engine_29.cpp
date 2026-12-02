@@ -74,9 +74,12 @@ void f_460140(x86::M& m);
 void f_4627c0(x86::M& m);
 void f_464340(x86::M& m);
 void f_465bd0(x86::M& m);
+void f_469ed0(x86::M& m);
 void f_46bfa0(x86::M& m);
 void f_473230(x86::M& m);
+void f_4748f0(x86::M& m);
 void f_477560(x86::M& m);
+void f_484a90(x86::M& m);
 void f_487650(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aaf0(x86::M& m);
@@ -5545,7 +5548,7 @@ L_462a64: X86_PCL(0x462a64u);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 462a66 add esp, 0x20
     esp += 4u; { X86_SO; return; }  // 462a69 ret 
 }
-void t_469ed0(x86::M& m) {  // IDA: Part_getRenderType
+void f_469ed0(x86::M& m) {  // IDA: Part_getRenderType
     X86_LOCALS;
     X86_PCL(0x469ed0u);
 L_469ed0: X86_PCL(0x469ed0u);
@@ -5997,7 +6000,7 @@ L_46ca5d: X86_PCL(0x46ca5du);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 46ca5f pop ebx
     esp += 4u; { X86_SO; return; }  // 46ca60 ret 
 }
-void t_4748f0(x86::M& m) {
+void f_4748f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4748f0u);
 L_4748f0: X86_PCL(0x4748f0u);
@@ -6275,7 +6278,7 @@ L_481ed0: X86_PCL(0x481ed0u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 481f08 add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 481f0b ret 
 }
-void t_484a90(x86::M& m) {  // IDA: java_util_resource_GroundRef_remTrafficCar
+void f_484a90(x86::M& m) {  // IDA: java_util_resource_GroundRef_remTrafficCar
     X86_LOCALS;
     X86_PCL(0x484a90u);
 L_484a90: X86_PCL(0x484a90u);

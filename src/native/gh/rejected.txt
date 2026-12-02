@@ -128,8 +128,6 @@
 4797d0 compile: error: too many arguments to function ‘slrr::gh::CallR slrr::gh::{anonymous}::Engine_arrayCtor(const A& ...) [with A = {}]’
 479fb0 compile: error: ‘s_’ was not declared in this scope
 482960 compile: error: ‘s_bigdecal_’ was not declared in this scope
-482c00 compile: error: ‘s_bigdecal_0’ was not declared in this scope
-483e60 compile: error: ‘s_’ was not declared in this scope
 48a670 convert: unaff_retaddr
 48a860 convert: unaff_retaddr
 48c970 convert: unaff_retaddr
@@ -213,7 +211,6 @@
 4bc5f0 compile: error: wrong type argument to unary minus
 4bd390 convert: local type CHAR
 4bd670 compile: error: no matching function for call to ‘FUN_004f57e0()’
-4bd7f0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
 4c15a0 compile: error: ‘switchD_004c15bf’ has not been declared
 4cf660 compile: error: ‘switchD_004cf683’ has not been declared
@@ -232,7 +229,6 @@
 4efe90 convert: register extraout_ST0
 4f1ea0 convert: int3
 4f6500 compile: error: ‘OutputDebugStringA’ was not declared in this scope
-4f6db0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f6f90 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f74d0 compile: error: ‘OutputDebugStringA’ was not declared in this scope
 4f75b0 convert: local type CHAR
@@ -244,21 +240,17 @@
 4ba420 draws through the device: the check cannot see its effects
 4ba460 draws through the device: the check cannot see its effects
 4ba860 draws through the device: the check cannot see its effects
-4badd0 draws through the device: the check cannot see its effects
 4bafd0 draws through the device: the check cannot see its effects
 4bb330 draws through the device: the check cannot see its effects
 4bb390 draws through the device: the check cannot see its effects
 4bb3b0 draws through the device: the check cannot see its effects
 4bb3e0 draws through the device: the check cannot see its effects
-4bbfd0 draws through the device: the check cannot see its effects
 4bc2e0 draws through the device: the check cannot see its effects
-4bc3a0 draws through the device: the check cannot see its effects
 4bc800 draws through the device: the check cannot see its effects
 4bc930 draws through the device: the check cannot see its effects
 4bc9f0 draws through the device: the check cannot see its effects
 4bcaa0 draws through the device: the check cannot see its effects
 4bcd50 draws through the device: the check cannot see its effects
-4bd850 draws through the device: the check cannot see its effects
 4bd910 draws through the device: the check cannot see its effects
 4bd9b0 draws through the device: the check cannot see its effects
 4bdc10 draws through the device: the check cannot see its effects
@@ -303,13 +295,11 @@
 4eada0 draws through the device: the check cannot see its effects
 4eaef0 draws through the device: the check cannot see its effects
 4eb3b0 draws through the device: the check cannot see its effects
-4ec0f0 draws through the device: the check cannot see its effects
 4ee6f0 draws through the device: the check cannot see its effects
 4ef790 draws through the device: the check cannot see its effects
 4efb20 draws through the device: the check cannot see its effects
 4f20d0 draws through the device: the check cannot see its effects
 4f24a0 draws through the device: the check cannot see its effects
-4f2800 draws through the device: the check cannot see its effects
 4f35b0 draws through the device: the check cannot see its effects
 4f3dd0 draws through the device: the check cannot see its effects
 4f3e90 draws through the device: the check cannot see its effects
@@ -321,7 +311,6 @@
 4f5ab0 draws through the device: the check cannot see its effects
 4f6360 draws through the device: the check cannot see its effects
 4f6580 draws through the device: the check cannot see its effects
-4f6e30 draws through the device: the check cannot see its effects
 4f7550 draws through the device: the check cannot see its effects
 4f7ae0 draws through the device: the check cannot see its effects
 4f7d50 draws through the device: the check cannot see its effects
@@ -481,7 +470,6 @@
 537de0 check: 34316 of 34316 calls differ
 539fe0 check: 14477 of 16157 calls differ
 53a2a0 draws or touches files: the check cannot see it
-53a5e0 draws or touches files: the check cannot see it
 53dee0 draws or touches files: the check cannot see it
 53f140 check: 66885 of 66885 calls differ
 549180 check: 20 of 20 calls differ
@@ -671,7 +659,6 @@
 437070 draws or touches files: the check cannot see it
 43bb30 check: 365867 of 365867 calls differ
 43be70 check: 130587 of 130587 calls differ
-43db60 check: 1 of 1 calls differ
 443a60 check: 24 of 24 calls differ
 44d410 check: 12660 of 12660 calls differ
 472b30 check: 73 of 73 calls differ
@@ -805,7 +792,6 @@
 4bafd0 convert: call through a pointer left untranslated
 4bb330 convert: call through a pointer left untranslated
 4bcaa0 convert: call through a pointer left untranslated
-4bd850 convert: call through a pointer left untranslated
 4bfeb0 convert: call through a pointer left untranslated
 4c02c0 convert: call through a pointer left untranslated
 4c0d20 convert: call through a pointer left untranslated
@@ -846,11 +832,9 @@
 4eaef0 convert: call through a pointer left untranslated
 4ef790 convert: call through a pointer left untranslated
 4efb20 convert: call through a pointer left untranslated
-4f2800 convert: call through a pointer left untranslated
 4f4810 convert: call through a pointer left untranslated
 4f6360 convert: call through a pointer left untranslated
 4f6580 convert: call through a pointer left untranslated
-4f6e30 convert: call through a pointer left untranslated
 4f7550 convert: call through a pointer left untranslated
 4f7ae0 convert: global DAT_00618330 of unknown type, indexed
 4f7d50 convert: global DAT_00618330 of unknown type, indexed
@@ -868,7 +852,6 @@
 505db0 check: 973 of 2949 calls differ
 539880 check: 936 of 936 calls differ
 53a2a0 check: 576 of 576 calls differ
-53a5e0 check: 312 of 312 calls differ
 53dee0 check: 1202 of 1202 calls differ
 54a790 check: 878 of 878 calls differ
 4fe940 det: the game diverges or crashes with it native
@@ -950,7 +933,6 @@
 4bd390 convert: local type CHAR
 4bd500 convert: local type CHAR
 4bd670 compile: error: no matching function for call to ‘FUN_004f57e0()’
-4bd850 convert: call through a pointer left untranslated
 4bd8f0 convert: int3
 4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
 4bfeb0 convert: call through a pointer left untranslated
@@ -1019,14 +1001,12 @@
 4efe90 convert: register extraout_ST0
 4f14c0 convert: call through a pointer left untranslated
 4f1ea0 convert: int3
-4f2800 convert: call through a pointer left untranslated
 4f4810 convert: call through a pointer left untranslated
 4f4de0 convert: register extraout_ST0
 4f6360 convert: call through a pointer left untranslated
 4f6580 convert: call through a pointer left untranslated
 4f6830 convert: call through a pointer left untranslated
 4f6880 convert: call through a pointer left untranslated
-4f6e30 convert: call through a pointer left untranslated
 4f7550 convert: call through a pointer left untranslated
 4f75b0 convert: local type CHAR
 4f7ae0 convert: global DAT_00618330 of unknown type, indexed
@@ -1176,7 +1156,6 @@
 539880 check: 768 of 768 calls differ
 539fe0 check: 768 of 768 calls differ
 53a2a0 check: 768 of 768 calls differ
-53a5e0 check: 768 of 768 calls differ
 53d460 check: 768 of 768 calls differ
 53d470 check: 768 of 768 calls differ
 53dee0 check: 768 of 768 calls differ
@@ -1259,7 +1238,6 @@
 539880 check: 64 of 64 calls differ
 539fe0 check: 64 of 64 calls differ
 53a2a0 check: 64 of 64 calls differ
-53a5e0 check: 64 of 64 calls differ
 53d460 check: 64 of 64 calls differ
 53d470 check: 64 of 64 calls differ
 53dee0 check: 64 of 64 calls differ
@@ -1350,7 +1328,6 @@
 4bd390 convert: local type CHAR
 4bd500 convert: local type CHAR
 4bd670 compile: error: no matching function for call to ‘FUN_004f57e0()’
-4bd850 convert: call through a pointer left untranslated
 4bd8f0 convert: int3
 4bda50 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_0_2_’
 4bfeb0 convert: call through a pointer left untranslated
@@ -1419,14 +1396,12 @@
 4efe90 convert: register extraout_ST0
 4f14c0 convert: call through a pointer left untranslated
 4f1ea0 convert: int3
-4f2800 convert: call through a pointer left untranslated
 4f4810 convert: call through a pointer left untranslated
 4f4de0 convert: register extraout_ST0
 4f6360 convert: call through a pointer left untranslated
 4f6580 convert: call through a pointer left untranslated
 4f6830 convert: call through a pointer left untranslated
 4f6880 convert: call through a pointer left untranslated
-4f6e30 convert: call through a pointer left untranslated
 4f7550 convert: call through a pointer left untranslated
 4f75b0 convert: local type CHAR
 4f7ae0 convert: global DAT_00618330 of unknown type, indexed
@@ -1536,7 +1511,6 @@
 539880 check: 768 of 768 calls differ
 539fe0 check: 768 of 768 calls differ
 53a2a0 check: 768 of 768 calls differ
-53a5e0 check: 768 of 768 calls differ
 53d460 check: 768 of 768 calls differ
 53d470 check: 768 of 768 calls differ
 53dee0 check: 768 of 768 calls differ
@@ -2581,7 +2555,6 @@
 539880 check: 768 of 768 calls differ
 539fe0 check: 576 of 8808 calls differ
 53a2a0 check: 768 of 768 calls differ
-53a5e0 check: 336 of 336 calls differ
 53bab0 check: 18 of 18 calls differ
 53d460 check: 768 of 768 calls differ
 53d470 check: 579 of 579 calls differ
@@ -2766,7 +2739,6 @@
 539880 check: 768 of 768 calls differ
 539fe0 check: 468 of 2676 calls differ
 53a2a0 check: 65 of 65 calls differ
-53a5e0 check: 768 of 768 calls differ
 53bab0 check: 17 of 17 calls differ
 53d460 check: 768 of 768 calls differ
 53d470 check: 768 of 768 calls differ
@@ -3243,7 +3215,6 @@
 539880 check: 768 of 768 calls differ
 539fe0 check: 768 of 8976 calls differ
 53a2a0 check: 768 of 768 calls differ
-53a5e0 check: 768 of 768 calls differ
 53bab0 check: 17 of 17 calls differ
 53d460 check: 768 of 768 calls differ
 53d470 check: 768 of 768 calls differ
@@ -3409,7 +3380,6 @@
 539880 check: 390 of 390 calls differ
 539fe0 check: 768 of 9732 calls differ
 53a2a0 check: 600 of 600 calls differ
-53a5e0 check: 64 of 64 calls differ
 53bab0 check: 10 of 10 calls differ
 53d460 check: 768 of 768 calls differ
 53d470 check: 768 of 768 calls differ
@@ -4340,7 +4310,6 @@
 5bf84b convert: returns nothing, but callers read eax
 5bf861 compile: error: cast from ‘const char*’ to ‘int32_t’ {aka ‘int’} loses precision [-fpermissive]
 5bfc1c compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [14])’
-5bfc6e convert: signature
 5bfceb convert: returns nothing, but callers read eax
 5bfd5e compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [19])’
 5c02a1 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [34])’
@@ -4484,8 +4453,6 @@
 5d6040 convert: ExceptionList
 5d6170 convert: returns nothing, but callers read eax
 5d6270 convert: returns nothing, but callers read eax
-5d6530 convert: return type _strncmp  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  int
-5d6600 convert: return type _strncpy  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
 5d6840 convert: return type void __thiscall switchD_005d67cd::
 5d68d8 convert: return type undefined4 __cdecl switchD_005d67b5::
 5d68e0 convert: return type undefined4 __cdecl switchD_005d67b5::
@@ -4497,9 +4464,7 @@
 5d6b2a convert: return type __fclose_lk  Library: Visual Studio 2003 Release */  undefined4
 5d6e1e convert: purge unknown (a tail jump Ghidra could not follow)
 5d6f6e convert: purge unknown (a tail jump Ghidra could not follow)
-5d6fd0 convert: unaff_retaddr
 5d70be compile: error: ‘struct slrr::gh::Ref<double>’ has no member named ‘_6_2_’
-5d7190 compile: error: ‘LOCK’ was not declared in this scope
 5d78aa convert: returns nothing, but callers read eax
 5d78bb convert: return type __exit  Library: Visual Studio 2003 Release */  void
 5d78cc convert: returns nothing, but callers read eax
@@ -4515,7 +4480,6 @@
 5d7f4c convert: global DAT_007a0580 of unknown type, indexed
 5d8333 convert: purge unknown (a tail jump Ghidra could not follow)
 5d833e convert: return type __amsg_exit  Library: Visual Studio 2003 Release */  void
-5d8390 convert: return type _strrchr  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
 5d83b7 convert: global DAT_007a0580 of unknown type, indexed
 5d8473 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
 5d84a2 compile: error: ‘LPCRITICAL_SECTION’ was not declared in this scope
@@ -4548,13 +4512,10 @@
 5d99e0 convert: return type __aullshr  Library: Visual Studio */  ulonglong
 5d9a08 convert: return type __except_handler3  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  undefined4
 5d9b30 convert: return type __allshl  Library: Visual Studio */  longlong
-5d9b50 convert: return type __aullrem  Library: Visual Studio */  undefined8
-5d9bd0 convert: return type __aulldiv  Library: Visual Studio */  undefined8
 5d9c61 convert: local type LPCRITICAL_SECTION
 5d9cc2 convert: returns nothing, but callers read eax
 5d9cd7 convert: local type _cpinfo
 5d9f2a convert: local type _cpinfo
-5da0e0 convert: return type _strchr  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
 5da1ec convert: returns nothing, but callers read eax
 5da2d5 convert: return type __fassign  Library: Visual Studio 2003 Release */  void
 5da374 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [6])’
@@ -4579,7 +4540,6 @@
 5dcbf7 convert: purge unknown (a tail jump Ghidra could not follow)
 5dccef compile: error: ‘ULONG_PTR’ was not declared in this scope
 5dcfa2 compile: error: ‘SUB87’ was not declared in this scope; did you mean ‘SUB84’?
-5dd2bb convert: return type __frnd  Libraries: Visual Studio 2008 Release, Visual Studio 2010 Release, Visual Studio 2012 Release, Visual Studio 2019 Release */  float10
 5dd2cd compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_6_2_’
 5dd2f6 compile: error: ‘struct slrr::gh::Ref<unsigned int>’ has no member named ‘_2_2_’
 5dd350 compile: error: ‘struct slrr::gh::Ref<unsigned int>’ has no member named ‘_3_1_’
@@ -4649,7 +4609,6 @@
 5de7ea convert: return type unkbyte10
 5dea66 convert: global DAT_0062c91c of unknown type, indexed
 5dec6c convert: in_ST0
-5deff0 convert: return type _memset  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  void *
 5df048 convert: returns nothing, but callers read eax
 5df0cd convert: global DAT_007a0580 of unknown type, indexed
 5df132 convert: global DAT_007a0580 of unknown type, indexed
@@ -4661,7 +4620,6 @@
 5dff80 convert: int3
 5e0515 convert: returns nothing, but callers read eax
 5e0599 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U8>’ has no member named ‘_4_4_’
-5e1050 convert: return type _strlen  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  size_t
 5e10cb convert: return type __mbsnbicoll  Library: Visual Studio 2003 Release */  int
 5e110a compile: error: ‘LPBOOL’ was not declared in this scope
 5e1337 convert: call through a pointer left untranslated
@@ -4683,7 +4641,6 @@
 5e1c4e convert: purge unknown (a tail jump Ghidra could not follow)
 5e2032 convert: return type ___free_lc_time  Libraries: Visual Studio 2003 Release, Visual Studio 2005 Release */  void
 5e2609 convert: local type _cpinfo
-5e2850 convert: return type _strcmp  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  int
 5e295a convert: global type DAT_0079d830 LCID
 5e2bb6 compile: error: no matching function for call to ‘Util_stricmp()’
 5e2e10 compile: error: no matching function for call to ‘Util_stricmp()’
@@ -4838,8 +4795,6 @@
 5c6420 check: 8 of 8 calls differ
 5d64b0 check: 12 of 12 calls differ
 5d6568 check: 12 of 12 calls differ
-5d6780 check: 768 of 768 calls differ
-5d765d check: 768 of 1236 calls differ
 5d77ff check: 768 of 3600 calls differ
 5dfe90 check: 48 of 48 calls differ
 591d85 check: 167 of 167 calls differ
@@ -4864,8 +4819,6 @@
 5c6420 check: 16 of 16 calls differ
 5d64b0 check: 24 of 24 calls differ
 5d6568 check: 24 of 24 calls differ
-5d6780 check: 1536 of 1536 calls differ
-5d765d check: 1536 of 2472 calls differ
 5d77b1 check: 768 of 768 calls differ
 5d77ff check: 1488 of 6672 calls differ
 5d880c check: 12 of 12 calls differ
@@ -5465,7 +5418,6 @@
 5bf84b convert: returns nothing, but callers read eax
 5bf861 compile: error: cast from ‘const char*’ to ‘int32_t’ {aka ‘int’} loses precision [-fpermissive]
 5bfc1c compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [14])’
-5bfc6e convert: signature
 5bfceb convert: call to FUN_005affea with fewer arguments than it takes
 5bfd5e compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [19])’
 5c02a1 compile: error: no matching function for call to ‘slrr::gh::Args::put(const char [34])’
@@ -5502,36 +5454,26 @@
 5cdd2f compile: error: ‘sbyte’ was not declared in this scope
 5cf070 convert: purge unknown (a tail jump Ghidra could not follow)
 5cfac0 convert: purge unknown (a tail jump Ghidra could not follow)
-5d6530 convert: return type _strncmp  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  int
 5d6568 convert: call to FUN_005d9c61 with fewer arguments than it takes
-5d6600 convert: return type _strncpy  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
 5d68d8 convert: return type undefined4 __cdecl switchD_005d67b5::
 5d68e0 convert: return type undefined4 __cdecl switchD_005d67b5::
 5d68ec convert: return type undefined4 __cdecl switchD_005d67b5::
-5d6fd0 convert: unaff_retaddr
 5d70be convert: call to FUN_005dd2f6 with fewer arguments than it takes
-5d7190 convert: call to FUN_005d9572 with fewer arguments than it takes
 5d782b convert: call to FUN_005ddcdc with fewer arguments than it takes
 5d7d34 convert: ExceptionList
-5d8390 convert: return type _strrchr  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
 5d8766 compile: error: ‘struct slrr::gh::Ref<slrr::gh::U4>’ has no member named ‘_2_2_’
 5d880c convert: call to FUN_005d8857 with fewer arguments than it takes
 5d8841 convert: returns nothing, but callers read eax
 5d8d48 convert: ExceptionList
 5d940b convert: call to FUN_005ddcdc with fewer arguments than it takes
 5d945b convert: call to FUN_005ddcdc with fewer arguments than it takes
-5d9b50 convert: return type __aullrem  Library: Visual Studio */  undefined8
-5d9bd0 convert: return type __aulldiv  Library: Visual Studio */  undefined8
 5d9c61 convert: local type LPCRITICAL_SECTION
 5d9cc2 convert: returns nothing, but callers read eax
-5da0e0 convert: return type _strchr  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  char *
 5dab6c convert: global DAT_00603c80 of unknown type, indexed
 5db33f compile: error: ‘func_0x005db30a’ was not declared in this scope
 5db370 compile: error: ‘func_0x005db30a’ was not declared in this scope
-5dd2bb convert: return type __frnd  Libraries: Visual Studio 2008 Release, Visual Studio 2010 Release, Visual Studio 2012 Release, Visual Studio 2019 Release */  float10
 5dd42e convert: register in_FPUControlWord
 5dd8d3 convert: call to FUN_005d7d34 with fewer arguments than it takes
-5e1050 convert: return type _strlen  Libraries: Visual Studio 1998 Debug, Visual Studio 1998 Release */  size_t
 5e5ece convert: purge unknown (a tail jump Ghidra could not follow)
 401850 check: 768 of 816 calls differ
 401860 check: 741 of 3600 calls differ
@@ -5754,7 +5696,6 @@
 539880 check: 768 of 768 calls differ
 539fe0 check: 704 of 9433 calls differ
 53a2a0 check: 768 of 768 calls differ
-53a5e0 check: 768 of 768 calls differ
 53d460 check: 768 of 768 calls differ
 53d470 check: 768 of 768 calls differ
 53e860 check: 128 of 11100 calls differ
@@ -5864,8 +5805,6 @@
 5c2510 check: 3 of 8 calls differ
 5c26a0 check: 8 of 8 calls differ
 5d64b0 check: 12 of 12 calls differ
-5d6780 check: 768 of 780 calls differ
-5d765d check: 768 of 1152 calls differ
 5d77b1 check: 768 of 768 calls differ
 5d77ff check: 764 of 3556 calls differ
 5dfe90 check: 48 of 48 calls differ
@@ -5902,3 +5841,12 @@
 529310 convert: call through a pointer left untranslated
 5294c0 convert: call through a pointer left untranslated
 550870 convert: global DAT_00768a68 of unknown type, indexed
+431800 check: 9 of 9 calls differ on the dead stack only
+4681d0 draws or touches files: the check cannot see it
+46dac0 draws or touches files: the check cannot see it
+474b00 check: 1 of 1 calls differ on the dead stack only
+487870 check: 225 of 225 calls differ on the dead stack only
+4be2b0 draws or touches files: the check cannot see it
+4f2f40 draws or touches files: the check cannot see it
+4f6500 draws or touches files: the check cannot see it
+50d0b0 check: 128 of 322 calls differ

@@ -140,6 +140,7 @@ void f_5447d0(x86::M& m);
 void f_545fc0(x86::M& m);
 void f_546070(x86::M& m);
 void f_54cec0(x86::M& m);
+void f_54e200(x86::M& m);
 void f_54e4a0(x86::M& m);
 void f_54e510(x86::M& m);
 void f_54eab0(x86::M& m);
@@ -6369,7 +6370,7 @@ L_5264ce: X86_PCL(0x5264ceu);
     { uint32_t a_ = esp, b_ = 0x34u, r_ = (a_ + b_);  esp = r_; }  // 5264d5 add esp, 0x34
     esp += 4u; { X86_SO; return; }  // 5264d8 ret 
 }
-void t_54e200(x86::M& m) {  // IDA: Mat3x4_setRow
+void f_54e200(x86::M& m) {  // IDA: Mat3x4_setRow
     X86_LOCALS;
     X86_PCL(0x54e200u);
 L_54e200: X86_PCL(0x54e200u);

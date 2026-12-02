@@ -86,6 +86,7 @@ void f_4eaef0(x86::M& m);
 void f_4f4500(x86::M& m);
 void f_4f4810(x86::M& m);
 void f_4f5ab0(x86::M& m);
+void f_4f8670(x86::M& m);
 void f_4fced0(x86::M& m);
 void f_4fe620(x86::M& m);
 void f_4fe640(x86::M& m);
@@ -4826,7 +4827,7 @@ L_4f5d87: X86_PCL(0x4f5d87u);
     { uint32_t a_ = esp, b_ = 0x98u, r_ = (a_ + b_);  esp = r_; }  // 4f5d89 add esp, 0x98
     esp += 36u; { X86_SO; return; }  // 4f5d8f ret 0x20
 }
-void t_4f8670(x86::M& m) {
+void f_4f8670(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4f8670u);
 L_4f8670: X86_PCL(0x4f8670u);

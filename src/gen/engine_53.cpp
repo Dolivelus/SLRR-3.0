@@ -63,7 +63,9 @@ void f_470e20(x86::M& m);
 void f_473230(x86::M& m);
 void f_477560(x86::M& m);
 void f_4776f0(x86::M& m);
+void f_47ed80(x86::M& m);
 void f_480500(x86::M& m);
+void f_487870(x86::M& m);
 void f_48af20(x86::M& m);
 void f_48cfb0(x86::M& m);
 void f_48e880(x86::M& m);
@@ -5548,7 +5550,7 @@ L_47c500: X86_PCL(0x47c500u);
     ecx = 0x636338u;  // 47c500 mov ecx, 0x636338
     X86_SOF; f_427bf0(m); X86_SIF; { X86_SO; return; }  // 47c505 jmp 0x427bf0
 }
-void t_47ed80(x86::M& m) {  // IDA: java_util_resource_Animation_play
+void f_47ed80(x86::M& m) {  // IDA: java_util_resource_Animation_play
     X86_LOCALS;
     X86_PCL(0x47ed80u);
 L_47ed80: X86_PCL(0x47ed80u);
@@ -5733,7 +5735,7 @@ L_486c74: X86_PCL(0x486c74u);
     eax = 0u;   // 486c74 xor eax, eax
     esp += 4u; { X86_SO; return; }  // 486c76 ret 
 }
-void t_487870(x86::M& m) {  // IDA: java_io_MouseCursor_getPickedPos
+void f_487870(x86::M& m) {  // IDA: java_io_MouseCursor_getPickedPos
     X86_LOCALS;
     X86_PCL(0x487870u);
 L_487870: X86_PCL(0x487870u);

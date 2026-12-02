@@ -44,6 +44,7 @@ void f_42ab50(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_42f3f0(x86::M& m);
 void f_42fcb0(x86::M& m);
+void f_431800(x86::M& m);
 void f_4367a0(x86::M& m);
 void f_4369b0(x86::M& m);
 void f_43bee0(x86::M& m);
@@ -52,6 +53,7 @@ void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_45f590(x86::M& m);
 void f_479fb0(x86::M& m);
+void f_47c080(x86::M& m);
 void f_47fee0(x86::M& m);
 void f_482c40(x86::M& m);
 void f_48a860(x86::M& m);
@@ -818,7 +820,7 @@ L_42f550: X86_PCL(0x42f550u);
     eax = 0u;   // 42f550 xor eax, eax
     esp += 16u; { X86_SO; return; }  // 42f552 ret 0xc
 }
-void t_431800(x86::M& m) {
+void f_431800(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x431800u);
 L_431800: X86_PCL(0x431800u);
@@ -1744,7 +1746,7 @@ L_47a559: X86_PCL(0x47a559u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 47a55e pop ebp
     esp += 28u; { X86_SO; return; }  // 47a55f ret 0x18
 }
-void t_47c080(x86::M& m) {  // IDA: java_lang_System_compileAll
+void f_47c080(x86::M& m) {  // IDA: java_lang_System_compileAll
     X86_LOCALS;
     X86_PCL(0x47c080u);
 L_47c080: X86_PCL(0x47c080u);

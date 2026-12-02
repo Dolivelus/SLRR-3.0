@@ -54,6 +54,7 @@ void f_4627c0(x86::M& m);
 void f_463aa0(x86::M& m);
 void f_477150(x86::M& m);
 void f_477560(x86::M& m);
+void f_47c3f0(x86::M& m);
 void f_47c730(x86::M& m);
 void f_47f150(x86::M& m);
 void f_484730(x86::M& m);
@@ -103,6 +104,7 @@ void f_4ed3c0(x86::M& m);
 void f_4ed440(x86::M& m);
 void f_4f1ea0(x86::M& m);
 void f_4f20d0(x86::M& m);
+void f_4f2800(x86::M& m);
 void f_4f5f50(x86::M& m);
 void f_4fd560(x86::M& m);
 void f_4fd580(x86::M& m);
@@ -122,6 +124,7 @@ void f_536800(x86::M& m);
 void f_536890(x86::M& m);
 void f_536900(x86::M& m);
 void f_536ed0(x86::M& m);
+void f_539080(x86::M& m);
 void f_539880(x86::M& m);
 void f_53c730(x86::M& m);
 void f_53e620(x86::M& m);
@@ -978,7 +981,7 @@ L_47bc40: X86_PCL(0x47bc40u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 47bc60 pop ecx
     esp += 4u; { X86_SO; return; }  // 47bc61 ret 
 }
-void t_47c3f0(x86::M& m) {  // IDA: java_render_GfxEngine_changeVideoMode
+void f_47c3f0(x86::M& m) {  // IDA: java_render_GfxEngine_changeVideoMode
     X86_LOCALS;
     X86_PCL(0x47c3f0u);
 L_47c3f0: X86_PCL(0x47c3f0u);
@@ -5436,7 +5439,7 @@ L_4ed080: X86_PCL(0x4ed080u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4ed0da pop esi
     esp += 28u; { X86_SO; return; }  // 4ed0db ret 0x18
 }
-void t_4f2800(x86::M& m) {
+void f_4f2800(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4f2800u);
 L_4f2800: X86_PCL(0x4f2800u);
@@ -6744,7 +6747,7 @@ L_538430: X86_PCL(0x538430u);
     eax = (uint32_t)(ecx + 0xffe24u);  // 538430 lea eax, [ecx + 0xffe24]
     esp += 8u; { X86_SO; return; }  // 538436 ret 4
 }
-void t_539080(x86::M& m) {  // IDA: ResourceEngine_type_mesh
+void f_539080(x86::M& m) {  // IDA: ResourceEngine_type_mesh
     X86_LOCALS;
     X86_PCL(0x539080u);
 L_539080: X86_PCL(0x539080u);

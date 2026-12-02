@@ -91,6 +91,7 @@ void f_4f82d0(x86::M& m);
 void f_4f9ee0(x86::M& m);
 void f_4f9fd0(x86::M& m);
 void f_4fd020(x86::M& m);
+void f_4fd820(x86::M& m);
 void f_4fe170(x86::M& m);
 void f_4fe540(x86::M& m);
 void f_501680(x86::M& m);
@@ -5533,7 +5534,7 @@ L_4f9fd0: X86_PCL(0x4f9fd0u);
     { uint32_t a_ = x86::rd32(MEM, (uint32_t)(esp + 0x4u)), b_ = 0xd4u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); x86::wr32(m, MEM, (uint32_t)(esp + 0x4u), r_); }  // 4f9fd0 sub dword ptr [esp + 4], 0xd4
     X86_SOF; f_4f9ee0(m); X86_SIF; { X86_SO; return; }  // 4f9fd8 jmp 0x4f9ee0
 }
-void t_4fd820(x86::M& m) {
+void f_4fd820(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4fd820u);
 L_4fd820: X86_PCL(0x4fd820u);
