@@ -240,7 +240,6 @@ void f_5d6170(x86::M& m);
 void f_5d61e0(x86::M& m);
 void f_5d6780(x86::M& m);
 void f_5d7190(x86::M& m);
-void f_5d765d(x86::M& m);
 void f_5d77b1(x86::M& m);
 void f_5d77ff(x86::M& m);
 void f_5d782b(x86::M& m);
@@ -11287,7 +11286,7 @@ L_5d6221: X86_PCL(0x5d6221u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5d6224 pop esi
     esp += 8u; { X86_SO; return; }  // 5d6225 ret 4
 }
-void f_5d765d(x86::M& m) {  // IDA: CRT_qsort
+void t_5d765d(x86::M& m) {  // IDA: CRT_qsort
     X86_LOCALS;
     X86_PCL(0x5d765du);
 L_5d765d: X86_PCL(0x5d765du);

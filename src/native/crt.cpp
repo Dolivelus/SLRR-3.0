@@ -5,6 +5,7 @@
 // included), memcpy copies as memmove. None of their callers reads ecx or edx after the call
 // (tools/ghidra/retlive.txt), so only eax and memory have to match.
 #include "../x86verify.h"
+#include "calls.h"
 #include <cmath>
 
 namespace slrr {
@@ -146,6 +147,99 @@ void crtStricmp(M& m) {
     m.eax = (uint32_t)r;
     m.esp += 4;
 }
+// 0x5DEFF0  void* memset(void* dst, int c, size_t n)  (cdecl): the byte c, n times; dst back
+void crtMemset(M& m) {
+    const uint32_t d = arg(m, 0), n = arg(m, 2);
+    const uint8_t c = (uint8_t)arg(m, 1);
+    if (n) {
+        m.w32(m.esp - 4, m.edi);         // push edi, as the original leaves it below the stack
+        uint32_t i = 0;
+        const uint32_t c4 = c * 0x01010101u;
+        for (; i < n && ((d + i) & 3); ++i) m.w8(d + i, c);
+        for (; i + 4 <= n; i += 4) m.w32(d + i, c4);
+        for (; i < n; ++i) m.w8(d + i, c);
+    }
+    m.eax = d;
+    m.esp += 4;
+}
+
+// 0x5E2850  int strcmp(const char* a, const char* b)  (cdecl): -1, 0 or 1, unsigned bytes
+void crtStrcmp(M& m) {
+    const uint32_t a = arg(m, 0), b = arg(m, 1);
+    int r = 0;
+    for (uint32_t i = 0;; ++i) {
+        const uint8_t x = m.r8(a + i), y = m.r8(b + i);
+        if (x != y) { r = x < y ? -1 : 1; break; }
+        if (!x) break;
+    }
+    m.eax = (uint32_t)r;
+    m.esp += 4;
+}
+
+// 0x5D6FD0  __alloca_probe: eax bytes off the caller's stack (probed a page at a time); returns
+// to the caller with esp that much lower, eax its return address, ecx as it was
+void crtAllocaProbe(M& m) {
+    const uint32_t ret = m.r32(m.esp), size = m.eax;
+    m.w32(m.esp - 4, m.ecx);            // push ecx
+    const uint32_t sp = m.esp + 4 - size;
+    m.w32(sp - 4, ret);                  // push eax; ret
+    m.esp = sp;
+    m.eax = ret;
+}
+
+// 0x5D765D  void qsort(void* base, size_t num, size_t width, int (*comp)(const void*, const void*))
+// (cdecl), Visual C++ 6's: the middle element as the pivot (no median of three), partitions of
+// eight or fewer by selection, the smaller partition stacked. The same comparisons in the same
+// order and the same byte swaps, so equal elements end where the original leaves them.
+void crtQsort(M& m) {
+    const uint32_t base = arg(m, 0), num = arg(m, 1), width = arg(m, 2), comp = arg(m, 3);
+    const uint32_t esp0 = m.esp;
+    m.esp = esp0 - 0x110;                // the original's frame (two 30-entry stacks, locals)
+    auto cmp = [&](uint32_t a, uint32_t b) { native::ccall(m, comp, {a, b}); return (int32_t)m.eax; };
+    auto swap = [&](uint32_t a, uint32_t b) {
+        if (a == b || !width) return;
+        for (uint32_t i = 0; i < width; ++i) { const uint8_t t = m.r8(a + i); m.w8(a + i, m.r8(b + i)); m.w8(b + i, t); }
+    };
+    if (num >= 2 && width) {
+        uint32_t lostk[30], histk[30];
+        int sp = 0;
+        uint32_t lo = base, hi = base + width * (num - 1);
+        for (;;) {
+            const uint32_t size = (hi - lo) / width + 1;
+            if (size <= 8) {
+                // shortsort: the largest to the end, then the rest
+                uint32_t h = hi;
+                while (h > lo) {
+                    uint32_t mx = lo;
+                    for (uint32_t p = lo + width; p <= h; p += width) if (cmp(p, mx) > 0) mx = p;
+                    swap(mx, h);
+                    h -= width;
+                }
+            } else {
+                const uint32_t mid = lo + (size / 2) * width;
+                swap(mid, lo);
+                uint32_t loguy = lo, higuy = hi + width;
+                for (;;) {
+                    do { loguy += width; } while (loguy <= hi && cmp(loguy, lo) <= 0);
+                    do { higuy -= width; } while (higuy > lo && cmp(higuy, lo) >= 0);
+                    if (higuy < loguy) break;
+                    swap(loguy, higuy);
+                }
+                swap(lo, higuy);
+                if ((int32_t)(higuy - 1 - lo) >= (int32_t)(hi - loguy)) {
+                    if (lo + width < higuy) { lostk[sp] = lo; histk[sp] = higuy - width; ++sp; }
+                    if (loguy < hi) { lo = loguy; continue; }
+                } else {
+                    if (loguy < hi) { lostk[sp] = loguy; histk[sp] = hi; ++sp; }
+                    if (lo + width < higuy) { hi = higuy - width; continue; }
+                }
+            }
+            if (--sp < 0) break;
+            lo = lostk[sp]; hi = histk[sp];
+        }
+    }
+    m.esp = esp0 + 4;
+}
 } // namespace
 
 void h_crtStrlen(x86::M& m) { x86::nativeEntryF(m, 0x5e1050, crtStrlen, "crtStrlen", 0); }
@@ -159,5 +253,9 @@ void h_crtAulldiv(x86::M& m) { x86::nativeEntryF(m, 0x5d9bd0, crtAulldiv, "crtAu
 void h_crtAullrem(x86::M& m) { x86::nativeEntryF(m, 0x5d9b50, crtAullrem, "crtAullrem", 0); }
 void h_crtFrnd(x86::M& m) { x86::nativeEntryF(m, 0x5dd2bb, crtFrnd, "crtFrnd", 0); }
 void h_crtStricmp(x86::M& m) { x86::nativeEntryF(m, 0x5d7190, crtStricmp, "crtStricmp", 0); }
+void h_crtMemset(x86::M& m) { x86::nativeEntryF(m, 0x5deff0, crtMemset, "crtMemset", 0); }
+void h_crtStrcmp(x86::M& m) { x86::nativeEntryF(m, 0x5e2850, crtStrcmp, "crtStrcmp", 0); }
+void h_crtAllocaProbe(x86::M& m) { x86::nativeEntryF(m, 0x5d6fd0, crtAllocaProbe, "crtAllocaProbe", x86::kEcx); }
+void h_crtQsort(x86::M& m) { x86::nativeEntryF(m, 0x5d765d, crtQsort, "crtQsort", x86::kNoEax); }
 
 } // namespace slrr

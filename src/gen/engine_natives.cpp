@@ -2011,8 +2011,10 @@ void h_gh_5d1a10(x86::M& m);
 void h_crtStrncmp(x86::M& m);
 void h_crtStrncpy(x86::M& m);
 void h_crtMemcpy(x86::M& m);
+void h_crtAllocaProbe(x86::M& m);
 void h_crtStricmp(x86::M& m);
 void h_gh_5d73fb(x86::M& m);
+void h_crtQsort(x86::M& m);
 void h_crtStrrchr(x86::M& m);
 void h_gh_5d86c8(x86::M& m);
 void h_gh_5d86e9(x86::M& m);
@@ -2025,7 +2027,9 @@ void h_crtStrchr(x86::M& m);
 void h_gh_5db3a8(x86::M& m);
 void h_crtFrnd(x86::M& m);
 void h_gh_5dd8c0(x86::M& m);
+void h_crtMemset(x86::M& m);
 void h_crtStrlen(x86::M& m);
+void h_crtStrcmp(x86::M& m);
 void h_gh_5e5ed8(x86::M& m);
 void h_gh_5e5f81(x86::M& m);
 void f_401000(x86::M& m) { h_gh_401000(m); }
@@ -4032,8 +4036,10 @@ void f_5d1a10(x86::M& m) { h_gh_5d1a10(m); }
 void f_5d6530(x86::M& m) { h_crtStrncmp(m); }
 void f_5d6600(x86::M& m) { h_crtStrncpy(m); }
 void f_5d6780(x86::M& m) { h_crtMemcpy(m); }
+void f_5d6fd0(x86::M& m) { h_crtAllocaProbe(m); }
 void f_5d7190(x86::M& m) { h_crtStricmp(m); }
 void f_5d73fb(x86::M& m) { h_gh_5d73fb(m); }
+void f_5d765d(x86::M& m) { h_crtQsort(m); }
 void f_5d8390(x86::M& m) { h_crtStrrchr(m); }
 void f_5d86c8(x86::M& m) { h_gh_5d86c8(m); }
 void f_5d86e9(x86::M& m) { h_gh_5d86e9(m); }
@@ -4046,7 +4052,9 @@ void f_5da0e0(x86::M& m) { h_crtStrchr(m); }
 void f_5db3a8(x86::M& m) { h_gh_5db3a8(m); }
 void f_5dd2bb(x86::M& m) { h_crtFrnd(m); }
 void f_5dd8c0(x86::M& m) { h_gh_5dd8c0(m); }
+void f_5deff0(x86::M& m) { h_crtMemset(m); }
 void f_5e1050(x86::M& m) { h_crtStrlen(m); }
+void f_5e2850(x86::M& m) { h_crtStrcmp(m); }
 void f_5e5ed8(x86::M& m) { h_gh_5e5ed8(m); }
 void f_5e5f81(x86::M& m) { h_gh_5e5f81(m); }
 } // namespace slrr

@@ -175,7 +175,6 @@ void f_5e100f(x86::M& m);
 void f_5e1026(x86::M& m);
 void f_5e1b9c(x86::M& m);
 void f_5e1c4e(x86::M& m);
-void f_5e2850(x86::M& m);
 void f_5e3280(x86::M& m);
 void f_5e4534(x86::M& m);
 void f_5e5552(x86::M& m);
@@ -6359,7 +6358,7 @@ void f_5e1c4e(x86::M& m) {
 L_5e1c4e: X86_PCL(0x5e1c4eu);
     X86_SOF; f_5e1b9c(m); X86_SIF; { X86_SO; return; }  // 5e1c4e jmp 0x5e1b9c
 }
-void f_5e2850(x86::M& m) {
+void t_5e2850(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5e2850u);
 L_5e2850: X86_PCL(0x5e2850u);

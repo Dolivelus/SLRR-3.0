@@ -238,7 +238,6 @@ void f_5d59f0(x86::M& m);
 void f_5d5d30(x86::M& m);
 void f_5d5f20(x86::M& m);
 void f_5d6600(x86::M& m);
-void f_5d6fd0(x86::M& m);
 void f_5d7190(x86::M& m);
 void f_5d84a2(x86::M& m);
 void f_5d84f4(x86::M& m);
@@ -12675,7 +12674,7 @@ L_5d5d92: X86_PCL(0x5d5d92u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 5d5da3 add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 5d5da6 ret 
 }
-void f_5d6fd0(x86::M& m) {  // IDA: __alloca_probe
+void t_5d6fd0(x86::M& m) {  // IDA: __alloca_probe
     X86_LOCALS;
     X86_PCL(0x5d6fd0u);
 L_5d6fd0: X86_PCL(0x5d6fd0u);

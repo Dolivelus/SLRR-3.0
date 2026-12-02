@@ -2022,3 +2022,7 @@
 5d9b50=crtAullrem
 5dd2bb=crtFrnd
 5d7190=crtStricmp
+5deff0=crtMemset
+5e2850=crtStrcmp
+5d6fd0=crtAllocaProbe
+5d765d=crtQsort
