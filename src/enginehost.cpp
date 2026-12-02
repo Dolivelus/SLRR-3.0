@@ -540,7 +540,10 @@ void onPresent(uint64_t frame, void*) {
     const auto tOut = Perf::clk::now();
     gPerf.paceMs += std::chrono::duration<double, std::milli>(tOut - tPace).count();
     gPerf.frames++; if (loading) gPerf.loadingFrames++;
-    if (h.opt.nodraw) d3d9gl::setDrawing(h.opt.recordEvery > 0 && (frame + 1) % (uint64_t)h.opt.recordEvery == 0);
+    // SLRR_DRAW_ALL: draw every frame of a nodraw run (what is drawn into textures, such as
+    // the paint mode's strokes, is kept between frames and is lost on frames not drawn)
+    static const bool drawAll = std::getenv("SLRR_DRAW_ALL") != nullptr;
+    if (h.opt.nodraw && !drawAll) d3d9gl::setDrawing(h.opt.recordEvery > 0 && (frame + 1) % (uint64_t)h.opt.recordEvery == 0);
     gPerf.leftPresent = tOut;
     const double span = std::chrono::duration<double>(tOut - gPerf.last).count();
     if (span >= 5.0 && gPerf.frames) {
