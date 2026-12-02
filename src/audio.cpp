@@ -25,6 +25,8 @@
 #if defined(_WIN32)
 #include <windows.h>
 #include <mmsystem.h>
+#elif defined(__ANDROID__)
+#include <aaudio/AAudio.h>
 #endif
 
 namespace slrr {
@@ -247,7 +249,9 @@ void mixInto(float* out, int frames) {
 
 void (*gExternal)(float* out, int frames) = nullptr;
 
+std::atomic<bool> gPaused{false};
 void render16(int16_t* dst, int frames) {
+    if (gPaused.load()) { std::memset(dst, 0, (size_t)frames * 4); return; }
     static thread_local std::vector<float> acc;
     acc.assign((size_t)frames * 2, 0.f);
     {
@@ -310,6 +314,50 @@ void deviceThread() {
     for (int i = 0; i < kBuffers; i++) waveOutUnprepareHeader(dev, &hdr[i], sizeof(WAVEHDR));
     waveOutClose(dev);
 }
+#elif defined(__ANDROID__)
+// Android: an AAudio output stream, 16-bit stereo, written to from this thread with blocking
+// writes (the same shape as the waveOut thread: the mixer fills a buffer, the device takes it).
+constexpr int kBufFrames = 512;
+void deviceThread() {
+    AAudioStreamBuilder* b = nullptr;
+    AAudioStream* as = nullptr;
+    if (AAudio_createStreamBuilder(&b) != AAUDIO_OK) { st().device = false; return; }
+    AAudioStreamBuilder_setFormat(b, AAUDIO_FORMAT_PCM_I16);
+    AAudioStreamBuilder_setChannelCount(b, 2);
+    AAudioStreamBuilder_setSampleRate(b, kRate);
+    AAudioStreamBuilder_setPerformanceMode(b, AAUDIO_PERFORMANCE_MODE_LOW_LATENCY);
+    AAudioStreamBuilder_setSharingMode(b, AAUDIO_SHARING_MODE_SHARED);
+    const aaudio_result_t r = AAudioStreamBuilder_openStream(b, &as);
+    AAudioStreamBuilder_delete(b);
+    if (r != AAUDIO_OK || !as) {
+        std::printf("[audio] no output device (AAudio: %s)\n", AAudio_convertResultToText(r));
+        st().device = false;
+        return;
+    }
+    // the device may not take 44.1 kHz as asked; it resamples when it says it does
+    if (AAudioStream_getSampleRate(as) != kRate)
+        std::printf("[audio] the device runs at %d Hz (asked for %d)\n", AAudioStream_getSampleRate(as), kRate);
+    AAudioStream_setBufferSizeInFrames(as, kBufFrames * 4);
+    AAudioStream_requestStart(as);
+    static int16_t pcm[kBufFrames * 2];
+    while (st().run.load()) {
+        render16(pcm, kBufFrames);
+        const aaudio_result_t w = AAudioStream_write(as, pcm, kBufFrames, 200 * 1000 * 1000LL);
+        if (w < 0) {   // the device went away (headphones, a call): open it again
+            AAudioStream_requestStop(as); AAudioStream_close(as); as = nullptr;
+            AAudioStreamBuilder* b2 = nullptr;
+            if (AAudio_createStreamBuilder(&b2) != AAUDIO_OK) break;
+            AAudioStreamBuilder_setFormat(b2, AAUDIO_FORMAT_PCM_I16);
+            AAudioStreamBuilder_setChannelCount(b2, 2);
+            AAudioStreamBuilder_setSampleRate(b2, kRate);
+            const aaudio_result_t r2 = AAudioStreamBuilder_openStream(b2, &as);
+            AAudioStreamBuilder_delete(b2);
+            if (r2 != AAUDIO_OK || !as) { as = nullptr; break; }
+            AAudioStream_requestStart(as);
+        }
+    }
+    if (as) { AAudioStream_requestStop(as); AAudioStream_close(as); }
+}
 #endif
 
 void writeWavHeader(FILE* f, uint32_t frames) {
@@ -327,12 +375,13 @@ void writeWavHeader(FILE* f, uint32_t frames) {
 } // namespace
 
 void audioSetExternalSource(void (*mix)(float* out, int frames)) { gExternal = mix; }
+void audioSetPaused(bool paused) { gPaused = paused; }
 void audioSetRoot(const std::string& root) { std::lock_guard<std::mutex> lk(st().mu); st().root = root; }
 
 bool audioOpen(std::string* why) {
     State& s = st();
     if (s.device) return true;
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__ANDROID__)
     s.device = true;
     s.run = true;
     s.worker = std::thread(deviceThread);

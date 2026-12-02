@@ -155,7 +155,13 @@ template <class X> gfloat::gfloat(const P<X>& p) : gfloat(U4(p.a)) {}
     auto operator op(const Ref<T>& r, const X& x)->decltype(std::declval<T>() op x) { return r.get() op x; } \
     template <class T, class X, class = std::enable_if_t<!IsRef<X>::value>>                             \
     auto operator op(const X& x, const Ref<T>& r)->decltype(x op std::declval<T>()) { return x op r.get(); }
-GH_BIN(+) GH_BIN(-) GH_BIN(*) GH_BIN(/) GH_BIN(%) GH_BIN(&) GH_BIN(|) GH_BIN(^) GH_BIN(<<) GH_BIN(>>)
+// + as the others, but P + Ref left to P's own operator+ (the Ref its index), which clang otherwise
+// finds as good as this one
+template <class T, class X>
+auto operator+(const Ref<T>& r, const X& x)->decltype(std::declval<T>() + x) { return r.get() + x; }
+template <class T, class X, class = std::enable_if_t<!IsRef<X>::value && !IsP<X>::value>>
+auto operator+(const X& x, const Ref<T>& r)->decltype(x + std::declval<T>()) { return x + r.get(); }
+GH_BIN(-) GH_BIN(*) GH_BIN(/) GH_BIN(%) GH_BIN(&) GH_BIN(|) GH_BIN(^) GH_BIN(<<) GH_BIN(>>)
 GH_BIN(==) GH_BIN(!=) GH_BIN(<) GH_BIN(>) GH_BIN(<=) GH_BIN(>=) GH_BIN(&&) GH_BIN(||)
 #undef GH_BIN
 template <class T> auto operator-(const Ref<T>& r) { return -r.get(); }

@@ -8,17 +8,38 @@ four commands.
 Target for the work so far is a **Redmi C61 (Unisoc Tiger T612)** — 2×A75 +
 6×A55, Mali-G57 MP1, OpenGL ES 3.2.
 
+## The full game (touch screen as the mouse)
+
+The launcher's first mode, **Full game**, runs the translated original game
+(`--engine`), the same one the PC build runs. It needs `Slrr_GI.exe` in the
+game folder. The screen is the mouse:
+
+| Touch | Does |
+|---|---|
+| one finger | the pointer goes where it lands; the left button is held while the finger is down (tap = click, drag = drag) |
+| a second finger | the right button |
+| pinch | the mouse wheel (the garage camera's zoom) |
+| three fingers at once | switch to the driving zones (steer left, throttle and brake right, as below) and back |
+| four fingers at once | show or hide the on-screen keyboard (the profile name) |
+| Back | Escape |
+
+A Bluetooth pad or keyboard works at the same time: the d-pad is the arrows,
+A is Enter, B is Escape, X is the handbrake, and the shoulders change gear.
+The sound goes through AAudio, so the minimum is Android 8 (API 26). The app
+can be sent to the background and brought back.
+
 ## Build
 
 ```
 export ANDROID_NDK=/path/to/android-ndk-r27c
 export ANDROID_SDK_BUILD_TOOLS=/path/to/build-tools/34.0.0
 export ANDROID_JAR=/path/to/platforms/android-34/android.jar
+export R8_JAR=/path/to/r8-8.9.35.jar     # build-tools 34's own dexer crashes on the launcher
 ./android/build-apk.sh
 ```
 
-Out comes `build-android/slrr.apk`, about 2.9 MB — the stripped library and a
-manifest, nothing else.
+Out comes `build-android/slrr.apk`, about 22 MB (the translated engine is most
+of it): the stripped library, the launcher and a manifest.
 
 ## Install and run
 

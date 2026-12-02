@@ -14,6 +14,9 @@
 #include <memory>
 #include <mutex>
 #include <thread>
+#if defined(__ANDROID__)
+#include <pthread.h>
+#endif
 #include <vector>
 
 namespace slrr {
@@ -51,6 +54,12 @@ void cpuNoYield(int d) { tNoYield += d; }
 thread_local bool tCpuMain = false;
 double cpuWaitedMs() { return tCpuWaitMs; }
 void cpuSetMain() { tCpuMain = true; }
+bool cpuIsMain() { return tCpuMain; }
+// how many times an engine thread other than the main one got the CPU, and a wakeup each time
+// one of them blocks: what a main-thread Sleep that polls the loader waits for (see "Sleep")
+std::atomic<uint64_t> gWorkerRan{0};
+std::mutex gIdleMu;
+std::condition_variable gIdleCv;
 void cpuAcquire() {
     if (detOn()) return;
     if (!cpuOn() || tCpuHeld++) return;
@@ -65,6 +74,7 @@ void cpuAcquire() {
     tCpuSince = std::chrono::steady_clock::now();
     tCpuWaitMs += std::chrono::duration<double, std::milli>(tCpuSince - t0).count();
     gCpuOwner = currentMachine();
+    if (!tCpuMain) gWorkerRan.fetch_add(1, std::memory_order_relaxed);
 }
 M* volatile gCpuOwner = nullptr;
 M* cpuOwner() { return gCpuOwner; }
@@ -137,7 +147,21 @@ struct SemStat { std::map<uint32_t, uint64_t> relBy; uint64_t refused = 0, waitN
 std::map<uint32_t, SemStat> gSemStat;
 const bool gSemStatsOn = std::getenv("X86_SEM_STATS") != nullptr;
 } // namespace
+// SLRR_SLEEP_STATS=1: every Sleep the engine calls, by call site and thread (main or not): how
+// many, the milliseconds asked for and the milliseconds it took. At exit.
+struct SleepStat { uint64_t n = 0; double askedMs = 0, tookMs = 0; };
+const bool gSleepStatsOn = std::getenv("SLRR_SLEEP_STATS") != nullptr;
+std::mutex gSleepMu;
+std::map<std::pair<uint32_t, bool>, SleepStat> gSleepStat;
+void sleepStatsDump() {
+    if (!gSleepStatsOn) return;
+    std::lock_guard<std::mutex> lk(gSleepMu);
+    for (auto& kv : gSleepStat)
+        std::fprintf(stderr, "[sleep] from %08x (%s thread) x%llu, asked %.0f ms, took %.0f ms\n", kv.first.first,
+                     kv.first.second ? "main" : "other", (unsigned long long)kv.second.n, kv.second.askedMs, kv.second.tookMs);
+}
 void semStatsDump() {
+    sleepStatsDump();
     if (!gSemStatsOn) return;
     std::lock_guard<std::mutex> lk(gMu);
     for (auto& kv : gSemStat) {
@@ -189,7 +213,10 @@ void take(Obj& o, uint32_t tid = tTid) {
 // Engine threads other than the main one, and how many of them are blocked (in a wait or a Sleep):
 // a scripted run can hold its clock while the loader thread still works (SLRR_SCRIPT_IDLE).
 std::atomic<int> gEngineThreads{0}, gBlockedThreads{0};
-struct Blocked { Blocked() { if (!tCpuMain) gBlockedThreads++; } ~Blocked() { if (!tCpuMain) gBlockedThreads--; } };
+struct Blocked {
+    Blocked() { if (!tCpuMain) { gBlockedThreads++; gIdleCv.notify_all(); } }
+    ~Blocked() { if (!tCpuMain) gBlockedThreads--; }
+};
 
 
 // ---- deterministic scheduling (SLRR_DETERMINISTIC=1) ----
@@ -461,7 +488,20 @@ bool threadImport(M& m, const char* name) {
         ThreadStart st{arg(2), arg(3), h, gNextTid++};
         if (detOn()) { std::lock_guard<std::mutex> lk(gMu); gDet[st.tid].st = D_WANT; }   // runs when the main thread next waits
         if (arg(5)) m.w32(arg(5), h);
+#if defined(__ANDROID__)
+        // (bionic gives a thread 1 MB of stack; the desktops give 2-8 MB: the translated code nests deep)
+        {
+            pthread_attr_t a; pthread_attr_init(&a);
+            pthread_attr_setstacksize(&a, 16u << 20);
+            pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);
+            pthread_t t;
+            auto* box = new ThreadStart(st);
+            pthread_create(&t, &a, [](void* p) -> void* { std::unique_ptr<ThreadStart> b((ThreadStart*)p); threadBody(*b); return nullptr; }, box);
+            pthread_attr_destroy(&a);
+        }
+#else
         std::thread(threadBody, st).detach();
+#endif
         return done(h, 6);
     }
     if (!std::strcmp(name, "ExitThread")) {
@@ -480,9 +520,41 @@ bool threadImport(M& m, const char* name) {
     }
     if (!std::strcmp(name, "Sleep")) {
         const uint32_t ms = arg(0);
+        const auto t0 = std::chrono::steady_clock::now();
+        const uint32_t from = m.pc;   // the block that called it (the translation keeps no return address for an import call)
+        // Two sleeps of the main thread are there only to give the loader thread the CPU:
+        // - the main loop, while a script has asked for System.setLdPriority(1) (every loading
+        //   screen does), pumps the finished loads and then sleeps 10 ms each frame (Engine_SleepMs,
+        //   block 0x551730, from 0x428EC1): 2.4 s of Valo City's 7.5 s here, most of the 40 s of a
+        //   slower machine's;
+        // - the file layer's waits (FileAsync_WaitSlotIdle and its kin, 0x555360-0x555A00) poll a
+        //   request slot with Sleep(10) until the loader has read it, which takes far less.
+        // With the one-CPU lock the loader runs whenever the main thread lets go of it, so such a
+        // Sleep ends as soon as no engine thread but the main one can still run (for the file waits:
+        // after the loader has run since the Sleep began), or when its time is up.
+        // SLRR_SLEEP_EARLY=0: always the full time.
+        static const bool early = !std::getenv("SLRR_SLEEP_EARLY") || std::atoi(std::getenv("SLRR_SLEEP_EARLY")) != 0;
+        const bool filePoll = early && tCpuMain && ms > 0 && from >= 0x555360u && from < 0x555a00u;
+        const bool loopSleep = early && tCpuMain && ms > 0 && from >= 0x551720u && from < 0x551740u;
+        const uint64_t ran0 = gWorkerRan.load();
         const int d = cpuSuspend();
-        { Blocked b; if (ms) std::this_thread::sleep_for(std::chrono::milliseconds(ms)); else std::this_thread::yield(); }
+        {
+            Blocked b;
+            if (filePoll || loopSleep) {
+                std::this_thread::yield();   // a thread that was waiting for the CPU takes it now
+                std::unique_lock<std::mutex> lk(gIdleMu);
+                gIdleCv.wait_until(lk, t0 + std::chrono::milliseconds(ms),
+                                   [&] { return (loopSleep || gWorkerRan.load() != ran0) && engineThreadsIdle(); });
+            } else if (ms) std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+            else std::this_thread::yield();
+        }
         cpuResume(d);
+        if (gSleepStatsOn) {
+            const double took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            std::lock_guard<std::mutex> lk(gSleepMu);
+            SleepStat& st = gSleepStat[{from, tCpuMain}];
+            st.n++; st.askedMs += ms; st.tookMs += took;
+        }
         return done(0, 1);
     }
     if (!std::strcmp(name, "GetCurrentThreadId")) return done(tTid, 0);

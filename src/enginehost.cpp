@@ -45,7 +45,7 @@ std::vector<std::pair<uint32_t, uint32_t>> threadStacks();   // the other engine
 } }
 
 namespace slrr {
-namespace x86 { void semStatsDump(); }
+namespace x86 { void semStatsDump(); void fileStatsDump(); void fileCounters(uint64_t&, uint64_t&, uint64_t&); }
 void engineExitDump();
 
 namespace {
@@ -89,6 +89,26 @@ struct Host : x86::InputProvider {
         return false;
     }
 
+#if defined(__ANDROID__)
+    struct TouchBtn { int phase = 0, frames = 0, pending = 0; };   // phase 0 up, 1 pointer placed, 2 down
+    TouchBtn touch[2];
+    void touchButtons() {
+        for (int b = 0; b < 2; ++b) {
+            TouchBtn& t = touch[b];
+            const bool raw = win.button(b);
+            t.pending += win.takePresses(b);
+            switch (t.phase) {
+                case 0: btn[b] = false; if (t.pending > 0) { --t.pending; t.phase = 1; t.frames = 0; } break;
+                case 1: btn[b] = false; if (++t.frames >= 2) { t.phase = 2; t.frames = 0; btn[b] = true; } break;
+                default:
+                    btn[b] = true;
+                    if (++t.frames >= 3 && (!raw || t.pending > 0)) { btn[b] = false; t.phase = 0; }
+                    break;
+            }
+        }
+    }
+#endif
+
     // after each frame: read the window, update what the engine will see
     void poll(int bw, int bh) {
         // a scripted run (click/key/hold options) takes no input from the real mouse and keyboard:
@@ -108,6 +128,14 @@ struct Host : x86::InputProvider {
             if (ae && !altEnter) fsOverride = win.fullscreen() ? 0 : 1;
             altEnter = ae;
             if (!scripted) { for (int b = 0; b < 3; ++b) btn[b] = win.button(b); wheel += win.takeWheel(); }
+#if defined(__ANDROID__)
+            // A touch screen as the mouse: a finger puts the pointer where it lands, and the button
+            // goes down two frames later, held at least three - the engine reads its cursor from the
+            // mouse's movement, so a press in the same frame as the jump would click where the
+            // pointer was. Every press is counted (Window::notifyPress), so a tap quicker than a
+            // frame still clicks, and two quick taps click twice.
+            if (!scripted) touchButtons();
+#endif
         }
         for (const auto& c : opt.clicks) {
             const int64_t sf = (int64_t)scriptFrame;
@@ -314,6 +342,7 @@ void hostProfDump() { HostProf::instance().dump(); }
 void hostProfStart(const char*) {}
 void hostProfDump() {}
 #endif
+void loadTotalsDump();
 } // namespace
 // Profiles and statistics, written when the process ends however it ends
 // (frame limit, window closed, the engine's ExitProcess).
@@ -324,6 +353,8 @@ void engineExitDump() {
     gProf.dump();
     hostProfDump();
     x86::semStatsDump();
+    x86::fileStatsDump();
+    loadTotalsDump();
 }
 namespace {
 
@@ -369,6 +400,53 @@ bool engineLoading() {
     return rm && x86::currentMachine()->r32(rm + 0x106ed4) != 0;
 }
 
+// Where the player waits, in the log as [load] lines: when the first frame came (the boot), every
+// frame that took more than a quarter of a second (a section change loads on the main thread
+// between two frames), and every stretch with the background loader's busy flag set. At exit a
+// total. (Wall time, whatever the frame clock says.)
+const Perf::clk::time_point gProcStart = Perf::clk::now();
+struct LoadTotals { double stalls = 0, busy = 0; int nStalls = 0; bool first = true; } gLoad;
+void loadTimeline(uint64_t frame, Perf::clk::time_point now, bool loading) {
+    static Perf::clk::time_point prev = gProcStart, busyFrom;
+    static bool busy = false;
+    static uint64_t busyFrame = 0;
+    static const double minStall = std::getenv("SLRR_LOAD_STALL_MS") ? std::atof(std::getenv("SLRR_LOAD_STALL_MS")) / 1000.0 : 0.25;
+    const double gap = std::chrono::duration<double>(now - prev).count();
+    const double at = std::chrono::duration<double>(now - gProcStart).count();
+    if (gLoad.first) {
+        gLoad.first = false;
+        std::fprintf(stderr, "[load] first frame %.2f s after the start\n", at);
+#if defined(__ANDROID__)
+        std::fprintf(stderr, "[engine] running\n");   // (the Android launcher's loading cover waits for this word)
+#endif
+    } else if (gap >= minStall) {
+        gLoad.stalls += gap; gLoad.nStalls++;
+        std::fprintf(stderr, "[load] frame %llu came %.2f s after the one before (at %.2f s)\n", (unsigned long long)frame, gap, at);
+    }
+    // SLRR_LOAD_FRAMES=1: every frame of a load, how long it took and what it read
+    static const bool perFrame = std::getenv("SLRR_LOAD_FRAMES") != nullptr;
+    if (perFrame && (loading || busy)) {
+        static uint64_t o0, r0, b0;
+        uint64_t o, r, b; x86::fileCounters(o, r, b);
+        std::fprintf(stderr, "[load] frame %llu %.1f ms, %llu opens, %llu reads, %.0f KB\n", (unsigned long long)frame, gap * 1000.0,
+                     (unsigned long long)(o - o0), (unsigned long long)(r - r0), (b - b0) / 1024.0);
+        o0 = o; r0 = r; b0 = b;
+    }
+    if (loading && !busy) { busy = true; busyFrom = now; busyFrame = frame; }
+    if (!loading && busy) {
+        busy = false;
+        const double d = std::chrono::duration<double>(now - busyFrom).count();
+        gLoad.busy += d;
+        if (d >= minStall) std::fprintf(stderr, "[load] background loading, frames %llu-%llu: %.2f s (at %.2f s)\n",
+                                        (unsigned long long)busyFrame, (unsigned long long)frame, d, at);
+    }
+    prev = now;
+}
+void loadTotalsDump() {
+    const double at = std::chrono::duration<double>(Perf::clk::now() - gProcStart).count();
+    std::fprintf(stderr, "[load] total: %.2f s run, %d stalls %.2f s, background loading %.2f s\n", at, gLoad.nStalls, gLoad.stalls, gLoad.busy);
+}
+
 void onPresent(uint64_t frame, void*) {
     Host& h = *gHost;
     h.frame = frame;
@@ -381,6 +459,7 @@ void onPresent(uint64_t frame, void*) {
     // screen ran as fast as it could.
     const bool loading = engineLoading();
     x86::cpuSetLoading(loading);
+    loadTimeline(frame, tIn, loading);
     {
         // The resource manager finishes at most [0x618D6C] loaded resources
         // a frame (20), so streaming while driving never costs a frame much.
@@ -392,7 +471,11 @@ void onPresent(uint64_t frame, void*) {
         static int loadingFor = 0;
         loadingFor = loading ? loadingFor + 1 : 0;
         if (x86::M* cm = x86::currentMachine()) {
-            const uint32_t want = loadingFor > 60 && batch ? batch : 20;
+            // A loading screen says so: System.setLdPriority(1) sets [0x640920] (and the main loop
+            // then pumps every finished load each frame): the big batch at once, not after a second.
+            const bool ldPriority = cm->r32(0x640920) != 0;
+            // (not in a deterministic run: those keep the frames their baselines were made with)
+            const uint32_t want = (loadingFor > 60 || (loading && ldPriority && !x86::detMode())) && batch ? batch : 20;
             if (cm->r32(0x618d6c) != want) cm->w32(0x618d6c, want);
         }
     }
@@ -554,7 +637,22 @@ void onPresent(uint64_t frame, void*) {
     // SLRR_DRAW_ALL: draw every frame of a nodraw run (what is drawn into textures, such as
     // the paint mode's strokes, is kept between frames and is lost on frames not drawn)
     static const bool drawAll = std::getenv("SLRR_DRAW_ALL") != nullptr;
-    if (h.opt.nodraw && !drawAll) d3d9gl::setDrawing(h.opt.recordEvery > 0 && (frame + 1) % (uint64_t)h.opt.recordEvery == 0);
+    {
+        const bool recordFrame = h.opt.recordEvery > 0 && (frame + 1) % (uint64_t)h.opt.recordEvery == 0;
+        bool draw = !h.opt.nodraw || drawAll || recordFrame;
+        // Behind a loading screen (System.setLdPriority(1): [0x640920]) the engine draws the world
+        // every frame and covers it up. The GL side of that is only drawn every 100 ms (the
+        // dialog's text still flashes; a frame not drawn presents the last one again): at 2560x1440
+        // it was 10-13 ms of every loading frame. SLRR_LOAD_DRAW=1: every frame drawn.
+        static const bool loadDraw = std::getenv("SLRR_LOAD_DRAW") && std::atoi(std::getenv("SLRR_LOAD_DRAW"));
+        static Perf::clk::time_point lastDrawn;
+        if (draw && !recordFrame && !loadDraw && loading && !x86::detMode()) {   // (by the clock: not deterministic)
+            x86::M* cm = x86::currentMachine();
+            if (cm && cm->r32(0x640920) != 0 && tOut - lastDrawn < std::chrono::milliseconds(100)) draw = false;
+        }
+        if (draw) lastDrawn = tOut;
+        d3d9gl::setDrawing(draw);
+    }
     gPerf.leftPresent = tOut;
     const double span = std::chrono::duration<double>(tOut - gPerf.last).count();
     if (span >= 5.0 && gPerf.frames) {
@@ -738,6 +836,9 @@ int runEngine(const std::string& root, const EngineOptions& o) {
 #if defined(_WIN32)
         tgt.platform = GlTarget::kWin32;
         tgt.nativeWindow = (void*)(uintptr_t)host.win.nativeWindow();
+#elif defined(__ANDROID__)
+        tgt.platform = GlTarget::kAndroid;
+        tgt.nativeWindow = (void*)(uintptr_t)host.win.nativeWindow();
 #else
         tgt.platform = GlTarget::kX11;
         tgt.nativeDisplay = host.win.nativeDisplay();
@@ -745,6 +846,11 @@ int runEngine(const std::string& root, const EngineOptions& o) {
 #endif
         glOk = gl.init(o.width, o.height, &err, &tgt) && gl.windowed();
         host.direct = glOk;
+#if defined(__ANDROID__)
+        // the app sent to the background and back: the same context on the new window
+        if (glOk) slrrSetSurfaceHooks([] { gHostGl->rebindWindow(nullptr); },
+                                      [](void* w) { return gHostGl->rebindWindow(w); });
+#endif
         if (!glOk) std::fprintf(stderr, "[engine] GL in the window: %s; reading frames back instead\n", err.c_str());
     }
     if (!glOk && !gl.init(o.width, o.height, &err)) { std::fprintf(stderr, "engine: no GL (%s)\n", err.c_str()); return 1; }
@@ -753,6 +859,9 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     d3d9gl::setPresentCallback(onPresent, nullptr);
     x86::setComObserver(d3d9gl::observe);
     x86::setInputProvider(&host);
+    // game controllers (wheels, pads) through DirectInput, for play; not for scripted or deterministic runs
+    if (host.windowed && !x86::detMode() && o.clicks.empty() && o.keys.empty())
+        x86::setJoyProvider(x86::makeDinputJoyProvider((void*)(uintptr_t)host.win.nativeWindow()));
 
     // sound: the engine's DirectSound buffers, mixed into the host's device
     audioSetRoot(root);
@@ -777,7 +886,11 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     std::printf("engine: main returned\n");
     std::fflush(stdout);
     engineExitDump();
+#if defined(__ANDROID__)
+    return 0;   // android_main finishes the activity; the process ends after Android takes the window back
+#else
     std::_Exit(0);
+#endif
 }
 
 } // namespace slrr

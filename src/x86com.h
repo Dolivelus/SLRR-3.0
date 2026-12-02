@@ -27,6 +27,7 @@ struct ComInfo {
     std::map<uint32_t, std::vector<uint8_t>> hostLevels;       // textures: face*32+level -> memory
     struct LockWin { uint32_t win = 0, lo = 0, hi = 0; };
     std::map<uint32_t, LockWin> locks;                         // what is locked now (key: level, or 0)
+    int joy = -1;                                              // an input device that is a game controller: its index
 };
 
 uint32_t comCreate(const char* iface);
@@ -54,6 +55,25 @@ struct InputProvider {
     virtual uint32_t events(int kind, uint8_t* out, uint32_t max, uint32_t objSize) = 0;
 };
 void setInputProvider(InputProvider* p);
+
+// Game controllers (wheels, pedals, pads) behind DirectInput: on Windows the real DirectInput8
+// (x86dinput.cpp), elsewhere none. The engine's IDirectInputDevice8A calls on a controller go
+// through to it: the structures are the engine's, read and written in its memory.
+struct JoyInfo { uint8_t guidInstance[16] = {0}, guidProduct[16] = {0}; uint32_t devType = 0; std::string name, product; };
+struct JoyObject { uint8_t guidType[16] = {0}; uint32_t ofs = 0, type = 0, flags = 0; std::string name; uint16_t usagePage = 0, usage = 0; };
+struct JoyProvider {
+    virtual ~JoyProvider() {}
+    virtual std::vector<JoyInfo> devices() = 0;
+    virtual long open(int i, uint32_t dataSize) = 0;           // SetDataFormat: c_dfDIJoystick (80) or c_dfDIJoystick2 (272)
+    virtual long caps(int i, uint32_t* flags, uint32_t* devType, uint32_t* axes, uint32_t* buttons, uint32_t* povs) = 0;
+    virtual std::vector<JoyObject> objects(int i, uint32_t flags) = 0;
+    virtual long property(int i, bool set, uint32_t prop, uint8_t* data, uint32_t size) = 0;   // a DIPROPHEADER and what follows
+    virtual long acquire(int i, bool on) = 0;
+    virtual long poll(int i) = 0;
+    virtual long state(int i, uint8_t* buf, uint32_t size) = 0;
+};
+void setJoyProvider(JoyProvider* p);
+JoyProvider* makeDinputJoyProvider(void* nativeWindow);   // nullptr where there is no DirectInput
 
 bool comThunk(M& m, uint32_t target);           // M::icall: a COM method
 bool comImport(M& m, const char* name);         // Direct3DCreate9, DirectInput8Create, CoCreateInstance

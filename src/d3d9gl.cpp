@@ -24,6 +24,7 @@
 #include "x86host.h"
 #include "gl_api.h"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -100,13 +101,18 @@ const MeName kMe[] = {
     {"CreateVertexShader", ME_CreateVertexShader}, {"SetVertexShaderConstantF", ME_SetVertexShaderConstantF},
     {"CreateVertexDeclaration", ME_CreateVertexDeclaration},
 };
-std::unordered_map<const void*, Me> gMeCache;
+// The method names come from x86com's interface tables, one pointer per method for the whole
+// run: a direct-mapped cache on the pointer (the pointer's low 48 bits and the method in one atomic
+// word, so a lookup from another thread never sees half an entry), the names compared only on a miss.
+std::atomic<uint64_t> gMeCache[512];
 Me methodOf(const char* n) {
-    auto it = gMeCache.find(n);
-    if (it != gMeCache.end()) return it->second;
+    const uint64_t key = (uint64_t)(uintptr_t)n & 0xffffffffffffull;
+    std::atomic<uint64_t>& slot = gMeCache[(key >> 3) & 511];
+    const uint64_t v = slot.load(std::memory_order_relaxed);
+    if ((v & 0xffffffffffffull) == key && key) return (Me)(v >> 48);
     Me e = ME_OTHER;
     for (const auto& k : kMe) if (!std::strcmp(k.n, n)) { e = k.e; break; }
-    gMeCache[n] = e;
+    slot.store(key | ((uint64_t)e << 48), std::memory_order_relaxed);
     return e;
 }
 
@@ -1663,28 +1669,29 @@ bool init(std::string* err) {
     return true;
 }
 
-void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a);
+void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a, Me me);
 // all of d3d9gl's work for one call, timed for the [perf] line
 void observe(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a) {
     // Present runs the host's whole end of frame (presenting, pacing),
     // which it times itself
-    if (method[0] == 'P' && !std::strcmp(method, "Present")) { observeImpl(m, self, ci, method, a); return; }
-    // state setters are a few stores each: reading the clock around them
-    // cost more than they do (thousands a frame)
-    const Me me = methodOf(method);
-    if (me == ME_OTHER || me == ME_SetRenderState || me == ME_SetTextureStageState || me == ME_SetSamplerState || me == ME_SetTransform
-        || me == ME_SetTexture || me == ME_SetStreamSource || me == ME_SetIndices || me == ME_SetFVF || me == ME_SetMaterial
-        || me == ME_LightEnable || me == ME_SetLight || me == ME_Release) { observeImpl(m, self, ci, method, a); return; }
-    const auto t0 = std::chrono::steady_clock::now();
-    observeImpl(m, self, ci, method, a);
-    gStats.glMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-}
-void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a) {
-    if (!gReady) return;
     const Me me = methodOf(method);
     if (me == ME_OTHER) return;
+    if (method[0] == 'P' && !std::strcmp(method, "Present")) { observeImpl(m, self, ci, method, a, me); return; }
+    // state setters are a few stores each: reading the clock around them
+    // cost more than they do (thousands a frame)
+    if (me == ME_SetRenderState || me == ME_SetTextureStageState || me == ME_SetSamplerState || me == ME_SetTransform
+        || me == ME_SetTexture || me == ME_SetStreamSource || me == ME_SetIndices || me == ME_SetFVF || me == ME_SetMaterial
+        || me == ME_LightEnable || me == ME_SetLight || me == ME_Release) { observeImpl(m, self, ci, method, a, me); return; }
+    const auto t0 = std::chrono::steady_clock::now();
+    observeImpl(m, self, ci, method, a, me);
+    gStats.glMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a, Me me) {
+    if (!gReady) return;
+    if (me == ME_OTHER) return;
     {
-        if (std::this_thread::get_id() != gGlThread) {
+        static thread_local const bool onGl = std::this_thread::get_id() == gGlThread;   // (once per thread)
+        if (!onGl && std::this_thread::get_id() != gGlThread) {
             static std::set<std::string> said;
             static std::mutex mu;
             std::lock_guard<std::mutex> lk(mu);

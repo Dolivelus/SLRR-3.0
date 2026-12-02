@@ -136,6 +136,10 @@ public:
     // the driver lets the program choose. False if it cannot be set.
     bool setSwapInterval(int n);
     bool windowed() const { return windowed_; }
+    // Android takes the window away when the app goes to the background and hands a new one back:
+    // drop the surface (null) and make one on the new window, keeping the context and everything
+    // uploaded. False where that is not possible.
+    bool rebindWindow(void* nativeWindow);
 
     // The rasteriser's own entry points, on the card (see RasterBackend).
     // Items are drawn in the order given, as the software path draws them.
@@ -174,6 +178,7 @@ private:
     void* dpy_ = nullptr;             // EGLDisplay  | HDC
     void* ctx_ = nullptr;             // EGLContext  | HGLRC
     void* surf_ = nullptr;            // EGLSurface  | HWND
+    void* cfg_ = nullptr;             // EGLConfig (EGL)
     bool  ownWindow_ = false;         // WGL: we made a hidden one to render in
     uint32_t fbo_ = 0, colour_ = 0, depth_ = 0;
     uint32_t target_ = 0;         // fbo_, or 0 for the window's own buffer

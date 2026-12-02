@@ -117,8 +117,14 @@ if(ANDROID)
     ${ANDROID_NDK}/sources/android/native_app_glue/android_native_app_glue.c)
   target_include_directories(slrr_vm PRIVATE
     ${ANDROID_NDK}/sources/android/native_app_glue)
+  # The glue starts android_main - which runs the game, the translated engine's main thread
+  # included - on a thread with bionic's default 1 MB stack. Its pthread_create goes through
+  # slrrPthreadCreateBig (androidmain.cpp) instead, which asks for 64 MB, like the desktop builds'
+  # main threads have room to spare.
+  set_source_files_properties(${ANDROID_NDK}/sources/android/native_app_glue/android_native_app_glue.c
+    PROPERTIES COMPILE_DEFINITIONS "pthread_create=slrrPthreadCreateBig")
   target_compile_definitions(slrr_vm PRIVATE SLRR_HAVE_GL)
-  target_link_libraries(slrr_vm PRIVATE android log EGL GLESv3 z)
+  target_link_libraries(slrr_vm PRIVATE android log EGL GLESv3 aaudio z)
   # The glue's ANativeActivity_onCreate must survive --gc-sections, which the
   # NDK turns on by default; without this the app starts and immediately dies
   # with "unable to find ANativeActivity_onCreate".
@@ -208,7 +214,7 @@ endif()
 # (the x87 is emulated in double), so no contraction either.
 file(GLOB SLRR_ENGINE_GEN ${CMAKE_CURRENT_SOURCE_DIR}/src/gen/engine_*.cpp)
 option(SLRR_ENGINE "Build the translated engine (--engine)" ON)
-if(SLRR_ENGINE AND SLRR_ENGINE_GEN AND NOT ANDROID AND ((SLRR_EGL AND SLRR_GLES) OR (WIN32 AND SLRR_GL_DESKTOP)))
+if(SLRR_ENGINE AND SLRR_ENGINE_GEN AND (ANDROID OR (SLRR_EGL AND SLRR_GLES) OR (WIN32 AND SLRR_GL_DESKTOP)))
   add_library(slrr_engine STATIC ${SLRR_ENGINE_GEN})
   target_include_directories(slrr_engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
   # each block records its address in the machine's ring, so a crash report
@@ -226,7 +232,7 @@ if(SLRR_ENGINE AND SLRR_ENGINE_GEN AND NOT ANDROID AND ((SLRR_EGL AND SLRR_GLES)
     endif()
   endif()
   target_sources(slrr_vm PRIVATE src/x86host.cpp src/x86files.cpp src/x86threads.cpp
-                 src/x86win.cpp src/x86com.cpp src/x86dsound.cpp src/d3d9gl.cpp src/x86verify.cpp)
+                 src/x86win.cpp src/x86com.cpp src/x86dinput.cpp src/x86dsound.cpp src/d3d9gl.cpp src/x86verify.cpp)
   # native rewrites of engine functions (src/native/README.md)
   file(GLOB SLRR_NATIVE_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/native/*.cpp
                             ${CMAKE_CURRENT_SOURCE_DIR}/src/native/gh/*.cpp)   # decompiled (tools/ghidra2native.py)

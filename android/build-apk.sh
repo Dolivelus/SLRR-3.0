@@ -15,7 +15,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(dirname "$HERE")"
 OUT="${OUT:-$ROOT/build-android}"
 ABI="${ABI:-arm64-v8a}"
-MINSDK="${MINSDK:-24}"
+MINSDK="${MINSDK:-26}"   # 26: AAudio (the sound)
 TARGETSDK="${TARGETSDK:-34}"
 
 : "${ANDROID_NDK:?set ANDROID_NDK to your NDK directory}"

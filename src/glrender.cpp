@@ -699,7 +699,7 @@ bool GlRenderer::init(int w, int h, std::string* err, const GlTarget* target) {
         eglTerminate(d);
         return false;
     }
-    dpy_ = d; ctx_ = c; surf_ = (s == EGL_NO_SURFACE) ? nullptr : (void*)s;
+    dpy_ = d; ctx_ = c; surf_ = (s == EGL_NO_SURFACE) ? nullptr : (void*)s; cfg_ = (void*)cfg;
 
 #if defined(SLRR_GL_DESKTOP)
     if (!slrrGlLoad()) {
@@ -727,6 +727,31 @@ bool GlRenderer::init(int w, int h, std::string* err, const GlTarget* target) {
     if (!buildProgram(err)) return false;
     ok_ = true;
     return true;
+}
+
+bool GlRenderer::rebindWindow(void* win) {
+#if defined(__ANDROID__)
+    if (!dpy_ || !ctx_ || !windowed_) return false;
+    EGLDisplay d = (EGLDisplay)dpy_;
+    if (!win) {
+        // the window is going: no surface, the context kept (EGL_KHR_surfaceless_context)
+        eglMakeCurrent(d, EGL_NO_SURFACE, EGL_NO_SURFACE, (EGLContext)ctx_);
+        if (surf_) eglDestroySurface(d, (EGLSurface)surf_);
+        surf_ = nullptr;
+        return true;
+    }
+    EGLint vid = 0;
+    eglGetConfigAttrib(d, (EGLConfig)cfg_, EGL_NATIVE_VISUAL_ID, &vid);
+    ANativeWindow_setBuffersGeometry((ANativeWindow*)win, w_, h_, vid);
+    EGLSurface s = eglCreateWindowSurface(d, (EGLConfig)cfg_, (EGLNativeWindowType)win, nullptr);
+    if (s == EGL_NO_SURFACE) return false;
+    if (!eglMakeCurrent(d, s, s, (EGLContext)ctx_)) { eglDestroySurface(d, s); return false; }
+    surf_ = (void*)s;
+    return true;
+#else
+    (void)win;
+    return false;
+#endif
 }
 
 void GlRenderer::shutdown() {

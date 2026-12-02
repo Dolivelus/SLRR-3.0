@@ -542,15 +542,20 @@ bool Window::open(int w, int h, const std::string&, bool) {
     win_ = (unsigned long)(uintptr_t)g_native;
     open_ = true;
     g_quit = false;
+    slrrSetInputWindow(this);   // (androidmain.cpp's touches had nowhere to go before this)
     return true;
 }
 
-void Window::close() { open_ = false; win_ = 0; }
+void Window::close() { if (open_) slrrSetInputWindow(nullptr); open_ = false; win_ = 0; }
 
 bool Window::pump() {
     if (!open_) return false;
     slrrPumpAndroidEvents();          // androidmain.cpp drains the queues
+    // In the background (another app in front, the screen off) there is no window; with something
+    // to re-attach the drawing to a new one (slrrSetSurfaceHooks), wait for it rather than quit.
+    while (!g_quit && !g_native && slrrSurfaceHooked()) slrrWaitAndroidEvents();
     if (g_quit || !g_native) { close(); return false; }
+    win_ = (unsigned long)(uintptr_t)g_native;
     return true;
 }
 

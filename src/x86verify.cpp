@@ -92,8 +92,15 @@ thread_local std::vector<std::mutex*> tHeld;
 // check replays, or a call it could not match): what they did there was never compared.
 std::map<uint32_t, uint64_t> gUnchecked;
 void countUnchecked(uint32_t addr) { std::lock_guard<std::mutex> lk(gMu); gUnchecked[addr]++; }
+#ifdef X86_WLOG
 CheckedLock::CheckedLock(std::mutex& m) : mu(m) { mu.lock(); tHeld.push_back(&mu); }
 CheckedLock::~CheckedLock() { tHeld.pop_back(); mu.unlock(); }
+#else
+// only a check build runs rewrites with crash recovery, which needs to know the locks held: a plain
+// lock elsewhere (the list is thread-local, and thread-locals are slow calls under MinGW)
+CheckedLock::CheckedLock(std::mutex& m) : mu(m) { mu.lock(); }
+CheckedLock::~CheckedLock() { mu.unlock(); }
+#endif
 // The rewrite's run (crash recovery armed) storing past 2M stores: it is not stopping. Handled as
 // a crash (a difference); the translation's run is left alone.
 void verifyRunaway() {

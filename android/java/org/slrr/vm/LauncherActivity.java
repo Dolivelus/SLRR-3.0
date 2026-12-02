@@ -51,6 +51,7 @@ public class LauncherActivity extends Activity {
 
     // What to run. The first element is what the native command line calls it.
     private static final String[][] MODES = {
+        { "engine",    "Full game",    "The whole game; the screen is the mouse" },
         { "drive",     "Free drive",   "Pick a car and drive the city" },
         { "quickrace", "Quick race",   "The menu's own quick-race path" },
         { "demo",      "Attract demo", "What the game does when left alone" },
@@ -421,6 +422,16 @@ public class LauncherActivity extends Activity {
                 .append(" street night size ").append(size[0]).append(' ').append(size[1])
                 .append(" glowgain 0 gl ")
                 .append(new File(dir, "selftest-gpu.png").getAbsolutePath());
+        } else if ("engine".equals(mode[0])) {
+            // The translated original game. Touch: a finger is the mouse (tap to click, drag to
+            // drag), a second finger the right button, a pinch the wheel; three fingers switch to
+            // the driving zones and back, four show the keyboard; Back is Escape.
+            if (!new File(gameDir, "Slrr_GI.exe").isFile()) {
+                Toast.makeText(this, "The full game needs Slrr_GI.exe in that folder",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+            args.append("--engine size ").append(size[0]).append(' ').append(size[1]);
         } else {
             args.append("--play ").append(mode[0]).append(" hw size ")
                 .append(size[0]).append(' ').append(size[1]);

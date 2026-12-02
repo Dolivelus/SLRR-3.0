@@ -5,11 +5,14 @@
 #include "x86host.h"
 #include "x86verify.h"
 #include "compat_dirent.h"
+#include <atomic>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <chrono>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <set>
@@ -150,15 +153,43 @@ void fillFind(M& m, uint32_t data, const Find& f) {
 
 void setGameRoot(const std::string& root) { gRoot = root; }
 
+// SLRR_FILE_STATS=1: the file calls by kind, how many and how long they took (resolving the path
+// included), and the bytes read; at exit (fileStatsDump).
+struct FileStat { uint64_t n = 0; double ms = 0; uint64_t bytes = 0; };
+const bool gFileStatsOn = std::getenv("SLRR_FILE_STATS") != nullptr;
+std::mutex gFileStatMu;
+std::map<std::string, FileStat> gFileStat;
+struct FileStatScope {
+    const char* name; std::chrono::steady_clock::time_point t0; uint64_t bytes = 0;
+    explicit FileStatScope(const char* n) : name(n), t0(std::chrono::steady_clock::now()) {}
+    ~FileStatScope() {
+        const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        std::lock_guard<std::mutex> lk(gFileStatMu);
+        FileStat& f = gFileStat[name]; f.n++; f.ms += ms; f.bytes += bytes;
+    }
+};
+std::atomic<uint64_t> gOpens{0}, gReads{0}, gReadBytes{0};
+void fileCounters(uint64_t& opens, uint64_t& reads, uint64_t& bytes) { opens = gOpens; reads = gReads; bytes = gReadBytes; }
+void fileStatsDump() {
+    if (!gFileStatsOn) return;
+    std::lock_guard<std::mutex> lk(gFileStatMu);
+    for (auto& kv : gFileStat)
+        std::fprintf(stderr, "[file] %s x%llu, %.0f ms, %.1f MB\n", kv.first.c_str(), (unsigned long long)kv.second.n, kv.second.ms, kv.second.bytes / 1048576.0);
+}
+
 // Returns true if `name` was a file call it answered.
 bool fileImport(M& m, const char* name) {
+    std::unique_ptr<FileStatScope> fstat;
     // A side-by-side check (x86verify) runs the call twice and puts memory back, but not a file:
     // a write, a read or a seek would happen twice. The check gives up and the call runs once.
     static const char* const kEffects[] = {"CreateFileA", "ReadFile", "WriteFile", "SetFilePointer", "CloseHandle",
         "FlushFileBuffers", "CreateDirectoryA", "DeleteFileA", "FindFirstFileA", "FindNextFileA", "FindClose",
         "SetCurrentDirectoryA", "SetFileTime", "CreateFileMappingA", "MapViewOfFile", "UnmapViewOfFile",
         "SetEndOfFile", "CopyFileA", "MoveFileA"};
-    for (const char* e : kEffects) if (!std::strcmp(name, e)) { verifyEffect(); break; }
+    for (const char* e : kEffects) if (!std::strcmp(name, e)) { verifyEffect(); if (gFileStatsOn) fstat.reset(new FileStatScope(e)); break; }
+    if (gFileStatsOn && !fstat)
+        for (const char* e : {"GetFileAttributesA", "GetFileSize", "GetFileTime", "GetFullPathNameA"})
+            if (!std::strcmp(name, e)) { fstat.reset(new FileStatScope(e)); break; }
     auto arg = [&](int i) { return m.r32(m.esp + 4 + 4 * i); };
     auto done = [&](uint32_t ret, int nargs) { m.eax = ret; m.esp += 4 + 4 * nargs; return true; };
     CheckedLock lk(gMu);
@@ -194,6 +225,7 @@ bool fileImport(M& m, const char* name) {
         if (exists && (disp == 2 || disp == 4)) gLastError = 183; else gLastError = 0;
         const uint32_t h = gNextHandle += 4;
         gFiles[h] = {f, path};
+        gOpens++;
         return done(h, 7);
     }
     if (!std::strcmp(name, "ReadFile")) {
@@ -202,6 +234,8 @@ bool fileImport(M& m, const char* name) {
         if (it == gFiles.end()) { if (outp) m.w32(outp, 0); return done(0, 5); }
         const size_t r = std::fread(m.p(buf), 1, n, it->second.f);
         if (outp) m.w32(outp, (uint32_t)r);
+        if (fstat) fstat->bytes = r;
+        gReads++; gReadBytes += r;
         return done(1, 5);
     }
     if (!std::strcmp(name, "WriteFile")) {

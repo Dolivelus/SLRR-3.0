@@ -692,6 +692,75 @@ for state setters, no clock reads around them): a sample hot function
 compiles to 2,058 host instructions instead of 3,044; the city frame here
 went from about 19 to 15 ms of engine time.
 
+## Loading, controllers and Android (2026-12-02)
+
+**Loading.** Measured with `[load]` lines in the log (first frame, every gap
+over 0.25 s, each stretch of background loading, totals at exit):
+
+- Behind a loading screen (`System.setLdPriority(1)`, which sets
+  `[0x640920]`) the engine's main loop sleeps 10 ms every frame. That Sleep
+  now returns as soon as the loader thread has nothing left to do
+  (`SLRR_SLEEP_EARLY=0` turns it off): 4.4 s of a scripted run's sleeping
+  became 36 ms.
+- The resource manager finishes at most `[0x618d6c]` loads a frame (20). It
+  was raised to 1000 only after a second of loading; now it is raised at
+  once when a loading screen is up.
+- The GL side of a frame behind a loading screen is drawn every 100 ms
+  instead of every frame (`SLRR_LOAD_DRAW=1` draws them all).
+- Per-call overhead: the COM dispatcher caches each method's kind instead
+  of comparing names, the D3D layer caches which method a thunk is, and the
+  checked lock does no bookkeeping outside checking builds.
+
+On the default settings the city now loads in 4.8 s instead of 7.5 s, and the
+whole scripted drive takes 14.3 s instead of 18.9 s. Menus and the garage
+open with no visible wait. On the player's own settings (1024x768, full
+detail) the city load had not finished after two minutes; now it takes
+46 s. What is left there is the engine's own scene walk, which it repeats
+every loading frame: at those settings it costs 45-85 ms of engine code a
+frame. That is the same walk that holds the city to about 20 fps at those
+settings, so it is the next thing to make faster.
+
+None of this applies in a deterministic run, because those keep the frames
+their baselines were made with. All 24 scripted runs give pixel-identical
+screenshots against the baselines. The state hashes had already changed with
+the Chassis.class rim fix (game data the engine loads), so the baselines
+were made again; the old ones are in `checks/b_before_chassis_fix/`.
+
+**DirectInput controllers.** Wheels, pedals, shifters and pads reach the
+engine through the real DirectInput 8 (`src/x86dinput.cpp`). The engine's
+own `EnumDevices`, `CreateDevice`, `EnumObjects`, `SetDataFormat`
+(DIJOYSTATE or DIJOYSTATE2), `GetCapabilities`, `Set/GetProperty`
+(ranges, dead zones), `Acquire`, `Poll` and `GetDeviceState` are answered
+from the system's devices. The enumeration callbacks run outside the COM
+lock, because the engine calls more methods from inside them. Force
+feedback is not passed on yet: the devices report no FF, and
+`CreateEffect` says not implemented. Controllers are left out of scripted
+and deterministic runs. `SLRR_NO_JOYSTICK=1` turns them off. On the PC the
+game found the T500 RS shifter, opened it and ran with it.
+
+**Android.** The translated engine now builds for arm64 Android. The APK
+is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
+
+- **Touch.** The screen is the mouse. A finger puts the pointer where it
+  lands, and the button goes down two frames later, because the engine
+  reads its cursor from the mouse's movement. Every press is counted, so a
+  quick tap still clicks. A second finger is the right button and a pinch
+  is the wheel. Three fingers switch to the driving zones and back. Four
+  bring up the on-screen keyboard. Back is Escape. A pad and a keyboard
+  work too.
+- **Sound** goes through AAudio (minimum Android 8). It is silent while the
+  app is in the background.
+- **Backgrounding.** The app can go to the background and come back: the GL
+  context is kept and only the window surface is made again
+  (`GlRenderer::rebindWindow`).
+- **Stack.** The game thread and the engine's threads get 64 MB and 16 MB
+  of stack instead of bionic's 1 MB.
+- **Clang.** The engine is now built with clang too, which found an
+  ambiguous `P + Ref` overload in the decompiled rewrites' header. It is
+  fixed with the same result as gcc's choice.
+- **Not yet run on a device.** It builds and links with no undefined
+  symbols. The open questions are frame rate on a phone CPU and memory.
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each
@@ -709,4 +778,5 @@ went from about 19 to 15 ms of engine time.
   shadow): BORDER texture addressing is now done properly; to be checked.
 - D3D9 calls not yet seen in use: StretchRect, UpdateSurface, ColorFill, the
   hardware cursor, `def` constants in shaders.
-- Android build of the engine route.
+- Android: frame rate and memory of the engine route on a real phone.
+- Force feedback for DirectInput wheels.

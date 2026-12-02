@@ -43,6 +43,7 @@ std::map<std::string, uint32_t> gVtbl;          // interface -> vtable address
 std::unordered_map<uint32_t, ComInfo> gObjs;    // object -> info (node based: references stay valid)
 ComObserver gObserver = nullptr;
 InputProvider* gInput = nullptr;
+JoyProvider* gJoy = nullptr;
 
 int ifaceIndex(const char* n) {
     for (size_t i = 0; i < sizeof(kIfaces) / sizeof(kIfaces[0]); ++i)
@@ -512,8 +513,50 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         if (dsMethod(m, 0, true, me.name, a)) return true;
     }
     if (in == "IDirectInput8A") {
-        if (mn == "CreateDevice") { give(a[1], "IDirectInputDevice8A"); m.eax = 0; return true; }
-        if (mn == "EnumDevices") { m.eax = 0; return true; }   // no controllers
+        if (mn == "CreateDevice") {
+            // (rguid, lplpDirectInputDevice, pUnkOuter): a controller's instance GUID, or the system keyboard/mouse
+            int joy = -1;
+            if (gJoy && a[0]) {
+                const auto devs = gJoy->devices();
+                for (size_t i = 0; i < devs.size(); ++i) if (!std::memcmp(m.p(a[0]), devs[i].guidInstance, 16)) { joy = (int)i; break; }
+            }
+            const uint32_t o = give(a[1], "IDirectInputDevice8A");
+            gObjs[o].joy = joy;
+            if (joy >= 0) std::fprintf(stderr, "[input] the game opened controller %d\n", joy);
+            m.eax = 0; return true;
+        }
+        if (mn == "EnumDevices") { m.eax = 0; return true; }   // (answered in dispatch: it calls back into the engine)
+    }
+    if (in == "IDirectInputDevice8A" && ci.joy >= 0 && gJoy) {
+        // a game controller: the real one's answers
+        const int j = ci.joy;
+        if (mn == "SetDataFormat") { ci.format = a[0] ? m.r32(a[0] + 12) : 0; m.eax = (uint32_t)gJoy->open(j, ci.format); return true; }
+        if (mn == "GetCapabilities") {
+            uint32_t fl = 0, ty = 0, ax = 0, bt = 0, pv = 0;
+            const long r = gJoy->caps(j, &fl, &ty, &ax, &bt, &pv);
+            if (a[0] && r >= 0) {
+                fl &= ~0x100u;   // no force feedback (the engine's effects would go through structures not passed on)
+                m.w32(a[0] + 4, fl); m.w32(a[0] + 8, ty); m.w32(a[0] + 12, ax); m.w32(a[0] + 16, bt); m.w32(a[0] + 20, pv);
+                for (int k = 24; k < 0x2c; k += 4) m.w32(a[0] + k, 0);
+            }
+            m.eax = (uint32_t)r; return true;
+        }
+        if (mn == "SetProperty" || mn == "GetProperty") {
+            const uint32_t hdr = a[1], size = hdr ? m.r32(hdr) : 0;
+            m.eax = (uint32_t)(hdr && size >= 16 && size <= 4096 ? gJoy->property(j, mn == "SetProperty", a[0], m.p(hdr), size) : 0x80070057u);
+            return true;
+        }
+        if (mn == "Acquire") { m.eax = (uint32_t)gJoy->acquire(j, true); return true; }
+        if (mn == "Unacquire") { m.eax = (uint32_t)gJoy->acquire(j, false); return true; }
+        if (mn == "Poll") { m.eax = (uint32_t)gJoy->poll(j); return true; }
+        if (mn == "GetDeviceState") {
+            std::memset(m.p(a[1]), 0, a[0]);
+            m.eax = (uint32_t)gJoy->state(j, m.p(a[1]), a[0]);
+            return true;
+        }
+        if (mn == "GetDeviceData") { if (a[2]) m.w32(a[2], 0); m.eax = 0; return true; }   // (controllers are read by state)
+        if (mn == "CreateEffect") { if (a[2]) m.w32(a[2], 0); m.eax = 0x80004001u; return true; }   // E_NOTIMPL
+        if (mn == "EnumObjects") { m.eax = 0; return true; }   // (answered in dispatch)
     }
     if (in == "IDirectInputDevice8A") {
         // ci.format: the device's data size, from its data format
@@ -547,8 +590,63 @@ bool maySpecial(const Iface& ifc, const Method& me) {
         "GetAvailableTextureMem","GetBackBuffer","GetCaps","GetCubeMapSurface","GetDC","GetDepthStencilSurface","GetDesc","GetDevice","GetDeviceCaps",
         "GetDeviceData","GetDeviceState","GetDirect3D","GetDisplayMode","GetFormat","GetFrontBufferData","GetLevelCount","GetLevelDesc",
         "GetRenderTarget","GetSurfaceLevel","Lock","LockRect","Reset","SetDataFormat","StretchRect","TestCooperativeLevel","Unlock","UnlockRect",
-        "UpdateSurface"};
+        "UpdateSurface","Acquire","Unacquire","Poll","SetProperty","GetProperty","GetCapabilities","CreateEffect","EnumObjects"};
     for (const char* n : kNames) if (!std::strcmp(n, me.name)) return true;
+    return false;
+}
+
+// A callback of the engine's (stdcall, two arguments: the structure and its reference), with the
+// structure in the engine's memory below the stack it is called on. Returns what it returned.
+uint32_t callBack(M& m, uint32_t fn, const void* data, uint32_t size, uint32_t ref) {
+    const uint32_t esp0 = m.esp;
+    const uint32_t buf = (esp0 - 0x100 - size) & ~15u;
+    std::memcpy(m.p(buf), data, size);
+    m.esp = buf - 16;
+    m.push(ref); m.push(buf);
+    m.esp -= 4; m.w32(m.esp, 0); m.site = 0;   // (the return address: none, the call returns here)
+    m.icall(fn);
+    const uint32_t r = m.eax;
+    m.esp = esp0;
+    return r;
+}
+void putStr(uint8_t* d, const std::string& s, size_t n) { std::memset(d, 0, n); std::memcpy(d, s.data(), std::min(s.size(), n - 1)); }
+// IDirectInput8A::EnumDevices(devType, callback, ref, flags) and IDirectInputDevice8A::EnumObjects
+// (callback, ref, flags) for the controllers: each one, as a DIDEVICEINSTANCEA / DIDEVICEOBJECTINSTANCEA.
+bool enumInput(M& m, uint32_t self, const Iface& ifc, const Method& me, const uint32_t* a) {
+    if (!std::strcmp(me.name, "EnumDevices") && !std::strcmp(ifc.name, "IDirectInput8A")) {
+        const uint32_t type = a[0] & 0xff, cb = a[1], ref = a[2];
+        // DI8DEVCLASS_ALL (0) or GAMECTRL (4), or a controller type (DI8DEVTYPE_JOYSTICK .. FLIGHT, 0x14-0x19)
+        if (!(type == 0 || type == 4 || (type >= 0x14 && type <= 0x19)) || !cb) { m.eax = 0; return true; }
+        static bool told = false;
+        if (!told) { told = true; std::fprintf(stderr, "[input] the game looks for controllers (%zu)\n", gJoy->devices().size()); }
+        for (const JoyInfo& d : gJoy->devices()) {
+            if (type >= 0x14 && (d.devType & 0xff) != type) continue;
+            uint8_t di[0x244] = {0};
+            uint32_t sz = 0x244; std::memcpy(di, &sz, 4);
+            std::memcpy(di + 4, d.guidInstance, 16); std::memcpy(di + 0x14, d.guidProduct, 16);
+            std::memcpy(di + 0x24, &d.devType, 4);
+            putStr(di + 0x28, d.name, 260); putStr(di + 0x12c, d.product, 260);
+            if (!callBack(m, cb, di, sizeof di, ref)) break;   // DIENUM_STOP
+        }
+        m.eax = 0; return true;
+    }
+    if (!std::strcmp(me.name, "EnumObjects") && !std::strcmp(ifc.name, "IDirectInputDevice8A")) {
+        int joy = -1;
+        { CheckedLock lk(gMu); auto it = gObjs.find(self); if (it != gObjs.end()) joy = it->second.joy; }
+        if (joy < 0) return false;   // the keyboard or the mouse: as before
+        const uint32_t cb = a[0], ref = a[1], flags = a[2];
+        if (cb)
+            for (const JoyObject& o : gJoy->objects(joy, flags)) {
+                uint8_t oi[0x13c] = {0};
+                uint32_t sz = 0x13c; std::memcpy(oi, &sz, 4);
+                std::memcpy(oi + 4, o.guidType, 16);
+                std::memcpy(oi + 0x14, &o.ofs, 4); std::memcpy(oi + 0x18, &o.type, 4); std::memcpy(oi + 0x1c, &o.flags, 4);
+                putStr(oi + 0x20, o.name, 260);
+                std::memcpy(oi + 0x130, &o.usagePage, 2); std::memcpy(oi + 0x132, &o.usage, 2);
+                if (!callBack(m, cb, oi, sizeof oi, ref)) break;
+            }
+        m.eax = 0; return true;
+    }
     return false;
 }
 
@@ -556,11 +654,23 @@ void dispatch(M& m, int ti) {
     const Thunk t = gThunks[ti];
     const Iface& ifc = kIfaces[t.iface];
     const Method& me = ifc.methods[t.method];
+    // what each thunk's method is, worked out from its name once (strcmp on every call of every
+    // D3D method was a few percent of a frame): bit 0 has effects, 2 AddRef, 4 Release, 8 QueryInterface
+    static std::vector<signed char> kindOf;
+    if ((size_t)ti >= kindOf.size()) kindOf.resize(gThunks.size() > (size_t)ti ? gThunks.size() : (size_t)ti + 1, -1);
+    if (kindOf[ti] < 0) {
+        int k = 0;
+        if (std::strncmp(me.name, "Get", 3) || !std::strcmp(me.name, "GetDeviceData") || !std::strcmp(me.name, "GetDeviceState")) k |= 1;
+        if (!std::strcmp(me.name, "AddRef")) k |= 2;
+        else if (!std::strcmp(me.name, "Release")) k |= 4;
+        else if (!std::strcmp(me.name, "QueryInterface")) k |= 8;
+        kindOf[ti] = (signed char)k;
+    }
+    const int kind = kindOf[ti];
     // A side-by-side check (x86verify) would make the call twice and can only put engine memory
     // back: a draw, a present or a buffer filled would happen twice. It gives up, and the call
     // runs once. Queries are left alone, except the input ones that drain a buffer.
-    if ((std::strncmp(me.name, "Get", 3) || !std::strcmp(me.name, "GetDeviceData") || !std::strcmp(me.name, "GetDeviceState")) &&
-        verifyEffect()) {
+    if ((kind & 1) && verifyEffect()) {
         // a rewrite under check makes a call the translation did not: not made (it would happen
         // twice, or with the rewrite's wrong arguments); the check reports the difference
         m.eax = 0;
@@ -570,6 +680,10 @@ void dispatch(M& m, int ti) {
     const uint32_t self = m.r32(m.esp + 4);
     uint32_t a[16] = {0};
     for (int k = 0; k < me.nargs && k < 16; ++k) a[k] = m.r32(m.esp + 8 + 4 * k);
+    // The enumerations call back into the engine (which then calls more methods): outside the lock.
+    if (gJoy && ifc.name[7] == 'I' && (!std::strcmp(me.name, "EnumDevices") || !std::strcmp(me.name, "EnumObjects"))) {
+        if (enumInput(m, self, ifc, me, a)) { m.esp += 4 + 4 + 4u * (uint32_t)me.nargs; return; }
+    }
     ComInfo* ciP = nullptr;
     {
         CheckedLock lk(gMu);
@@ -602,8 +716,8 @@ void dispatch(M& m, int ti) {
         if (may[ti] < 0) may[ti] = maySpecial(ifc, me) ? 1 : 0;
         if (trace) std::fprintf(stderr, "[com] %s::%s\n", ifc.name, me.name);
         m.eax = 0;
-        if (!std::strcmp(me.name, "AddRef")) m.eax = ++ci.refs;
-        else if (!std::strcmp(me.name, "Release")) {
+        if (kind & 2) m.eax = ++ci.refs;
+        else if (kind & 4) {
             m.eax = ci.refs ? --ci.refs : 0;
             if (!ci.refs && (!ci.hostLevels.empty() || !ci.host.empty())) {
                 // gone: give its memory back (and any window still open)
@@ -614,7 +728,7 @@ void dispatch(M& m, int ti) {
                 ci.gen++;
             }
         }
-        else if (!std::strcmp(me.name, "QueryInterface")) {
+        else if (kind & 8) {
             // a different interface gets its own object (DirectSound's 3D
             // buffer and listener); anything else is the same object
             const uint32_t iid = a[0] ? m.r32(a[0]) : 0;
@@ -661,6 +775,7 @@ ComInfo* comInfo(uint32_t obj) {
 }
 void setComObserver(ComObserver f) { gObserver = f; }
 void setInputProvider(InputProvider* p) { gInput = p; }
+void setJoyProvider(JoyProvider* p) { gJoy = p; }
 uint32_t comLevelBytes(const ComInfo& ci, uint32_t level, uint32_t* pitch) { uint32_t p; const uint32_t n = levelBytes(ci, level, p); if (pitch) *pitch = p; return n; }
 const uint8_t* comLevelHost(uint32_t tex, uint32_t sub, uint32_t* pitch) {
     std::lock_guard<std::mutex> lk(gMu);

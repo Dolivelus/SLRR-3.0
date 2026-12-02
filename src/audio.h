@@ -26,6 +26,8 @@ enum AudioChannel { kAudioEffects = 0, kAudioMusic = 1, kAudioEngine = 2 };
 // still runs, which is what `audioDumpTo` records.
 bool audioOpen(std::string* why);
 void audioClose();
+// Silence on the device while paused (the app in the background), the mixing state kept.
+void audioSetPaused(bool paused);
 bool audioActive();              // a device or a dump is consuming the mix
 
 // Record the mix to a .wav instead of (or as well as) playing it: the

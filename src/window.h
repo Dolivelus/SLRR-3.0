@@ -101,6 +101,9 @@ public:
     // wheel, in notches since the last call: the garage camera is dragged.
     bool button(int b) const { return b >= 0 && b < 3 && btn_[b]; }
     void notifyButton(int b, bool down) { if (b >= 0 && b < 3) btn_[b] = down; }
+    // Presses since the last call (a touch screen: a tap can go down and up between two frames).
+    void notifyPress(int b) { if (b >= 0 && b < 3) ++presses_[b]; }
+    int takePresses(int b) { if (b < 0 || b >= 3) return 0; const int n = presses_[b]; presses_[b] = 0; return n; }
     float takeWheel() { const float w = wheel_; wheel_ = 0.f; return w; }
     void notifyWheel(float notches) { wheel_ += notches; }
     // Characters typed since the last call (printable ASCII, 8 backspace,
@@ -112,6 +115,7 @@ public:
 
 private:
     bool  btn_[3] = {false, false, false};
+    int   presses_[3] = {0, 0, 0};
     float wheel_ = 0.f;
     bool  open_ = false;
     bool  held_[KEY_COUNT] = {false};
@@ -144,6 +148,12 @@ void  slrrSetNativeWindow(void* nativeWindow);
 void* slrrNativeWindow();
 void  slrrRequestQuit();
 void  slrrPumpAndroidEvents();
+void  slrrSetInputWindow(class Window* w);   // where the touches and keys go (Window::open / close)
+// What draws into the window, told when Android takes it away (lost) and hands one back (gained).
+// With these set, Window::pump waits in the background for the window instead of ending the run.
+void  slrrSetSurfaceHooks(void (*lost)(), bool (*gained)(void* nativeWindow));
+bool  slrrSurfaceHooked();
+void  slrrWaitAndroidEvents();
 
 // Start this program again with the arguments it was started with (the
 // career restarting itself for a new video mode).
