@@ -574,9 +574,30 @@ void gpuCopy(x86::M& m, const uint32_t* a, bool point) {
         gTargetDirty = true;
         what = "blit";
         if (!dst.gpu && dst.texObj) {
-            // GL's copy is now newer than the memory the texture uploads from: keep GL's
-            gTex[dst.texObj].gpu = true;
-            what = "blit (destination now a GL texture)";
+            // the destination is a texture the engine's memory holds (and may lock and paint
+            // into): GL's result goes back there, so the memory stays the texture's real copy
+            x86::ComInfo* ti = x86::comInfo(dst.texObj);
+            const uint32_t fmt = ti ? ti->format : 0;
+            uint32_t pitch = 0;
+            uint8_t* store = ti ? const_cast<uint8_t*>(x86::comLevelHost(dst.texObj, dst.level + (dst.target == GL_TEXTURE_2D ? 0 : 32 * (dst.target - GL_TEXTURE_CUBE_MAP_POSITIVE_X)), &pitch)) : nullptr;
+            if (store && (fmt == FMT_A8R8G8B8 || fmt == FMT_X8R8G8B8) && dr > dl && db > dt) {
+                std::vector<uint8_t> px((size_t)(dr - dl) * (db - dt) * 4);
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, dfb);
+                glPixelStorei(GL_PACK_ALIGNMENT, 1);
+                glReadPixels(dl, dt, dr - dl, db - dt, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+                glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+                for (int y = 0; y < db - dt; ++y)
+                    for (int x = 0; x < dr - dl; ++x) {
+                        const uint8_t* q = &px[((size_t)y * (dr - dl) + x) * 4];
+                        uint8_t* o = store + (size_t)(dt + y) * pitch + (size_t)(dl + x) * 4;
+                        o[0] = q[2]; o[1] = q[1]; o[2] = q[0]; o[3] = q[3];   // B, G, R, A
+                    }
+                what = "blit (and back into the engine's memory)";
+            } else {
+                // a format not read back: keep GL's copy as the texture's
+                gTex[dst.texObj].gpu = true;
+                what = "blit (destination now a GL texture)";
+            }
         }
     } else if (src.gpu || dst.gpu) what = "not copied in GL (a surface GL does not have)";
     // D3D9GL_RTDUMP=dir: both surfaces after the copy, as PNGs (the first 60 copies)
