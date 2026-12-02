@@ -181,6 +181,18 @@ and --fix writes the missing ints (20 to 36 per car). With the eight files
 repaired the ROC race loads and runs (tools/explore x_roc6, 4,000 frames,
 no script error).
 
+The HUD and text were blurred (2026-12-02): the D3DCAPS9 the port hands
+the engine had its fields 4 and 8 bytes late, so MaxTextureWidth/Height
+read as 255 and TextureCaps as POW2 | SQUAREONLY, and D3DX shrank every
+texture square and small (the speedometer's 1024x600 osd.png became a
+256x256, its digits mush). At the real offsets the textures load at their
+own size; the shader versions stay at none, as the engine always saw them.
+In the same round: StretchRect/UpdateSurface reach GL when a render target
+is involved (the paint mode composites into render-target textures and
+copies back: in memory only, the car showed uninitialised video memory),
+and fixed-function vertex blending (WORLDMATRIX 1-15) for the shocks and
+springs, whose two matrices the engine still hands identical (open).
+
 To play with coverage logging: PLAY-coverage.bat (bin/slrr_vm_trace.exe,
 traced at the 3,130 functions no scripted run reaches, listed in
 tools/ghidra/never_run.txt); a log per session in logs/coverage/.
