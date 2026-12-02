@@ -207,6 +207,19 @@ checked runs reach 14 of them; 5 kept, 9 differ. The 52 no scripted run
 reaches went back to translated (uncalled.txt): they need a run that gets
 there.
 
+Valo City racers without rims (2026-12-02, game data). The club racers' cars
+are built from a VehicleDescriptor each time (no car file), by
+Chassis.addStockParts, which skips each rim with probability 1 - tear
+(`if(random() > desc.tear) continue;` on the running-gear wheels list): meant for
+the used car lot, but the day racers' models have tear 0.8-1 (Duhen 0x128 and
+Focer 0x108 at night too), so about a third of them were missing a rim. Now only
+a car with tear under 0.5 can lose rims; random() is still drawn first, so the
+rest of each car comes out as before. Chassis.java/.class in
+parts\scripts\bodypart, compiled with the engine's compiler (the unmodified
+source compiles byte-identical), originals in backup\Chassis-original-2026-12-02.
+Every racer model's rims and tyres resolve to existing parts, and the eight ROC
+car saves carry four rims and four tyres each.
+
 Twenty-seventh batch (2026-12-02): the converter's refusals. What
 tools/ghidra2native.py could not translate, and now does:
 - **Calls through a pointer** that is not a vtable entry and that no run
