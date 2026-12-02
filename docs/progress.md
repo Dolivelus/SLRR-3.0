@@ -165,6 +165,22 @@ engine code as 8 bytes (gh.h Dbl; not for the x87 helpers such as __ftol,
 nor for casts); 0x4291E0 and 0x4431C0 regenerated. tools/explore/x_pt0.args
 reproduces it.
 
+The Race of Champions never started (2026-12-02): loading the first
+opponent's car stopped at Part.load line 149, a method called on null. Not
+the port: the data. SLRR 3.0's scripts give 21 part classes (OilPan,
+Battery, Bumper, Headlights, Window, Mirror, ExhaustPipe, SteeringWheel, ...)
+a movable position, so their load() reads a version int and, when it is
+1, six floats. The eight ROC opponents' cars (cars/racers/ROC_cars) were
+saved before that, without the int: the first such part read its parent's
+next field as its version and every read after it shifted, until a part id
+came out of the middle of a float (readResID 0, createFromFile null). The
+original exe loads the same scripts and files and fails the same way. Found
+with SLRR_CREATE_LOG (each GameRef.create and its result) and a parse of
+the files; tools/carfile_check.py checks a saved car against the scripts
+and --fix writes the missing ints (20 to 36 per car). With the eight files
+repaired the ROC race loads and runs (tools/explore x_roc6, 4,000 frames,
+no script error).
+
 To play with coverage logging: PLAY-coverage.bat (bin/slrr_vm_trace.exe,
 traced at the 3,130 functions no scripted run reaches, listed in
 tools/ghidra/never_run.txt); a log per session in logs/coverage/.
