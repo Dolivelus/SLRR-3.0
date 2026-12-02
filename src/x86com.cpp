@@ -211,7 +211,12 @@ bool copySurface(M& m, uint32_t src, uint32_t srcRect, uint32_t dst, uint32_t ds
     uint32_t sw, sh, sf, sp, dw, dh, df, dp; ComInfo *so = nullptr, *dO = nullptr;
     uint8_t* S = surfacePixels(src, sw, sh, sf, sp, so);
     uint8_t* D = surfacePixels(dst, dw, dh, df, dp, dO);
-    if (!S || !D || sf != df) return false;
+    if (!S || !D || sf != df) {
+        if (std::getenv("X86_COM_TRACE"))
+            std::fprintf(stderr, "[com] copySurface %08x -> %08x refused: %s (formats %x %x, %ux%u -> %ux%u)\n", src, dst,
+                         !S ? "source not held" : !D ? "destination not held" : "formats differ", S ? sf : 0, D ? df : 0, S ? sw : 0, S ? sh : 0, D ? dw : 0, D ? dh : 0);
+        return false;
+    }
     int sl = 0, st = 0, sr = (int)sw, sb = (int)sh;
     if (srcRect) { sl = (int)m.r32(srcRect); st = (int)m.r32(srcRect + 4); sr = (int)m.r32(srcRect + 8); sb = (int)m.r32(srcRect + 12); }
     int dl = 0, dt = 0, dr = (int)dw, db = (int)dh;
@@ -553,7 +558,27 @@ void dispatch(M& m, int ti) {
         auto it = gObjs.find(self);
         static ComInfo dummy;
         ComInfo& ci = it == gObjs.end() ? dummy : it->second;
-        static const bool trace = std::getenv("X86_COM_TRACE") != nullptr;
+        // X86_COM_TRACE=1: every call; X86_COM_TRACE=a|b|...: the calls whose "Iface::Method"
+        // contains one of them, with the object, the arguments and what it returned
+        static const char* traceSpec = std::getenv("X86_COM_TRACE");
+        static const bool trace = traceSpec && !std::strcmp(traceSpec, "1");
+        static std::vector<signed char> traced;
+        if ((size_t)ti >= traced.size()) traced.resize(gThunks.size() > (size_t)ti ? gThunks.size() : (size_t)ti + 1, -1);
+        if (traced[ti] < 0) {
+            traced[ti] = 0;
+            if (traceSpec && !trace) {
+                const std::string full = std::string(ifc.name) + "::" + me.name, spec = traceSpec;
+                for (size_t b = 0; b <= spec.size();) {
+                    size_t e = spec.find('|', b); if (e == std::string::npos) e = spec.size();
+                    if (e > b && full.find(spec.substr(b, e - b)) != std::string::npos) traced[ti] = 1;
+                    b = e + 1;
+                }
+            }
+        }
+        struct After { M& m; bool on; const char* i; const char* n; uint32_t self; uint32_t* a; int na;
+            ~After() { if (!on) return; std::fprintf(stderr, "[com] %s::%s %08x (", i, n, self);
+                for (int k = 0; k < na && k < 8; ++k) std::fprintf(stderr, k ? " %x" : "%x", a[k]);
+                std::fprintf(stderr, ") -> %x\n", m.eax); } } after{m, traced[ti] == 1, ifc.name, me.name, self, a, me.nargs};
         static std::vector<signed char> may;   // per thunk: -1 not known yet
         if ((size_t)ti >= may.size()) may.resize(gThunks.size() > (size_t)ti ? gThunks.size() : (size_t)ti + 1, -1);
         if (may[ti] < 0) may[ti] = maySpecial(ifc, me) ? 1 : 0;

@@ -149,11 +149,13 @@ struct Light { uint32_t type = 1; float diffuse[4] = {1, 1, 1, 0}, specular[4] =
 struct Material { float diffuse[4] = {0}, ambient[4] = {0}, specular[4] = {0}, emissive[4] = {0}, power = 0; };
 struct Viewport { uint32_t x = 0, y = 0, w = 800, h = 600; float minz = 0, maxz = 1; };
 
+const int kBlendMats = 16;   // world matrices kept for vertex blending: WORLDMATRIX(0..15)
 struct State {
     uint32_t rs[256];
     uint32_t tss[8][33];
     uint32_t ss[16][14];
     Mat world = ident(), view = ident(), proj = ident(), tex[8];
+    Mat worldN[kBlendMats];     // D3DTS_WORLDMATRIX(1..): the other matrices of vertex blending
     Material mat;
     Light lights[8];
     Viewport vp;
@@ -170,6 +172,7 @@ const uint32_t kNoDepth = 0xffffffffu;
 State S;
 
 void defaults() {
+    for (int i = 0; i < kBlendMats; ++i) S.worldN[i] = ident();
     std::memset(S.rs, 0, sizeof S.rs);
     std::memset(S.vsConst, 0, sizeof S.vsConst);
     S.rs[RS_ZENABLE] = 1; S.rs[RS_FILLMODE] = 3; S.rs[9] = 2; S.rs[RS_ZWRITEENABLE] = 1; S.rs[16] = 1;
@@ -536,6 +539,7 @@ struct Layout {
     bool rhw = false, normal = false, diffuse = false, specular = false;
     bool diffuseBgra = true, specularBgra = true;   // a D3DCOLOR (B,G,R,A bytes), not floats
     int weights = 0;            // blend weights (XYZB1..5)
+    bool indices = false, indicesColor = false;   // blend indices (the last beta, or BLENDINDICES): UBYTE4 or a D3DCOLOR
     int ntex = 0, texSize[8] = {0};
     int offPos = 0, offWeights = 0, offNormal = 0, offPsize = -1, offDiffuse = 0, offSpecular = 0, offTex[8] = {0};
     int size = 0;
@@ -571,6 +575,7 @@ Layout layoutOf(uint32_t fvf) {
         const bool color = (fvf & 0x8000) != 0;
         L.attrs.push_back({5, 4, GL_UNSIGNED_BYTE, color, color, L.offWeights + 4 * (L.weights - 1), 0});
         L.weights -= 1;
+        L.indices = true; L.indicesColor = color;
     }
     if (L.weights) L.attrs.push_back({4, L.weights > 4 ? 4 : L.weights, GL_FLOAT, false, false, L.offWeights, 0});
     if (L.normal) L.attrs.push_back({1, 3, GL_FLOAT, false, false, L.offNormal, 0});
@@ -632,6 +637,7 @@ Layout layoutOfDecl(uint32_t decl) {
         if (e.usage == 9) L.rhw = true;
         if (e.usage == 3) L.normal = true;
         if (e.usage == 1) L.weights = comps;
+        if (e.usage == 2) { L.indices = true; L.indicesColor = norm; }
         if (e.usage == 10 && e.index == 0) { L.diffuse = true; L.diffuseBgra = bgra; }
         if (e.usage == 10 && e.index == 1) { L.specular = true; L.specularBgra = bgra; }
         if (e.usage == 5 && e.index < 8) { L.ntex = std::max(L.ntex, (int)e.index + 1); L.texSize[e.index] = comps; }
@@ -790,7 +796,7 @@ std::string genVSShader(const std::vector<uint32_t>& w, const Layout& L, int nst
 struct Prog {
     GLuint id = 0;
     GLint uWV, uProj, uNrm, uVp, uFix, uMatD, uMatA, uMatS, uMatE, uMatP, uAmb, uLD, uLS, uLA, uLP, uLDir, uLAtt, uLSpot, uLType;
-    GLint uTexM, uTF, uFogC, uFogP, uARef, uSamp[8], uConst, uC;
+    GLint uTexM, uTF, uFogC, uFogP, uARef, uSamp[8], uConst, uC, uWVb = -1;
     bool shader = false;
 };
 std::unordered_map<std::string, Prog> gProgs;
@@ -810,10 +816,33 @@ bool usesTexture(int st) {
     return u;
 }
 
+// Fixed-function vertex blending (D3DRS_VERTEXBLEND, D3DRS_INDEXEDVERTEXBLENDENABLE): a vertex
+// is the weighted sum of its position under WORLDMATRIX(0..n), the last weight one minus the
+// others; indexed, the vertex's blend indices pick the matrices. The car's shocks and springs
+// are drawn this way, one end on the hub and the other on the body: with only the world matrix
+// both ends sat at the car's origin. Returns the number of weights read from the vertex
+// (-1: no blending); `indexed` whether the indices pick the matrices.
+int blendWeights(const Layout& L, bool& indexed) {
+    indexed = false;
+    if (L.rhw || S.vs) return -1;
+    const uint32_t vb = S.rs[151];
+    indexed = S.rs[167] != 0 && L.indices;
+    int n;
+    if (vb == 0 || vb == 256) n = 0;
+    else if (vb >= 1 && vb <= 3) n = (int)vb;
+    else { if (vb == 255) warnOnce("tweening (D3DVBF_TWEENING)"); n = 0; }
+    if (n > L.weights) n = L.weights;
+    if (n == 0 && !indexed) return -1;
+    static std::set<int> seen;
+    if (seen.insert(n * 2 + indexed).second) std::fprintf(stderr, "[d3d9gl] vertex blending: %d weight(s)%s\n", n, indexed ? ", indexed" : "");
+    return n;
+}
+
 std::string key(const Layout& L, int nst, const bool* stageCube) {
     std::string k;
     auto put = [&](uint32_t v) { k.append((const char*)&v, 4); };
     put(L.rhw | L.normal << 1 | L.diffuse << 2 | L.specular << 3 | L.ntex << 4 | (uint32_t)L.weights << 8 | L.diffuseBgra << 12 | L.specularBgra << 13);
+    { bool ix; const int bw = blendWeights(L, ix); put((uint32_t)(bw + 1) | (ix ? 0x100u : 0) | (L.indicesColor ? 0x200u : 0)); }
     for (int i = 0; i < L.ntex; ++i) put((uint32_t)L.texSize[i]);
     const bool lit = S.rs[RS_LIGHTING] && !L.rhw;
     put(lit | (S.rs[RS_SPECULARENABLE] ? 2 : 0) | (S.rs[RS_FOGENABLE] ? 4 : 0) | (S.rs[RS_ALPHATESTENABLE] ? 8 : 0) | (S.rs[RS_RANGEFOGENABLE] ? 16 : 0));
@@ -850,6 +879,10 @@ std::string genVS(const Layout& L, int nst) {
     if (L.diffuse) s += "layout(location=2) in vec4 aDiffuse;\n";
     if (L.specular) s += "layout(location=3) in vec4 aSpecular;\n";
     for (int i = 0; i < L.ntex; ++i) s += "layout(location=" + std::to_string(8 + i) + ") in vec4 aTex" + std::to_string(i) + ";\n";
+    bool bix; const int bw = blendWeights(L, bix);
+    if (bw > 0) s += "layout(location=4) in vec4 aWeight;\n";
+    if (bix) s += "layout(location=5) in vec4 aIdx;\n";
+    if (bw >= 0) s += "uniform mat4 uWVb[" + std::to_string(bix ? kBlendMats : bw + 1) + "];\n";   // (an ES 3 device has 256 vectors)
     s += "uniform mat4 uWV, uProj; uniform mat3 uNrm; uniform vec4 uVp, uFix;\n"
          "uniform vec4 uMatD, uMatA, uMatS, uMatE; uniform float uMatP; uniform vec4 uAmb;\n"
          "uniform vec4 uLD[8], uLS[8], uLA[8], uLP[8], uLDir[8], uLAtt[8], uLSpot[8], uLAtt2[8];\n"
@@ -864,11 +897,28 @@ std::string genVS(const Layout& L, int nst) {
              "  gl_Position = vec4(x * w, y * w, (aPos.z * 2.0 - 1.0) * w, w);\n"
              "  vec3 eye = vec3(0.0, 0.0, w); vec3 N = vec3(0.0, 0.0, 1.0);\n";
     } else {
-        s += "  vec4 e4 = uWV * vec4(aPos.xyz, 1.0); vec3 eye = e4.xyz;\n"
-             "  vec4 c = uProj * e4;\n"
+        if (bw >= 0) {
+            // the weights: n from the vertex, the last one what they leave; the matrices by
+            // the vertex's indices, or the first n + 1
+            s += "  float bw[4]; float bsum = 0.0;\n";
+            for (int i = 0; i < bw; ++i) s += "  bw[" + std::to_string(i) + "] = aWeight[" + std::to_string(i) + "]; bsum += bw[" + std::to_string(i) + "];\n";
+            s += "  bw[" + std::to_string(bw) + "] = 1.0 - bsum;\n";
+            if (bix) s += std::string("  vec4 bi = ") + (L.indicesColor ? "aIdx.zyxw * 255.0" : "aIdx") + ";\n";
+            s += "  vec4 e4 = vec4(0.0); vec3 bN = vec3(0.0);\n";
+            for (int i = 0; i <= bw; ++i) {
+                const std::string m = bix ? "uWVb[clamp(int(bi[" + std::to_string(i) + "] + 0.5), 0, " + std::to_string(kBlendMats - 1) + ")]" : "uWVb[" + std::to_string(i) + "]";
+                s += "  e4 += bw[" + std::to_string(i) + "] * (" + m + " * vec4(aPos.xyz, 1.0));\n";
+                if (L.normal) s += "  bN += bw[" + std::to_string(i) + "] * (mat3(" + m + ") * aNormal);\n";
+            }
+            s += "  e4.w = 1.0; vec3 eye = e4.xyz;\n";
+        } else s += "  vec4 e4 = uWV * vec4(aPos.xyz, 1.0); vec3 eye = e4.xyz;\n";
+        s += "  vec4 c = uProj * e4;\n"
              "  c.x += uFix.x * c.w; c.y = -c.y + uFix.y * c.w;\n"
              "  gl_Position = vec4(c.x, c.y, 2.0 * c.z - c.w, c.w);\n";
-        if (L.normal) {
+        if (L.normal && bw >= 0) {
+            s += "  vec3 N = bN;\n";   // (the matrices' upper 3x3: no non-uniform scale on a car part)
+            if (S.rs[RS_NORMALIZENORMALS]) s += "  N = normalize(N);\n";
+        } else if (L.normal) {
             s += "  vec3 N = uNrm * aNormal;\n";
             if (S.rs[RS_NORMALIZENORMALS]) s += "  N = normalize(N);\n";
         } else s += "  vec3 N = vec3(0.0);\n";
@@ -1089,7 +1139,7 @@ Prog& program(const Layout& L, int nst, const bool* stageCube) {
     if (!ok) { char log[4096]; glGetProgramInfoLog(p.id, sizeof log, nullptr, log); std::fprintf(stderr, "[d3d9gl] link failed: %s\n", log); }
     glDeleteShader(vs); glDeleteShader(fs);
     auto U = [&](const char* n) { return glGetUniformLocation(p.id, n); };
-    p.uWV = U("uWV"); p.uProj = U("uProj"); p.uNrm = U("uNrm"); p.uVp = U("uVp"); p.uFix = U("uFix");
+    p.uWVb = U("uWVb"); p.uWV = U("uWV"); p.uProj = U("uProj"); p.uNrm = U("uNrm"); p.uVp = U("uVp"); p.uFix = U("uFix");
     p.uMatD = U("uMatD"); p.uMatA = U("uMatA"); p.uMatS = U("uMatS"); p.uMatE = U("uMatE"); p.uMatP = U("uMatP"); p.uAmb = U("uAmb");
     p.uLD = U("uLD"); p.uLS = U("uLS"); p.uLA = U("uLA"); p.uLP = U("uLP"); p.uLDir = U("uLDir"); p.uLAtt = U("uLAtt"); p.uLSpot = U("uLSpot"); p.uLType = U("uLAtt2");
     p.uTexM = U("uTexM"); p.uTF = U("uTF"); p.uFogC = U("uFogC"); p.uFogP = U("uFogP"); p.uARef = U("uARef"); p.uConst = U("uConst"); p.uC = U("uC");
@@ -1169,6 +1219,12 @@ void setUniforms(const Prog& p, const Layout& L) {
     if (p.uC >= 0) glUniform4fv(p.uC, 256, &S.vsConst[0][0]);
     const Mat wv = mul(S.world, S.view);
     glUniformMatrix4fv(p.uWV, 1, GL_FALSE, wv.m);
+    if (p.uWVb >= 0) {
+        float b[16 * kBlendMats];
+        std::memcpy(b, wv.m, 64);
+        for (int i = 1; i < kBlendMats; ++i) { const Mat t = mul(S.worldN[i], S.view); std::memcpy(b + 16 * i, t.m, 64); }
+        glUniformMatrix4fv(p.uWVb, kBlendMats, GL_FALSE, b);
+    }
     glUniformMatrix4fv(p.uProj, 1, GL_FALSE, S.proj.m);
     float n3[9]; inv3(wv, n3);
     glUniformMatrix3fv(p.uNrm, 1, GL_TRUE, n3);   // GLSL matrix = (WV3)^-1: n_eye = (WV3)^-1 * n ... as columns, see top
@@ -1586,7 +1642,8 @@ void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method,
     case ME_SetRenderState: if (a[0] < 256) S.rs[a[0]] = a[1]; break;
     case ME_SetTransform: case ME_MultiplyTransform: {
         Mat v; std::memcpy(v.m, m.p(a[1]), 64);
-        Mat* t = a[0] == 2 ? &S.view : a[0] == 3 ? &S.proj : a[0] == 256 ? &S.world : (a[0] >= 16 && a[0] < 24) ? &S.tex[a[0] - 16] : nullptr;
+        Mat* t = a[0] == 2 ? &S.view : a[0] == 3 ? &S.proj : a[0] == 256 ? &S.world : (a[0] >= 16 && a[0] < 24) ? &S.tex[a[0] - 16]
+               : (a[0] > 256 && a[0] < 256u + kBlendMats) ? &S.worldN[a[0] - 256] : nullptr;
         if (t) *t = me == ME_SetTransform ? v : mul(v, *t);
         break;
     }
