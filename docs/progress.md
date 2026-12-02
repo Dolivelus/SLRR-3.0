@@ -766,6 +766,21 @@ with the spring centred at the full "FFB strength" (coefficient 10000), and
 moves them only while driving. On a direct-drive wheel that held the wheel
 in the middle throughout the menus, too stiff to turn far enough to bind it.
 
+That was not the whole of it. The engine reads an axis as
+`(0x8000 - raw) / 32768`, and its binding code (`Input_activeAxis`) takes an
+axis as moved while it is at +0.25 or more, and binds only when exactly one
+has moved. It expects released pedals to rest at the top of the range (raw
+65535, -1), as the wheels of its day did. The PXN V10 reports its released
+pedals and its unused axes at raw 0: five axes and a slider. The engine saw
+that as six controls held down at once, so nothing on the wheel could be
+bound. An axis whose first real reading is at the bottom of its range, and
+which has not been at the top, is now turned over (`SLRR_JOY_NOFLIP=1` turns
+this off).
+
+Ctrl+C in the console now ends the run directly. Before, it went through the
+C runtime's exit, and the sound thread still running there ended it in
+`std::terminate`.
+
 **Android.** The translated engine now builds for arm64 Android. The APK
 is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
 

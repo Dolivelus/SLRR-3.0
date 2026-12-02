@@ -813,6 +813,15 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     // Sleep and timed wait the engine and its loader make (and the frame
     // pacing) is rounded up to Windows' 15.6 ms tick.
     timeBeginPeriod(1);
+    // Ctrl+C (or closing the console) ends the run at once, as closing the window does: through
+    // the C runtime's exit, the static threads still running (the sound) made it end in
+    // std::terminate ("[engine] terminated: unknown")
+    SetConsoleCtrlHandler([](DWORD) -> BOOL {
+        std::fprintf(stderr, "[engine] stopped from the console\n");
+        std::fflush(stdout); std::fflush(stderr);
+        engineExitDump();
+        std::_Exit(0);
+    }, TRUE);
 #endif
     host.opt = o;
     if (!x86::space().init(root + "/Slrr_GI.exe")) { std::fprintf(stderr, "engine: %s\n", x86::space().error.c_str()); return 1; }

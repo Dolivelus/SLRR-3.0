@@ -41,6 +41,8 @@ struct Dev {
     // what the log says about it (once each): the first reading, the axes and buttons that moved
     std::vector<uint8_t> first;
     uint32_t told = 0, failures = 0;
+    // Axes turned over (lMin..lMax swapped): see flipAxes
+    uint32_t flip = 0, seenHigh = 0, decided = 0;
 };
 struct Eff { int dev = -1; IDirectInputEffect* fx = nullptr; };
 
@@ -240,8 +242,37 @@ struct DinputJoy : JoyProvider {
                 std::fprintf(stderr, "[input] %s: not read (%08lx, %u times)\n", v.name.c_str(), (unsigned long)r, v.failures);
             return r;
         }
+        flipAxes(v, buf);
         tell(v, buf, size);
         return r;
+    }
+    // The engine reads an axis as (0x8000 - raw) / 32768 and, when binding a control, takes an axis
+    // as moved while it is at +0.25 or more: it expects pedals to rest at the top of the range
+    // (raw 65535, -1), as the wheels of its day did. Some report released pedals and the axes they
+    // do not use at raw 0 instead (the PXN V10: five axes and a slider at 0), which the engine sees
+    // as six controls held down at once - no control could be bound, and a pedal would read as
+    // pressed. An axis whose first real reading is at the bottom of its range (and which has not
+    // been at the top) is turned over, so it rests where the engine expects. SLRR_JOY_NOFLIP=1
+    // leaves them as they are.
+    void flipAxes(Dev& v, uint8_t* buf) {
+        static const bool off = std::getenv("SLRR_JOY_NOFLIP") != nullptr;
+        if (off) return;
+        LONG* ax = (LONG*)buf;
+        for (int k = 0; k < 8; ++k) {
+            const uint32_t bit = 1u << k;
+            if (!(v.decided & bit)) {
+                if (ax[k] >= 64511) { v.seenHigh |= bit; v.decided |= bit; }
+                else if (ax[k] <= 1024) {
+                    v.decided |= bit;
+                    if (!(v.seenHigh & bit)) {
+                        v.flip |= bit;
+                        static const char* const kAxis[8] = {"X", "Y", "Z", "Rx", "Ry", "Rz", "slider 0", "slider 1"};
+                        std::fprintf(stderr, "[input] %s: axis %s rests at the bottom of its range: turned over\n", v.name.c_str(), kAxis[k]);
+                    }
+                }
+            }
+            if (v.flip & bit) ax[k] = 65535 - ax[k];
+        }
     }
     // The log: the first reading of each controller, then each axis, POV and button the first
     // time it moves (so a log says whether the game sees the wheel turn and the pedals press).
