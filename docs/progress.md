@@ -732,11 +732,29 @@ own `EnumDevices`, `CreateDevice`, `EnumObjects`, `SetDataFormat`
 (DIJOYSTATE or DIJOYSTATE2), `GetCapabilities`, `Set/GetProperty`
 (ranges, dead zones), `Acquire`, `Poll` and `GetDeviceState` are answered
 from the system's devices. The enumeration callbacks run outside the COM
-lock, because the engine calls more methods from inside them. Force
-feedback is not passed on yet: the devices report no FF, and
-`CreateEffect` says not implemented. Controllers are left out of scripted
-and deterministic runs. `SLRR_NO_JOYSTICK=1` turns them off. On the PC the
-game found the T500 RS shifter, opened it and ran with it.
+lock, because the engine calls more methods from inside them. Controllers
+are left out of scripted and deterministic runs. `SLRR_NO_JOYSTICK=1` turns
+them off.
+
+Force feedback goes through too. The engine (`Input_DiDevice_initEffects`,
+when `Config.ForceFeedBack` is on, which it is by default) turns
+autocentring off and makes three effects on a wheel with FF actuators:
+
+- a **constant force**;
+- a **spring**, whose centre and strength `Input_DiDevice_applyForceFeedback`
+  moves every 20 ms with the steering forces (`SetParameters` with
+  direction and type-specific parameters), scaled by `FFB_strength`;
+- a **damper**.
+
+Each `DIEFFECT` is the engine's 32-bit structure. `readEffect` unpacks it,
+reading only what the call's `DIEP_*` flags name, and the provider rebuilds
+it with DirectInput's own layout and arrays. The engine gets an
+`IDirectInputEffect` object for each effect (Start, Stop, SetParameters,
+GetEffectStatus, Download, Unload). The first effect takes the device
+exclusively, which force feedback needs: in the background where the driver
+allows it, otherwise while the window is in front. On the PC, with a PXN V10
+Pro and the T500 RS shifter connected, the game found and opened both and
+made all three effects on the PXN.
 
 **Android.** The translated engine now builds for arm64 Android. The APK
 is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
@@ -779,4 +797,4 @@ is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
 - D3D9 calls not yet seen in use: StretchRect, UpdateSurface, ColorFill, the
   hardware cursor, `def` constants in shaders.
 - Android: frame rate and memory of the engine route on a real phone.
-- Force feedback for DirectInput wheels.
+- Force feedback: felt on the wheel while driving (the effects are made; how they feel is untested).

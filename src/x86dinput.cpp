@@ -15,6 +15,7 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include <windows.h>
 #include <dinput.h>
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
@@ -30,13 +31,51 @@ struct Dev {
     std::string name, product_;
     IDirectInputDevice8A* dev = nullptr;
     uint32_t dataSize = 0;
+    bool exclusive = false;         // force feedback needs the device to itself
 };
+struct Eff { int dev = -1; IDirectInputEffect* fx = nullptr; };
+// A JoyEffect as DirectInput's own DIEFFECT, with the arrays it points into.
+struct HostEff {
+    DIEFFECT e;
+    std::vector<DWORD> axes;
+    std::vector<LONG> dir;
+    DIENVELOPE env;
+    std::vector<uint8_t> ts;
+    explicit HostEff(const JoyEffect& p) {
+        std::memset(&e, 0, sizeof e); std::memset(&env, 0, sizeof env);
+        e.dwSize = sizeof(DIEFFECT);
+        e.dwFlags = p.flags; e.dwDuration = p.duration; e.dwSamplePeriod = p.samplePeriod; e.dwGain = p.gain;
+        e.dwTriggerButton = p.triggerButton; e.dwTriggerRepeatInterval = p.triggerRepeat; e.dwStartDelay = p.startDelay;
+        axes.assign(p.axes.begin(), p.axes.end());
+        dir.assign(p.direction.begin(), p.direction.end());
+        e.cAxes = (DWORD)std::max(axes.size(), dir.size());
+        if (axes.size() < e.cAxes) axes.resize(e.cAxes);
+        e.rgdwAxes = axes.empty() ? nullptr : axes.data();
+        e.rglDirection = dir.empty() ? nullptr : dir.data();
+        if (p.envelope) {
+            std::memcpy(&env, p.env, sizeof p.env);
+            env.dwSize = sizeof(DIENVELOPE);
+            e.lpEnvelope = &env;
+        }
+        ts = p.typeSpecific;
+        e.cbTypeSpecificParams = (DWORD)ts.size();
+        e.lpvTypeSpecificParams = ts.empty() ? nullptr : ts.data();
+    }
+};
+const char* effectName(const uint8_t* g) {
+    // the standard effects' GUIDs: 13541c20-8e33-11d0-9ad0-00a0c9a06e35 .. 13541c2b
+    static const char* const k[] = {"constant force", "ramp", "square", "sine", "triangle", "sawtooth up",
+                                    "sawtooth down", "spring", "damper", "inertia", "friction", "custom"};
+    uint32_t d1; std::memcpy(&d1, g, 4);
+    return d1 >= 0x13541c20 && d1 <= 0x13541c2b ? k[d1 - 0x13541c20] : "other";
+}
 
 struct DinputJoy : JoyProvider {
     IDirectInput8A* di = nullptr;
     HWND hwnd = nullptr;
     std::mutex mu;
     std::vector<Dev> devs;
+    std::vector<Eff> effs;
 
     static BOOL CALLBACK onDevice(LPCDIDEVICEINSTANCEA d, LPVOID ref) {
         auto* self = static_cast<DinputJoy*>(ref);
@@ -54,6 +93,7 @@ struct DinputJoy : JoyProvider {
         for (const Dev& d : devs) std::fprintf(stderr, "[input] controller: %s\n", d.name.c_str());
     }
     ~DinputJoy() override {
+        for (Eff& f : effs) if (f.fx) { f.fx->Stop(); f.fx->Release(); }
         for (Dev& d : devs) if (d.dev) { d.dev->Unacquire(); d.dev->Release(); }
         if (di) di->Release();
     }
@@ -159,6 +199,70 @@ struct DinputJoy : JoyProvider {
             r = p->GetDeviceState(size, buf);
         }
         return r;
+    }
+
+    // ---- force feedback ----
+    IDirectInputEffect* fx(int e) { return e >= 0 && e < (int)effs.size() ? effs[e].fx : nullptr; }
+    int createEffect(int i, const uint8_t guid[16], const JoyEffect* p, long* hr) override {
+        std::lock_guard<std::mutex> lk(mu);
+        IDirectInputDevice8A* d = dev(i);
+        if (!d) { *hr = DIERR_NOTINITIALIZED; return -1; }
+        if (!std::strcmp(effectName(guid), "custom")) { *hr = DIERR_UNSUPPORTED; return -1; }   // (its data is behind a pointer)
+        Dev& v = devs[i];
+        if (!v.exclusive) {
+            // effects play only for whoever has the device to itself: exclusive, in the background
+            // too where the driver allows it, else while the window is in front
+            d->Unacquire();
+            HRESULT r = d->SetCooperativeLevel(hwnd, DISCL_EXCLUSIVE | DISCL_BACKGROUND);
+            if (FAILED(r)) r = d->SetCooperativeLevel(hwnd, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
+            v.exclusive = SUCCEEDED(r);
+            std::fprintf(stderr, "[input] force feedback on %s: %s\n", v.name.c_str(),
+                         v.exclusive ? "the device is the game's" : "could not have the device to itself");
+            d->Acquire();
+        }
+        GUID g; std::memcpy(&g, guid, 16);
+        IDirectInputEffect* f = nullptr;
+        HRESULT r;
+        if (p) { HostEff h(*p); r = d->CreateEffect(g, &h.e, &f, nullptr); }
+        else r = d->CreateEffect(g, nullptr, &f, nullptr);
+        std::fprintf(stderr, "[input] %s effect: %s (%08lx)\n", effectName(guid), SUCCEEDED(r) && f ? "made" : "refused", (unsigned long)r);
+        *hr = r;
+        if (FAILED(r) || !f) return -1;
+        effs.push_back({i, f});
+        return (int)effs.size() - 1;
+    }
+    long effectSet(int e, const JoyEffect& p, uint32_t diep) override {
+        std::lock_guard<std::mutex> lk(mu);
+        IDirectInputEffect* f = fx(e);
+        if (!f) return DIERR_NOTINITIALIZED;
+        HostEff h(p);
+        return f->SetParameters(&h.e, diep);
+    }
+    long effectStart(int e, uint32_t iterations, uint32_t flags) override {
+        std::lock_guard<std::mutex> lk(mu);
+        IDirectInputEffect* f = fx(e);
+        return f ? f->Start(iterations, flags) : DIERR_NOTINITIALIZED;
+    }
+    long effectStop(int e) override {
+        std::lock_guard<std::mutex> lk(mu);
+        IDirectInputEffect* f = fx(e);
+        return f ? f->Stop() : DIERR_NOTINITIALIZED;
+    }
+    long effectStatus(int e, uint32_t* st) override {
+        std::lock_guard<std::mutex> lk(mu);
+        IDirectInputEffect* f = fx(e);
+        if (!f) return DIERR_NOTINITIALIZED;
+        DWORD s = 0; const HRESULT r = f->GetEffectStatus(&s); *st = s; return r;
+    }
+    long effectLoad(int e, bool load) override {
+        std::lock_guard<std::mutex> lk(mu);
+        IDirectInputEffect* f = fx(e);
+        if (!f) return DIERR_NOTINITIALIZED;
+        return load ? f->Download() : f->Unload();
+    }
+    void effectRelease(int e) override {
+        std::lock_guard<std::mutex> lk(mu);
+        if (IDirectInputEffect* f = fx(e)) { f->Stop(); f->Release(); effs[e].fx = nullptr; }
     }
 };
 

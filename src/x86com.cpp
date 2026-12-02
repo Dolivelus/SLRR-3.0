@@ -272,6 +272,35 @@ bool copySurface(M& m, uint32_t src, uint32_t srcRect, uint32_t dst, uint32_t ds
 }
 
 // returns true if handled specially; otherwise the default applies
+// A DIEFFECT in the engine's memory (32-bit: pointers are 4 bytes) into a JoyEffect. diep: the
+// DIEP_* flags saying which fields are meant (the others may hold anything).
+bool readEffect(M& m, uint32_t p, uint32_t diep, JoyEffect& e) {
+    const uint32_t size = m.r32(p);
+    if (size != 0x38 && size != 0x34) return false;   // DIEFFECT (DirectX 6+) or DIEFFECT_DX5
+    e.flags = m.r32(p + 4); e.duration = m.r32(p + 8); e.samplePeriod = m.r32(p + 12); e.gain = m.r32(p + 16);
+    e.triggerButton = m.r32(p + 20); e.triggerRepeat = m.r32(p + 24);
+    e.startDelay = size >= 0x38 ? m.r32(p + 52) : 0;
+    const uint32_t n = m.r32(p + 28);
+    if (n > 8) return false;
+    if (diep & 0x60) {   // DIEP_AXES, DIEP_DIRECTION: cAxes and the arrays
+        const uint32_t ax = m.r32(p + 32), dir = m.r32(p + 36);
+        if ((diep & 0x20) && ax) for (uint32_t k = 0; k < n; ++k) e.axes.push_back(m.r32(ax + 4 * k));
+        if ((diep & 0x40) && dir) for (uint32_t k = 0; k < n; ++k) e.direction.push_back((int32_t)m.r32(dir + 4 * k));
+        if ((diep & 0x40) && !(diep & 0x20)) e.axes.resize(n);   // (only the count matters then)
+    }
+    if (diep & 0x80) {   // DIEP_ENVELOPE (may be null: no envelope)
+        const uint32_t env = m.r32(p + 40);
+        e.envelope = env != 0;
+        if (env) for (int k = 0; k < 5; ++k) e.env[k] = m.r32(env + 4 * k);
+    }
+    if (diep & 0x100) {   // DIEP_TYPESPECIFICPARAMS: the constant / condition / periodic / ramp structure
+        const uint32_t cb = m.r32(p + 44), ts = m.r32(p + 48);
+        if (cb > 1024) return false;
+        if (cb && ts) e.typeSpecific.assign(m.p(ts), m.p(ts) + cb);
+    }
+    return true;
+}
+
 bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
     const std::string mn = me.name;
     const std::string& in = ci.iface;
@@ -535,7 +564,6 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             uint32_t fl = 0, ty = 0, ax = 0, bt = 0, pv = 0;
             const long r = gJoy->caps(j, &fl, &ty, &ax, &bt, &pv);
             if (a[0] && r >= 0) {
-                fl &= ~0x100u;   // no force feedback (the engine's effects would go through structures not passed on)
                 m.w32(a[0] + 4, fl); m.w32(a[0] + 8, ty); m.w32(a[0] + 12, ax); m.w32(a[0] + 16, bt); m.w32(a[0] + 20, pv);
                 for (int k = 24; k < 0x2c; k += 4) m.w32(a[0] + k, 0);
             }
@@ -555,8 +583,36 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             return true;
         }
         if (mn == "GetDeviceData") { if (a[2]) m.w32(a[2], 0); m.eax = 0; return true; }   // (controllers are read by state)
-        if (mn == "CreateEffect") { if (a[2]) m.w32(a[2], 0); m.eax = 0x80004001u; return true; }   // E_NOTIMPL
+        if (mn == "CreateEffect") {
+            // (rguid, lpeff, ppdeff, punkOuter): the effect made on the real controller, and an
+            // IDirectInputEffect for the engine that stands for it
+            if (a[2]) m.w32(a[2], 0);
+            JoyEffect e;
+            const bool have = a[1] != 0;
+            if (have && !readEffect(m, a[1], 0x3ff, e)) { m.eax = 0x80070057u; return true; }   // E_INVALIDARG
+            long hr = 0;
+            const int id = a[0] ? gJoy->createEffect(j, m.p(a[0]), have ? &e : nullptr, &hr) : -1;
+            if (id < 0) { m.eax = (uint32_t)(hr < 0 ? hr : 0x80004001); return true; }
+            const uint32_t o = give(a[2], "IDirectInputEffect");
+            gObjs[o].joy = j; gObjs[o].effect = id;
+            m.eax = (uint32_t)hr; return true;
+        }
         if (mn == "EnumObjects") { m.eax = 0; return true; }   // (answered in dispatch)
+    }
+    if (in == "IDirectInputEffect" && ci.effect >= 0 && gJoy) {
+        const int e = ci.effect;
+        if (mn == "SetParameters") {
+            // (lpeff, dwFlags): only what dwFlags names is read
+            JoyEffect p;
+            if (!a[0] || !readEffect(m, a[0], a[1], p)) { m.eax = 0x80070057u; return true; }
+            m.eax = (uint32_t)gJoy->effectSet(e, p, a[1]); return true;
+        }
+        if (mn == "Start") { m.eax = (uint32_t)gJoy->effectStart(e, a[0], a[1]); return true; }
+        if (mn == "Stop") { m.eax = (uint32_t)gJoy->effectStop(e); return true; }
+        if (mn == "GetEffectStatus") { uint32_t st = 0; m.eax = (uint32_t)gJoy->effectStatus(e, &st); if (a[0]) m.w32(a[0], st); return true; }
+        if (mn == "Download") { m.eax = (uint32_t)gJoy->effectLoad(e, true); return true; }
+        if (mn == "Unload") { m.eax = (uint32_t)gJoy->effectLoad(e, false); return true; }
+        if (mn == "GetParameters" || mn == "Escape" || mn == "Initialize") { m.eax = 0x80004001u; return true; }   // E_NOTIMPL
     }
     if (in == "IDirectInputDevice8A") {
         // ci.format: the device's data size, from its data format
@@ -590,7 +646,8 @@ bool maySpecial(const Iface& ifc, const Method& me) {
         "GetAvailableTextureMem","GetBackBuffer","GetCaps","GetCubeMapSurface","GetDC","GetDepthStencilSurface","GetDesc","GetDevice","GetDeviceCaps",
         "GetDeviceData","GetDeviceState","GetDirect3D","GetDisplayMode","GetFormat","GetFrontBufferData","GetLevelCount","GetLevelDesc",
         "GetRenderTarget","GetSurfaceLevel","Lock","LockRect","Reset","SetDataFormat","StretchRect","TestCooperativeLevel","Unlock","UnlockRect",
-        "UpdateSurface","Acquire","Unacquire","Poll","SetProperty","GetProperty","GetCapabilities","CreateEffect","EnumObjects"};
+        "UpdateSurface","Acquire","Unacquire","Poll","SetProperty","GetProperty","GetCapabilities","CreateEffect","EnumObjects",
+        "SetParameters","Start","Stop","GetEffectStatus","Download","Unload","GetParameters","Escape","Initialize"};
     for (const char* n : kNames) if (!std::strcmp(n, me.name)) return true;
     return false;
 }
@@ -719,6 +776,7 @@ void dispatch(M& m, int ti) {
         if (kind & 2) m.eax = ++ci.refs;
         else if (kind & 4) {
             m.eax = ci.refs ? --ci.refs : 0;
+            if (!ci.refs && ci.effect >= 0 && gJoy) { gJoy->effectRelease(ci.effect); ci.effect = -1; }   // the controller's effect
             if (!ci.refs && (!ci.hostLevels.empty() || !ci.host.empty())) {
                 // gone: give its memory back (and any window still open)
                 for (auto& l : ci.locks) space().heapFree(l.second.win);

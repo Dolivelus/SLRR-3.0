@@ -9,7 +9,7 @@ want = ['IDirect3D9', 'IDirect3DDevice9', 'IDirect3DResource9', 'IDirect3DBaseTe
         'IDirect3DCubeTexture9', 'IDirect3DVolumeTexture9', 'IDirect3DSurface9', 'IDirect3DVolume9',
         'IDirect3DVertexBuffer9', 'IDirect3DIndexBuffer9', 'IDirect3DVertexDeclaration9',
         'IDirect3DVertexShader9', 'IDirect3DPixelShader9', 'IDirect3DStateBlock9', 'IDirect3DQuery9',
-        'IDirect3DSwapChain9', 'IDirectInput8A', 'IDirectInputDevice8A', 'IDirectSound', 'IDirectSound8',
+        'IDirect3DSwapChain9', 'IDirectInput8A', 'IDirectInputDevice8A', 'IDirectInputEffect', 'IDirectSound', 'IDirectSound8',
         'IDirectSoundBuffer', 'IDirectSoundBuffer8', 'IDirectSound3DBuffer', 'IDirectSound3DListener']
 src = ''
 for f in ('d3d9.h', 'dinput.h', 'dsound.h'):
@@ -36,7 +36,7 @@ for name in want:
             mm = re.match(r'(?:const\s+)?(I\w+)\s*\*\s*\*', p) or re.match(r'(LP\w+)\s*\*', p)
             if mm:
                 t = mm.group(1)
-                t = {'LPDIRECTINPUTDEVICE8A': 'IDirectInputDevice8A', 'LPDIRECTSOUNDBUFFER': 'IDirectSoundBuffer',
+                t = {'LPDIRECTINPUTDEVICE8A': 'IDirectInputDevice8A', 'LPDIRECTINPUTEFFECT': 'IDirectInputEffect', 'LPDIRECTSOUNDBUFFER': 'IDirectSoundBuffer',
                      'LPDIRECTSOUND8': 'IDirectSound8', 'LPDIRECTSOUND': 'IDirectSound'}.get(t, t)
                 if t.startswith('I'): outs.append('%d:%s' % (k, t))
         rows.append('{"%s", %d, "%s", "%s"}' % (mname, len(ps), (ret or 'HRESULT').strip(), ' '.join(outs)))
