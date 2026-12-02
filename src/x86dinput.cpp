@@ -32,6 +32,12 @@ struct Dev {
     IDirectInputDevice8A* dev = nullptr;
     uint32_t dataSize = 0;
     bool exclusive = false;         // force feedback needs the device to itself
+    // The engine starts its effects when it opens the wheel, the spring at the full "FFB strength"
+    // and centred, and moves them only while a car is driven. In the menus that held a strong wheel
+    // in the middle - too stiff to turn far enough to bind it. So the effects start for real at
+    // the first change the engine makes to one (a car is being driven); until then a start is kept.
+    bool driving = false;
+    std::vector<std::pair<int, std::pair<DWORD, DWORD>>> pending;   // effect, (iterations, flags)
     // what the log says about it (once each): the first reading, the axes and buttons that moved
     std::vector<uint8_t> first;
     uint32_t told = 0, failures = 0;
@@ -302,12 +308,28 @@ struct DinputJoy : JoyProvider {
         IDirectInputEffect* f = fx(e);
         if (!f) return DIERR_NOTINITIALIZED;
         HostEff h(p);
-        return f->SetParameters(&h.e, diep);
+        const HRESULT r = f->SetParameters(&h.e, diep);
+        Dev& v = devs[effs[e].dev];
+        if (!v.driving) {
+            v.driving = true;
+            std::fprintf(stderr, "[input] force feedback on %s starts (a car is driven)\n", v.name.c_str());
+            for (const auto& ps : v.pending)
+                if (IDirectInputEffect* g = fx(ps.first)) g->Start(ps.second.first, ps.second.second);
+            v.pending.clear();
+        }
+        return r;
     }
     long effectStart(int e, uint32_t iterations, uint32_t flags) override {
         std::lock_guard<std::mutex> lk(mu);
         IDirectInputEffect* f = fx(e);
-        return f ? f->Start(iterations, flags) : DIERR_NOTINITIALIZED;
+        if (!f) return DIERR_NOTINITIALIZED;
+        Dev& v = devs[effs[e].dev];
+        if (!v.driving) {   // kept until a car is driven (see Dev::driving)
+            for (auto& ps : v.pending) if (ps.first == e) { ps.second = {iterations, flags}; return DI_OK; }
+            v.pending.push_back({e, {iterations, flags}});
+            return DI_OK;
+        }
+        return f->Start(iterations, flags);
     }
     long effectStop(int e) override {
         std::lock_guard<std::mutex> lk(mu);

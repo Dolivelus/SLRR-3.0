@@ -760,6 +760,12 @@ and the first button the first time they move, so a log says whether the game
 sees the wheel. If the device cannot be had exclusively, it is read without
 force feedback rather than not read.
 
+The effects start for real only when the engine first changes one, which
+means a car is being driven. The engine starts them when it opens the wheel,
+with the spring centred at the full "FFB strength" (coefficient 10000), and
+moves them only while driving. On a direct-drive wheel that held the wheel
+in the middle throughout the menus, too stiff to turn far enough to bind it.
+
 **Android.** The translated engine now builds for arm64 Android. The APK
 is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
 
