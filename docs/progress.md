@@ -198,7 +198,7 @@ qsort is Visual C++ 6's (the middle element as pivot, no median of three,
 selection sort at eight or fewer, the smaller partition stacked), so the
 comparator sees the same pairs in the same order and equal elements end where
 the original leaves them; like the original it leaves its two stack pointers
-in its own argument slots. 0 differences in about 100,000 calls over 36
+in its own argument slots. 0 differences in about 150,000 calls over 36
 checked runs. (__ftol and _CIpow were already host hooks.)
 
 Twenty-fifth batch (2026-12-02): the 157 functions only the coverage play

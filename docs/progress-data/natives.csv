@@ -2005,3 +2005,23 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x5B0029,gh_5b0029,,Decompiled,,0.0,383,0,"restaged: called by the tests, failed in earlier batches"
 0x5C041A,gh_5c041a,,Decompiled,,0.0,383,0,"restaged: called by the tests, failed in earlier batches"
 0x5C91A0,gh_5c91a0,,Decompiled,,0.0,161,0,"restaged: called by the tests, failed in earlier batches"
+0x5E1050,crtStrlen,_strlen,C runtime,44,0.0,,,
+0x5DA0E0,crtStrchr,_strchr,C runtime,89,0.0,,,
+0x5D8390,crtStrrchr,_strrchr,C runtime,23,0.0,,,
+0x5D6600,crtStrncpy,_strncpy,C runtime,109,0.0,,,
+0x5D6530,crtStrncmp,_strncmp,C runtime,31,0.0,,,
+0x5D6780,crtMemcpy,Engine_memcpy,C runtime,136,0.0,,,
+0x5BFC6E,crtMemcpyFwd,Memcpy,C runtime,16,0.0,,,
+0x5D9BD0,crtAulldiv,__aulldiv,C runtime,43,0.0,,,
+0x5D9B50,crtAullrem,__aullrem,C runtime,44,0.0,,,
+0x5DD2BB,crtFrnd,__frnd,C runtime,10,0.0,,,
+0x5D7190,crtStricmp,Util_stricmp,C runtime,85,0.0,,,
+0x5DEFF0,crtMemset,_memset,C runtime,40,0.0,,,
+0x5E2850,crtStrcmp,_strcmp,C runtime,54,0.0,,,
+0x5D6FD0,crtAllocaProbe,__alloca_probe,C runtime,17,0.0,10735,0,
+0x5D765D,crtQsort,CRT_qsort,C runtime,132,0.0,150400,0,
+0x477420,gh_477420,FUN_00477420,Decompiled,44,0.0,63,0,checked in batch 25
+0x48A080,gh_48a080,FUN_0048a080,Decompiled,44,0.0,21,0,checked in batch 25
+0x4F1B10,gh_4f1b10,FUN_004f1b10,Decompiled,2,0.0,1652,0,checked in batch 25
+0x4FE580,gh_4fe580,FUN_004fe580,Decompiled,57,0.0,1652,0,checked in batch 25
+0x506440,gh_506440,GfxTexture_TryUnbind,Decompiled,9,0.0,1715,0,checked in batch 25
