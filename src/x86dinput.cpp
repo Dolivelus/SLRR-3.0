@@ -32,8 +32,12 @@ struct Dev {
     IDirectInputDevice8A* dev = nullptr;
     uint32_t dataSize = 0;
     bool exclusive = false;         // force feedback needs the device to itself
+    // what the log says about it (once each): the first reading, the axes and buttons that moved
+    std::vector<uint8_t> first;
+    uint32_t told = 0, failures = 0;
 };
 struct Eff { int dev = -1; IDirectInputEffect* fx = nullptr; };
+
 // A JoyEffect as DirectInput's own DIEFFECT, with the arrays it points into.
 struct HostEff {
     DIEFFECT e;
@@ -130,6 +134,7 @@ struct DinputJoy : JoyProvider {
         if (dataSize != sizeof(DIJOYSTATE) && dataSize != sizeof(DIJOYSTATE2)) return DIERR_INVALIDPARAM;
         p->Unacquire();
         const HRESULT r = p->SetDataFormat(dataSize == sizeof(DIJOYSTATE2) ? &c_dfDIJoystick2 : &c_dfDIJoystick);
+        if (FAILED(r)) std::fprintf(stderr, "[input] %s: data format refused (%08lx)\n", devs[i].name.c_str(), (unsigned long)r);
         if (SUCCEEDED(r)) devs[i].dataSize = dataSize;
         return r;
     }
@@ -155,6 +160,19 @@ struct DinputJoy : JoyProvider {
         std::lock_guard<std::mutex> lk(mu);
         std::vector<JoyObject> r;
         if (IDirectInputDevice8A* p = dev(i)) p->EnumObjects(onObject, &r, flags);
+        if (flags & 3)   // the axes, in the log (once per device): what the game is offered
+            for (const JoyObject& o : r) {
+                DIPROPRANGE rg; std::memset(&rg, 0, sizeof rg);
+                rg.diph.dwSize = sizeof rg; rg.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+                rg.diph.dwObj = o.ofs; rg.diph.dwHow = DIPH_BYOFFSET;
+                const bool haveRange = devs[i].dev && SUCCEEDED(devs[i].dev->GetProperty(DIPROP_RANGE, &rg.diph));
+                GUID g; std::memcpy(&g, o.guidType, 16);
+                const char* kind = g == GUID_XAxis ? "X" : g == GUID_YAxis ? "Y" : g == GUID_ZAxis ? "Z" : g == GUID_RxAxis ? "Rx"
+                                 : g == GUID_RyAxis ? "Ry" : g == GUID_RzAxis ? "Rz" : g == GUID_Slider ? "slider" : "other";
+                std::fprintf(stderr, "[input] %s: axis \"%s\" (%s, native offset %u)%s, range %ld..%ld\n", devs[i].name.c_str(), o.name.c_str(),
+                             kind, o.ofs, (o.flags & DIDOI_FFACTUATOR) ? " (force feedback)" : "",
+                             haveRange ? rg.lMin : 0L, haveRange ? rg.lMax : -1L);
+            }
         return r;
     }
     long property(int i, bool set, uint32_t prop, uint8_t* data, uint32_t size) override {
@@ -178,7 +196,9 @@ struct DinputJoy : JoyProvider {
         std::lock_guard<std::mutex> lk(mu);
         IDirectInputDevice8A* p = dev(i);
         if (!p) return DIERR_NOTINITIALIZED;
-        return on ? p->Acquire() : p->Unacquire();
+        const HRESULT r = on ? p->Acquire() : p->Unacquire();
+        if (on && FAILED(r)) std::fprintf(stderr, "[input] %s: not acquired (%08lx)\n", devs[i].name.c_str(), (unsigned long)r);
+        return r;
     }
     long poll(int i) override {
         std::lock_guard<std::mutex> lk(mu);
@@ -193,12 +213,58 @@ struct DinputJoy : JoyProvider {
         IDirectInputDevice8A* p = dev(i);
         if (!p) return DIERR_NOTINITIALIZED;
         if (size != devs[i].dataSize) return DIERR_INVALIDPARAM;
+        Dev& v = devs[i];
         HRESULT r = p->GetDeviceState(size, buf);
         if (r == DIERR_INPUTLOST || r == DIERR_NOTACQUIRED) {
-            p->Acquire();
+            const HRESULT a = p->Acquire();
             r = p->GetDeviceState(size, buf);
+            if (FAILED(r) && v.exclusive && a == DIERR_OTHERAPPHASPRIO) {
+                // having it to itself (for force feedback) is refused: reading it matters more
+                std::fprintf(stderr, "[input] %s: cannot have it to itself (%08lx): read without force feedback\n",
+                             v.name.c_str(), (unsigned long)a);
+                p->Unacquire();
+                p->SetCooperativeLevel(hwnd, DISCL_BACKGROUND | DISCL_NONEXCLUSIVE);
+                v.exclusive = false;
+                p->Acquire();
+                r = p->GetDeviceState(size, buf);
+            }
         }
+        if (FAILED(r)) {
+            if (v.failures++ % 600 == 0)
+                std::fprintf(stderr, "[input] %s: not read (%08lx, %u times)\n", v.name.c_str(), (unsigned long)r, v.failures);
+            return r;
+        }
+        tell(v, buf, size);
         return r;
+    }
+    // The log: the first reading of each controller, then each axis, POV and button the first
+    // time it moves (so a log says whether the game sees the wheel turn and the pedals press).
+    static void tell(Dev& v, const uint8_t* buf, uint32_t size) {
+        if (v.first.empty()) {
+            v.first.assign(buf, buf + size);
+            const LONG* ax = (const LONG*)buf;
+            std::fprintf(stderr, "[input] %s: read; axes %ld %ld %ld %ld %ld %ld %ld %ld\n", v.name.c_str(),
+                         ax[0], ax[1], ax[2], ax[3], ax[4], ax[5], ax[6], ax[7]);
+            return;
+        }
+        static const char* const kAxis[8] = {"X", "Y", "Z", "Rx", "Ry", "Rz", "slider 0", "slider 1"};
+        const LONG* ax = (const LONG*)buf; const LONG* ax0 = (const LONG*)v.first.data();
+        for (int k = 0; k < 8 && k < 32; ++k)
+            if (!(v.told & (1u << k)) && std::labs(ax[k] - ax0[k]) > 1000) {
+                v.told |= 1u << k;
+                std::fprintf(stderr, "[input] %s: axis %s moves (%ld -> %ld)\n", v.name.c_str(), kAxis[k], ax0[k], ax[k]);
+            }
+        const DWORD* pov = (const DWORD*)(buf + 32);
+        if (!(v.told & (1u << 8)) && pov[0] != ((const DWORD*)(v.first.data() + 32))[0]) {
+            v.told |= 1u << 8;
+            std::fprintf(stderr, "[input] %s: POV moves (%lu)\n", v.name.c_str(), (unsigned long)pov[0]);
+        }
+        const uint32_t nb = size == sizeof(DIJOYSTATE2) ? 128 : 32;
+        for (uint32_t b = 0; b < nb && !(v.told & (1u << 9)); ++b)
+            if ((buf[48 + b] & 0x80) && !(v.first[48 + b] & 0x80)) {
+                v.told |= 1u << 9;   // (the first button pressed only)
+                std::fprintf(stderr, "[input] %s: button %u pressed\n", v.name.c_str(), b);
+            }
     }
 
     // ---- force feedback ----

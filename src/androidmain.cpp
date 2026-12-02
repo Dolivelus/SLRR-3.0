@@ -22,6 +22,12 @@
 #include <time.h>
 #include <unistd.h>
 
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <deque>
+#include <mutex>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -74,6 +80,45 @@ const size_t kZoneCount = sizeof kZones / sizeof kZones[0];
 slrr::Window* g_win = nullptr;
 bool g_zoneHeld[kZoneCount] = {false};
 
+// ---- two threads --------------------------------------------------------------------------------
+//
+// The activity's events (touches, keys, the window coming and going) are answered on this thread,
+// android_main's, at once, always: Android calls an app "not responding" when an event waits five
+// seconds, and a loading frame of the game can take longer than that. The game runs on a thread of
+// its own and takes the events from a queue when it pumps (Window::pump), copied out of Android's
+// (an AInputEvent does not outlive its handler).
+struct Ev {
+    enum Type { KEY = 1, MOTION, CMD };
+    Type type = KEY;
+    int32_t action = 0, keycode = 0, meta = 0;
+    size_t n = 0;
+    float x[10] = {0}, y[10] = {0};
+    int32_t id[10] = {0};
+    int32_t cmd = -1;
+    ANativeWindow* win = nullptr;
+};
+inline float evX(const Ev* e, size_t i) { return i < e->n ? e->x[i] : 0.f; }
+inline float evY(const Ev* e, size_t i) { return i < e->n ? e->y[i] : 0.f; }
+inline int32_t evId(const Ev* e, size_t i) { return i < e->n ? e->id[i] : -1; }
+
+std::mutex g_qMu;
+std::condition_variable g_qCv;
+std::deque<Ev> g_queue;
+bool g_gameStarted = false;
+std::atomic<bool> g_gameDone{false};
+bool g_termAck = false;               // the game let go of the window (APP_CMD_TERM_WINDOW)
+void post(const Ev& e) {
+    std::lock_guard<std::mutex> lk(g_qMu);
+    // a game that has stopped taking events (a long load) does not grow this without end:
+    // moves are dropped first, presses and window changes kept
+    if (g_queue.size() > 2048) {
+        for (auto it = g_queue.begin(); it != g_queue.end(); ++it)
+            if (it->type == Ev::MOTION && (it->action & AMOTION_EVENT_ACTION_MASK) == AMOTION_EVENT_ACTION_MOVE) { g_queue.erase(it); break; }
+    }
+    g_queue.push_back(e);
+    g_qCv.notify_all();
+}
+
 void applyZones(const bool now[kZoneCount]) {
     if (!g_win) return;
     for (size_t i = 0; i < kZoneCount; i++) {
@@ -97,16 +142,16 @@ int32_t g_primaryId = -1, g_secondId = -1;
 float g_pinch0 = 0.f;             // the two fingers' distance at the last wheel notch
 bool g_pinching = false;
 
-float pointerDistance(const AInputEvent* ev) {
-    const size_t n = AMotionEvent_getPointerCount(ev);
+float pointerDistance(const Ev* ev) {
+    const size_t n = ev->n;
     if (n < 2) return 0.f;
-    const float dx = AMotionEvent_getX(ev, 0) - AMotionEvent_getX(ev, 1);
-    const float dy = AMotionEvent_getY(ev, 0) - AMotionEvent_getY(ev, 1);
+    const float dx = evX(ev, 0) - evX(ev, 1);
+    const float dy = evY(ev, 0) - evY(ev, 1);
     return std::sqrt(dx * dx + dy * dy);
 }
-int indexOf(const AInputEvent* ev, int32_t id) {
-    const size_t n = AMotionEvent_getPointerCount(ev);
-    for (size_t i = 0; i < n; i++) if (AMotionEvent_getPointerId(ev, i) == id) return (int)i;
+int indexOf(const Ev* ev, int32_t id) {
+    const size_t n = ev->n;
+    for (size_t i = 0; i < n; i++) if (evId(ev, i) == id) return (int)i;
     return -1;
 }
 void mouseRelease() {
@@ -114,19 +159,19 @@ void mouseRelease() {
     g_win->notifyButton(0, false); g_win->notifyButton(1, false);
     g_primaryId = g_secondId = -1; g_pinching = false;
 }
-void mouseAt(const AInputEvent* ev, int i) {
+void mouseAt(const Ev* ev, int i) {
     if (!g_win || i < 0) return;
-    const float fx = AMotionEvent_getX(ev, i) / (float)g_vw, fy = AMotionEvent_getY(ev, i) / (float)g_vh;
+    const float fx = evX(ev, i) / (float)g_vw, fy = evY(ev, i) / (float)g_vh;
     g_win->notifyPointer(fx < 0 ? 0 : fx > 1 ? 1 : fx, fy < 0 ? 0 : fy > 1 ? 1 : fy);
 }
 
 // The motion events of the full game. Returns true when it took the event (false: the driving
 // zones have it).
-bool engineTouch(AInputEvent* ev) {
-    const int32_t action = AMotionEvent_getAction(ev);
+bool engineTouch(const Ev* ev) {
+    const int32_t action = ev->action;
     const int32_t masked = action & AMOTION_EVENT_ACTION_MASK;
     const size_t idx = (size_t)((action & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK) >> AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT);
-    const size_t n = AMotionEvent_getPointerCount(ev);
+    const size_t n = ev->n;
     if (masked == AMOTION_EVENT_ACTION_POINTER_DOWN && n == 3) {
         // three fingers: the mouse or the driving zones
         mouseRelease();
@@ -146,13 +191,13 @@ bool engineTouch(AInputEvent* ev) {
     if (!g_win) return true;
     switch (masked) {
         case AMOTION_EVENT_ACTION_DOWN:
-            g_primaryId = AMotionEvent_getPointerId(ev, 0);
+            g_primaryId = evId(ev, 0);
             mouseAt(ev, 0);
             g_win->notifyButton(0, true); g_win->notifyPress(0);
             break;
         case AMOTION_EVENT_ACTION_POINTER_DOWN:
             if (n == 2 && g_secondId < 0) {
-                g_secondId = AMotionEvent_getPointerId(ev, idx);
+                g_secondId = evId(ev, idx);
                 g_win->notifyButton(1, true); g_win->notifyPress(1);
                 g_pinch0 = pointerDistance(ev); g_pinching = false;
             }
@@ -169,13 +214,13 @@ bool engineTouch(AInputEvent* ev) {
             break;
         }
         case AMOTION_EVENT_ACTION_POINTER_UP: {
-            const int32_t id = AMotionEvent_getPointerId(ev, idx);
+            const int32_t id = evId(ev, idx);
             if (id == g_secondId) { g_win->notifyButton(1, false); g_secondId = -1; g_pinching = false; }
             else if (id == g_primaryId) { mouseAt(ev, (int)idx); g_win->notifyButton(0, false); g_primaryId = -1; }
             break;
         }
         case AMOTION_EVENT_ACTION_UP:
-            if (AMotionEvent_getPointerId(ev, 0) == g_primaryId) mouseAt(ev, 0);
+            if (evId(ev, 0) == g_primaryId) mouseAt(ev, 0);
             mouseRelease();
             break;
         case AMOTION_EVENT_ACTION_CANCEL:
@@ -188,10 +233,11 @@ bool engineTouch(AInputEvent* ev) {
 
 // A physical or on-screen keyboard, for the full game: the scan code (the control set, the menus)
 // and the character (the name box).
-int engineKey(int32_t kc, int32_t meta, bool down) {
+// (pure: called on the activity's thread to say whether the key is taken, and on the game's)
+bool engineKeyMap(int32_t kc, int32_t meta, int& dik, int& ch) {
+    dik = -1; ch = 0;
     static const unsigned char kLetters[26] = {0x1E,0x30,0x2E,0x20,0x12,0x21,0x22,0x23,0x17,0x24,0x25,0x26,0x32,
                                                0x31,0x18,0x19,0x10,0x13,0x1F,0x14,0x16,0x2F,0x11,0x2D,0x15,0x2C};
-    int dik = -1, ch = 0;
     if (kc >= AKEYCODE_A && kc <= AKEYCODE_Z) {
         dik = kLetters[kc - AKEYCODE_A];
         ch = ((meta & AMETA_SHIFT_ON) ? 'A' : 'a') + (kc - AKEYCODE_A);
@@ -221,49 +267,32 @@ int engineKey(int32_t kc, int32_t meta, bool down) {
         case AKEYCODE_BUTTON_X:     dik = 57;  break;   // handbrake
         default: break;
     }
-    if (dik >= 0 && g_win) {
-        g_win->notifyKey(dik, down);
-        if (down && ch) g_win->notifyChar(ch);
+    return dik >= 0;
+}
+// the host's own modes (--play): the few keys they use
+bool hostKeyMap(int32_t kc, int& dik) {
+    dik = -1;
+    switch (kc) {
+        case AKEYCODE_DPAD_UP:    dik = 200; break;
+        case AKEYCODE_DPAD_DOWN:  dik = 208; break;
+        case AKEYCODE_DPAD_LEFT:  dik = 203; break;
+        case AKEYCODE_DPAD_RIGHT: dik = 205; break;
+        case AKEYCODE_SPACE:      dik = 57;  break;
+        case AKEYCODE_BUTTON_R1:  dik = 42;  break;
+        case AKEYCODE_BUTTON_L1:  dik = 29;  break;
+        default: break;
     }
-    return dik >= 0 ? 1 : 0;
+    return dik >= 0;
 }
 
-int32_t onInput(android_app*, AInputEvent* ev) {
-    if (g_engineMode && AInputEvent_getType(ev) == AINPUT_EVENT_TYPE_KEY) {
-        const int32_t kc = AKeyEvent_getKeyCode(ev), act = AKeyEvent_getAction(ev);
-        if (act == AKEY_EVENT_ACTION_MULTIPLE) return 0;
-        return engineKey(kc, AKeyEvent_getMetaState(ev), act == AKEY_EVENT_ACTION_DOWN);
-    }
-    if (g_engineMode && AInputEvent_getType(ev) == AINPUT_EVENT_TYPE_MOTION && g_vw > 0 && g_vh > 0 && engineTouch(ev))
-        return 1;
-    if (AInputEvent_getType(ev) == AINPUT_EVENT_TYPE_KEY) {
-        // A physical keyboard or a gamepad, if one is attached. Android's key
-        // codes are its own; only the few that matter are translated.
-        const int32_t kc = AKeyEvent_getKeyCode(ev);
-        const bool down = AKeyEvent_getAction(ev) == AKEY_EVENT_ACTION_DOWN;
-        int dik = -1;
-        switch (kc) {
-            case AKEYCODE_DPAD_UP:    dik = 200; break;
-            case AKEYCODE_DPAD_DOWN:  dik = 208; break;
-            case AKEYCODE_DPAD_LEFT:  dik = 203; break;
-            case AKEYCODE_DPAD_RIGHT: dik = 205; break;
-            case AKEYCODE_SPACE:      dik = 57;  break;
-            case AKEYCODE_BUTTON_R1:  dik = 42;  break;
-            case AKEYCODE_BUTTON_L1:  dik = 29;  break;
-            case AKEYCODE_BACK:       slrr::slrrRequestQuit(); return 1;
-            default: break;
-        }
-        if (dik >= 0 && g_win) { g_win->notifyKey(dik, down); return 1; }
-        return 0;
-    }
-    if (AInputEvent_getType(ev) != AINPUT_EVENT_TYPE_MOTION) return 0;
-    if (g_vw <= 0 || g_vh <= 0) return 0;
 
+// The driving zones (and the host's UI taps), on the game's thread.
+void zonesMotion(const Ev* ev) {
     // Rebuild the whole held set from the pointers that are still down. This
     // is simpler than tracking each pointer's zone and, more to the point,
     // correct when a thumb slides from one zone into another - which on a
     // touchscreen steering control happens constantly.
-    const int32_t action = AMotionEvent_getAction(ev);
+    const int32_t action = ev->action;
     const int32_t masked = action & AMOTION_EVENT_ACTION_MASK;
     const size_t  lifted =
         (size_t)((action & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK)
@@ -277,9 +306,9 @@ int32_t onInput(android_app*, AInputEvent* ev) {
     // steering never produces one.
     if ((allUp || masked == AMOTION_EVENT_ACTION_POINTER_UP) && g_win) {
         const size_t p = (masked == AMOTION_EVENT_ACTION_POINTER_UP) ? lifted : 0;
-        if (p < AMotionEvent_getPointerCount(ev)) {
-            const float fx = AMotionEvent_getX(ev, p) / (float)g_vw;
-            const float fy = AMotionEvent_getY(ev, p) / (float)g_vh;
+        if (p < ev->n) {
+            const float fx = evX(ev, p) / (float)g_vw;
+            const float fy = evY(ev, p) / (float)g_vh;
             bool inZone = false;
             for (size_t z = 0; z < kZoneCount && !inZone; z++) {
                 const Zone& q = kZones[z];
@@ -291,12 +320,12 @@ int32_t onInput(android_app*, AInputEvent* ev) {
 
     bool now[kZoneCount] = {false};
     if (!allUp) {
-        const size_t n = AMotionEvent_getPointerCount(ev);
+        const size_t n = ev->n;
         for (size_t p = 0; p < n; p++) {
             if (masked == AMOTION_EVENT_ACTION_POINTER_UP && p == lifted)
                 continue;
-            const float fx = AMotionEvent_getX(ev, p) / (float)g_vw;
-            const float fy = AMotionEvent_getY(ev, p) / (float)g_vh;
+            const float fx = evX(ev, p) / (float)g_vw;
+            const float fy = evY(ev, p) / (float)g_vh;
             for (size_t z = 0; z < kZoneCount; z++) {
                 const Zone& q = kZones[z];
                 if (fx >= q.x0 && fx < q.x1 && fy >= q.y0 && fy < q.y1)
@@ -305,6 +334,31 @@ int32_t onInput(android_app*, AInputEvent* ev) {
         }
     }
     applyZones(now);
+}
+
+
+// ---- on the activity's thread ----
+int32_t onInput(android_app*, AInputEvent* ev) {
+    Ev e;
+    if (AInputEvent_getType(ev) == AINPUT_EVENT_TYPE_KEY) {
+        e.type = Ev::KEY;
+        e.keycode = AKeyEvent_getKeyCode(ev); e.action = AKeyEvent_getAction(ev); e.meta = AKeyEvent_getMetaState(ev);
+        if (e.action == AKEY_EVENT_ACTION_MULTIPLE) return 0;
+        int dik, ch;
+        if (g_engineMode) { if (!engineKeyMap(e.keycode, e.meta, dik, ch)) return 0; }   // (volume and the like: Android's)
+        else if (e.keycode == AKEYCODE_BACK) { slrr::slrrRequestQuit(); return 1; }
+        else if (!hostKeyMap(e.keycode, dik)) return 0;
+        post(e);
+        return 1;
+    }
+    if (AInputEvent_getType(ev) != AINPUT_EVENT_TYPE_MOTION) return 0;
+    e.type = Ev::MOTION;
+    e.action = AMotionEvent_getAction(ev);
+    e.n = std::min<size_t>(AMotionEvent_getPointerCount(ev), 10);
+    for (size_t i = 0; i < e.n; i++) {
+        e.x[i] = AMotionEvent_getX(ev, i); e.y[i] = AMotionEvent_getY(ev, i); e.id[i] = AMotionEvent_getPointerId(ev, i);
+    }
+    post(e);
     return 1;
 }
 
@@ -314,35 +368,77 @@ void onCmd(android_app* app, int32_t cmd) {
             if (app->window) {
                 g_vw = ANativeWindow_getWidth(app->window);
                 g_vh = ANativeWindow_getHeight(app->window);
-                if (g_windowReady || !slrr::g_surfaceGained || slrr::g_surfaceGained(app->window))
-                    slrr::slrrSetNativeWindow(app->window);
-                else LOGE("could not draw into the new window");
-                g_windowReady = true;
                 LOGI("window %dx%d", g_vw, g_vh);
+                if (!g_gameStarted) { slrr::slrrSetNativeWindow(app->window); g_windowReady = true; }
+                else { Ev e; e.type = Ev::CMD; e.cmd = cmd; e.win = app->window; post(e); }
+            }
+            break;
+        case APP_CMD_TERM_WINDOW:
+            if (!g_gameStarted) { slrr::slrrSetNativeWindow(nullptr); g_windowReady = false; break; }
+            {
+                // The game has to let go of the window before this returns (Android takes it away
+                // then): ask, and wait for it - a while, not forever, or this thread would stop
+                // answering too.
+                std::unique_lock<std::mutex> lk(g_qMu);
+                g_termAck = false;
+                Ev e; e.type = Ev::CMD; e.cmd = cmd;
+                g_queue.push_back(e); g_qCv.notify_all();
+                if (!g_qCv.wait_for(lk, std::chrono::milliseconds(2500), [] { return g_termAck || g_gameDone.load(); }))
+                    LOGE("the game did not let go of the window in time");
             }
             break;
         case APP_CMD_RESUME:
             slrr::audioSetPaused(false);
             break;
         case APP_CMD_LOST_FOCUS:
-        case APP_CMD_PAUSE:
+        case APP_CMD_PAUSE: {
             if (cmd == APP_CMD_PAUSE) slrr::audioSetPaused(true);
-            // Same reason as the desktop backends, plus a touch that is still
-            // down when the app goes to the background never reports its lift.
-            for (size_t i = 0; i < kZoneCount; i++) g_zoneHeld[i] = false;
-            if (g_win) g_win->releaseAllKeys();
-            mouseRelease();
+            Ev e; e.type = Ev::CMD; e.cmd = APP_CMD_LOST_FOCUS; post(e);   // (let go of every key and button)
             break;
-        case APP_CMD_TERM_WINDOW:
-            if (slrr::g_surfaceLost) slrr::g_surfaceLost();   // the drawing lets go of the window first
-            slrr::slrrSetNativeWindow(nullptr);
-            g_windowReady = false;
-            break;
+        }
         case APP_CMD_DESTROY:
             slrr::slrrRequestQuit();
             break;
         default: break;
     }
+}
+
+// ---- on the game's thread ----
+void process(const Ev& e) {
+    if (e.type == Ev::CMD) {
+        if (e.cmd == APP_CMD_INIT_WINDOW) {
+            if (!slrr::g_surfaceGained || slrr::g_surfaceGained(e.win)) slrr::slrrSetNativeWindow(e.win);
+            else LOGE("could not draw into the new window");
+        } else if (e.cmd == APP_CMD_TERM_WINDOW) {
+            if (slrr::g_surfaceLost) slrr::g_surfaceLost();   // the drawing lets go of the window first
+            slrr::slrrSetNativeWindow(nullptr);
+            std::lock_guard<std::mutex> lk(g_qMu);
+            g_termAck = true; g_qCv.notify_all();
+        } else if (e.cmd == APP_CMD_LOST_FOCUS) {
+            // Same reason as the desktop backends, plus a touch that is still
+            // down when the app goes to the background never reports its lift.
+            for (size_t i = 0; i < kZoneCount; i++) g_zoneHeld[i] = false;
+            if (g_win) g_win->releaseAllKeys();
+            mouseRelease();
+        }
+        return;
+    }
+    if (!g_win) return;
+    if (e.type == Ev::KEY) {
+        const bool down = e.action == AKEY_EVENT_ACTION_DOWN;
+        int dik = -1, ch = 0;
+        if (g_engineMode) engineKeyMap(e.keycode, e.meta, dik, ch); else hostKeyMap(e.keycode, dik);
+        if (dik >= 0) { g_win->notifyKey(dik, down); if (down && ch) g_win->notifyChar(ch); }
+        return;
+    }
+    if (g_vw <= 0 || g_vh <= 0) return;
+    if (g_engineMode && engineTouch(&e)) return;
+    zonesMotion(&e);
+}
+void drain() {
+    std::deque<Ev> q;
+    { std::lock_guard<std::mutex> lk(g_qMu); q.swap(g_queue); }
+    for (const Ev& e : q) process(e);
 }
 
 // Everything the host writes with printf goes to logcat AND to a file the
@@ -448,26 +544,20 @@ void (*g_surfaceLost)() = nullptr;
 bool (*g_surfaceGained)(void*) = nullptr;
 void slrrSetSurfaceHooks(void (*lost)(), bool (*gained)(void*)) { g_surfaceLost = lost; g_surfaceGained = gained; }
 bool slrrSurfaceHooked() { return g_surfaceGained != nullptr; }
-// One wait for the activity's events (the window coming back), as long as it takes.
+// One wait for the activity's events (the window coming back): the queue, a tenth of a second at most.
 void slrrWaitAndroidEvents() {
-    int events;
-    android_poll_source* src;
-    if (ALooper_pollOnce(-1, nullptr, &events, (void**)&src) >= 0 && src) src->process(g_app, src);
-    if (g_app && g_app->destroyRequested) slrrRequestQuit();
+    {
+        std::unique_lock<std::mutex> lk(g_qMu);
+        g_qCv.wait_for(lk, std::chrono::milliseconds(100), [] { return !g_queue.empty(); });
+    }
+    drain();
 }
 
 // Called from Window::open and close on Android.
 void slrrSetInputWindow(Window* w) { g_win = w; }
 
-// Called from Window::pump on Android.
-void slrrPumpAndroidEvents() {
-    int events;
-    android_poll_source* src;
-    while (ALooper_pollOnce(0, nullptr, &events, (void**)&src) >= 0) {
-        if (src) src->process(g_app, src);
-        if (g_app && g_app->destroyRequested) { slrrRequestQuit(); return; }
-    }
-}
+// Called from Window::pump on Android (the game's thread): what the activity's thread queued.
+void slrrPumpAndroidEvents() { drain(); }
 
 } // namespace slrr
 
@@ -538,12 +628,34 @@ void android_main(android_app* app) {
     for (const std::string& a : splitArgs(argline)) args.push_back(a);
     LOGI("launch.cfg %s", haveCfg ? "read" : "absent, using defaults");
 
-    std::vector<char*> argv;
-    for (std::string& a : args) argv.push_back(const_cast<char*>(a.c_str()));
+    static std::vector<std::string> gameArgs; gameArgs = args;
     LOGI("root %s", root.c_str());
 
-    const int rc = slrr::slrrMain((int)argv.size(), argv.data());
-    LOGI("exited with %d", rc);
+    // the game, on a thread of its own with room on its stack (see Ev above for why)
+    { std::lock_guard<std::mutex> lk(g_qMu); g_gameStarted = true; }
+    pthread_attr_t ta; pthread_attr_init(&ta);
+    pthread_attr_setstacksize(&ta, 64u << 20);
+    pthread_t gameThread;
+    pthread_create(&gameThread, &ta, [](void* a) -> void* {
+        std::vector<char*> argv;
+        for (std::string& s : gameArgs) argv.push_back(const_cast<char*>(s.c_str()));
+        const int rc = slrr::slrrMain((int)argv.size(), argv.data());
+        LOGI("exited with %d", rc);
+        g_gameDone = true;
+        { std::lock_guard<std::mutex> lk(g_qMu); g_qCv.notify_all(); }
+        ALooper_wake(((android_app*)a)->looper);
+        return nullptr;
+    }, app);
+    pthread_attr_destroy(&ta);
+
+    // this thread: the activity's events, answered at once, until the game ends
+    while (!g_gameDone.load()) {
+        int events;
+        android_poll_source* src;
+        if (ALooper_pollOnce(-1, nullptr, &events, (void**)&src) >= 0 && src) src->process(app, src);
+        if (app->destroyRequested) slrr::slrrRequestQuit();
+    }
+    pthread_join(gameThread, nullptr);
     ANativeActivity_finish(app->activity);
 
     // The process still has to end - Android keeps a NativeActivity's process

@@ -11,8 +11,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           package="org.slrr.vm"
-          android:versionCode="2"
-          android:versionName="0.2 (full game, touch as mouse)">
+          android:versionCode="3"
+          android:versionName="0.3 (log sharing, no more not-responding, x86_64 for emulators)">
 
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

@@ -14,7 +14,8 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(dirname "$HERE")"
 OUT="${OUT:-$ROOT/build-android}"
-ABI="${ABI:-arm64-v8a}"
+# ABIS: the native libraries to build and pack, e.g. "arm64-v8a x86_64" (x86_64: PC emulators)
+ABIS="${ABIS:-${ABI:-arm64-v8a}}"
 MINSDK="${MINSDK:-26}"   # 26: AAudio (the sound)
 TARGETSDK="${TARGETSDK:-34}"
 
@@ -36,12 +37,14 @@ fi
 ZIPALIGN="$ANDROID_SDK_BUILD_TOOLS/zipalign"
 APKSIGNER="$ANDROID_SDK_BUILD_TOOLS/apksigner"
 
+for ABI in $ABIS; do
 echo "== 1/5  compiling the native library for $ABI"
 cmake -B "$OUT/cmake-$ABI" -S "$ROOT" \
       -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
       -DANDROID_ABI="$ABI" -DANDROID_PLATFORM="android-$MINSDK" \
       -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build "$OUT/cmake-$ABI" -j"$(nproc)"
+done
 
 echo "== 2/5  compiling the launcher"
 rm -rf "$OUT/classes" "$OUT/dex"
@@ -55,9 +58,11 @@ javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" \
 
 echo "== 3/5  staging"
 rm -rf "$OUT/stage"
+for ABI in $ABIS; do
 mkdir -p "$OUT/stage/lib/$ABI"
 cp "$OUT/cmake-$ABI/libslrr_vm.so" "$OUT/stage/lib/$ABI/"
 "$ANDROID_NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip "$OUT/stage/lib/$ABI/libslrr_vm.so"
+done
 
 echo "== 4/5  packaging"
 "$AAPT2" link -o "$OUT/unsigned.apk" \

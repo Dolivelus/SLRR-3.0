@@ -754,7 +754,11 @@ GetEffectStatus, Download, Unload). The first effect takes the device
 exclusively, which force feedback needs: in the background where the driver
 allows it, otherwise while the window is in front. On the PC, with a PXN V10
 Pro and the T500 RS shifter connected, the game found and opened both and
-made all three effects on the PXN.
+made all three effects on the PXN. The log lists each controller's axes
+(with their type and range), the first reading, and then each axis, the POV
+and the first button the first time they move, so a log says whether the game
+sees the wheel. If the device cannot be had exclusively, it is read without
+force feedback rather than not read.
 
 **Android.** The translated engine now builds for arm64 Android. The APK
 is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
@@ -776,8 +780,17 @@ is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
 - **Clang.** The engine is now built with clang too, which found an
   ambiguous `P + Ref` overload in the decompiled rewrites' header. It is
   fixed with the same result as gcc's choice.
-- **Not yet run on a device.** It builds and links with no undefined
-  symbols. The open questions are frame rate on a phone CPU and memory.
+- **Two threads.** Android's events (touches, keys, the window coming and
+  going) are answered at once on android_main's thread and queued. The game
+  runs on its own thread and takes them when it pumps. Before, one thread
+  did both, and a loading frame longer than five seconds got the app called
+  "not responding". When the window goes, the game is asked to let go of its
+  surface and waited for (2.5 s at most).
+- **The log** can be shared (as text), copied, or saved to Downloads from
+  the launcher, because Android 11+ hides `Android/data` from file managers.
+- **x86_64** is packed beside arm64, for emulators on a PC
+  (`ABIS="arm64-v8a x86_64" android/build-apk.sh`).
+- **First run on a phone:** it starts and runs; the frame rate is very low.
 
 ## Open
 

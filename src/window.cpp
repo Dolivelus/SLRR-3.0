@@ -1,4 +1,5 @@
 #include "window.h"
+#include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -498,7 +499,7 @@ bool Window::clientSize(int& w, int& h) const {
 
 namespace {
 ANativeWindow* g_native = nullptr;
-bool           g_quit = false;
+std::atomic<bool> g_quit{false};   // (set from the activity's thread)
 }
 
 void slrrSetNativeWindow(void* w) { g_native = (ANativeWindow*)w; }

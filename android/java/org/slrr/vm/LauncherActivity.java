@@ -271,6 +271,32 @@ public class LauncherActivity extends Activity {
         logHead.addView(clear);
         logCard.addView(logHead);
 
+        // Android 11 and later keep Android/data out of reach of file managers, so the log is
+        // handed out from here: shared to any app, copied, or saved in Downloads.
+        LinearLayout logBtns = new LinearLayout(this);
+        logBtns.setOrientation(LinearLayout.HORIZONTAL);
+        logBtns.setLayoutParams(Ui.rowSpace(this, 8));
+        Button share = Ui.button(this, "Share", false);
+        share.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { shareLog(); }
+        });
+        Button copy = Ui.button(this, "Copy", false);
+        copy.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { copyLog(); }
+        });
+        Button save = Ui.button(this, "Save to Downloads", false);
+        save.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { saveLog(); }
+        });
+        LinearLayout.LayoutParams lb = Ui.weighted();
+        lb.rightMargin = Ui.dp(this, 8);
+        logBtns.addView(share, lb);
+        LinearLayout.LayoutParams lb2 = Ui.weighted();
+        lb2.rightMargin = Ui.dp(this, 8);
+        logBtns.addView(copy, lb2);
+        logBtns.addView(save, Ui.weighted());
+        logCard.addView(logBtns);
+
         logView = new TextView(this);
         logView.setTextColor(Ui.DIM);
         logView.setTextSize(11);
@@ -283,9 +309,10 @@ public class LauncherActivity extends Activity {
         foot.setTextColor(Ui.DIM);
         foot.setTextSize(11);
         foot.setPadding(0, Ui.dp(this, 16), 0, 0);
-        foot.setText("Steering on the left, throttle and brake on the right, "
-                   + "handbrake in the middle, gears and camera in the corners. "
-                   + "A gamepad or keyboard works too.\n\n"
+        foot.setText("Full game: the screen is the mouse. Tap to click, drag to drag, a second "
+                   + "finger is the right button, pinch is the wheel. Three fingers switch to the "
+                   + "driving zones (steer left, throttle and brake right) and back; four show the "
+                   + "keyboard; Back is Escape. A gamepad or keyboard works too.\n\n"
                    + "adb logcat -s slrr   for the full output while it runs.");
         col.addView(foot);
 
@@ -327,6 +354,84 @@ public class LauncherActivity extends Activity {
     private File cfgFile() {
         File ext = getExternalFilesDir(null);
         return new File(ext != null ? ext : getFilesDir(), "launch.cfg");
+    }
+
+    // ----------------------------------------------------------- the log, handed out
+
+    /** The log's last maxBytes (all of it when shorter), or null when there is none. */
+    private String logText(int maxBytes) {
+        File f = logFile();
+        if (!f.isFile() || f.length() == 0) return null;
+        java.io.RandomAccessFile raf = null;
+        try {
+            raf = new java.io.RandomAccessFile(f, "r");
+            long len = raf.length();
+            int want = (int) Math.min(len, (long) maxBytes);
+            raf.seek(len - want);
+            byte[] b = new byte[want];
+            raf.readFully(b);
+            String t = new String(b, "UTF-8");
+            return want < len ? "[... the first " + (len - want) + " bytes left out]\n" + t : t;
+        } catch (Exception e) {
+            return null;
+        } finally {
+            try { if (raf != null) raf.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private void shareLog() {
+        // as text: a file would need a content provider, and the log is text anyway
+        // (the last 200 KB: an Intent is limited to about 1 MB)
+        String t = logText(200 * 1024);
+        if (t == null) { Toast.makeText(this, "There is no log yet", Toast.LENGTH_SHORT).show(); return; }
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_SUBJECT, "SLRR log");
+        i.putExtra(Intent.EXTRA_TEXT, t);
+        startActivity(Intent.createChooser(i, "Share the log"));
+    }
+
+    private void copyLog() {
+        String t = logText(512 * 1024);
+        if (t == null) { Toast.makeText(this, "There is no log yet", Toast.LENGTH_SHORT).show(); return; }
+        android.content.ClipboardManager cm =
+                (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("SLRR log", t));
+        Toast.makeText(this, "Log copied", Toast.LENGTH_SHORT).show();
+    }
+
+    private void saveLog() {
+        File f = logFile();
+        if (!f.isFile()) { Toast.makeText(this, "There is no log yet", Toast.LENGTH_SHORT).show(); return; }
+        String name = "slrr-log-" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
+                .format(new java.util.Date()) + ".txt";
+        java.io.InputStream in = null;
+        java.io.OutputStream out = null;
+        try {
+            in = new java.io.FileInputStream(f);
+            if (Build.VERSION.SDK_INT >= 29) {
+                // the Downloads collection: no permission needed
+                android.content.ContentValues cv = new android.content.ContentValues();
+                cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                Uri u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (u == null) throw new java.io.IOException("Downloads refused the file");
+                out = getContentResolver().openOutputStream(u);
+            } else {
+                File d = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                d.mkdirs();
+                out = new java.io.FileOutputStream(new File(d, name));
+            }
+            byte[] b = new byte[65536];
+            int n;
+            while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            Toast.makeText(this, "Saved to Downloads as " + name, Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not save: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        } finally {
+            try { if (in != null) in.close(); } catch (Exception ignored) {}
+            try { if (out != null) out.close(); } catch (Exception ignored) {}
+        }
     }
 
     private File logFile() {
