@@ -142,7 +142,7 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-11-27): 1,956 decompiled rewrites are in the game (2,020
+State (2026-12-02): 1,961 decompiled rewrites are in the game (2,030
 natives in all; see the progress page).
 
 The C runtime, written by hand (src/native/crt.cpp): strlen, strchr,
@@ -192,6 +192,20 @@ is involved (the paint mode composites into render-target textures and
 copies back: in memory only, the car showed uninitialised video memory),
 and fixed-function vertex blending (WORLDMATRIX 1-15) for the shocks and
 springs, whose two matrices the engine still hands identical (open).
+
+More of the C runtime (2026-12-02): memset, strcmp, __alloca_probe and qsort.
+qsort is Visual C++ 6's (the middle element as pivot, no median of three,
+selection sort at eight or fewer, the smaller partition stacked), so the
+comparator sees the same pairs in the same order and equal elements end where
+the original leaves them; like the original it leaves its two stack pointers
+in its own argument slots. 0 differences in about 100,000 calls over 36
+checked runs. (__ftol and _CIpow were already host hooks.)
+
+Twenty-fifth batch (2026-12-02): the 157 functions only the coverage play
+session reached. 83 are in the engine range; 66 convert and compile; the 36
+checked runs reach 14 of them; 5 kept, 9 differ. The 52 no scripted run
+reaches went back to translated (uncalled.txt): they need a run that gets
+there.
 
 To play with coverage logging: PLAY-coverage.bat (bin/slrr_vm_trace.exe,
 traced at the 3,130 functions no scripted run reaches, listed in
