@@ -77,6 +77,7 @@ enum Me {
     ME_GetRenderTargetData, ME_Reset, ME_CreateTexture, ME_CreateCubeTexture, ME_GetBackBuffer, ME_GetRenderTarget,
     ME_GetDepthStencilSurface, ME_CreateRenderTarget, ME_CreateDepthStencilSurface,
     ME_CreateQuery, ME_Issue, ME_GetData, ME_CreateVertexShader, ME_SetVertexShaderConstantF, ME_CreateVertexDeclaration,
+    ME_LockRect, ME_UnlockRect,
 };
 struct MeName { const char* n; Me e; };
 const MeName kMe[] = {
@@ -90,7 +91,7 @@ const MeName kMe[] = {
     {"SetVertexShader", ME_SetVertexShader}, {"SetPixelShader", ME_SetPixelShader},
     {"SetVertexDeclaration", ME_SetVertexDeclaration}, {"SetRenderTarget", ME_SetRenderTarget},
     {"SetDepthStencilSurface", ME_SetDepthStencilSurface}, {"Release", ME_Release}, {"CreateDevice", ME_CreateDevice},
-    {"StretchRect", ME_StretchRect}, {"UpdateSurface", ME_UpdateSurface}, {"UpdateTexture", ME_UpdateTexture},
+    {"StretchRect", ME_StretchRect}, {"LockRect", ME_LockRect}, {"UnlockRect", ME_UnlockRect}, {"UpdateSurface", ME_UpdateSurface}, {"UpdateTexture", ME_UpdateTexture},
     {"ColorFill", ME_ColorFill}, {"GetRenderTargetData", ME_GetRenderTargetData}, {"Reset", ME_Reset},
     {"CreateTexture", ME_CreateTexture}, {"CreateCubeTexture", ME_CreateCubeTexture}, {"GetBackBuffer", ME_GetBackBuffer},
     {"GetRenderTarget", ME_GetRenderTarget}, {"GetDepthStencilSurface", ME_GetDepthStencilSurface},
@@ -210,6 +211,7 @@ GLuint gSamplers[8] = {0};
 int gW = 800, gH = 600;
 int gTargetW = 800, gTargetH = 600;   // the bound colour target
 bool gReady = false;
+std::thread::id gGlThread;   // the thread init() ran on: the one GL may be used from
 // occlusion queries: D3D's counts pixels; GLES can only say whether any
 // passed, so there a visible query reports the pixels of the draws inside it
 struct Query { GLuint id = 0; uint32_t type = 0; bool active = false, issued = false; uint64_t pixels = 0; };
@@ -506,6 +508,80 @@ void bindTarget() {
         if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) warnOnce("render target FBO incomplete");
     } else glBindFramebuffer(GL_FRAMEBUFFER, fbo);
     gTargetW = w; gTargetH = h;
+}
+
+// ---------------------------------------------------------------- surface copies
+// Where a surface's pixels live for GL: the texture (and its level and face) or the back buffer.
+// gpu: GL has the only up to date copy (a render target's texture, a standalone render target,
+// the back buffer); otherwise the engine's memory has it and the texture is uploaded from it.
+struct GlSurf { GLuint tex = 0; GLenum target = GL_TEXTURE_2D; int level = 0; int w = 0, h = 0; bool gpu = false, ok = false; uint32_t texObj = 0; };
+GlSurf glSurf(uint32_t surf) {
+    GlSurf g;
+    const uint32_t r = resolveSurf(surf);
+    if (!r) return g;
+    if (gSurfKind[r] == 1) { g.tex = gColor; g.w = gW; g.h = gH; g.gpu = g.ok = true; return g; }
+    x86::ComInfo* ci = x86::comInfo(r);
+    if (!ci) return g;
+    g.w = (int)ci->width; g.h = (int)ci->height;
+    if (ci->parent) {
+        x86::ComInfo* ti = x86::comInfo(ci->parent);
+        if (!ti) return g;
+        g.texObj = ci->parent;
+        Tex& t = gTex[ci->parent];
+        g.gpu = t.gpu;
+        if (!t.gpu) { bool cube; textureFor(ci->parent, cube); }   // brought up to date from memory
+        g.tex = t.id; g.level = (int)(ci->sub & 31);
+        if (t.cube) g.target = GL_TEXTURE_CUBE_MAP_POSITIVE_X + (ci->sub >> 5);
+        g.ok = g.tex != 0 && (t.gpu ? g.level == 0 : g.level < t.levels);
+        return g;
+    }
+    auto it = gSurfTex.find(r);
+    if (it != gSurfTex.end() && it->second) { g.tex = it->second; g.gpu = g.ok = true; }
+    return g;   // a plain surface in memory: not in GL
+}
+
+// StretchRect / UpdateSurface. x86com copied the engine's memory already (both surfaces held
+// there); this does what only GL can: a copy into a render target, or out of one. The paint
+// mode renders into textures and copies them into the car's skin: the copy happened in memory
+// only, and a texture that had been a render target never took an upload again, so the paint
+// never reached the car.
+void gpuCopy(x86::M& m, const uint32_t* a, bool point) {
+    static const bool log = std::getenv("D3D9GL_RTLOG") != nullptr;
+    if (std::this_thread::get_id() != gGlThread) { warnOnce("StretchRect/UpdateSurface off the GL thread: memory copy only"); return; }
+    const GlSurf src = glSurf(a[0]), dst = glSurf(a[2]);
+    int sl = 0, st = 0, sr = src.w, sb = src.h;
+    if (a[1]) { sl = (int)m.r32(a[1]); st = (int)m.r32(a[1] + 4); sr = (int)m.r32(a[1] + 8); sb = (int)m.r32(a[1] + 12); }
+    int dl = 0, dt = 0, dr = dst.w, db = dst.h;
+    if (a[3]) {
+        dl = (int)m.r32(a[3]); dt = (int)m.r32(a[3] + 4);
+        if (point) { dr = dl + (sr - sl); db = dt + (sb - st); } else { dr = (int)m.r32(a[3] + 8); db = (int)m.r32(a[3] + 12); }
+    } else if (point) { dr = sr - sl; db = sb - st; }
+    const char* what = "memory only";
+    if (src.ok && dst.ok && (src.gpu || dst.gpu)) {
+        // a blit between the two textures' levels: both stored top row first, so D3D's
+        // rectangles are GL's as they are
+        static GLuint rfb = 0, dfb = 0;
+        if (!rfb) { glGenFramebuffers(1, &rfb); glGenFramebuffers(1, &dfb); }
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, rfb);
+        glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, src.target, src.tex, src.level);
+        glBindFramebuffer(GL_DRAW_FRAMEBUFFER, dfb);
+        glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, dst.target, dst.tex, dst.level);
+        glDisable(GL_SCISSOR_TEST);
+        glColorMask(1, 1, 1, 1);
+        const bool same = sr - sl == dr - dl && sb - st == db - dt;
+        glBlitFramebuffer(sl, st, sr, sb, dl, dt, dr, db, GL_COLOR_BUFFER_BIT, (same || !point && a[4] != 2) ? GL_NEAREST : GL_LINEAR);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, 0); glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+        gTargetDirty = true;
+        what = "blit";
+        if (!dst.gpu && dst.texObj) {
+            // GL's copy is now newer than the memory the texture uploads from: keep GL's
+            gTex[dst.texObj].gpu = true;
+            what = "blit (destination now a GL texture)";
+        }
+    } else if (src.gpu || dst.gpu) what = "not copied in GL (a surface GL does not have)";
+    if (log) std::fprintf(stderr, "[rt] %s %08x%s %dx%d lv%d -> %08x%s %dx%d lv%d (%d,%d,%d,%d)->(%d,%d,%d,%d): %s\n", point ? "UpdateSurface" : "StretchRect",
+                          a[0], src.gpu ? " gpu" : "", src.w, src.h, src.level, a[2], dst.gpu ? " gpu" : "", dst.w, dst.h, dst.level,
+                          sl, st, sr, sb, dl, dt, dr, db, what);
 }
 
 // ---------------------------------------------------------------- buffers
@@ -1502,6 +1578,7 @@ void clear(x86::M& m, const uint32_t* a) {
 } // namespace
 
 bool init(std::string* err) {
+    gGlThread = std::this_thread::get_id();
     defaults();
     glGenVertexArrays(1, &gVao);
     glGenBuffers(1, &gUpBuf); glGenBuffers(1, &gUpIdx);
@@ -1538,8 +1615,7 @@ void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method,
     const Me me = methodOf(method);
     if (me == ME_OTHER) return;
     {
-        static std::thread::id glThread = std::this_thread::get_id();   // init() runs on the GL thread
-        if (std::this_thread::get_id() != glThread) {
+        if (std::this_thread::get_id() != gGlThread) {
             static std::set<std::string> said;
             static std::mutex mu;
             std::lock_guard<std::mutex> lk(mu);
@@ -1633,6 +1709,16 @@ void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method,
             const uint32_t r = resolveSurf(a[1]);
             S.rt = (!r || gSurfKind[r] == 1) ? 0 : r;
             gTargetDirty = true;
+            static const bool rtlog = std::getenv("D3D9GL_RTLOG") != nullptr;
+            static std::set<uint32_t> seenRt;
+            if (rtlog && S.rt) if (x86::ComInfo* ci = x86::comInfo(S.rt)) {
+                const uint32_t key = ci->parent ? ci->parent : S.rt;
+                if (seenRt.insert(key).second) {
+                    x86::ComInfo* ti = ci->parent ? x86::comInfo(ci->parent) : nullptr;
+                    std::fprintf(stderr, "[rt] target %08x: %s %ux%u format %x level %u\n", S.rt, ti ? "a texture's level" : "a surface",
+                                 ci->width, ci->height, ti ? ti->format : ci->format, ci->sub & 31);
+                }
+            }
             // D3D9 resets the viewport and scissor to the new target
             uint32_t w = (uint32_t)gW, h = (uint32_t)gH;
             if (S.rt) if (x86::ComInfo* ci = x86::comInfo(S.rt)) { w = ci->width; h = ci->height; }
@@ -1716,8 +1802,18 @@ void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method,
         if (gPresent) gPresent(gStats.frames, gPresentUser);
         gTargetDirty = true;
         break;
-    case ME_StretchRect: warnOnce("StretchRect"); break;
-    case ME_UpdateSurface: warnOnce("UpdateSurface"); break;
+    case ME_StretchRect: case ME_UpdateSurface: gpuCopy(m, a, me == ME_UpdateSurface); break;
+    case ME_LockRect: {
+        // the engine reading or writing a texture GL alone has up to date
+        if (std::this_thread::get_id() != gGlThread) break;
+        static const bool rtlog = std::getenv("D3D9GL_RTLOG") != nullptr;
+        const uint32_t tex = ci.parent && ci.iface == "IDirect3DSurface9" ? ci.parent : self;
+        auto it = gTex.find(tex);
+        static std::set<uint32_t> said;
+        if (rtlog && it != gTex.end() && it->second.gpu && said.insert(tex).second)
+            std::fprintf(stderr, "[rt] LockRect on %08x, a texture GL alone has (%s %ux%u)\n", tex, ci.iface.c_str(), ci.width, ci.height);
+        break;
+    }
     case ME_UpdateTexture: warnOnce("UpdateTexture"); break;
     case ME_ColorFill: warnOnce("ColorFill"); break;
     case ME_GetRenderTargetData: warnOnce("GetRenderTargetData"); break;
