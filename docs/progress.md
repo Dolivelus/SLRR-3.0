@@ -801,6 +801,18 @@ memory. The log has a `[mem] resident` line every 5 s and a crash report.
 The first phone run ended without a word during a load, which looks like the
 system killing it for memory.
 
+**On an emulator** (Android Studio, x86_64 image, Android 16, on the
+player's PC): the full game runs. Taps work: Quick race was opened by a tap
+on its menu item. A quick race loads and drives at about 15 fps with the
+game's own resolution at 2560x1440 (the PC's options file). The app can go
+to the background and come back to the same screen. The status bar was drawn
+over the game; the game's activity is now fullscreen (theme, window flag and
+the Android 11+ insets controller).
+
+Note that the launcher's render size is only the window. The engine draws at
+the resolution in the game's own video options, which on a phone should be
+the lowest one.
+
 Ctrl+C in the console now ends the run directly. Before, it went through the
 C runtime's exit, and the sound thread still running there ended it in
 `std::terminate`.

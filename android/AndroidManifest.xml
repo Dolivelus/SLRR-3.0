@@ -11,8 +11,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           package="org.slrr.vm"
-          android:versionCode="4"
-          android:versionName="0.4">
+          android:versionCode="5"
+          android:versionName="0.5">
 
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -53,7 +53,7 @@
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|keyboard|keyboardHidden|navigation|screenSize|smallestScreenSize|screenLayout|density|uiMode"
             android:resizeableActivity="false"
-            android:theme="@android:style/Theme.Material.NoActionBar">
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
 
             <meta-data android:name="android.app.lib_name"
                        android:value="slrr_vm" />

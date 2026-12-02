@@ -50,7 +50,7 @@ public class GameActivity extends NativeActivity {
 
     @Override
     protected void onCreate(Bundle state) {
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
         super.onCreate(state);
 
         startedAt = System.currentTimeMillis();
@@ -201,8 +201,24 @@ public class GameActivity extends NativeActivity {
         if (hasFocus && running) goImmersive();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (running) goImmersive();
+    }
+
     private void goImmersive() {
         View v = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= 30) {
+            // Android 11+: the old flags below are not enough any more - the status bar stayed
+            // drawn over the game. The bars come back with a swipe from the edge and go again.
+            getWindow().setDecorFitsSystemWindows(false);
+            android.view.WindowInsetsController c = v.getWindowInsetsController();
+            if (c != null) {
+                c.hide(android.view.WindowInsets.Type.systemBars());
+                c.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        }
         // IMMERSIVE, not IMMERSIVE_STICKY. Sticky keeps re-hiding the bars
         // after every swipe, which is right for a game that is responding and
         // very wrong for one that is not - it was how the system UI ended up
