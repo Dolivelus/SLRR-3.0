@@ -1323,7 +1323,10 @@ void setUniforms(const Prog& p, const Layout& L) {
         for (int i = 1; i < kBlendMats; ++i) { const Mat t = mul(S.worldN[i], S.view); std::memcpy(b + 16 * i, t.m, 64); }
         glUniformMatrix4fv(p.uWVb, kBlendMats, GL_FALSE, b);
         static int logged = std::getenv("D3D9GL_BLENDLOG") ? 0 : 1000;
-        if (logged < 400) {
+        static std::set<std::vector<int>> seenPairs;   // each distinct pair of translations once
+        const std::vector<int> pk{(int)(S.world.m[12] * 100), (int)(S.world.m[13] * 100), (int)(S.world.m[14] * 100),
+                                  (int)(S.worldN[1].m[12] * 100), (int)(S.worldN[1].m[13] * 100), (int)(S.worldN[1].m[14] * 100)};
+        if (logged < 400 && seenPairs.insert(pk).second) {
             ++logged;
             std::fprintf(stderr, "[blend] vb %u ix %u w0 (%.3f %.3f %.3f) w1 (%.3f %.3f %.3f) w2 (%.3f %.3f %.3f) vs %x fvf %x decl %x\n", S.rs[151], S.rs[167],
                          S.world.m[12], S.world.m[13], S.world.m[14], S.worldN[1].m[12], S.worldN[1].m[13], S.worldN[1].m[14],
@@ -1762,7 +1765,7 @@ void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method,
         if (t) *t = me == ME_SetTransform ? v : mul(v, *t);
         static const bool tl = std::getenv("D3D9GL_BLENDLOG") != nullptr;
         static int tn = 0;
-        if (tl && a[0] >= 256 && a[0] < 300 && a[0] != 256 && tn++ < 200) std::fprintf(stderr, "[blend] transform %u (%.3f %.3f %.3f)\n", a[0], v.m[12], v.m[13], v.m[14]);
+        if (tl && a[0] >= 256 && a[0] < 300 && a[0] != 256 && (v.m[12] != 0 || v.m[13] != 0 || v.m[14] != 0) && tn++ < 200) std::fprintf(stderr, "[blend] transform %u (%.3f %.3f %.3f)\n", a[0], v.m[12], v.m[13], v.m[14]);
         break;
     }
     case ME_SetTexture: if (a[0] < 8) S.textures[a[0]] = a[1]; break;
