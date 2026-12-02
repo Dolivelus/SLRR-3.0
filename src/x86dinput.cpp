@@ -168,6 +168,20 @@ struct DinputJoy : JoyProvider {
         std::lock_guard<std::mutex> lk(mu);
         std::vector<JoyObject> r;
         if (IDirectInputDevice8A* p = dev(i)) p->EnumObjects(onObject, &r, flags);
+        // A wheel's force feedback is on its steering axis. The engine counts the axes marked as
+        // actuators and, with more than one, makes its effects on all of them but changes them
+        // with one direction only (Input_DiDevice_applyForceFeedback: cAxes 1), which DirectInput
+        // refuses - the forces never changed, so none were felt. The PXN V10 marks X and Y; on a
+        // wheel only the steering axis is offered as one, so the engine takes its wheel path.
+        if ((devs[i].type & 0xff) == DI8DEVTYPE_DRIVING) {
+            bool steering = false;
+            for (JoyObject& o : r) {
+                if (!(o.flags & DIDOI_FFACTUATOR)) continue;
+                GUID g; std::memcpy(&g, o.guidType, 16);
+                if (g == GUID_XAxis && !steering) steering = true;
+                else o.flags &= ~(uint32_t)DIDOI_FFACTUATOR;
+            }
+        }
         if (flags & 3)   // the axes, in the log (once per device): what the game is offered
             for (const JoyObject& o : r) {
                 DIPROPRANGE rg; std::memset(&rg, 0, sizeof rg);
@@ -340,12 +354,17 @@ struct DinputJoy : JoyProvider {
         if (!f) return DIERR_NOTINITIALIZED;
         HostEff h(p);
         const HRESULT r = f->SetParameters(&h.e, diep);
+        static int toldSet = 0;
+        if (FAILED(r) && toldSet++ < 3) std::fprintf(stderr, "[input] force feedback change refused (%08lx)\n", (unsigned long)r);
         Dev& v = devs[effs[e].dev];
         if (!v.driving) {
             v.driving = true;
             std::fprintf(stderr, "[input] force feedback on %s starts (a car is driven)\n", v.name.c_str());
             for (const auto& ps : v.pending)
-                if (IDirectInputEffect* g = fx(ps.first)) g->Start(ps.second.first, ps.second.second);
+                if (IDirectInputEffect* g = fx(ps.first)) {
+                    const HRESULT sr = g->Start(ps.second.first, ps.second.second);
+                    if (FAILED(sr)) std::fprintf(stderr, "[input] force feedback effect %d not started (%08lx)\n", ps.first, (unsigned long)sr);
+                }
             v.pending.clear();
         }
         return r;

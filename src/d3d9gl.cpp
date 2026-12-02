@@ -299,6 +299,7 @@ void toRgba(uint32_t fmt, const uint8_t* src, uint32_t w, uint32_t h, uint32_t p
     }
 }
 
+std::vector<uint16_t> gScratch16;   // (GL thread only)
 // The GL format for a DXT texture if the driver takes S3TC, else 0. DXT2
 // and DXT4 are the premultiplied variants of 3 and 5; the blocks are the same.
 GLenum s3tcFormat(uint32_t fmt) {
@@ -379,6 +380,23 @@ GLuint textureFor(uint32_t obj, bool& cube) {
                     }
                 }
                 toRgba(ci->format, src, w, h, pitch, rgba);
+                // No S3TC (the phones' GPUs): a DXT1 texture decoded to RGBA8 takes eight times the
+                // memory it did. It goes up as 16-bit (RGB565, or RGB5A1 when it has transparent
+                // texels) instead - DXT1's own colours are 565 - which halves that.
+                if (ci->format == FOURCC_DXT1 && !s3tcFormat(ci->format) && !std::getenv("D3D9GL_DXT1_RGBA8")) {
+                    bool alpha = false;
+                    for (size_t k = 3; k < rgba.size() && !alpha; k += 4) alpha = rgba[k] < 128;
+                    std::vector<uint16_t>& p16 = gScratch16;
+                    p16.resize((size_t)w * h);
+                    for (size_t k = 0; k < p16.size(); ++k) {
+                        const uint8_t* c = &rgba[k * 4];
+                        p16[k] = alpha ? (uint16_t)(((c[0] >> 3) << 11) | ((c[1] >> 3) << 6) | ((c[2] >> 3) << 1) | (c[3] >= 128 ? 1 : 0))
+                                       : (uint16_t)(((c[0] >> 3) << 11) | ((c[1] >> 2) << 5) | (c[2] >> 3));
+                    }
+                    if (alpha) glTexImage2D(face, lv, 0x8057 /* RGB5_A1 */, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, 0x8034 /* UNSIGNED_SHORT_5_5_5_1 */, p16.data());
+                    else glTexImage2D(face, lv, 0x8D62 /* RGB565 */, (GLsizei)w, (GLsizei)h, 0, GL_RGB, 0x8363 /* UNSIGNED_SHORT_5_6_5 */, p16.data());
+                    continue;
+                }
                 glTexImage2D(face, lv, GL_RGBA8, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
                 static const char* only = std::getenv("D3D9GL_TEXDUMP_ONLY");
                 if (lv == 0 && f == 0 && (!only || std::strtoul(only, nullptr, 16) == obj)) if (const char* d = std::getenv("D3D9GL_TEXDUMP")) {

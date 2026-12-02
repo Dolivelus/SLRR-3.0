@@ -37,7 +37,6 @@ void f_4261f0(x86::M& m);
 void f_426470(x86::M& m);
 void f_426800(x86::M& m);
 void f_4274d0(x86::M& m);
-void f_427bf0(x86::M& m);
 void f_429010(x86::M& m);
 void f_429190(x86::M& m);
 void f_429930(x86::M& m);
@@ -662,7 +661,7 @@ L_423f55: X86_PCL(0x423f55u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 423f55 pop esi
     esp += 4u; { X86_SO; return; }  // 423f56 ret 
 }
-void f_427bf0(x86::M& m) {  // IDA: Engine_ApplyConfigGfx
+void t_427bf0(x86::M& m) {  // IDA: Engine_ApplyConfigGfx
     X86_LOCALS;
     X86_PCL(0x427bf0u);
 L_427bf0: X86_PCL(0x427bf0u);

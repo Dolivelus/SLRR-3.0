@@ -777,6 +777,30 @@ bound. An axis whose first real reading is at the bottom of its range, and
 which has not been at the top, is now turned over (`SLRR_JOY_NOFLIP=1` turns
 this off).
 
+Still no force from the wheel after that, though the log said the effects
+started. The engine counts the axes marked as actuators, and the PXN marks
+X and Y. With more than one, the engine makes its effects on both axes but
+changes them every 20 ms with one direction only
+(`Input_DiDevice_applyForceFeedback`: cAxes 1), which DirectInput refuses.
+The spring kept the zero strength it was made with. On a wheel
+(DI8DEVTYPE_DRIVING) only the steering axis is now offered as an actuator,
+so the engine takes its single-axis wheel path. A refused change is logged.
+
+**Particles at zero density.** `Slrr_GI.exe`, the game's exe, was patched by
+someone before this project: fifteen stores in `Engine_ApplyConfigGfx` are
+NOPs. They include `particle_density`, `skidmark_max`, the damage factors,
+the memory caps, the load rate and `engine_inertia_factor`. So the particle
+slider did nothing, and the density stayed at the 1.0 the exe starts with.
+The value is now read again after that function runs and stored where
+`StreetLegal_Redline.exe` stores it. The five float reads whose stores were
+removed also left values on the x87 stack; that is put back too.
+
+**Phones without S3TC** (Mali): DXT1 textures go up as RGB565, or RGB5A1
+when they have transparent texels, instead of RGBA8. That is half the
+memory. The log has a `[mem] resident` line every 5 s and a crash report.
+The first phone run ended without a word during a load, which looks like the
+system killing it for memory.
+
 Ctrl+C in the console now ends the run directly. Before, it went through the
 C runtime's exit, and the sound thread still running there ended it in
 `std::terminate`.

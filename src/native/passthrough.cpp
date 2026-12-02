@@ -33,8 +33,27 @@ void passLoadGameInit(x86::M& m) {
                  tid & 0xffff, th, r, r ? "" : "  FAILED");
     m.eax = r; m.ecx = ecx; m.edx = edx;
 }
+// Engine_ApplyConfigGfx: the translation, then what Slrr_GI.exe left out. That exe (the game's,
+// patched by someone before this project) has the stores of fifteen Config values replaced by NOPs:
+// particle_density among them, so the particle slider did nothing (the density stayed at the 1.0
+// the exe starts with; 0 did not stop the particles). The value is read again here and stored where
+// StreetLegal_Redline.exe stores it ([0x618948]). The five float reads whose stores were removed
+// also left their values on the x87 stack; the stack is put back as it was before the call.
+void passApplyConfigGfx(x86::M& m) {
+    const int top0 = m.top;
+    x86::translated(0x427bf0)(m);
+    m.top = top0;
+    const uint32_t eax = m.eax, ecx = m.ecx, edx = m.edx;
+    native::ccall(m, 0x4261f0, {0x60cbf0});   // Config_getFloat("particle_density")
+    double d = m.ST(0);
+    m.fpop();
+    if (!(d >= 0.0)) d = 0.0;   // (NaN or negative: none)
+    m.wf(0x618948, d);
+    m.eax = eax; m.ecx = ecx; m.edx = edx;
+}
 } // namespace
 
+void h_passApplyConfigGfx(x86::M& m) { x86::nativeEntry(m, 0x427bf0, passApplyConfigGfx, "passApplyConfigGfx"); }
 void h_passEnqueueLodLoad(x86::M& m) { x86::nativeEntry(m, 0x537240, passEnqueueLodLoad, "passEnqueueLodLoad"); }
 void h_passTouchResNode(x86::M& m) { x86::nativeEntry(m, 0x537d10, passTouchResNode, "passTouchResNode"); }
 void h_passQueueEvent(x86::M& m) { x86::nativeEntry(m, 0x4265c0, passQueueEvent, "passQueueEvent"); }

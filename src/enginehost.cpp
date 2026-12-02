@@ -662,6 +662,13 @@ void onPresent(uint64_t frame, void*) {
         std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D-on-GL %.1f ms (textures %.1f), waiting for the loader thread %.1f ms, present %.1f ms, cap %.1f ms | %s\n",
                      n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (st.uploadMs - gPerf.upMs0) / n, waitAll / n, gPerf.drawMs / n, (gPerf.paceMs - gPerf.resumeWait) / n,
                      gPerf.loadingFrames ? (gPerf.loadingFrames == gPerf.frames ? "loading" : "loading part of the time") : "playing");
+#if defined(__ANDROID__)
+        {   // memory: what ends a run on a phone without a word (the system kills the biggest app)
+            long pages = 0, res = 0;
+            if (FILE* f = std::fopen("/proc/self/statm", "r")) { if (std::fscanf(f, "%ld %ld", &pages, &res) != 2) res = 0; std::fclose(f); }
+            std::fprintf(stderr, "[mem] resident %ld MB\n", res * (long)getpagesize() / (1024 * 1024));
+        }
+#endif
         gPerf = Perf{};
         gPerf.upMs0 = st.uploadMs; gPerf.gl0 = st.glMs; gPerf.wait0 = x86::cpuWaitedMs();
         gPerf.leftPresent = tOut;
@@ -760,7 +767,31 @@ void installCrashReport() {
 #endif
 }
 #elif defined(__ANDROID__)
-void installCrashReport() {}
+// Android: no backtrace(); where it was in the engine and the machine's state go to the log (the
+// launcher shows it), then the signal is raised again so the system records it too.
+void crashSignalAndroid(int sig, siginfo_t* si, void*) {
+    x86::verifyRecover();
+    char b[200];
+    const uintptr_t a = (uintptr_t)si->si_addr, base = (uintptr_t)x86::space().base;
+    const int l = (a >= base && a - base < (1ull << 32))
+        ? std::snprintf(b, sizeof b, "\n[engine] CRASH: signal %d at engine address %08llx\n", sig, (unsigned long long)(a - base))
+        : std::snprintf(b, sizeof b, "\n[engine] CRASH: signal %d at %p\n", sig, si->si_addr);
+    if (l > 0) { ssize_t w = write(2, b, (size_t)l); (void)w; }
+    printMachine(2);
+    usleep(400 * 1000);   // (the log's reader thread writes it to the file)
+    signal(sig, SIG_DFL);
+    raise(sig);
+}
+void installCrashReport() {
+    struct sigaction sa = {};
+    sa.sa_sigaction = crashSignalAndroid;
+    sa.sa_flags = SA_ONSTACK | SA_SIGINFO;
+    static char altstack[1 << 16];
+    stack_t ss = {}; ss.ss_sp = altstack; ss.ss_size = sizeof altstack;
+    sigaltstack(&ss, nullptr);
+    sigaction(SIGSEGV, &sa, nullptr); sigaction(SIGBUS, &sa, nullptr); sigaction(SIGFPE, &sa, nullptr);
+    sigaction(SIGILL, &sa, nullptr); sigaction(SIGABRT, &sa, nullptr);
+}
 #else
 void crashSignal(int sig, siginfo_t* si, void*) {
     x86::verifyRecover();   // a rewrite under check crashed: back to the check
@@ -869,7 +900,8 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     x86::setComObserver(d3d9gl::observe);
     x86::setInputProvider(&host);
     // game controllers (wheels, pads) through DirectInput, for play; not for scripted or deterministic runs
-    if (host.windowed && !x86::detMode() && o.clicks.empty() && o.keys.empty())
+    // (SLRR_JOY_SCRIPTED=1: in a scripted run too, to see the force feedback a drive makes)
+    if (host.windowed && !x86::detMode() && ((o.clicks.empty() && o.keys.empty()) || std::getenv("SLRR_JOY_SCRIPTED")))
         x86::setJoyProvider(x86::makeDinputJoyProvider((void*)(uintptr_t)host.win.nativeWindow()));
 
     // sound: the engine's DirectSound buffers, mixed into the host's device

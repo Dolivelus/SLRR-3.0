@@ -207,6 +207,7 @@ void h_gh_4274d0(x86::M& m);
 void h_gh_427620(x86::M& m);
 void h_gh_427720(x86::M& m);
 void h_gh_427980(x86::M& m);
+void h_passApplyConfigGfx(x86::M& m);
 void h_gh_428fc0(x86::M& m);
 void h_gh_428fd0(x86::M& m);
 void h_listPush(x86::M& m);
@@ -2279,6 +2280,7 @@ void f_4274d0(x86::M& m) { h_gh_4274d0(m); }
 void f_427620(x86::M& m) { h_gh_427620(m); }
 void f_427720(x86::M& m) { h_gh_427720(m); }
 void f_427980(x86::M& m) { h_gh_427980(m); }
+void f_427bf0(x86::M& m) { h_passApplyConfigGfx(m); }
 void f_428fc0(x86::M& m) { h_gh_428fc0(m); }
 void f_428fd0(x86::M& m) { h_gh_428fd0(m); }
 void f_4290f0(x86::M& m) { h_listPush(m); }
