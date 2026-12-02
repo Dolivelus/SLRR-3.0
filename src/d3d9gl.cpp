@@ -627,6 +627,19 @@ void gpuCopy(x86::M& m, const uint32_t* a, bool point) {
                           sl, st, sr, sb, dl, dt, dr, db, what);
 }
 
+// Whether the colour target keeps alpha: the back buffer is X8R8G8B8 (alpha is never written
+// and reads as 1), a render-target texture with an alpha channel keeps what is drawn and
+// cleared into it (the paint mode's composites and the button icons are read back with it).
+bool targetKeepsAlpha() {
+    const uint32_t rt = resolveSurf(S.rt);
+    if (!rt || gSurfKind[rt] == 1) return false;
+    x86::ComInfo* ci = x86::comInfo(rt);
+    if (!ci) return false;
+    x86::ComInfo* ti = ci->parent ? x86::comInfo(ci->parent) : nullptr;
+    const uint32_t f = ti ? ti->format : ci->format;
+    return f == FMT_A8R8G8B8 || f == FMT_A1R5G5B5 || f == FMT_A4R4G4B4 || f == FMT_A8B8G8R8 || f == FMT_A8;
+}
+
 // ---------------------------------------------------------------- buffers
 GLuint bufferFor(uint32_t obj, GLenum target) {
     x86::ComInfo* ci = x86::comInfo(obj);
@@ -1324,7 +1337,7 @@ void applyRaster(bool rhw) {
         glStencilMask(rs[RS_STENCILWRITEMASK]);
     } else { glDisable(GL_STENCIL_TEST); }
     const uint32_t cw = rs[RS_COLORWRITEENABLE];
-    glColorMask(cw & 1, (cw >> 1) & 1, (cw >> 2) & 1, GL_FALSE);
+    glColorMask(cw & 1, (cw >> 1) & 1, (cw >> 2) & 1, targetKeepsAlpha() && (cw & 8));
     // viewport, depth range, scissor
     glViewport((GLint)S.vp.x, (GLint)S.vp.y, (GLsizei)S.vp.w, (GLsizei)S.vp.h);
     if (rhw) glDepthRangef(0, 1); else glDepthRangef(S.vp.minz, S.vp.maxz);
@@ -1602,7 +1615,8 @@ void clear(x86::M& m, const uint32_t* a) {
     float c[4]; argb(color, c);
     glClearColor(c[0], c[1], c[2], 1.f);
     glClearDepthf(z); glClearStencil((GLint)stencil);
-    glColorMask(1, 1, 1, 0); glDepthMask(1); glStencilMask(0xff);
+    glColorMask(1, 1, 1, targetKeepsAlpha()); glDepthMask(1); glStencilMask(0xff);
+    glClearColor(c[0], c[1], c[2], c[3]);
     GLbitfield bits = 0;
     {
         // (D3D9GL_PICK_MAGENTA: the pick frame's first full clear also paints the target magenta)
