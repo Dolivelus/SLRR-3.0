@@ -601,8 +601,8 @@ void gpuCopy(x86::M& m, const uint32_t* a, bool point) {
         };
         dump(src, a[0], "src"); dump(dst, a[2], "dst");
     }
-    if (log) std::fprintf(stderr, "[rt] %s %08x%s %dx%d lv%d -> %08x%s %dx%d lv%d (%d,%d,%d,%d)->(%d,%d,%d,%d): %s\n", point ? "UpdateSurface" : "StretchRect",
-                          a[0], src.gpu ? " gpu" : "", src.w, src.h, src.level, a[2], dst.gpu ? " gpu" : "", dst.w, dst.h, dst.level,
+    if (log) std::fprintf(stderr, "[rt] %s %08x(tex %08x)%s %dx%d lv%d -> %08x(tex %08x)%s %dx%d lv%d (%d,%d,%d,%d)->(%d,%d,%d,%d): %s\n", point ? "UpdateSurface" : "StretchRect",
+                          a[0], src.texObj, src.gpu ? " gpu" : "", src.w, src.h, src.level, a[2], dst.texObj, dst.gpu ? " gpu" : "", dst.w, dst.h, dst.level,
                           sl, st, sr, sb, dl, dt, dr, db, what);
 }
 
@@ -1738,9 +1738,10 @@ void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method,
             static std::set<uint32_t> seenRt;
             if (rtlog && S.rt) if (x86::ComInfo* ci = x86::comInfo(S.rt)) {
                 const uint32_t key = ci->parent ? ci->parent : S.rt;
-                if (seenRt.insert(key).second) {
+                static const bool every = std::getenv("D3D9GL_RTLOG") && std::getenv("D3D9GL_RTLOG")[0] == '2';
+                if (seenRt.insert(key).second || every) {
                     x86::ComInfo* ti = ci->parent ? x86::comInfo(ci->parent) : nullptr;
-                    std::fprintf(stderr, "[rt] target %08x: %s %ux%u format %x level %u\n", S.rt, ti ? "a texture's level" : "a surface",
+                    std::fprintf(stderr, "[rt] target %08x (tex %08x): %s %ux%u format %x level %u\n", S.rt, ci->parent, ti ? "a texture's level" : "a surface",
                                  ci->width, ci->height, ti ? ti->format : ci->format, ci->sub & 31);
                 }
             }
