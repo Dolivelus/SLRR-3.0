@@ -4002,7 +4002,7 @@ L_54e240: X86_PCL(0x54e240u);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x8u), eax);  // 54e25b mov dword ptr [ecx + 8], eax
     esp += 12u; { X86_SO; return; }  // 54e25e ret 8
 }
-void f_54f680(x86::M& m) {  // IDA: ReadBE32_thunk
+void t_54f680(x86::M& m) {  // IDA: ReadBE32_thunk
     X86_LOCALS;
     X86_PCL(0x54f680u);
 L_54f680: X86_PCL(0x54f680u);

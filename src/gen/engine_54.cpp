@@ -25,7 +25,6 @@ void f_407b10(x86::M& m);
 void f_407da0(x86::M& m);
 void f_408ce0(x86::M& m);
 void f_410890(x86::M& m);
-void f_411600(x86::M& m);
 void f_411610(x86::M& m);
 void f_4117a0(x86::M& m);
 void f_411f50(x86::M& m);
@@ -744,7 +743,7 @@ L_407530: X86_PCL(0x407530u);
     eax = 0x8u;  // 407530 mov eax, 8
     esp += 4u; { X86_SO; return; }  // 407535 ret 
 }
-void f_411600(x86::M& m) {  // IDA: Class_findByName
+void t_411600(x86::M& m) {  // IDA: Class_findByName
     X86_LOCALS;
     X86_PCL(0x411600u);
 L_411600: X86_PCL(0x411600u);

@@ -12,7 +12,6 @@ void f_401850(x86::M& m);
 void f_406010(x86::M& m);
 void f_406310(x86::M& m);
 void f_407da0(x86::M& m);
-void f_408a70(x86::M& m);
 void f_40cfc0(x86::M& m);
 void f_40d3c0(x86::M& m);
 void f_40ec10(x86::M& m);
@@ -260,7 +259,7 @@ void f_5e4002(x86::M& m);
 void f_5e440f(x86::M& m);
 void f_5e4c1a(x86::M& m);
 void f_5e6428(x86::M& m);
-void f_408a70(x86::M& m) {  // IDA: Object_callMethod_init
+void t_408a70(x86::M& m) {  // IDA: Object_callMethod_init
     X86_LOCALS;
     X86_PCL(0x408a70u);
 L_408a70: X86_PCL(0x408a70u);

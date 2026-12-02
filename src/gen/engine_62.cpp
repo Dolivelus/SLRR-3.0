@@ -13,9 +13,7 @@ void f_4037a0(x86::M& m);
 void f_403820(x86::M& m);
 void f_403840(x86::M& m);
 void f_403e80(x86::M& m);
-void f_4044e0(x86::M& m);
 void f_404500(x86::M& m);
-void f_404820(x86::M& m);
 void f_404910(x86::M& m);
 void f_404ea0(x86::M& m);
 void f_404fd0(x86::M& m);
@@ -224,7 +222,7 @@ void f_5e3280(x86::M& m);
 void f_5e4024(x86::M& m);
 void f_5e4f80(x86::M& m);
 void f_5e61d8(x86::M& m);
-void f_4044e0(x86::M& m) {  // IDA: Class_isInheritedFrom_desc
+void t_4044e0(x86::M& m) {  // IDA: Class_isInheritedFrom_desc
     X86_LOCALS;
     X86_PCL(0x4044e0u);
 L_4044e0: X86_PCL(0x4044e0u);
@@ -240,7 +238,7 @@ L_4044e0: X86_PCL(0x4044e0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4044f8 pop esi
     esp += 8u; { X86_SO; return; }  // 4044f9 ret 4
 }
-void f_404820(x86::M& m) {  // IDA: Class_getFieldByName
+void t_404820(x86::M& m) {  // IDA: Class_getFieldByName
     X86_LOCALS;
     X86_PCL(0x404820u);
 L_404820: X86_PCL(0x404820u);

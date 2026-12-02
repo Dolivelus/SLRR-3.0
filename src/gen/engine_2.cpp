@@ -153,7 +153,6 @@ void f_551220(x86::M& m);
 void f_551240(x86::M& m);
 void f_5513b0(x86::M& m);
 void f_554c20(x86::M& m);
-void f_558130(x86::M& m);
 void f_559600(x86::M& m);
 void f_559e20(x86::M& m);
 void f_55cc20(x86::M& m);
@@ -6441,7 +6440,7 @@ L_554c62: X86_PCL(0x554c62u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 554c63 pop esi
     esp += 4u; { X86_SO; return; }  // 554c64 ret 
 }
-void f_558130(x86::M& m) {  // IDA: Input_DiDevice_getType
+void t_558130(x86::M& m) {  // IDA: Input_DiDevice_getType
     X86_LOCALS;
     X86_PCL(0x558130u);
 L_558130: X86_PCL(0x558130u);

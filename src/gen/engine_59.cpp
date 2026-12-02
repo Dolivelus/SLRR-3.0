@@ -24,7 +24,6 @@ void f_406f60(x86::M& m);
 void f_407b10(x86::M& m);
 void f_407da0(x86::M& m);
 void f_408500(x86::M& m);
-void f_408a30(x86::M& m);
 void f_408d60(x86::M& m);
 void f_408d90(x86::M& m);
 void f_40e504(x86::M& m);
@@ -183,7 +182,6 @@ void f_550500(x86::M& m);
 void f_551100(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
-void f_5511e0(x86::M& m);
 void f_551220(x86::M& m);
 void f_551240(x86::M& m);
 void f_5513b0(x86::M& m);
@@ -1025,7 +1023,7 @@ L_40845f: X86_PCL(0x40845fu);
     { uint32_t a_ = esp, b_ = 0x78u, r_ = (a_ + b_);  esp = r_; }  // 408475 add esp, 0x78
     esp += 12u; { X86_SO; return; }  // 408478 ret 8
 }
-void f_408a30(x86::M& m) {  // IDA: Object_callMethod
+void t_408a30(x86::M& m) {  // IDA: Object_callMethod
     X86_LOCALS;
     X86_PCL(0x408a30u);
 L_408a30: X86_PCL(0x408a30u);
@@ -9551,7 +9549,7 @@ L_549520: X86_PCL(0x549520u);
     eax = (uint32_t)(ecx + 0x80u);  // 549520 lea eax, [ecx + 0x80]
     esp += 8u; { X86_SO; return; }  // 549526 ret 4
 }
-void f_5511e0(x86::M& m) {  // IDA: Util_strstr
+void t_5511e0(x86::M& m) {  // IDA: Util_strstr
     X86_LOCALS;
     X86_PCL(0x5511e0u);
 L_5511e0: X86_PCL(0x5511e0u);

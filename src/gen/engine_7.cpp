@@ -17,7 +17,6 @@ void f_408f60(x86::M& m);
 void f_40ec10(x86::M& m);
 void f_40f1d0(x86::M& m);
 void f_412870(x86::M& m);
-void f_412a70(x86::M& m);
 void f_412b10(x86::M& m);
 void f_4164f8(x86::M& m);
 void f_4192f0(x86::M& m);
@@ -487,7 +486,7 @@ L_40ef77: X86_PCL(0x40ef77u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 40efb2 add esp, 0xc
     esp += 4u; { X86_SO; return; }  // 40efb5 ret 
 }
-void f_412a70(x86::M& m) {  // IDA: JVM_resolveFieldSlot
+void t_412a70(x86::M& m) {  // IDA: JVM_resolveFieldSlot
     X86_LOCALS;
     X86_PCL(0x412a70u);
 L_412a70: X86_PCL(0x412a70u);

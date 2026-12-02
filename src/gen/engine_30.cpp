@@ -110,7 +110,6 @@ void f_544000(x86::M& m);
 void f_544170(x86::M& m);
 void f_5447d0(x86::M& m);
 void f_54c300(x86::M& m);
-void f_54d240(x86::M& m);
 void f_54d290(x86::M& m);
 void f_54d650(x86::M& m);
 void f_54d7b0(x86::M& m);
@@ -8757,7 +8756,7 @@ L_54afd0: X86_PCL(0x54afd0u);
     eax = ecx;  // 54afd0 mov eax, ecx
     esp += 4u; { X86_SO; return; }  // 54afd2 ret 
 }
-void f_54d240(x86::M& m) {  // IDA: File_FindClose
+void t_54d240(x86::M& m) {  // IDA: File_FindClose
     X86_LOCALS;
     X86_PCL(0x54d240u);
 L_54d240: X86_PCL(0x54d240u);
@@ -8822,7 +8821,7 @@ L_5510e0: X86_PCL(0x5510e0u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5510e8 pop esi
     esp += 4u; { X86_SO; return; }  // 5510e9 ret 
 }
-void f_551240(x86::M& m) {  // IDA: Util_sscanf
+void t_551240(x86::M& m) {  // IDA: Util_sscanf
     X86_LOCALS;
     X86_PCL(0x551240u);
 L_551240: X86_PCL(0x551240u);

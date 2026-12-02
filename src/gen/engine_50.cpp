@@ -93,7 +93,6 @@ void f_54e4a0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_551140(x86::M& m);
 void f_5511c0(x86::M& m);
-void f_551200(x86::M& m);
 void f_551240(x86::M& m);
 void f_5513b0(x86::M& m);
 void f_552a10(x86::M& m);
@@ -3849,7 +3848,7 @@ L_54e4cf: X86_PCL(0x54e4cfu);
     x86::wr32(m, MEM, (uint32_t)(ecx + 0x28u), eax);  // 54e500 mov dword ptr [ecx + 0x28], eax
     esp += 8u; { X86_SO; return; }  // 54e503 ret 4
 }
-void f_551200(x86::M& m) {  // IDA: Util_strtok
+void t_551200(x86::M& m) {  // IDA: Util_strtok
     X86_LOCALS;
     X86_PCL(0x551200u);
 L_551200: X86_PCL(0x551200u);

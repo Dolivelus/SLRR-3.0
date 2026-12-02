@@ -183,7 +183,6 @@ void f_551c70(x86::M& m);
 void f_552180(x86::M& m);
 void f_5542d0(x86::M& m);
 void f_5542f0(x86::M& m);
-void f_559100(x86::M& m);
 void f_559500(x86::M& m);
 void f_559880(x86::M& m);
 void f_55bb20(x86::M& m);
@@ -13312,7 +13311,7 @@ L_554de3: X86_PCL(0x554de3u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 554e02 pop esi
     esp += 4u; { X86_SO; return; }  // 554e03 ret 
 }
-void f_559100(x86::M& m) {  // IDA: FilePool_GetSize
+void t_559100(x86::M& m) {  // IDA: FilePool_GetSize
     X86_LOCALS;
     X86_PCL(0x559100u);
 L_559100: X86_PCL(0x559100u);

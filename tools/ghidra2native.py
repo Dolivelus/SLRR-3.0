@@ -150,6 +150,9 @@ class Func:
     pass
 
 
+HDR_PURGE = {}      # function -> bytes it pops, from the decompilation's headers
+
+
 def parse(path):
     txt = open(path, errors='replace').read()
     parts = re.split(r'^//==== ([0-9a-f]{8}) (\S+) (\S+) purge=(-?\d+)\n', txt, flags=re.M)
@@ -157,6 +160,7 @@ def parse(path):
     for i in range(1, len(parts), 5):
         f = Func()
         f.addr, f.name, f.conv, f.purge, body = int(parts[i], 16), parts[i + 1], parts[i + 2], int(parts[i + 3]), parts[i + 4]
+        if 0 <= f.purge < 0x1000: HDR_PURGE[f.addr] = 0 if f.conv == '__cdecl' else f.purge
         f.globs = {}
         lines = body.split('\n')
         k = 0
@@ -240,12 +244,14 @@ def rewrite_vcalls(s):
         j = s.find(VTCALL, i)
         if j < 0: return out + s[i:]
         site, nstack = '', None
-        sm = re.search(r'/\*SITE(-?\d+)(?::T(\d+)|(:C))?\*/$', s[i:j])
-        cdecl = False
+        sm = re.search(r'/\*SITE(-?\d+)(?::T(\d+)|(:C)(\d+)?|:V(\d+))?\*/$', s[i:j])
+        cdecl, cpushes, vpushes = False, None, None
         if sm:
             site = ', Site{%s}' % sm.group(1)
             nstack = int(sm.group(2)) if sm.group(2) else None
             cdecl = bool(sm.group(3))
+            cpushes = int(sm.group(4)) if sm.group(4) else None   # (from the code: the pushes it must match)
+            vpushes = int(sm.group(5)) if sm.group(5) else None   # ecx is the vtable the entry is read from
             out += s[i:i + sm.start()]
             i = j
         close = match_paren(s, j)
@@ -270,9 +276,20 @@ def rewrite_vcalls(s):
             if site and nstack is not None and len(args) == nstack + 1:
                 out += s[i:j] + 'pcallThis(%s, %s%s)(%s)' % (inner, args[0], site, ', '.join(args[1:]))
                 i = aclose + 1; continue
-            if site and cdecl:
+            vm = re.match(r'^\((.+)\s\+\s(?:0x[0-9a-f]+|\d+)\)$', inner)
+            if site and vpushes is not None and vpushes + 1 == len(args):
+                # Ghidra took the call for a method and listed ecx (the vtable) first
+                out += s[i:j] + 'pcallThis(%s, %s%s)(%s)' % (inner, args[0], site, ', '.join(args[1:]))
+                i = aclose + 1; continue
+            if site and vpushes is not None and vpushes == len(args) and vm and re.fullmatch(r'[A-Za-z_]\w*', vm.group(1).strip()):
+                # a COM method: its this among the pushed arguments, ecx the vtable as the original left it
+                out += s[i:j] + 'pcallThis(%s, %s%s)(%s)' % (inner, vm.group(1).strip(), site, ', '.join(args))
+                i = aclose + 1; continue
+            if site and cdecl and (cpushes is None or cpushes == len(args)):
                 out += s[i:j] + 'pcall(%s%s)(%s)' % (inner, site, ', '.join(args))
                 i = aclose + 1; continue
+            if os.environ.get('G2N_DEBUG'):
+                sys.stderr.write('PCALL site=%r nstack=%r cdecl=%r cpushes=%r nargs=%d %s\n' % (site, nstack, cdecl, cpushes, len(args), inner))
             out += s[i:j + 1]; i = j + 1; continue
         if nstack is not None and len(args) == nstack + 1: args = args[1:]   # Ghidra listed ecx first (set to X)
         out += s[i:j] + 'vcall(%s, %s%s)(%s)' % (base, off, site, ', '.join(args))
@@ -344,6 +361,9 @@ THIS_SITES = {}      # indirect call site -> recorded stack arguments (__thiscal
 CDECL_SITES = set()  # indirect call sites the translated game saw call __cdecl code
 
 
+FN_UNKNOWN = set()   # functions whose purge Ghidra did not know (protos.txt -1)
+
+
 def purges():
     """bytes each callee pops besides its return address: direct calls from
     tools/ghidra/protos.txt, calls through pointers (by call site) from
@@ -355,6 +375,7 @@ def purges():
         for l in open(os.path.join(d, 'protos.txt')):
             a, cv, b = l.split()
             fn[int(a, 16)] = max(int(b), 0) if cv != '__cdecl' else 0
+            if int(b) < 0: FN_UNKNOWN.add(int(a, 16))
         for l in open(os.path.join(d, 'callsites_sig.txt')):
             a, cv, n, _ = l.split()
             site[int(a, 16)] = 4 * int(n) if cv != '__cdecl' else 0
@@ -364,24 +385,84 @@ def purges():
     return _PURGE
 
 
-def call_depths(entry):
+def switch_targets(i, cmps):
+    """jmp dword ptr [reg*4 + table]: its targets, bounded by the `cmp reg, n` before it on the path"""
+    op = i.operands[0]
+    if op.type != CX.X86_OP_MEM or op.mem.scale != 4 or op.mem.base != 0: return None
+    r = lift.jump_table(i, None)
+    if r is None: return None
+    n = cmps.get(op.mem.index)
+    return r[1][:n + 1] if n is not None else r[1]
+
+
+_DEPTHS = {}
+
+
+def call_argcs(s):
+    """call address -> the number of arguments Ghidra gives the call marked there"""
+    out = {}
+    s = re.sub(r'\((/\*@[0-9a-f]+:(?:-?\d+|\?)\*/)(\*\*\(code \*\*\))', r'\1(\2', s)
+    for mo in MARK_RE.finditer(s):
+        rest = s[mo.end():mo.end() + 4000]
+        skip = re.match(r'^(?:\s*(?:return\s+|[A-Za-z_][\w\.\[\]]*\s*=(?!=)\s*|\((?:[A-Za-z_]\w*\s*\**\s*)\)\s*))*', rest).end()
+        rest = rest[skip:]
+        if rest.startswith('(**(code **)'):
+            close = match_paren(rest, 0)
+            k = close + 1
+            while 0 <= close and k < len(rest) and rest[k] in ' \t\n': k += 1
+            if close < 0 or k >= len(rest) or rest[k] != '(': continue
+        else:
+            nm = re.match(r'[A-Za-z_]\w*\s*\(', rest)
+            if not nm: continue
+            k = nm.end() - 1
+        aclose = match_paren(rest, k)
+        if aclose < 0: continue
+        inner = rest[k + 1:aclose].strip()
+        out[int(mo.group(1), 16)] = len(split_args(inner)) if inner else 0
+    return out
+
+
+def call_depths(entry, argcs=None):
     """the stack depth (negative, below the entry stack pointer) at each call
     instruction of the function, arguments pushed; None where it cannot be
-    followed"""
+    followed. A call through a pointer that neither the run-time record nor a
+    prototype covers is followed by inference: an `add esp, n` right after it is a
+    caller-cleaned call (it pops nothing), otherwise the callee pops what was pushed
+    since the previous call (stdcall, a COM or thiscall method); kept only when every
+    path then agrees (the same depth where paths join, 0 at each ret)"""
+    if entry in _DEPTHS: return _DEPTHS[entry]
+    r = _call_depths(entry, argcs or {})
+    if r is None: r = _call_depths(entry, None)
+    _DEPTHS[entry] = r
+    return r
+
+
+def _call_depths(entry, infer):
+    """infer: None, or the argument counts Ghidra gives each call (call_argcs)"""
     fn, site = purges()
     out, seen = {}, {}
-    work = [(entry, 0, None)]
+    work = [(entry, 0, None, 0, {})]
+    inferred = False
     while work:
-        a, d, ebp = work.pop()
+        a, d, ebp, npush, cmps = work.pop()
+        cmps = dict(cmps)
         while True:
-            if a in seen: break
+            if a in seen:
+                if inferred and seen[a] != d: return None
+                break
             seen[a] = d
             i = lift.dis1(a)
             if i is None: break
             m, ops = i.mnemonic, i.operands
             nxt = a + i.size
-            if m in ('ret', 'retn'): break
-            if m == 'push': d -= 2 if i.op_str.startswith('word') else 4
+            if m in ('ret', 'retn'):
+                if inferred and d != 0: return None
+                break
+            if m == 'cmp' and ops[0].type == CX.X86_OP_REG and ops[1].type == CX.X86_OP_IMM:
+                cmps[ops[0].reg] = ops[1].imm
+            if m == 'push':
+                d -= 2 if i.op_str.startswith('word') else 4
+                npush += 1
             elif m == 'pop': d += 4
             elif m in ('pushal', 'pushad'): d -= 32
             elif m in ('popal', 'popad'): d += 32
@@ -402,19 +483,161 @@ def call_depths(entry):
                 out[a] = d
                 t = ops[0].imm & 0xffffffff if ops[0].type == CX.X86_OP_IMM else None
                 p = fn.get(t) if t is not None else site.get(a)
+                if infer is not None and t in FN_UNKNOWN: p = None
+                if p is None and t is not None and infer is not None:
+                    p = HDR_PURGE.get(t)
+                    if p is not None: inferred = True
+                if p is None and infer is not None:
+                    n2 = lift.dis1(nxt)
+                    caller = (n2 is not None and n2.mnemonic == 'add' and n2.operands[0].type == CX.X86_OP_REG
+                              and n2.operands[0].reg == CX.X86_REG_ESP and n2.operands[1].type == CX.X86_OP_IMM)
+                    # the pushes since the previous call or branch (the arguments; Ghidra's
+                    # count where it saw none: it may list none for a call it could not follow)
+                    n = npush or infer.get(a, 0)
+                    p = 0 if caller else 4 * n
+                    inferred = True
                 if p is None: break                 # unknown callee: stop following
                 d += p
+                npush = 0
             else:
                 try: _, wr = i.regs_access()
                 except Exception: wr = []
                 if CX.X86_REG_ESP in wr: break
             if m == 'jmp':
                 if ops[0].type == CX.X86_OP_IMM: a = ops[0].imm & 0xffffffff; continue
+                for t in switch_targets(i, cmps) or ():
+                    work.append((t, d, ebp, npush, cmps))
                 break
             if m.startswith('j') or m.startswith('loop'):
-                if ops[0].type == CX.X86_OP_IMM: work.append((ops[0].imm & 0xffffffff, d, ebp))
+                npush = 0
+                if ops[0].type == CX.X86_OP_IMM: work.append((ops[0].imm & 0xffffffff, d, ebp, npush, cmps))
             a = nxt
     return out
+
+
+_ECX_STATE = {}
+
+
+def ecx_at_calls(entry):
+    """For each call instruction of the function reached from entry: whether ecx was written
+    since the last call ('set', with the number of pushes since then), not written since a call
+    ('clobbered': nothing the callee may read), or not written since entry ('entry'). Paths that
+    disagree give None. What a call through a pointer needs and the run-time record lacks: a
+    method's call sets ecx right before it, a plain function's does not."""
+    if entry in _ECX_STATE: return _ECX_STATE[entry]
+    out, seen = {}, {}
+    work = [(entry, 'entry', 0, {}, frozenset())]
+    steps = 0
+    while work:
+        a, st, npush, cmps, written = work.pop()
+        cmps = dict(cmps)
+        while True:
+            steps += 1
+            if steps > 20000: _ECX_STATE[entry] = {}; return {}
+            key = (st, npush)
+            if a in seen:
+                if seen[a] != key: seen[a] = None
+                break
+            seen[a] = key
+            try: i = lift.dis1(a)
+            except Exception: i = None
+            if i is None: break
+            m, ops = i.mnemonic, i.operands
+            nxt = a + i.size
+            if m in ('ret', 'retn'): break
+            if m == 'call':
+                s2 = st
+                op = ops[0]
+                if st == 'vtload' and not (op.type == CX.X86_OP_MEM and op.mem.base == CX.X86_REG_ECX and op.mem.index == 0):
+                    s2 = 'set'
+                prev = out.get(a, (s2, npush))
+                out[a] = (s2, npush) if prev == (s2, npush) else None
+                st, npush = 'clobbered', 0
+                a = nxt; continue
+            try: rd, wr = i.regs_access()
+            except Exception: rd, wr = [], []
+            if m == 'push':
+                # a callee-saved register pushed before anything wrote it: the prologue saving it,
+                # not an argument
+                op = ops[0]
+                if not (st == 'entry' and op.type == CX.X86_OP_REG and op.reg in CALLEE_SAVED and op.reg not in written):
+                    npush += 1
+            elif m == 'sub' and ops[0].type == CX.X86_OP_REG and ops[0].reg == CX.X86_REG_ESP:
+                npush = 0
+            written = written | set(wr)
+            if CX.X86_REG_ECX in wr:
+                # mov ecx, [reg]: a vtable read into ecx for the call [ecx + n] that follows (COM)
+                o = ops
+                st = ('vtload' if m == 'mov' and len(o) == 2 and o[0].type == CX.X86_OP_REG and o[0].reg == CX.X86_REG_ECX
+                      and o[1].type == CX.X86_OP_MEM and o[1].mem.index == 0 and o[1].mem.disp == 0
+                      and o[1].mem.base not in (0, CX.X86_REG_ESP, CX.X86_REG_EBP, CX.X86_REG_ECX) else 'set')
+            if m == 'cmp' and ops[0].type == CX.X86_OP_REG and ops[1].type == CX.X86_OP_IMM:
+                cmps[ops[0].reg] = ops[1].imm
+            if m == 'jmp':
+                if ops[0].type == CX.X86_OP_IMM: a = ops[0].imm & 0xffffffff; continue
+                for t in switch_targets(i, cmps) or ():
+                    work.append((t, st, npush, cmps, written))
+                break
+            if m.startswith('j') or m.startswith('loop'):
+                if ops[0].type == CX.X86_OP_IMM: work.append((ops[0].imm & 0xffffffff, st, npush, cmps, written))
+            a = nxt
+    _ECX_STATE[entry] = out
+    return out
+
+
+_PUSHES = {}
+
+
+def push_args(entry):
+    """call address -> what the pushes since the previous call pushed, last first (the first
+    argument first): ('imm', K) for a constant, None for anything else; None for the whole call
+    where paths disagree. For calls Ghidra gave no arguments though the callee takes some
+    (`push 0; jne x; call f` with the push before the branch)."""
+    if entry in _PUSHES: return _PUSHES[entry]
+    out, seen = {}, {}
+    work = [(entry, ())]
+    steps = 0
+    while work:
+        a, pushes = work.pop()
+        cmps = {}
+        while True:
+            steps += 1
+            if steps > 50000: _PUSHES[entry] = {}; return {}
+            ss = seen.setdefault(a, set())
+            if pushes in ss or len(ss) > 4: break
+            ss.add(pushes)
+            try: i = lift.dis1(a)
+            except Exception: i = None
+            if i is None: break
+            m, ops = i.mnemonic, i.operands
+            if m in ('ret', 'retn'): break
+            if m == 'call':
+                v = tuple(reversed(pushes))
+                out[a] = v if out.get(a, v) == v else None
+                pushes = ()
+                a += i.size; continue
+            if m == 'push':
+                op = ops[0]
+                pushes = pushes + ((('imm', op.imm & 0xffffffff) if op.type == CX.X86_OP_IMM else None),)
+            elif m == 'pop':
+                pushes = pushes[:-1]
+            else:
+                try: _, wr = i.regs_access()
+                except Exception: wr = []
+                if CX.X86_REG_ESP in wr: pushes = ()        # sub/add esp: not plain pushes
+            if m == 'cmp' and ops[0].type == CX.X86_OP_REG and ops[1].type == CX.X86_OP_IMM: cmps[ops[0].reg] = ops[1].imm
+            if m == 'jmp':
+                if ops[0].type == CX.X86_OP_IMM: a = ops[0].imm & 0xffffffff; continue
+                for t in switch_targets(i, cmps) or (): work.append((t, pushes))
+                break
+            if m.startswith('j') or m.startswith('loop'):
+                if ops[0].type == CX.X86_OP_IMM: work.append((ops[0].imm & 0xffffffff, pushes))
+            a += i.size
+    _PUSHES[entry] = out
+    return out
+
+
+STACK_ARGS = {}   # function name -> the number of arguments it takes on the stack (set by convert)
 
 
 MARK_RE = re.compile(r'/\*@([0-9a-f]+):(-?\d+|\?)\*/')
@@ -429,7 +652,12 @@ def place_sites(s, entry):
     def depth(a, d):
         nonlocal ours
         if d not in ('?', '2147483647'): return int(d)
-        if ours is None: ours = call_depths(entry)
+        if ours is None:
+            ours = call_depths(entry, call_argcs(s))
+            # the inferred depths must agree with every depth Ghidra knew
+            if any(dd not in ('?', '2147483647') and int(aa, 16) in ours and ours[int(aa, 16)] != int(dd)
+                   for aa, dd in MARK_RE.findall(s)):
+                ours = _call_depths(entry, None) or {}
         return ours.get(int(a, 16))
     # an indirect call's mark comes after its first "(": put it before
     s = re.sub(r'\((/\*@[0-9a-f]+:(?:-?\d+|\?)\*/)(\*\*\(code \*\*\))', r'\1(\2', s)
@@ -447,14 +675,33 @@ def place_sites(s, entry):
         i += skip
         rest = rest[skip:]
         if rest.startswith('(**(code **)'):
-            ns = THIS_SITES.get(int(mo.group(1), 16))
-            tag = ':T%d' % ns if ns is not None else (':C' if int(mo.group(1), 16) in CDECL_SITES else '')
+            ca = int(mo.group(1), 16)
+            ns = THIS_SITES.get(ca)
+            tag = ':T%d' % ns if ns is not None else (':C' if ca in CDECL_SITES else '')
+            vt = re.match(r'\(\*\*\(code \*\*\)\s*\(?\s*\*', rest) is not None   # through a vtable: vcall, as before
+            if not tag and not vt:
+                # not seen at run time: from the code before the call (ecx written since the last
+                # call: a method, its arguments the pushes since; not written: a plain function)
+                es = ecx_at_calls(entry).get(ca)
+                if es is not None:
+                    if es[0] == 'set': tag = ':T%d' % es[1]
+                    elif es[0] == 'vtload': tag = ':V%d' % es[1]
+                    elif es[0] in ('clobbered', 'entry'): tag = ':C%d' % es[1]   # ecx as the rewrite leaves it too
             out += '/*SITE%d%s*/' % (d, tag)   # picked up by rewrite_vcalls
             continue
         nm = re.match(r'([A-Za-z_]\w*)\s*\(', rest)
         if nm and nm.group(1) not in ('__ftol', '_CIasin', '_CIacos', '_CIpow'):
             close = match_paren(rest, nm.end() - 1)
             inner = rest[nm.end():close].strip()
+            need = STACK_ARGS.get(nm.group(1), 0)
+            if not inner and need:
+                # Ghidra lost every argument: the constants the code pushed for this call, when that is all it pushed
+                pa = push_args(entry).get(int(mo.group(1), 16))
+                if pa and len(pa) >= need and all(p is not None for p in pa[:need]):
+                    lost = ', '.join('0x%x' % p[1] for p in pa[:need])
+                    out += '%s(Site{%d}, %s' % (nm.group(1), d, lost)
+                    i += nm.end()
+                    continue
             out += '%s(Site{%d}%s' % (nm.group(1), d, ', ' if inner else '')
             i += nm.end()
     return out + s[i:]
@@ -475,6 +722,75 @@ def full_eax_returns(f, funcs):
         prev = i
         a += i.size
     return rets > 0
+
+
+def access_sizes(f, funcs, addr):
+    """the sizes of the memory accesses this function's instructions make with addr as the
+    displacement (an indexed global: its element size)"""
+    nxt = min([g.addr for g in funcs.values() if g.addr > f.addr] or [f.addr + 0x1000])
+    out, a = set(), f.addr
+    while a < nxt:
+        try: i = lift.dis1(a)
+        except Exception: break
+        if i is None: break
+        for op in i.operands:
+            if op.type == CX.X86_OP_MEM and (op.mem.disp & 0xffffffff) == addr:
+                if i.mnemonic == 'lea': out.add(-1)            # its address taken: no size known
+                else: out.add(op.size)
+        a += i.size
+    return out
+
+
+def eax_at_rets(entry):
+    """what eax holds at every ret of the function: 'call' when it is what the last call on that
+    path returned (or the entry's eax where no call came before), no instruction after that call
+    writing it; ('const', K) when every path ends with eax set to the same constant K; None
+    otherwise. A rewrite that returns nothing leaves the first as the original does (its calls
+    set eax the same way), and the second when it sets K."""
+    seen = {}
+    work = [(entry, 'call')]
+    outs = set()
+    steps = 0
+    while work:
+        a, st = work.pop()
+        cmps = {}
+        while True:
+            steps += 1
+            if steps > 50000: return None
+            if st in seen.setdefault(a, set()): break      # walked from here in this state already
+            seen[a].add(st)
+            if len(seen[a]) > 4: return None
+            try: i = lift.dis1(a)
+            except Exception: return None
+            if i is None: return None
+            m, ops = i.mnemonic, i.operands
+            if m in ('ret', 'retn'):
+                if st == 'dirty': return None
+                outs.add(st)
+                if len(outs) > 1: return None
+                break
+            if m == 'call': st = 'call'; a += i.size; continue
+            try: _, wr = i.regs_access()
+            except Exception: return None
+            if any(r in wr for r in (CX.X86_REG_EAX, CX.X86_REG_AX, CX.X86_REG_AL, CX.X86_REG_AH)):
+                if m == 'xor' and len(ops) == 2 and all(o.type == CX.X86_OP_REG and o.reg == CX.X86_REG_EAX for o in ops): st = ('const', 0)
+                elif m == 'mov' and ops[0].type == CX.X86_OP_REG and ops[0].reg == CX.X86_REG_EAX and ops[1].type == CX.X86_OP_IMM: st = ('const', ops[1].imm & 0xffffffff)
+                else: st = 'dirty'
+            if m == 'cmp' and ops[0].type == CX.X86_OP_REG and ops[1].type == CX.X86_OP_IMM: cmps[ops[0].reg] = ops[1].imm
+            if m == 'jmp':
+                if ops[0].type == CX.X86_OP_IMM: a = ops[0].imm & 0xffffffff; continue
+                t = switch_targets(i, cmps)
+                if t is None: return None
+                for x in t: work.append((x, st))
+                break
+            if m.startswith('j') or m.startswith('loop'):
+                if ops[0].type == CX.X86_OP_IMM: work.append((ops[0].imm & 0xffffffff, st))
+            a += i.size
+    return outs.pop() if len(outs) == 1 else None
+
+
+def eax_from_last_call(entry):
+    return eax_at_rets(entry) == 'call'
 
 
 _IMPORTS = None
@@ -591,6 +907,8 @@ def convert(f, funcs, natives_names):
             r = rm.group(2).lower()
             r = 'fs' if r == 'fs_offset' else r[1:] if r.startswith('e') and len(r) == 3 else r
             pre.append('    %s %s = reg<%s>(e.%s);' % (ct, n, ct, 'e' + r if r != 'fs' else 'fs')); continue
+        if n == 'in_FPUControlWord':                 # the x87 control word as the function found it
+            pre.append('    %s %s = (%s)mm().fcw;' % (ct, n, ct)); continue
         xm = re.match(r'^extraout_(E[A-Z]{2})(_\d+)?$', n)
         if xm:
             subst[n] = 'reg<%s>(mm().%s)' % (ct, xm.group(1).lower()); continue
@@ -635,15 +953,33 @@ def convert(f, funcs, natives_names):
         else:
             # Ghidra did not say what is there: as a value a guess of 4 bytes, but indexed from its
             # address ((&DAT_x)[i*0x10c]) the element size decides every address: not guessed
-            if re.search(r'\(\s*&_?%s\s*\)\s*\[' % re.escape(n.lstrip('_')), stmts): return None, 'global %s of unknown type, indexed' % n
+            if re.search(r'\(\s*&_?%s\s*\)\s*\[' % re.escape(n.lstrip('_')), stmts):
+                # the element size from the function's own accesses at that address: one size, or refused
+                sz = access_sizes(f, funcs, a)
+                et = {1: 'uint8_t', 2: 'uint16_t', 4: 'U4', 8: 'U8'}.get(next(iter(sz))) if len(sz) == 1 else None
+                if et is None: return None, 'global %s of unknown type, indexed' % n
+                # a place of that type: (&DAT_x)[i] indexes from its address
+                pre.append('    Ref<%s> %s{0x%xu};' % (et, n.lstrip('_'), a))
+                if n.startswith('_'): known.add(n.lstrip('_'))
+                else: known.add('_' + n)
+                if n.startswith('_') or re.search(r'\b_%s\b' % n, stmts):
+                    pre.append('    Ref<%s> _%s{0x%xu};' % (et, n.lstrip('_'), a))
+                continue
             pre.append('    Ref<U4> %s{0x%xu};' % (n, a))
     # the statements
+    if not STACK_ARGS:
+        for g in funcs.values():
+            if g.ok and not g.varargs: STACK_ARGS[g.fname] = len(g.params) - (1 if g.conv == '__thiscall' and g.params else 0)
     s = place_sites(stmts, f.addr)
-    s = re.sub(r'/\*SITE-?\d+(?::T\d+|:C)?\*/(?!\(\*\*\(code)', '', s)
+    s = re.sub(r'/\*SITE-?\d+(?::T\d+|:C\d*|:V\d+)?\*/(?!\(\*\*\(code)', '', s)
     s = rewrite_vcalls(s)
     # a call through a pointer rewrite_vcalls did not turn into vcall() would go out as a plain
     # cdecl call, the object pushed and ecx left as it was: wrong for every method
-    if re.search(r'\(\*\*\(code\s*\*\*\)', s): return None, 'call through a pointer left untranslated'
+    if re.search(r'\(\*\*\(code\s*\*\*\)', s):
+        if os.environ.get('G2N_DEBUG'):
+            for ln in s.split('\n'):
+                if re.search(r'\(\*\*\(code\s*\*\*\)', ln): sys.stderr.write('LEFT %x %s\n' % (f.addr, ln.strip()))
+        return None, 'call through a pointer left untranslated'
     for n, r in subst.items():
         s = re.sub(r'\b%s\b' % n, r, s)
     s = s.replace('::caseD_', '__caseD_').replace('::switchD', '__switchD')
@@ -707,10 +1043,16 @@ def convert(f, funcs, natives_names):
     regs = retlive().get(f.addr, '')
     # Ghidra says it returns nothing, but a caller reads eax after the call (DynArray_PushGrow
     # returns the new element's index): the rewrite would leave eax wrong, and unchecked
-    if rt == 'void' and 'eax' in regs: return None, 'returns nothing, but callers read eax'
+    eax_k = None
+    if rt == 'void' and 'eax' in regs:
+        er = eax_at_rets(f.addr)
+        if er is None: return None, 'returns nothing, but callers read eax'
+        if er != 'call': eax_k = er[1]     # every path leaves the same constant
+        flags = 'x86::kStack'      # eax is the last call's (or the constant), as the original's: the check compares it
     if 'ecx' in regs: flags += ' | x86::kEcx'
     if 'edx' in regs: flags += ' | x86::kEdx'
-    if rt == 'void': setres = '    body(esp0, e);'
+    if rt == 'void' and eax_k is not None: setres = '    body(esp0, e);\n    m.eax = 0x%xu;' % eax_k
+    elif rt == 'void': setres = '    body(esp0, e);'
     elif rt in ('double', 'gfloat'): setres = '    m.fpush((double)body(esp0, e));'
     elif rt in ('U8', 'int64_t', 'uint64_t'): setres = '    const uint64_t r = (uint64_t)body(esp0, e);\n    m.eax = (uint32_t)r; m.edx = (uint32_t)(r >> 32);'
     elif rt in ('bool', 'char', 'uint8_t', 'int16_t', 'uint16_t') and full_eax_returns(f, funcs):

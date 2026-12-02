@@ -37,7 +37,6 @@ void f_41a8c0(x86::M& m);
 void f_41a8f0(x86::M& m);
 void f_41cc90(x86::M& m);
 void f_41f780(x86::M& m);
-void f_423ea0(x86::M& m);
 void f_424990(x86::M& m);
 void f_426470(x86::M& m);
 void f_426800(x86::M& m);
@@ -177,7 +176,6 @@ void f_54eab0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54f550(x86::M& m);
 void f_54f580(x86::M& m);
-void f_550b30(x86::M& m);
 void f_551140(x86::M& m);
 void f_551220(x86::M& m);
 void f_551240(x86::M& m);
@@ -1176,7 +1174,7 @@ L_41bf9c: X86_PCL(0x41bf9cu);
     { uint32_t a_ = esp, b_ = 0x20u, r_ = (a_ + b_);  esp = r_; }  // 41bfa4 add esp, 0x20
     esp += 12u; { X86_SO; return; }  // 41bfa7 ret 8
 }
-void f_423ea0(x86::M& m) {  // IDA: Value_getArrayElement
+void t_423ea0(x86::M& m) {  // IDA: Value_getArrayElement
     X86_LOCALS;
     X86_PCL(0x423ea0u);
 L_423ea0: X86_PCL(0x423ea0u);
@@ -9598,7 +9596,7 @@ void f_54f550(x86::M& m) {
 L_54f550: X86_PCL(0x54f550u);
     esp += 4u; { X86_SO; return; }  // 54f550 ret 
 }
-void f_550b30(x86::M& m) {  // IDA: Sfx_VoiceSortByPriority
+void t_550b30(x86::M& m) {  // IDA: Sfx_VoiceSortByPriority
     X86_LOCALS;
     X86_PCL(0x550b30u);
 L_550b30: X86_PCL(0x550b30u);

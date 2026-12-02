@@ -33,7 +33,6 @@ void f_411610(x86::M& m);
 void f_4117a0(x86::M& m);
 void f_412670(x86::M& m);
 void f_412870(x86::M& m);
-void f_412ab0(x86::M& m);
 void f_417570(x86::M& m);
 void f_4190d0(x86::M& m);
 void f_419450(x86::M& m);
@@ -581,7 +580,7 @@ L_410df3: X86_PCL(0x410df3u);
     { uint32_t a_ = esp, b_ = 0x428u, r_ = (a_ + b_);  esp = r_; }  // 410df7 add esp, 0x428
     esp += 8u; { X86_SO; return; }  // 410dfd ret 4
 }
-void f_412ab0(x86::M& m) {  // IDA: JVM_resolveMethodSlot
+void t_412ab0(x86::M& m) {  // IDA: JVM_resolveMethodSlot
     X86_LOCALS;
     X86_PCL(0x412ab0u);
 L_412ab0: X86_PCL(0x412ab0u);

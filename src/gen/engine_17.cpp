@@ -14,7 +14,6 @@ void f_406140(x86::M& m);
 void f_4068b0(x86::M& m);
 void f_406f60(x86::M& m);
 void f_407da0(x86::M& m);
-void f_4087e0(x86::M& m);
 void f_408800(x86::M& m);
 void f_40cfc0(x86::M& m);
 void f_411600(x86::M& m);
@@ -394,7 +393,7 @@ L_407540: X86_PCL(0x407540u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 407573 pop ebx
     esp += 8u; { X86_SO; return; }  // 407574 ret 4
 }
-void f_4087e0(x86::M& m) {  // IDA: Object_getFieldAt
+void t_4087e0(x86::M& m) {  // IDA: Object_getFieldAt
     X86_LOCALS;
     X86_PCL(0x4087e0u);
 L_4087e0: X86_PCL(0x4087e0u);

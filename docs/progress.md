@@ -142,7 +142,7 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-12-02): 1,968 decompiled rewrites are in the game (2,037
+State (2026-12-02): 2,003 decompiled rewrites are in the game (2,072
 natives in all; see the progress page).
 
 The C runtime, written by hand (src/native/crt.cpp): strlen, strchr,
@@ -206,6 +206,31 @@ session reached. 83 are in the engine range; 66 convert and compile; the 36
 checked runs reach 14 of them; 5 kept, 9 differ. The 52 no scripted run
 reaches went back to translated (uncalled.txt): they need a run that gets
 there.
+
+Twenty-seventh batch (2026-12-02): the converter's refusals. What
+tools/ghidra2native.py could not translate, and now does:
+- **Calls through a pointer** that is not a vtable entry and that no run
+  recorded. The code before the call says what it is: ecx written since the
+  last call is a method (its arguments the pushes since); `mov ecx, [reg]`
+  right before `call [ecx+n]` is a COM call, ecx the vtable and the object
+  among the pushed arguments; ecx left alone (since entry or the last call)
+  is passed as the rewrite leaves it, which is the same value.
+- **Call depths past a call Ghidra could not follow** (the D3D device's
+  methods, thunks with no known purge): the callee pops what was pushed for
+  it unless an `add esp, n` follows; switch tables are followed too. Kept only
+  when every path agrees, every ret is reached at depth 0 and every depth Ghidra
+  knew matches.
+- **"Returns nothing, but callers read eax"**: when every path's eax at ret is
+  what its last call returned (no instruction after the call writes it), the
+  rewrite leaves the same eax, and the check now compares eax for these.
+- **Globals of unknown type, indexed** ((&DAT_x)[i]): the element size is the
+  size of the function's own accesses at that address, when they agree.
+- Ghidra's `**this` of a void * (an undefined4 used as a pointer).
+Staged again: 172 compiled (of 1,575 refusals retried in all four ranges; the
+JPEG library still waits). The 36 checked runs reach 44: 40 pass, 4 differ.
+The whole-state check dropped five: 0x5378D0 crashes every run on its own,
+0x408800, 0x5143E0 and 0x47CD40 change the scripted runs' state, 0x41E800 the
+quick race's. 35 kept; the other 128 are reached by no scripted run.
 
 Twenty-sixth batch (2026-12-02): the rewrites an earlier check found different,
 converted again with today's converter. 129 restaged (three of them call into the

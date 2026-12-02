@@ -163,7 +163,6 @@ void f_551c60(x86::M& m);
 void f_551c70(x86::M& m);
 void f_552180(x86::M& m);
 void f_5542f0(x86::M& m);
-void f_554480(x86::M& m);
 void f_554da0(x86::M& m);
 void f_556550(x86::M& m);
 void f_557990(x86::M& m);
@@ -11354,7 +11353,7 @@ void f_551110(x86::M& m) {
 L_551110: X86_PCL(0x551110u);
     esp += 4u; { X86_SO; return; }  // 551110 ret 
 }
-void f_554480(x86::M& m) {  // IDA: PackFile_Open
+void t_554480(x86::M& m) {  // IDA: PackFile_Open
     X86_LOCALS;
     X86_PCL(0x554480u);
 L_554480: X86_PCL(0x554480u);

@@ -15,7 +15,6 @@ void f_408f60(x86::M& m);
 void f_40e4de(x86::M& m);
 void f_40e67e(x86::M& m);
 void f_40e8b6(x86::M& m);
-void f_4122b0(x86::M& m);
 void f_412b10(x86::M& m);
 void f_41656c(x86::M& m);
 void f_417570(x86::M& m);
@@ -306,7 +305,7 @@ L_40e8b6: X86_PCL(0x40e8b6u);
     { uint32_t a_ = esp, b_ = 0x198u, r_ = (a_ + b_);  esp = r_; }  // 40e8bf add esp, 0x198
     esp += 4u; { X86_SO; return; }  // 40e8c5 ret 
 }
-void f_4122b0(x86::M& m) {  // IDA: ResourceId_pack
+void t_4122b0(x86::M& m) {  // IDA: ResourceId_pack
     X86_LOCALS;
     X86_PCL(0x4122b0u);
 L_4122b0: X86_PCL(0x4122b0u);

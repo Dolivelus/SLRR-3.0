@@ -226,7 +226,6 @@ void f_54c880(x86::M& m);
 void f_54cca0(x86::M& m);
 void f_54cdd0(x86::M& m);
 void f_54cec0(x86::M& m);
-void f_54de20(x86::M& m);
 void f_54f0d0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_551120(x86::M& m);
@@ -12841,7 +12840,7 @@ L_5493f2: X86_PCL(0x5493f2u);
     { uint32_t a_ = esp, b_ = 0x40u, r_ = (a_ + b_);  esp = r_; }  // 5493f5 add esp, 0x40
     esp += 16u; { X86_SO; return; }  // 5493f8 ret 0xc
 }
-void f_54de20(x86::M& m) {  // IDA: Input_getDeviceName
+void t_54de20(x86::M& m) {  // IDA: Input_getDeviceName
     X86_LOCALS;
     X86_PCL(0x54de20u);
 L_54de20: X86_PCL(0x54de20u);

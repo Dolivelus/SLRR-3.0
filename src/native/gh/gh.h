@@ -144,6 +144,8 @@ template <class T> struct Ref {
     template <class I> auto operator[](I i) const { return get()[i]; }
     template <class... A> auto operator()(A... args) const;   // calling the code here (Ref<code>)
 };
+// undefined4 used as a pointer (Ghidra's **this of a void *: "Load size is inaccurate"): the 4 bytes there
+inline Ref<U4> operator*(const U4& u) { return Ref<U4>{u.v}; }
 template <class X> gfloat::gfloat(const Ref<X>& r) : gfloat(r.get()) {}
 template <class X> gfloat::gfloat(const P<X>& p) : gfloat(U4(p.a)) {}
 

@@ -176,7 +176,7 @@ void f_5e55ff(x86::M& m);
 void f_5e5c18(x86::M& m);
 void f_5e6633(x86::M& m);
 void f_5e6708(x86::M& m);
-void f_401840(x86::M& m) {  // IDA: operator_new
+void t_401840(x86::M& m) {  // IDA: operator_new
     X86_LOCALS;
     X86_PCL(0x401840u);
 L_401840: X86_PCL(0x401840u);

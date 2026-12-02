@@ -166,7 +166,6 @@ void f_54cf00(x86::M& m);
 void f_54eab0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54f580(x86::M& m);
-void f_54f690(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
 void f_5511a0(x86::M& m);
@@ -8127,7 +8126,7 @@ L_54bff8: X86_PCL(0x54bff8u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 54bfff pop esi
     esp += 4u; { X86_SO; return; }  // 54c000 ret 
 }
-void f_54f690(x86::M& m) {  // IDA: ReadU16_le
+void t_54f690(x86::M& m) {  // IDA: ReadU16_le
     X86_LOCALS;
     X86_PCL(0x54f690u);
 L_54f690: X86_PCL(0x54f690u);
