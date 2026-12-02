@@ -69,7 +69,6 @@ void f_464eb0(x86::M& m);
 void f_46f900(x86::M& m);
 void f_46f9e0(x86::M& m);
 void f_4702c0(x86::M& m);
-void f_47c3c0(x86::M& m);
 void f_47e490(x86::M& m);
 void f_47e630(x86::M& m);
 void f_47f120(x86::M& m);
@@ -3227,7 +3226,7 @@ L_464fe0: X86_PCL(0x464fe0u);
     { uint32_t a_ = esp, b_ = 0x1cu, r_ = (a_ + b_);  esp = r_; }  // 464fe2 add esp, 0x1c
     esp += 4u; { X86_SO; return; }  // 464fe5 ret 
 }
-void f_47c3c0(x86::M& m) {  // IDA: java_render_GfxEngine_printScreen
+void t_47c3c0(x86::M& m) {  // IDA: java_render_GfxEngine_printScreen
     X86_LOCALS;
     X86_PCL(0x47c3c0u);
 L_47c3c0: X86_PCL(0x47c3c0u);

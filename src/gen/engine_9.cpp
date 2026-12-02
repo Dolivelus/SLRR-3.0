@@ -53,7 +53,6 @@ void f_46eae0(x86::M& m);
 void f_46f9e0(x86::M& m);
 void f_4776f0(x86::M& m);
 void f_47bfe0(x86::M& m);
-void f_47eba0(x86::M& m);
 void f_486ba0(x86::M& m);
 void f_48a610(x86::M& m);
 void f_48a800(x86::M& m);
@@ -120,7 +119,6 @@ void f_4fd990(x86::M& m);
 void f_4fda60(x86::M& m);
 void f_4ff290(x86::M& m);
 void f_4ff380(x86::M& m);
-void f_4ff4f0(x86::M& m);
 void f_4ffd30(x86::M& m);
 void f_500ad0(x86::M& m);
 void f_504c70(x86::M& m);
@@ -3583,7 +3581,7 @@ L_47da22: X86_PCL(0x47da22u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 47da25 add esp, 0x10
     esp += 4u; { X86_SO; return; }  // 47da28 ret 
 }
-void f_47eba0(x86::M& m) {  // IDA: java_util_resource_Animation_finalize
+void t_47eba0(x86::M& m) {  // IDA: java_util_resource_Animation_finalize
     X86_LOCALS;
     X86_PCL(0x47eba0u);
 L_47eba0: X86_PCL(0x47eba0u);
@@ -5215,7 +5213,7 @@ L_4fd5c0: X86_PCL(0x4fd5c0u);
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x6cu)); esp -= 4; m.site = 0x4fd5cdu; X86_SO; m.icall(t_); X86_SI; }  // 4fd5cd call dword ptr [eax + 0x6c]
     esp += 8u; { X86_SO; return; }  // 4fd5d0 ret 4
 }
-void f_4ff4f0(x86::M& m) {
+void t_4ff4f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4ff4f0u);
 L_4ff4f0: X86_PCL(0x4ff4f0u);

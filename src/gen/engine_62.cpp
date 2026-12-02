@@ -55,7 +55,6 @@ void f_429910(x86::M& m);
 void f_429ac0(x86::M& m);
 void f_42a430(x86::M& m);
 void f_42ab50(x86::M& m);
-void f_42b0a0(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_4367a0(x86::M& m);
 void f_436880(x86::M& m);
@@ -67,7 +66,6 @@ void f_45e520(x86::M& m);
 void f_464340(x86::M& m);
 void f_467ff0(x86::M& m);
 void f_46c4e0(x86::M& m);
-void f_46dac0(x86::M& m);
 void f_47c680(x86::M& m);
 void f_47c820(x86::M& m);
 void f_47d170(x86::M& m);
@@ -1552,7 +1550,7 @@ L_429ba7: X86_PCL(0x429ba7u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 429bad pop ebx
     esp += 12u; { X86_SO; return; }  // 429bae ret 8
 }
-void f_42b0a0(x86::M& m) {  // IDA: JVM_setInstanceArrayField
+void t_42b0a0(x86::M& m) {  // IDA: JVM_setInstanceArrayField
     X86_LOCALS;
     X86_PCL(0x42b0a0u);
 L_42b0a0: X86_PCL(0x42b0a0u);
@@ -2613,7 +2611,7 @@ L_46c693: X86_PCL(0x46c693u);
     { uint32_t a_ = esp, b_ = 0x18u, r_ = (a_ + b_);  esp = r_; }  // 46c697 add esp, 0x18
     esp += 4u; { X86_SO; return; }  // 46c69a ret 
 }
-void f_46dac0(x86::M& m) {
+void t_46dac0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x46dac0u);
 L_46dac0: X86_PCL(0x46dac0u);

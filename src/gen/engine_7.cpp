@@ -62,7 +62,6 @@ void f_4f49a0(x86::M& m);
 void f_4f68d0(x86::M& m);
 void f_4f85c8(x86::M& m);
 void f_4f8dd0(x86::M& m);
-void f_4f9490(x86::M& m);
 void f_513700(x86::M& m);
 void f_515630(x86::M& m);
 void f_51c050(x86::M& m);
@@ -3165,7 +3164,7 @@ L_4f85c8: X86_PCL(0x4f85c8u);
     ;  // 4f864f nop 
     esp += 8u; { X86_SO; return; }  // 4f8650 ret 4
 }
-void f_4f9490(x86::M& m) {  // IDA: FMV_DirectShow_Reopen
+void t_4f9490(x86::M& m) {  // IDA: FMV_DirectShow_Reopen
     X86_LOCALS;
     X86_PCL(0x4f9490u);
 L_4f9490: X86_PCL(0x4f9490u);

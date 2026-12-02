@@ -85,13 +85,11 @@ void f_4efe90(x86::M& m);
 void f_4f12f0(x86::M& m);
 void f_4f3e90(x86::M& m);
 void f_4fd580(x86::M& m);
-void f_4fdf60(x86::M& m);
 void f_4fe210(x86::M& m);
 void f_4feb90(x86::M& m);
 void f_4ffc30(x86::M& m);
 void f_501970(x86::M& m);
 void f_5019f0(x86::M& m);
-void f_503e90(x86::M& m);
 void f_5041c0(x86::M& m);
 void f_5051d0(x86::M& m);
 void f_505270(x86::M& m);
@@ -116,7 +114,6 @@ void f_54e4a0(x86::M& m);
 void f_54e510(x86::M& m);
 void f_54e7e0(x86::M& m);
 void f_54ecd0(x86::M& m);
-void f_54f3a0(x86::M& m);
 void f_54f580(x86::M& m);
 void f_54f680(x86::M& m);
 void f_54f6e0(x86::M& m);
@@ -4341,7 +4338,7 @@ L_4f3fa6: X86_PCL(0x4f3fa6u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 4f3fa6 pop esi
     esp += 4u; { X86_SO; return; }  // 4f3fa7 ret 
 }
-void f_4fdf60(x86::M& m) {  // IDA: Engine_GfxPrintScreen
+void t_4fdf60(x86::M& m) {  // IDA: Engine_GfxPrintScreen
     X86_LOCALS;
     X86_PCL(0x4fdf60u);
 L_4fdf60: X86_PCL(0x4fdf60u);
@@ -4511,7 +4508,7 @@ L_4fffb8: X86_PCL(0x4fffb8u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 4fffcf pop ecx
     esp += 4u; { X86_SO; return; }  // 4fffd0 ret 
 }
-void f_503e90(x86::M& m) {
+void t_503e90(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x503e90u);
 L_503e90: X86_PCL(0x503e90u);
@@ -5313,7 +5310,7 @@ L_541fbb: X86_PCL(0x541fbbu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 541fbb pop esi
     esp += 12u; { X86_SO; return; }  // 541fbc ret 8
 }
-void f_54f3a0(x86::M& m) {
+void t_54f3a0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x54f3a0u);
 L_54f3a0: X86_PCL(0x54f3a0u);

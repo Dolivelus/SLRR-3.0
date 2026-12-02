@@ -5885,3 +5885,20 @@
 4a0aa0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
 50c9b0 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
 525930 det: the game's memory differs or it crashes with it native (twenty-fourth batch, found by splitting)
+482960 convert: call to JVM_UnboxArg with fewer arguments than it takes
+48da30 convert: unaff_retaddr
+48daa0 convert: unaff_retaddr
+4b7c50 convert: local type tagPOINT
+4b7c90 compile: error: ‘RECT’ was not declared in this scope
+4b9810 convert: int3
+4baec0 convert: local type tagRECT
+4bd390 convert: local type CHAR
+4e8d20 convert: call through a pointer left untranslated
+4f24a0 convert: call to thunk_FUN_0058d94b with fewer arguments than it takes
+4f3930 convert: call to FUN_004bc510 with fewer arguments than it takes
+4f6580 convert: call through a pointer left untranslated
+4ff290 convert: returns nothing, but callers read eax
+505270 convert: returns nothing, but callers read eax
+529310 convert: call through a pointer left untranslated
+5294c0 convert: call through a pointer left untranslated
+550870 convert: global DAT_00768a68 of unknown type, indexed

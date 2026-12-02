@@ -128,7 +128,6 @@ void f_54bf60(x86::M& m);
 void f_54c120(x86::M& m);
 void f_54c8d0(x86::M& m);
 void f_54cf00(x86::M& m);
-void f_54d700(x86::M& m);
 void f_54d7b0(x86::M& m);
 void f_54e1b0(x86::M& m);
 void f_54e1d0(x86::M& m);
@@ -9629,7 +9628,7 @@ L_54cad4: X86_PCL(0x54cad4u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 54cae4 add esp, 8
     esp += 4u; { X86_SO; return; }  // 54cae7 ret 
 }
-void f_54d700(x86::M& m) {  // IDA: Input_mapAxis_del
+void t_54d700(x86::M& m) {  // IDA: Input_mapAxis_del
     X86_LOCALS;
     X86_PCL(0x54d700u);
 L_54d700: X86_PCL(0x54d700u);

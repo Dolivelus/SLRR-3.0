@@ -49,7 +49,6 @@ void f_42be20(x86::M& m);
 void f_431990(x86::M& m);
 void f_432070(x86::M& m);
 void f_433460(x86::M& m);
-void f_435c70(x86::M& m);
 void f_4367a0(x86::M& m);
 void f_4369b0(x86::M& m);
 void f_437ba0(x86::M& m);
@@ -1519,7 +1518,7 @@ L_42c4f0: X86_PCL(0x42c4f0u);
     eax = 0u;   // 42c4f0 xor eax, eax
     esp += 16u; { X86_SO; return; }  // 42c4f2 ret 0xc
 }
-void f_435c70(x86::M& m) {  // IDA: CarAI_GoToTraffic_tick
+void t_435c70(x86::M& m) {  // IDA: CarAI_GoToTraffic_tick
     X86_LOCALS;
     X86_PCL(0x435c70u);
 L_435c70: X86_PCL(0x435c70u);

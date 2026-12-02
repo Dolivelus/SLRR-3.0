@@ -60,7 +60,6 @@ void f_474000(x86::M& m);
 void f_477560(x86::M& m);
 void f_47be60(x86::M& m);
 void f_47c950(x86::M& m);
-void f_483e60(x86::M& m);
 void f_485190(x86::M& m);
 void f_487510(x86::M& m);
 void f_48a8d0(x86::M& m);
@@ -103,7 +102,6 @@ void f_4ec530(x86::M& m);
 void f_4ed3c0(x86::M& m);
 void f_4ed440(x86::M& m);
 void f_4f61ec(x86::M& m);
-void f_4f66e0(x86::M& m);
 void f_4f6710(x86::M& m);
 void f_4f6880(x86::M& m);
 void f_4f9670(x86::M& m);
@@ -2010,7 +2008,7 @@ L_47c950: X86_PCL(0x47c950u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); esp = r_; }  // 47c963 add esp, 8
     X86_SOF; f_408bc0(m); X86_SIF; { X86_SO; return; }  // 47c966 jmp 0x408bc0
 }
-void f_483e60(x86::M& m) {  // IDA: java_util_resource_GroundRef_alignToRoad
+void t_483e60(x86::M& m) {  // IDA: java_util_resource_GroundRef_alignToRoad
     X86_LOCALS;
     X86_PCL(0x483e60u);
 L_483e60: X86_PCL(0x483e60u);
@@ -6664,7 +6662,7 @@ L_4f6305: X86_PCL(0x4f6305u);
     { uint32_t a_ = esp, b_ = 0x28u, r_ = (a_ + b_);  esp = r_; }  // 4f630b add esp, 0x28
     esp += 4u; { X86_SO; return; }  // 4f630e ret 
 }
-void f_4f66e0(x86::M& m) {
+void t_4f66e0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4f66e0u);
 L_4f66e0: X86_PCL(0x4f66e0u);

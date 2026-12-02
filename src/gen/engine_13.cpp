@@ -48,7 +48,6 @@ void f_4367a0(x86::M& m);
 void f_436990(x86::M& m);
 void f_4369b0(x86::M& m);
 void f_43a4b0(x86::M& m);
-void f_43db60(x86::M& m);
 void f_4459c0(x86::M& m);
 void f_448e60(x86::M& m);
 void f_449570(x86::M& m);
@@ -2849,7 +2848,7 @@ L_43b2ab: X86_PCL(0x43b2abu);
     { uint32_t a_ = esp, b_ = 0x98u, r_ = (a_ + b_);  esp = r_; }  // 43b2b4 add esp, 0x98
     esp += 20u; { X86_SO; return; }  // 43b2ba ret 0x10
 }
-void f_43db60(x86::M& m) {  // IDA: java_game_Vehicle_getHorn
+void t_43db60(x86::M& m) {  // IDA: java_game_Vehicle_getHorn
     X86_LOCALS;
     X86_PCL(0x43db60u);
 L_43db60: X86_PCL(0x43db60u);

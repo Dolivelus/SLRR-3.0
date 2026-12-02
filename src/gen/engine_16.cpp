@@ -49,7 +49,6 @@ void f_45d910(x86::M& m);
 void f_45e520(x86::M& m);
 void f_466d90(x86::M& m);
 void f_467ff0(x86::M& m);
-void f_4681d0(x86::M& m);
 void f_46f890(x86::M& m);
 void f_470720(x86::M& m);
 void f_4707d0(x86::M& m);
@@ -2879,7 +2878,7 @@ L_466f89: X86_PCL(0x466f89u);
     { uint32_t a_ = esp, b_ = 0x60u, r_ = (a_ + b_);  esp = r_; }  // 466f8b add esp, 0x60
     esp += 12u; { X86_SO; return; }  // 466f8e ret 8
 }
-void f_4681d0(x86::M& m) {
+void t_4681d0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4681d0u);
 L_4681d0: X86_PCL(0x4681d0u);
@@ -7891,7 +7890,7 @@ L_506399: X86_PCL(0x506399u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 5063a0 pop esi
     esp += 4u; { X86_SO; return; }  // 5063a1 ret 
 }
-void f_506440(x86::M& m) {  // IDA: GfxTexture_TryUnbind
+void t_506440(x86::M& m) {  // IDA: GfxTexture_TryUnbind
     X86_LOCALS;
     X86_PCL(0x506440u);
 L_506440: X86_PCL(0x506440u);
