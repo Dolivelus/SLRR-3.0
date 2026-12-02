@@ -98,7 +98,6 @@ void f_479e60(x86::M& m);
 void f_47c7f0(x86::M& m);
 void f_47c990(x86::M& m);
 void f_4807f0(x86::M& m);
-void f_481dd0(x86::M& m);
 void f_482c00(x86::M& m);
 void f_489f70(x86::M& m);
 void f_48a1e0(x86::M& m);
@@ -6270,7 +6269,7 @@ L_480916: X86_PCL(0x480916u);
     { uint32_t a_ = esp, b_ = 0x68u, r_ = (a_ + b_);  esp = r_; }  // 480918 add esp, 0x68
     esp += 4u; { X86_SO; return; }  // 48091b ret 
 }
-void f_481dd0(x86::M& m) {  // IDA: java_lang_Float_toString
+void t_481dd0(x86::M& m) {  // IDA: java_lang_Float_toString
     X86_LOCALS;
     X86_PCL(0x481dd0u);
 L_481dd0: X86_PCL(0x481dd0u);

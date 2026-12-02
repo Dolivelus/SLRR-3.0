@@ -142,7 +142,7 @@ the check finds exact. What it took to make Ghidra's C trustworthy:
 - **Callers that read ecx/edx after a call** (`tools/retlive.py`, 409
   functions) are listed for the check.
 
-State (2026-12-02): 1,961 decompiled rewrites are in the game (2,030
+State (2026-12-02): 1,968 decompiled rewrites are in the game (2,037
 natives in all; see the progress page).
 
 The C runtime, written by hand (src/native/crt.cpp): strlen, strchr,
@@ -206,6 +206,14 @@ session reached. 83 are in the engine range; 66 convert and compile; the 36
 checked runs reach 14 of them; 5 kept, 9 differ. The 52 no scripted run
 reaches went back to translated (uncalled.txt): they need a run that gets
 there.
+
+Twenty-sixth batch (2026-12-02): the rewrites an earlier check found different,
+converted again with today's converter. 129 restaged (three of them call into the
+patched code section and go back to rejected, with that reason); the 36 checked
+runs pass 9 (3 of them dead stack only), 116 still differ. The whole-state check
+(24 scripted runs and 6 races against the translation, from the same build)
+dropped two: 0x45DBC0 differs on the drive and the demo, 0x483750 crashes the
+demo (as when it was dropped before). 7 kept.
 
 To play with coverage logging: PLAY-coverage.bat (bin/slrr_vm_trace.exe,
 traced at the 3,130 functions no scripted run reaches, listed in

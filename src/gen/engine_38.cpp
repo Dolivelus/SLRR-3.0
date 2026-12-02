@@ -67,7 +67,6 @@ void f_472e80(x86::M& m);
 void f_473230(x86::M& m);
 void f_473790(x86::M& m);
 void f_474170(x86::M& m);
-void f_474600(x86::M& m);
 void f_474db0(x86::M& m);
 void f_477560(x86::M& m);
 void f_477580(x86::M& m);
@@ -3243,7 +3242,7 @@ L_473f87: X86_PCL(0x473f87u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 473f8e pop ebp
     esp += 20u; { X86_SO; return; }  // 473f8f ret 0x10
 }
-void f_474600(x86::M& m) {  // IDA: Part_install
+void t_474600(x86::M& m) {  // IDA: Part_install
     X86_LOCALS;
     X86_PCL(0x474600u);
 L_474600: X86_PCL(0x474600u);

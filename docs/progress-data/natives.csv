@@ -2025,3 +2025,10 @@ address,name,ida_name,area,instructions,city_time_pct,calls_checked,differences,
 0x4F1B10,gh_4f1b10,FUN_004f1b10,Decompiled,2,0.0,1652,0,checked in batch 25
 0x4FE580,gh_4fe580,FUN_004fe580,Decompiled,57,0.0,1652,0,checked in batch 25
 0x506440,gh_506440,GfxTexture_TryUnbind,Decompiled,9,0.0,1715,0,checked in batch 25
+0x474600,gh_474600,Part_install,Decompiled,261,0.0,1540,0,checked in batch 26
+0x481DD0,gh_481dd0,java_lang_Float_toString,Decompiled,26,0.0,1151,0,checked in batch 26
+0x48A8F0,gh_48a8f0,FUN_0048a8f0,Decompiled,17,0.0,23,0,checked in batch 26
+0x48B8C0,gh_48b8c0,FUN_0048b8c0,Decompiled,48,0.0,109,0,checked in batch 26
+0x4B9EA0,gh_4b9ea0,FUN_004b9ea0,Decompiled,28,0.0,5,0,checked in batch 26
+0x4F9750,gh_4f9750,FMV_DirectShow_IsPlaying,Decompiled,2,0.0,5,0,checked in batch 26
+0x5042B0,gh_5042b0,FUN_005042b0,Decompiled,8,0.0,6891725,0,checked in batch 26

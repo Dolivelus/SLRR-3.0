@@ -87,7 +87,6 @@ void f_4e6bf0(x86::M& m);
 void f_4ec770(x86::M& m);
 void f_4f7a58(x86::M& m);
 void f_4f8ac0(x86::M& m);
-void f_4f9750(x86::M& m);
 void f_4fd220(x86::M& m);
 void f_4fdc80(x86::M& m);
 void f_5055b0(x86::M& m);
@@ -3139,7 +3138,7 @@ L_4f8ac0: X86_PCL(0x4f8ac0u);
     eax = 0u;   // 4f8ac0 xor eax, eax
     esp += 20u; { X86_SO; return; }  // 4f8ac2 ret 0x10
 }
-void f_4f9750(x86::M& m) {  // IDA: FMV_DirectShow_IsPlaying
+void t_4f9750(x86::M& m) {  // IDA: FMV_DirectShow_IsPlaying
     X86_LOCALS;
     X86_PCL(0x4f9750u);
 L_4f9750: X86_PCL(0x4f9750u);
