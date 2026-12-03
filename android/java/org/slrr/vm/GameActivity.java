@@ -80,6 +80,17 @@ public class GameActivity extends NativeActivity {
                     return true;
                 }
                 @Override public boolean performEditorAction(int action) { key(KeyEvent.KEYCODE_ENTER); return true; }
+                // typed text as one key press per character (the game reads keys, and a whole
+                // string at once arrives as a single "multiple" event it cannot use)
+                @Override public boolean commitText(CharSequence text, int newCursorPosition) {
+                    android.view.KeyCharacterMap km = android.view.KeyCharacterMap.load(android.view.KeyCharacterMap.VIRTUAL_KEYBOARD);
+                    for (int i = 0; i < text.length(); i++) {
+                        KeyEvent[] evs = km.getEvents(new char[] { text.charAt(i) });
+                        if (evs != null) for (KeyEvent e : evs) sendKeyEvent(e);
+                    }
+                    return true;
+                }
+                @Override public boolean setComposingText(CharSequence text, int newCursorPosition) { return true; }
             };
         }
     }

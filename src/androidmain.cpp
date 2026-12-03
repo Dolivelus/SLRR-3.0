@@ -215,7 +215,7 @@ void showKeyboard(bool show) {
         if (show) ANativeActivity_showSoftInput(g_app->activity, ANATIVEACTIVITY_SHOW_SOFT_INPUT_FORCED);
         else ANativeActivity_hideSoftInput(g_app->activity, 0);
     }
-    LOGI("keyboard %s", show ? "shown" : "hidden");
+    std::fprintf(stderr, "[input] on-screen keyboard %s%s\n", show ? "shown" : "hidden", done ? "" : " (through NativeActivity: GameActivity.setKeyboard was not found)");
 }
 
 // The motion events of the full game. Returns true when it took the event (false: the driving
@@ -408,7 +408,7 @@ int32_t onInput(android_app*, AInputEvent* ev) {
         e.keycode = AKeyEvent_getKeyCode(ev); e.action = AKeyEvent_getAction(ev); e.meta = AKeyEvent_getMetaState(ev);
         if (e.action == AKEY_EVENT_ACTION_MULTIPLE) return 0;
         int dik, ch;
-        if (g_engineMode) { if (!engineKeyMap(e.keycode, e.meta, dik, ch)) return 0; }   // (volume and the like: Android's)
+        if (g_engineMode) { if (e.keycode != AKEYCODE_F12 && !engineKeyMap(e.keycode, e.meta, dik, ch)) return 0; }   // (volume and the like: Android's)
         else if (e.keycode == AKEYCODE_BACK) { slrr::slrrRequestQuit(); return 1; }
         else if (!hostKeyMap(e.keycode, dik)) return 0;
         post(e);
@@ -468,6 +468,25 @@ void onCmd(android_app* app, int32_t cmd) {
 }
 
 // ---- on the game's thread ----
+// Key changes, in order, at most one per key each pump (each frame): the engine reads the keyboard
+// once a frame and takes a key as pressed from the change between two readings. An on-screen
+// keyboard presses and releases in the same instant, so the game never saw its keys (an empty
+// name box); this way a key is down for at least a frame.
+struct KeyChange { int dik; bool down; };
+std::deque<KeyChange> g_keyQ;
+void keysStep() {
+    if (!g_win) { g_keyQ.clear(); return; }
+    bool changed[256] = {false};
+    while (!g_keyQ.empty()) {
+        const KeyChange k = g_keyQ.front();
+        if (k.dik >= 0 && k.dik < 256) {
+            if (changed[k.dik]) break;   // (its next change, and everything after it, next frame)
+            changed[k.dik] = true;
+        }
+        g_win->notifyKey(k.dik, k.down);
+        g_keyQ.pop_front();
+    }
+}
 void process(const Ev& e) {
     if (e.type == Ev::CMD) {
         if (e.cmd == APP_CMD_INIT_WINDOW) {
@@ -482,6 +501,7 @@ void process(const Ev& e) {
             // Same reason as the desktop backends, plus a touch that is still
             // down when the app goes to the background never reports its lift.
             for (size_t i = 0; i < kZoneCount; i++) g_zoneHeld[i] = false;
+            g_keyQ.clear();
             if (g_win) g_win->releaseAllKeys();
             mouseRelease();
         }
@@ -491,8 +511,13 @@ void process(const Ev& e) {
     if (e.type == Ev::KEY) {
         const bool down = e.action == AKEY_EVENT_ACTION_DOWN;
         int dik = -1, ch = 0;
+        if (g_engineMode && e.keycode == AKEYCODE_F12) { if (down) { g_keyboardShown = !g_keyboardShown; showKeyboard(g_keyboardShown); } return; }   // (a hardware keyboard: the on-screen one, for testing)
         if (g_engineMode) engineKeyMap(e.keycode, e.meta, dik, ch); else hostKeyMap(e.keycode, dik);
-        if (dik >= 0) { g_win->notifyKey(dik, down); if (down && ch) g_win->notifyChar(ch); }
+        {   // the first keys the game gets, in the log (what an on-screen keyboard sends)
+            static int told = 0;
+            if (down && told < 24) { ++told; std::fprintf(stderr, "[input] key %d -> scan code %d%s%c%s\n", e.keycode, dik, ch >= 32 && ch < 127 ? " '" : "", ch >= 32 && ch < 127 ? (char)ch : ' ', ch >= 32 && ch < 127 ? "'" : ""); }
+        }
+        if (dik >= 0) { g_keyQ.push_back({dik, down}); if (down && ch) g_win->notifyChar(ch); }
         return;
     }
     if (g_vw <= 0 || g_vh <= 0) return;
@@ -503,6 +528,7 @@ void drain() {
     std::deque<Ev> q;
     { std::lock_guard<std::mutex> lk(g_qMu); q.swap(g_queue); }
     for (const Ev& e : q) process(e);
+    keysStep();
     if (g_engineMode) touchTick();
 }
 

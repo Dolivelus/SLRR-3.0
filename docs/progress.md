@@ -859,7 +859,12 @@ is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
   the left button (sliders).
 - **The on-screen keyboard** (four fingers) comes from a small text view in GameActivity that
   turns typed text into key events: NativeActivity's own view gave the keyboard nothing to type
-  into, so `ANativeActivity_showSoftInput` showed nothing on current Android.
+  into, so `ANativeActivity_showSoftInput` showed nothing on current Android. The game's window no longer
+  resizes when it opens (`adjustNothing`; it squashed the frame). Typed text goes in one key per
+  character, and key changes are applied one per key per frame: the engine reads the keyboard
+  once a frame and an on-screen key went down and up between two readings, so the name box
+  stayed empty. Checked on the emulator: "b a b Backspace c" gives "bac". F12 on a hardware
+  keyboard also toggles it (for testing); the log says when it opens and the first keys.
 - **The picture:** the launcher's render size became "Correct aspect ratio" or "Stretched". The
   window is the screen's own size (at most 1080 high) and the frame is put in it with bars at the
   sides or over all of it (`stretch` on the engine's command line, on the PC too).
