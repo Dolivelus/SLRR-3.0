@@ -307,15 +307,45 @@ struct HostProf {
         DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &target,
                         THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, 0);
         pcs.reserve(1 << 20);
+        stacks = std::getenv("SLRR_HOSTPROF_STACKS") != nullptr;
         th = std::thread([this] {
+            const uint64_t lo = (uint64_t)GetModuleHandleA(nullptr);
+            std::vector<uint64_t> frames;
             while (!stop) {
                 Sleep(1);
                 if (SuspendThread(target) == (DWORD)-1) continue;
-                CONTEXT c{}; c.ContextFlags = CONTEXT_CONTROL;
-                if (GetThreadContext(target, &c)) { std::lock_guard<std::mutex> lk(mu); pcs.push_back(c.Rip); }
+                CONTEXT c{}; c.ContextFlags = stacks ? CONTEXT_FULL : CONTEXT_CONTROL;
+                if (GetThreadContext(target, &c)) {
+                    frames.clear();
+                    if (stacks) walk(c, lo, frames);
+                    std::lock_guard<std::mutex> lk(mu);
+                    pcs.push_back(c.Rip);
+                    if (stacks) stackCount[frames]++;
+                }
                 ResumeThread(target);
             }
         });
+    }
+    // SLRR_HOSTPROF_STACKS=1: every sample's call stack too (the unwind tables x64 code carries), the
+    // frames in our own executable as offsets, leaf first: "S count off,off,..." lines, for
+    // tools/hostprof.py --incl (time including callees: which engine function a frame goes to)
+    bool stacks = false;
+    std::map<std::vector<uint64_t>, uint64_t> stackCount;
+    static void walk(CONTEXT c, uint64_t base, std::vector<uint64_t>& out) {
+        for (int i = 0; i < 96 && c.Rip; ++i) {
+            HMODULE hm = nullptr;
+            if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)c.Rip, &hm) && (uint64_t)hm == base)
+                out.push_back(c.Rip - base);
+            DWORD64 imageBase = 0;
+            PRUNTIME_FUNCTION fe = RtlLookupFunctionEntry(c.Rip, &imageBase, nullptr);
+            if (!fe) {   // a leaf: the return address is on top of the stack
+                if (!c.Rsp) break;
+                c.Rip = *(DWORD64*)c.Rsp; c.Rsp += 8;
+            } else {
+                PVOID handlerData = nullptr; DWORD64 establisher = 0;
+                RtlVirtualUnwind(UNW_FLAG_NHANDLER, imageBase, c.Rip, fe, &c, &handlerData, &establisher, nullptr);
+            }
+        }
     }
     void dump() {
         if (!target) return;
@@ -337,6 +367,11 @@ struct HostProf {
         if (FILE* f = std::fopen(path.c_str(), "w")) {
             for (auto& kv : c) std::fprintf(f, "%llx %llu\n", (unsigned long long)kv.first, (unsigned long long)kv.second);
             for (auto& kv : mods) std::fprintf(f, "%s %llu\n", kv.first.c_str(), (unsigned long long)kv.second);
+            for (auto& kv : stackCount) {
+                std::fprintf(f, "S %llu ", (unsigned long long)kv.second);
+                for (size_t i = 0; i < kv.first.size(); ++i) std::fprintf(f, "%s%llx", i ? "," : "", (unsigned long long)kv.first[i]);
+                std::fprintf(f, "\n");
+            }
             std::fclose(f);
         }
         std::fprintf(stderr, "[hostprof] %zu samples written to %s\n", pcs.size(), path.c_str());
