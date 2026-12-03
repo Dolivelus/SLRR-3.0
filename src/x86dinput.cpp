@@ -44,7 +44,10 @@ struct Dev {
     // Axes turned over (lMin..lMax swapped): see flipAxes
     uint32_t flip = 0, seenHigh = 0, decided = 0;
 };
-struct Eff { int dev = -1; IDirectInputEffect* fx = nullptr; };
+// an effect: its device, the effect, and what it was made with (an update that does not name its
+// axes still has to say how many there are: DirectInput checks the condition and direction arrays
+// against cAxes)
+struct Eff { int dev = -1; IDirectInputEffect* fx = nullptr; const char* name = ""; std::vector<uint32_t> axes; };
 
 // A JoyEffect as DirectInput's own DIEFFECT, with the arrays it points into.
 struct HostEff {
@@ -345,17 +348,22 @@ struct DinputJoy : JoyProvider {
         std::fprintf(stderr, "[input] %s effect: %s (%08lx)\n", effectName(guid), SUCCEEDED(r) && f ? "made" : "refused", (unsigned long)r);
         *hr = r;
         if (FAILED(r) || !f) return -1;
-        effs.push_back({i, f});
+        Eff ne; ne.dev = i; ne.fx = f; ne.name = effectName(guid); if (p) ne.axes = p->axes;
+        effs.push_back(ne);
         return (int)effs.size() - 1;
     }
     long effectSet(int e, const JoyEffect& p, uint32_t diep) override {
         std::lock_guard<std::mutex> lk(mu);
         IDirectInputEffect* f = fx(e);
         if (!f) return DIERR_NOTINITIALIZED;
-        HostEff h(p);
+        JoyEffect q = p;
+        if (q.axes.empty() && q.direction.empty() && !effs[e].axes.empty()) q.axes = effs[e].axes;   // (the count it was made with)
+        HostEff h(q);
         const HRESULT r = f->SetParameters(&h.e, diep);
         static int toldSet = 0;
-        if (FAILED(r) && toldSet++ < 3) std::fprintf(stderr, "[input] force feedback change refused (%08lx)\n", (unsigned long)r);
+        if (FAILED(r) && toldSet++ < 6)
+            std::fprintf(stderr, "[input] force feedback change refused (%08lx): %s effect, what changes %03x, flags %x, %u axes, %zu directions, %zu bytes of parameters%s\n",
+                         (unsigned long)r, effs[e].name, diep, p.flags, (unsigned)h.e.cAxes, p.direction.size(), p.typeSpecific.size(), p.envelope ? ", an envelope" : "");
         Dev& v = devs[effs[e].dev];
         if (!v.driving) {
             v.driving = true;

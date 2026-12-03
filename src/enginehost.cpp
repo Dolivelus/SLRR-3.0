@@ -143,6 +143,32 @@ struct Host : x86::InputProvider {
             if (!scripted) touchButtons();
 #endif
         }
+        // SLRR_POKE=FRAME:ADDR:FLOAT[,...]: a float into the engine's memory at a frame (a test: what
+        // a setting changed mid-game does, e.g. the object detail at 0x65C424)
+        {
+            struct Poke { int64_t frame; uint32_t addr; float v; };
+            static std::vector<Poke> pokes = [] {
+                std::vector<Poke> v;
+                if (const char* e = std::getenv("SLRR_POKE")) {
+                    std::string s(e);
+                    size_t at = 0;
+                    while (at < s.size()) {
+                        const size_t end = s.find(',', at);
+                        const std::string one = s.substr(at, end == std::string::npos ? std::string::npos : end - at);
+                        long long f = 0; unsigned a = 0; float x = 0;
+                        if (std::sscanf(one.c_str(), "%lld:%x:%f", &f, &a, &x) == 3) v.push_back({f, a, x});
+                        if (end == std::string::npos) break;
+                        at = end + 1;
+                    }
+                }
+                return v;
+            }();
+            for (const Poke& k : pokes)
+                if ((int64_t)scriptFrame == k.frame) {
+                    std::memcpy(x86::space().base + k.addr, &k.v, 4);
+                    std::fprintf(stderr, "[test] frame %lld: %08x = %g\n", (long long)k.frame, k.addr, k.v);
+                }
+        }
         for (const auto& c : opt.clicks) {
             const int64_t sf = (int64_t)scriptFrame;
             if (c.dur > 0) {
