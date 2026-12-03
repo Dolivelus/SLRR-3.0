@@ -130,6 +130,7 @@ void f_524ed0(x86::M& m);
 void f_525550(x86::M& m);
 void f_52a140(x86::M& m);
 void f_52b580(x86::M& m);
+void f_537ed0(x86::M& m);
 void f_538b60(x86::M& m);
 void f_539880(x86::M& m);
 void f_541fe0(x86::M& m);
@@ -6950,7 +6951,7 @@ L_52b5e8: X86_PCL(0x52b5e8u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 52b5eb pop esi
     esp += 8u; { X86_SO; return; }  // 52b5ec ret 4
 }
-void t_537ed0(x86::M& m) {  // IDA: ResourceEngine_GCSweep
+void f_537ed0(x86::M& m) {  // IDA: ResourceEngine_GCSweep
     X86_LOCALS;
     X86_PCL(0x537ed0u);
 L_537ed0: X86_PCL(0x537ed0u);

@@ -1549,7 +1549,6 @@ void h_passEnqueueLodLoad(x86::M& m);
 void h_resourceRequest(x86::M& m);
 void h_gh_537b40(x86::M& m);
 void h_passTouchResNode(x86::M& m);
-void h_passWarmGCSweep(x86::M& m);
 void h_gh_538380(x86::M& m);
 void h_gh_5383f0(x86::M& m);
 void h_gh_538440(x86::M& m);
@@ -3623,7 +3622,6 @@ void f_537240(x86::M& m) { h_passEnqueueLodLoad(m); }
 void f_537790(x86::M& m) { h_resourceRequest(m); }
 void f_537b40(x86::M& m) { h_gh_537b40(m); }
 void f_537d10(x86::M& m) { h_passTouchResNode(m); }
-void f_537ed0(x86::M& m) { h_passWarmGCSweep(m); }
 void f_538380(x86::M& m) { h_gh_538380(m); }
 void f_5383f0(x86::M& m) { h_gh_5383f0(m); }
 void f_538440(x86::M& m) { h_gh_538440(m); }

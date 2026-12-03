@@ -30,6 +30,7 @@
 #include <sys/time.h>
 #if defined(__ANDROID__)
 #include <sys/syscall.h>
+#include <sched.h>
 #endif
 #include <ucontext.h>
 #endif
@@ -947,6 +948,38 @@ void installCrashReport() {
 }
 #endif
 
+// A phone has cores of two or three speeds, and the scheduler may leave the engine's thread on a
+// slow one: it does most of a frame's work on one thread, so it goes to the fastest cores (those
+// with the highest top clock), the GL thread to the two fastest kinds. SLRR_AFFINITY=0: left alone.
+#if defined(__ANDROID__)
+void pinToFastCores(const char* who, int tiers) {
+    if (const char* e = std::getenv("SLRR_AFFINITY")) if (std::atoi(e) == 0) return;
+    std::vector<std::pair<int, long>> cores;   // (cpu, top kHz)
+    for (int c = 0; c < 32; ++c) {
+        char path[96];
+        std::snprintf(path, sizeof path, "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", c);
+        FILE* f = std::fopen(path, "r");
+        if (!f) continue;
+        long khz = 0;
+        if (std::fscanf(f, "%ld", &khz) == 1 && khz > 0) cores.push_back({c, khz});
+        std::fclose(f);
+    }
+    std::vector<long> speeds;
+    for (auto& c : cores) if (std::find(speeds.begin(), speeds.end(), c.second) == speeds.end()) speeds.push_back(c.second);
+    std::sort(speeds.rbegin(), speeds.rend());
+    if (speeds.size() < 2) return;   // all alike (or unreadable): nothing to choose
+    const long floor = speeds[std::min<size_t>((size_t)tiers, speeds.size()) - 1];
+    cpu_set_t set; CPU_ZERO(&set);
+    std::string list;
+    for (auto& c : cores) if (c.second >= floor) { CPU_SET(c.first, &set); list += (list.empty() ? "" : ",") + std::to_string(c.first); }
+    if (list.empty()) return;
+    const int r = sched_setaffinity(0, sizeof set, &set);
+    std::fprintf(stderr, "[cpu] %s on cores %s (top %.2f GHz, %zu speeds)%s\n", who, list.c_str(), speeds[0] / 1e6, speeds.size(), r ? " - refused" : "");
+}
+#else
+void pinToFastCores(const char*, int) {}
+#endif
+
 } // namespace
 
 bool engineAvailable() { return true; }
@@ -958,6 +991,7 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     if (const char* pp = std::getenv("SLRR_PROFILE")) gProf.start(pp);
     if (const char* hp = std::getenv("SLRR_HOSTPROF")) if (!std::getenv("SLRR_HOSTPROF_FROM")) hostProfStart(hp);
 #if defined(__ANDROID__)
+    pinToFastCores("engine thread", 1);
     if (!std::getenv("SLRR_HOSTPROF")) hostProfStart(nullptr);   // on by default on a phone (=0: off)
 #endif
 #if defined(_WIN32)
@@ -1031,7 +1065,7 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     d3d9gl::setPresentCallback(onPresent, nullptr);
     x86::setComObserver(d3d9gl::observe);
     // GL on a thread of its own: the engine's next frame runs while GL draws this one
-    d3d9gl::startThread([] { gHostGl->doneCurrent(); }, [] { return gHostGl->makeCurrent(); });
+    d3d9gl::startThread([] { gHostGl->doneCurrent(); }, [] { pinToFastCores("GL thread", 2); return gHostGl->makeCurrent(); });
     x86::setInputProvider(&host);
     // game controllers (wheels, pads) through DirectInput, for play; not for scripted or deterministic runs
     // (SLRR_JOY_SCRIPTED=1: in a scripted run too, to see the force feedback a drive makes)
