@@ -22,6 +22,17 @@ thresholds (bounding radius / distance, with hysteresis), a far size cull
 (props past 40 m under 4 px are dropped), persistent instanced batches.
 `docs/rendering/performance.md` in that repository has the measurements.
 
+## Stage 1 measured
+
+`SLRR_COLLECT_STATS=2` counts the walk by subtree (two below the walk's root).
+Four subtrees are 98% of it (62%, 20%, 10%, 7%); skipping them
+(`SLRR_SKIP_BIG_SUBTREES=4`, screenshots: the trees, buildings and lamps
+vanish, the terrain, roads, cars and HUD stay) takes the engine from 35 to
+18 ms (deterministic run, 1024x768, the player's options). The biggest one
+alone is 7 ms. So a native prop renderer can at best halve the engine frame at
+those settings; the other 18 ms are simulation, resources, terrain, cars and
+the rest of the render pass.
+
 ## Stages
 
 1. **Which nodes are the map's static props.** Trace collect-walk nodes back
