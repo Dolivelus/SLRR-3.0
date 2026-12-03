@@ -2,6 +2,8 @@
 // Names in the comments are those of the IDA database (tools/ida/).
 #include "calls.h"
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 namespace slrr {
@@ -113,8 +115,17 @@ void resNodeDrainSpatial(M& m) {
 // (0x4265C0 on the queue at 0x636338: target record +0xC, type +0x24 &
 // 0x0FFFFFFF, +0x28, +0x2C); a one-shot (type bit 31) is then destroyed,
 // otherwise it is due again after its period (+0x20).
+// SLRR_TIMER_STATS=1: the list's length, due and destroyed timers, every 600 ticks
+struct TimerStats { uint64_t ticks = 0, seen = 0, due = 0, killed = 0; };
+TimerStats gTimerStats;
+const bool gTimerStatsOn = std::getenv("SLRR_TIMER_STATS") != nullptr;
 void engineTickTimers(M& m) {
     const uint32_t eng = m.ecx, esp0 = m.esp;
+    if (gTimerStatsOn && ++gTimerStats.ticks % 600 == 0) {
+        TimerStats& st = gTimerStats;
+        std::fprintf(stderr, "[timers] per tick: %.1f timers, %.2f due, %.2f destroyed (count %u)\n", st.seen / 600.0, st.due / 600.0, st.killed / 600.0, m.r32(eng + 0xd8));
+        st.seen = st.due = st.killed = 0;
+    }
     m.esp = esp0 - 0xc;                  // push ebx, esi, edi
     uint32_t t = m.r32(eng + 0x94);
     m.eax = m.r32(t + 4);
@@ -123,18 +134,21 @@ void engineTickTimers(M& m) {
         const uint32_t nx = m.r32(t + 4);
         const uint32_t next = (nx && m.r32(nx + 4)) ? nx : 0;
         bool kill = false;
+        if (gTimerStatsOn) gTimerStats.seen++;
         if (!m.r32(t + 0x14)) kill = true;
         else {
             m.eax = m.r32(t + 0x14);
             m.fpush((double)m.rf(t + 0x1c)); m.fcom(m.ST(0), (double)m.rf(m.r32(0x617650))); m.fpop();
             fnstsw(m);
             if (m.eax & 0x4100) {
+                if (gTimerStatsOn) gTimerStats.due++;
                 call(m, 0x4265c0, 0x636338, {t + 0xc, 0, m.r32(t + 0x24) & 0x0fffffffu, m.r32(t + 0x28), m.r32(t + 0x2c)});
                 if (m.r32(t + 0x24) & 0x80000000u) kill = true;
                 else m.wf(t + 0x1c, (float)((double)m.rf(t + 0x20) + (double)m.rf(t + 0x1c)));
             }
         }
         if (kill) {
+            if (gTimerStatsOn) gTimerStats.killed++;
             vcall(m, t, 0, &M::eax, {1});
             m.w32(eng + 0xd8, m.r32(eng + 0xd8) - 1);
         }

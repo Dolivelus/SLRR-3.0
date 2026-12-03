@@ -82,6 +82,10 @@ void verifyAbortBlocking() {
 // counts as a difference, since the translation did not have it.
 thread_local bool tEffect2 = false, tSkipEffect = false;
 bool verifyEffect() {
+#ifndef X86_WLOG
+    return false;   // nothing is checked in a build that does not record stores (and the thread-local read
+                    // on every D3D call is not free where thread-locals are emulated, as on MinGW)
+#endif
     if (!tAbort) return false;
     if (gNest && gNest->phase == 1) { tSkipEffect = true; if (!tSkip) { tSkip = true; cpuNoYield(-1); } return false; }
     tEffect2 = true;

@@ -65,6 +65,20 @@ uint32_t vtableFor(int ii) {
     return vt;
 }
 
+// gObjs.find on every method call was a few percent of a frame: a small cache in front of it, of
+// node pointers (objects are never erased, and their memory is never given back, so an address
+// keeps its node). Under gMu.
+struct CiSlot { uint32_t obj = 0; ComInfo* ci = nullptr; };
+CiSlot gCiCache[2048];
+ComInfo* findLocked(uint32_t obj) {
+    CiSlot& s = gCiCache[((obj >> 4) ^ (obj >> 15)) & 2047];
+    if (s.obj == obj && s.ci) return s.ci;
+    auto it = gObjs.find(obj);
+    if (it == gObjs.end()) return nullptr;
+    s.obj = obj; s.ci = &it->second;
+    return s.ci;
+}
+
 uint32_t createLocked(const char* iface) {
     const int ii = ifaceIndex(iface);
     if (ii < 0) { std::fprintf(stderr, "[com] no interface table for %s\n", iface); return 0; }
@@ -745,9 +759,9 @@ void dispatch(M& m, int ti) {
     ComInfo* ciP = nullptr;
     {
         CheckedLock lk(gMu);
-        auto it = gObjs.find(self);
         static ComInfo dummy;
-        ComInfo& ci = it == gObjs.end() ? dummy : it->second;
+        ComInfo* const found = findLocked(self);
+        ComInfo& ci = found ? *found : dummy;
         // X86_COM_TRACE=1: every call; X86_COM_TRACE=a|b|...: the calls whose "Iface::Method"
         // contains one of them, with the object, the arguments and what it returned
         static const char* traceSpec = std::getenv("X86_COM_TRACE");
@@ -829,8 +843,7 @@ uint32_t comCreate(const char* iface) {
 }
 ComInfo* comInfo(uint32_t obj) {
     std::lock_guard<std::mutex> lk(gMu);
-    auto it = gObjs.find(obj);
-    return it == gObjs.end() ? nullptr : &it->second;
+    return findLocked(obj);
 }
 void setComObserver(ComObserver f) { gObserver = f; }
 void setInputProvider(InputProvider* p) { gInput = p; }
