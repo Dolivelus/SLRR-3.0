@@ -392,6 +392,8 @@ struct Perf {
     uint64_t frames = 0, loadingFrames = 0;
     double upMs0 = 0, gl0 = 0, wait0 = 0, resumeWait = 0;
     uint64_t draws0 = 0;
+    double glWait0 = 0, thread0 = 0;
+    uint64_t syncs0 = 0;
 } gPerf;
 
 // The engine's background loader is busy (0x47C3B0: the resource manager's
@@ -493,7 +495,7 @@ void onPresent(uint64_t frame, void*) {
     static int swapInterval = -1;
     static const bool noVsync = std::getenv("SLRR_FRAME_MS") != nullptr;   // a scripted run: no vsync either
     const int wantSwap = (loading || noVsync) ? 0 : 1;
-    if (h.direct && swapInterval != wantSwap) { swapInterval = wantSwap; gHostGl->setSwapInterval(swapInterval); }
+    if (h.direct && swapInterval != wantSwap) { swapInterval = wantSwap; d3d9gl::runOnGl([n = swapInterval] { gHostGl->setSwapInterval(n); }, false); }
     int bw, bh;
     d3d9gl::backBufferSize(bw, bh);
     x86::setEngineWindowSize((uint32_t)bw, (uint32_t)bh);   // the engine's window is its back buffer
@@ -526,15 +528,18 @@ void onPresent(uint64_t frame, void*) {
             } else if (!h.direct) { h.windowed = false; std::fprintf(stderr, "[engine] could not resize the window to %dx%d\n", ww, wh); }
         }
     }
+    // The frame to the window: with the render thread, queued behind the frame's draws and handed
+    // over with them (from here, while this thread has the CPU: the recording is the engine's)
+    const auto tDraw = Perf::clk::now();
+    if (h.direct) {
+        const int ww = h.winW, wh = h.winH;
+        d3d9gl::runOnGl([ww, wh] { d3d9gl::presentToDefault(ww, wh); gHostGl->present(); }, false);
+    }
+    d3d9gl::submitFrame();
+    gPerf.drawMs += std::chrono::duration<double, std::milli>(Perf::clk::now() - tDraw).count();
     // the main thread is outside engine code until it returns from Present:
     // the loader thread gets the CPU meanwhile
     const int cpu = x86::cpuSuspend();
-    const auto tDraw = Perf::clk::now();
-    if (h.direct) {
-        d3d9gl::presentToDefault(h.winW, h.winH);
-        gHostGl->present();
-    }
-    gPerf.drawMs += std::chrono::duration<double, std::milli>(Perf::clk::now() - tDraw).count();
     if ((h.windowed && !h.direct) || record) {
         Image im; int w, hh;
         if (d3d9gl::readFrame(im.rgba, w, hh)) {
@@ -660,9 +665,15 @@ void onPresent(uint64_t frame, void*) {
         const auto st = d3d9gl::stats();
         const double n = (double)gPerf.frames;
         const double waitAll = x86::cpuWaitedMs() - gPerf.wait0, waitIn = waitAll - gPerf.resumeWait, gl = st.glMs - gPerf.gl0;
+        const char* what = gPerf.loadingFrames ? (gPerf.loadingFrames == gPerf.frames ? "loading" : "loading part of the time") : "playing";
+        if (st.threaded)   // (D3D: recording the calls; GL thread: drawing them, a frame behind; handing over: waiting for it)
+            std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D %.1f ms (%.1f answers waited for), handing the frame over %.1f ms (waiting for GL %.1f ms in all), GL thread %.1f ms busy (textures %.1f, %.0f draws), waiting for the loader thread %.1f ms, cap %.1f ms | %s\n",
+                         n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (double)(st.syncs - gPerf.syncs0) / n, gPerf.drawMs / n, (st.waitMs - gPerf.glWait0) / n, (st.threadMs - gPerf.thread0) / n,
+                         (st.uploadMs - gPerf.upMs0) / n, (double)(st.draws - gPerf.draws0) / n, waitAll / n, (gPerf.paceMs - gPerf.resumeWait) / n, what);
+        else
         std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D-on-GL %.1f ms (textures %.1f, %.0f draws), waiting for the loader thread %.1f ms, present %.1f ms, cap %.1f ms | %s\n",
                      n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (st.uploadMs - gPerf.upMs0) / n, (double)(st.draws - gPerf.draws0) / n, waitAll / n, gPerf.drawMs / n, (gPerf.paceMs - gPerf.resumeWait) / n,
-                     gPerf.loadingFrames ? (gPerf.loadingFrames == gPerf.frames ? "loading" : "loading part of the time") : "playing");
+                     what);
 #if defined(__ANDROID__)
         {   // memory: what ends a run on a phone without a word (the system kills the biggest app)
             long pages = 0, res = 0;
@@ -672,6 +683,7 @@ void onPresent(uint64_t frame, void*) {
 #endif
         gPerf = Perf{};
         gPerf.upMs0 = st.uploadMs; gPerf.gl0 = st.glMs; gPerf.draws0 = st.draws; gPerf.wait0 = x86::cpuWaitedMs();
+        gPerf.glWait0 = st.waitMs; gPerf.thread0 = st.threadMs; gPerf.syncs0 = st.syncs;
         gPerf.leftPresent = tOut;
     }
 }
@@ -889,8 +901,9 @@ int runEngine(const std::string& root, const EngineOptions& o) {
         host.direct = glOk;
 #if defined(__ANDROID__)
         // the app sent to the background and back: the same context on the new window
-        if (glOk) slrrSetSurfaceHooks([] { gHostGl->rebindWindow(nullptr); },
-                                      [](void* w) { return gHostGl->rebindWindow(w); });
+        // (where GL is: the render thread's, once it has one)
+        if (glOk) slrrSetSurfaceHooks([] { d3d9gl::runOnGl([] { gHostGl->rebindWindow(nullptr); }, true); },
+                                      [](void* w) { bool ok = false; d3d9gl::runOnGl([&] { ok = gHostGl->rebindWindow(w); }, true); return ok; });
 #endif
         if (!glOk) std::fprintf(stderr, "[engine] GL in the window: %s; reading frames back instead\n", err.c_str());
     }
@@ -899,6 +912,8 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     if (!d3d9gl::init(&err)) { std::fprintf(stderr, "engine: %s\n", err.c_str()); return 1; }
     d3d9gl::setPresentCallback(onPresent, nullptr);
     x86::setComObserver(d3d9gl::observe);
+    // GL on a thread of its own: the engine's next frame runs while GL draws this one
+    d3d9gl::startThread([] { gHostGl->doneCurrent(); }, [] { return gHostGl->makeCurrent(); });
     x86::setInputProvider(&host);
     // game controllers (wheels, pads) through DirectInput, for play; not for scripted or deterministic runs
     // (SLRR_JOY_SCRIPTED=1: in a scripted run too, to see the force feedback a drive makes)

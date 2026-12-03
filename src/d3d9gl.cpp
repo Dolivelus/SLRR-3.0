@@ -17,6 +17,9 @@
 // - The back buffer is X8R8G8B8: alpha is never written and reads as 1.
 #include "d3d9gl.h"
 #include <chrono>
+#include <condition_variable>
+#include <functional>
+#include <unordered_set>
 #include <set>
 #include <mutex>
 #include <thread>
@@ -35,6 +38,7 @@
 #include <vector>
 
 namespace slrr {
+namespace x86 { bool detMode(); }   // (x86threads.cpp: SLRR_DETERMINISTIC is on)
 namespace d3d9gl {
 
 namespace {
@@ -220,7 +224,7 @@ bool gReady = false;
 std::thread::id gGlThread;   // the thread init() ran on: the one GL may be used from
 // occlusion queries: D3D's counts pixels; GLES can only say whether any
 // passed, so there a visible query reports the pixels of the draws inside it
-struct Query { GLuint id = 0; uint32_t type = 0; bool active = false, issued = false; uint64_t pixels = 0; };
+struct Query { GLuint id = 0; uint32_t type = 0; bool active = false, issued = false, pending = false; uint64_t pixels = 0; uint32_t seq = 0; };
 std::unordered_map<uint32_t, Query> gQueries;
 #if defined(SLRR_GL_DESKTOP)
 const GLenum kOcclusionTarget = GL_SAMPLES_PASSED;
@@ -232,7 +236,8 @@ PresentFn gPresent = nullptr; void* gPresentUser = nullptr;
 Stats gStats;
 std::map<std::string, int> gWarned;
 void glDeleteQueries_safe(GLuint) { /* queries are few and live as long as the device */ }
-void warnOnce(const std::string& w) { if (gWarned[w]++ == 0) { std::fprintf(stderr, "[d3d9gl] %s\n", w.c_str()); gStats.unsupported++; } }
+std::mutex gWarnMu;   // (said from either thread)
+void warnOnce(const std::string& w) { std::lock_guard<std::mutex> lk(gWarnMu); if (gWarned[w]++ == 0) { std::fprintf(stderr, "[d3d9gl] %s\n", w.c_str()); gStats.unsupported++; } }
 
 // ---- what GL is known to be set to, so a draw sets only what changed
 // The engine sets every render state before every draw, mostly to what it already was; GL calls
@@ -351,35 +356,39 @@ GLenum s3tcFormat(uint32_t fmt) {
     }
 }
 
+// A texture's levels as the engine wrote them, for an upload: pointers into its memory (taken on
+// the GL thread itself) or offsets into a frame's copy (taken for the render thread).
+struct TexLv { uint32_t lv = 0, f = 0, pitch = 0, off = 0; const uint8_t* ptr = nullptr; };
+struct TexUp {
+    uint32_t obj = 0, fmt = 0, w = 0, h = 0, ciLevels = 0, written = 0, gen = 0;
+    bool cube = false;
+    int levels = 0;      // 0: nothing written yet (a white texel)
+    std::vector<TexLv> lv;
+};
+// The GL texture of an engine texture (uploaded by uploadTexture when the engine changed it)
 GLuint textureFor(uint32_t obj, bool& cube) {
     cube = false;
     if (!obj) return 0;
-    x86::ComInfo* ci = x86::comInfo(obj);
-    if (!ci) return 0;
-    const bool isCube = ci->iface == "IDirect3DCubeTexture9";
-    if (!isCube && ci->iface != "IDirect3DTexture9") { warnOnce("SetTexture with a " + ci->iface); return 0; }
-    cube = isCube;
-    Tex& t = gTex[obj];
-    if (t.gpu) return t.id;
-    static const bool noCache = std::getenv("D3D9GL_NOCACHE") != nullptr;
-    if (t.id && t.gen == ci->gen && !noCache) return t.id;
+    auto it = gTex.find(obj);
+    if (it == gTex.end() || !it->second.id) return 0;
+    cube = it->second.cube;
+    return it->second.id;
+}
+void uploadTexture(const TexUp& u, const uint8_t* blob) {
+    Tex& t = gTex[u.obj];
+    if (t.gpu) return;
     if (!t.id) glGenTextures(1, &t.id);
     gC.texDirty = true;
     const auto upStart = std::chrono::steady_clock::now();
     struct UpTime { std::chrono::steady_clock::time_point s; ~UpTime() { gStats.uploadMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - s).count(); } } upTime{upStart};
-    t.gen = ci->gen; t.cube = isCube;
+    const bool isCube = u.cube;
+    t.gen = u.gen; t.cube = isCube;
+    const uint32_t obj = u.obj;
     const GLenum target = isCube ? GL_TEXTURE_CUBE_MAP : GL_TEXTURE_2D;
     glBindTexture(target, t.id);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    // levels from 0 that the engine wrote, as one complete chain
-    int levels = 0;
+    int levels = u.levels;
     const int faces = isCube ? 6 : 1;
-    for (uint32_t lv = 0; lv < ci->levels && lv < 16; ++lv) {
-        bool any = false;
-        for (int f = 0; f < faces; ++f) if (ci->hostLevels.count(f * 32 + lv)) any = true;
-        if (!any) break;
-        levels = (int)lv + 1;
-    }
     std::vector<uint8_t> rgba;
     if (!levels) {
         const uint8_t white[4] = {255, 255, 255, 255};
@@ -387,30 +396,29 @@ GLuint textureFor(uint32_t obj, bool& cube) {
             glTexImage2D(isCube ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + f : GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
         levels = 1;
     } else {
-        for (int lv = 0; lv < levels; ++lv)
-            for (int f = 0; f < faces; ++f) {
-                uint32_t w = ci->width >> lv, h = ci->height >> lv;
+        for (const TexLv& e : u.lv) {
+                const uint32_t lv = e.lv; const int f = (int)e.f;
+                uint32_t w = u.w >> lv, h = u.h >> lv;
                 if (!w) w = 1;
                 if (!h) h = 1;
-                uint32_t pitch = 0;
-                const uint8_t* const src = x86::comLevelHost(obj, (uint32_t)(f * 32 + lv), &pitch);
-                if (!src) continue;
+                const uint32_t pitch = e.pitch;
+                const uint8_t* const src = e.ptr ? e.ptr : blob + e.off;
                 const GLenum face = isCube ? GL_TEXTURE_CUBE_MAP_POSITIVE_X + f : GL_TEXTURE_2D;
                 // DXT straight to the card when it takes S3TC: no decode on
                 // the CPU (the bulk of the cost of a load) and a quarter to
                 // an eighth of the memory
-                if (const GLenum cf = s3tcFormat(ci->format)) {
+                if (const GLenum cf = s3tcFormat(u.fmt)) {
                     const uint32_t bs = cf == 0x83F1 ? 8 : 16, bw = (w + 3) / 4, bh = (h + 3) / 4;
                     if (pitch == bw * bs && !std::getenv("D3D9GL_TEXDUMP")) {
-                        glCompressedTexImage2D(face, lv, cf, (GLsizei)w, (GLsizei)h, 0, (GLsizei)(bw * bh * bs), src);
+                        glCompressedTexImage2D(face, (GLint)lv, cf, (GLsizei)w, (GLsizei)h, 0, (GLsizei)(bw * bh * bs), src);
                         continue;
                     }
                 }
-                toRgba(ci->format, src, w, h, pitch, rgba);
+                toRgba(u.fmt, src, w, h, pitch, rgba);
                 // No S3TC (the phones' GPUs): a DXT1 texture decoded to RGBA8 takes eight times the
                 // memory it did. It goes up as 16-bit (RGB565, or RGB5A1 when it has transparent
                 // texels) instead - DXT1's own colours are 565 - which halves that.
-                if (ci->format == FOURCC_DXT1 && !s3tcFormat(ci->format) && !std::getenv("D3D9GL_DXT1_RGBA8")) {
+                if (u.fmt == FOURCC_DXT1 && !s3tcFormat(u.fmt) && !std::getenv("D3D9GL_DXT1_RGBA8")) {
                     bool alpha = false;
                     for (size_t k = 3; k < rgba.size() && !alpha; k += 4) alpha = rgba[k] < 128;
                     std::vector<uint16_t>& p16 = gScratch16;
@@ -420,25 +428,24 @@ GLuint textureFor(uint32_t obj, bool& cube) {
                         p16[k] = alpha ? (uint16_t)(((c[0] >> 3) << 11) | ((c[1] >> 3) << 6) | ((c[2] >> 3) << 1) | (c[3] >= 128 ? 1 : 0))
                                        : (uint16_t)(((c[0] >> 3) << 11) | ((c[1] >> 2) << 5) | (c[2] >> 3));
                     }
-                    if (alpha) glTexImage2D(face, lv, 0x8057 /* RGB5_A1 */, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, 0x8034 /* UNSIGNED_SHORT_5_5_5_1 */, p16.data());
-                    else glTexImage2D(face, lv, 0x8D62 /* RGB565 */, (GLsizei)w, (GLsizei)h, 0, GL_RGB, 0x8363 /* UNSIGNED_SHORT_5_6_5 */, p16.data());
+                    if (alpha) glTexImage2D(face, (GLint)lv, 0x8057 /* RGB5_A1 */, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, 0x8034 /* UNSIGNED_SHORT_5_5_5_1 */, p16.data());
+                    else glTexImage2D(face, (GLint)lv, 0x8D62 /* RGB565 */, (GLsizei)w, (GLsizei)h, 0, GL_RGB, 0x8363 /* UNSIGNED_SHORT_5_6_5 */, p16.data());
                     continue;
                 }
-                glTexImage2D(face, lv, GL_RGBA8, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+                glTexImage2D(face, (GLint)lv, GL_RGBA8, (GLsizei)w, (GLsizei)h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
                 static const char* only = std::getenv("D3D9GL_TEXDUMP_ONLY");
                 if (lv == 0 && f == 0 && (!only || std::strtoul(only, nullptr, 16) == obj)) if (const char* d = std::getenv("D3D9GL_TEXDUMP")) {
                     Image im; im.width = w; im.height = h; im.rgba = rgba;
-                    char path[512]; std::snprintf(path, sizeof path, "%s/tex_%08x_%u.png", d, obj, ci->gen);
+                    char path[512]; std::snprintf(path, sizeof path, "%s/tex_%08x_%u.png", d, obj, u.gen);
                     writePng(path, im);
                 }
-            }
+        }
     }
     t.levels = levels;
-    if (std::getenv("D3D9GL_TEXLOG")) std::fprintf(stderr, "[tex] %08x %s %ux%u fmt %x levels %u written %zu -> %d uploaded\n", obj, ci->iface.c_str(), ci->width, ci->height, ci->format, ci->levels, ci->hostLevels.size(), levels);
+    if (std::getenv("D3D9GL_TEXLOG")) std::fprintf(stderr, "[tex] %08x %s %ux%u fmt %x levels %u written %u -> %d uploaded\n", obj, isCube ? "IDirect3DCubeTexture9" : "IDirect3DTexture9", u.w, u.h, u.fmt, u.ciLevels, u.written, levels);
     glTexParameteri(target, GL_TEXTURE_BASE_LEVEL, 0);
     glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, levels - 1);
     gStats.textureUploads++;
-    return t.id;
 }
 
 GLenum wrapOf(uint32_t a) {
@@ -506,6 +513,11 @@ bool gDrawOn = true;            // frames nobody will see are not drawn (setDraw
 bool gWantFullscreen = false;   // the engine asked for a full screen mode
 bool gTargetDirty = true;
 
+// What the GL side needs of a surface the engine renders into (sent with the call that names
+// it: the engine's object table is not the GL thread's to read)
+struct SurfInfo { uint32_t w = 0, h = 0, parent = 0, sub = 0, fmt = 0, pw = 0, ph = 0; uint8_t pcube = 0, hasParent = 0, pad[2] = {0, 0}; };
+std::unordered_map<uint32_t, SurfInfo> gSurfInfo;
+const SurfInfo* surfInfo(uint32_t s) { auto it = gSurfInfo.find(s); return it == gSurfInfo.end() ? nullptr : &it->second; }
 uint32_t resolveSurf(uint32_t s) { for (int k = 0; k < 4; ++k) { auto it = gSurfAlias.find(s); if (it == gSurfAlias.end()) break; s = it->second; } return s; }
 
 void makeGpuTexture(uint32_t obj, uint32_t w, uint32_t h, bool cube) {
@@ -538,13 +550,12 @@ void bindTargetGl() {
     GLuint colTex = 0; GLenum colTarget = GL_TEXTURE_2D; int w = gW, h = gH;
     if (backRt) colTex = gColor;
     else {
-        x86::ComInfo* ci = x86::comInfo(rt);
+        const SurfInfo* ci = surfInfo(rt);
         if (!ci) { glBindFramebuffer(GL_FRAMEBUFFER, gFbo); return; }
-        w = (int)ci->width; h = (int)ci->height;
+        w = (int)ci->w; h = (int)ci->h;
         if (ci->parent) {
-            x86::ComInfo* ti = x86::comInfo(ci->parent);
             Tex& t = gTex[ci->parent];
-            if (!t.gpu && ti) makeGpuTexture(ci->parent, ti->width, ti->height, ti->iface == "IDirect3DCubeTexture9");
+            if (!t.gpu && ci->hasParent) makeGpuTexture(ci->parent, ci->pw, ci->ph, ci->pcube != 0);
             colTex = t.id;
             if (t.cube) colTarget = GL_TEXTURE_CUBE_MAP_POSITIVE_X + (ci->sub >> 5);
             if ((ci->sub & 31) != 0) warnOnce("render target is a mip level > 0");
@@ -558,9 +569,9 @@ void bindTargetGl() {
     if (ds == kNoDepth) depthRb = 0;
     else if (defDs) depthRb = gDepth;
     else {
-        x86::ComInfo* ci = x86::comInfo(ds);
+        const SurfInfo* ci = surfInfo(ds);
         GLuint& rb = gSurfRb[ds];
-        if (!rb && ci) { glGenRenderbuffers(1, &rb); glBindRenderbuffer(GL_RENDERBUFFER, rb); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, (GLsizei)ci->width, (GLsizei)ci->height); }
+        if (!rb && ci) { glGenRenderbuffers(1, &rb); glBindRenderbuffer(GL_RENDERBUFFER, rb); glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, (GLsizei)ci->w, (GLsizei)ci->h); }
         depthRb = rb;
     }
     const std::vector<GLuint> key{colTex, (GLuint)colTarget, depthRb};
@@ -579,6 +590,8 @@ void bindTargetGl() {
 // Where a surface's pixels live for GL: the texture (and its level and face) or the back buffer.
 // gpu: GL has the only up to date copy (a render target's texture, a standalone render target,
 // the back buffer); otherwise the engine's memory has it and the texture is uploaded from it.
+void ensureTextureNow(uint32_t obj);   // (the GL thread, while the engine waits)
+void markGpuRec(uint32_t tex);
 struct GlSurf { GLuint tex = 0; GLenum target = GL_TEXTURE_2D; int level = 0; int w = 0, h = 0; bool gpu = false, ok = false; uint32_t texObj = 0; };
 GlSurf glSurf(uint32_t surf) {
     GlSurf g;
@@ -594,7 +607,7 @@ GlSurf glSurf(uint32_t surf) {
         g.texObj = ci->parent;
         Tex& t = gTex[ci->parent];
         g.gpu = t.gpu;
-        if (!t.gpu) { bool cube; textureFor(ci->parent, cube); }   // brought up to date from memory
+        if (!t.gpu) ensureTextureNow(ci->parent);   // brought up to date from memory
         g.tex = t.id; g.level = (int)(ci->sub & 31);
         if (t.cube) g.target = GL_TEXTURE_CUBE_MAP_POSITIVE_X + (ci->sub >> 5);
         g.ok = g.tex != 0 && (t.gpu ? g.level == 0 : g.level < t.levels);
@@ -662,6 +675,7 @@ void gpuCopy(x86::M& m, const uint32_t* a, bool point) {
             } else {
                 // a format not read back: keep GL's copy as the texture's
                 gTex[dst.texObj].gpu = true;
+                markGpuRec(dst.texObj);
                 what = "blit (destination now a GL texture)";
             }
         }
@@ -699,35 +713,33 @@ void gpuCopy(x86::M& m, const uint32_t* a, bool point) {
 bool targetKeepsAlpha() {
     const uint32_t rt = resolveSurf(S.rt);
     if (!rt || gSurfKind[rt] == 1) return false;
-    x86::ComInfo* ci = x86::comInfo(rt);
+    const SurfInfo* ci = surfInfo(rt);
     if (!ci) return false;
-    x86::ComInfo* ti = ci->parent ? x86::comInfo(ci->parent) : nullptr;
-    const uint32_t f = ti ? ti->format : ci->format;
+    const uint32_t f = ci->fmt;
     return f == FMT_A8R8G8B8 || f == FMT_A1R5G5B5 || f == FMT_A4R4G4B4 || f == FMT_A8B8G8R8 || f == FMT_A8;
 }
 
 // ---------------------------------------------------------------- buffers
+#ifndef GL_COPY_WRITE_BUFFER
+#define GL_COPY_WRITE_BUFFER 0x8F37
+#endif
+// What of a buffer the engine wrote since GL last had it: all of it (new, or a new size) or the
+// span it locked
+struct BufUp { uint32_t obj = 0, bytes = 0, lo = 0, len = 0, off = 0; bool whole = false; const uint8_t* ptr = nullptr; };
+void uploadBuffer(const BufUp& u, const uint8_t* blob) {
+    Buf& b = gBuf[u.obj];
+    if (!b.id) glGenBuffers(1, &b.id);
+    // (through the copy target: the array and element bindings - the vertex array's - stay put)
+    glBindBuffer(GL_COPY_WRITE_BUFFER, b.id);
+    const uint8_t* p = u.ptr ? u.ptr : blob + u.off;
+    if (u.whole) { glBufferData(GL_COPY_WRITE_BUFFER, u.bytes, p, GL_DYNAMIC_DRAW); b.bytes = u.bytes; }
+    else if (u.len) glBufferSubData(GL_COPY_WRITE_BUFFER, u.lo, u.len, p);
+}
 GLuint bufferFor(uint32_t obj, GLenum target) {
-    x86::ComInfo* ci = x86::comInfo(obj);
-    if (!ci || !ci->data) return 0;
-    Buf& b = gBuf[obj];
-    const bool fresh = !b.id;
-    if (fresh) glGenBuffers(1, &b.id);
-    glBindBuffer(target, b.id);
-    if (fresh || b.bytes != ci->bytes) {
-        glBufferData(target, ci->bytes, x86::space().base + ci->data, GL_DYNAMIC_DRAW);
-        b.gen = ci->gen; b.bytes = ci->bytes;
-        ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0;
-    } else if (b.gen != ci->gen) {
-        // only what was locked since: the engine appends small pieces to
-        // large dynamic buffers, and sending the whole buffer each time cost
-        // more than the frame
-        if (ci->dirtyHi > ci->dirtyLo)
-            glBufferSubData(target, ci->dirtyLo, ci->dirtyHi - ci->dirtyLo, x86::space().base + ci->data + ci->dirtyLo);
-        b.gen = ci->gen;
-        ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0;
-    }
-    return b.id;
+    auto it = gBuf.find(obj);
+    if (it == gBuf.end() || !it->second.id) return 0;
+    glBindBuffer(target, it->second.id);
+    return it->second.id;
 }
 
 // ---------------------------------------------------------------- FVF
@@ -1576,6 +1588,7 @@ uint32_t vertsFor(uint32_t t, uint32_t prims) {
 }
 
 int gTraceLeft = -1;
+const bool gPickOn = std::getenv("D3D9GL_PICK") != nullptr;
 void traceDraw(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint32_t data, uint32_t stride, uint32_t firstVertex) {
     if (gTraceLeft < 0) { const char* e = std::getenv("D3D9GL_TRACE"); gTraceLeft = e ? std::atoi(e) : 0; }
     if (gTraceLeft <= 0) return;
@@ -1697,6 +1710,7 @@ void pickCheck(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
     traceDraw(m, what, type, prims, data, stride, first);
     gTraceLeft = keep;
 }
+// (a[6]: the index buffer is known, a[7]: its indices are 32-bit - the recorder looked)
 void drawIndexed(const uint32_t* a) {
     const uint32_t type = a[0]; const int32_t base = (int32_t)a[1]; const uint32_t start = a[4], prims = a[5];
     if (!prims || !S.vb || !S.ib) return;
@@ -1706,12 +1720,11 @@ void drawIndexed(const uint32_t* a) {
     const Layout* L; Prog* P;
     if (!prepare(L, P)) return;
     if (!streamAttribs(*L, base)) return;
-    x86::ComInfo* ib = x86::comInfo(S.ib);
-    if (!ib || !bufferFor(S.ib, GL_ELEMENT_ARRAY_BUFFER)) return;
-    const bool i32 = ib->format == FMT_INDEX32;
+    if (!a[6] || !bufferFor(S.ib, GL_ELEMENT_ARRAY_BUFFER)) return;
+    const bool i32 = a[7] != 0;
     glDrawElements(primMode(type), (GLsizei)vertsFor(type, prims), i32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT, (const void*)(uintptr_t)(start * (i32 ? 4 : 2)));
     gStats.draws++; gStats.prims += prims;
-    { x86::ComInfo* vb = x86::comInfo(S.vb); uint32_t first = ib->data ? (i32 ? x86::currentMachine()->r32(ib->data + 4 * start) : x86::currentMachine()->r16(ib->data + 2 * start)) : 0;
+    if (gPickOn) { x86::ComInfo* vb = x86::comInfo(S.vb); x86::ComInfo* ib = x86::comInfo(S.ib); uint32_t first = ib && ib->data ? (i32 ? x86::currentMachine()->r32(ib->data + 4 * start) : x86::currentMachine()->r16(ib->data + 2 * start)) : 0;
       pickCheck(*x86::currentMachine(), "DIP", type, prims, vb ? vb->data + S.vbOffset : 0, S.vbStride, (uint32_t)(base + (int32_t)first)); }
     if (gActiveQuery) gActiveQuery->pixels += prims * 32;
 }
@@ -1725,35 +1738,37 @@ void drawPlain(const uint32_t* a) {
     if (gTraceLeft) { x86::ComInfo* vb = x86::comInfo(S.vb); traceDraw(*x86::currentMachine(), "DP", type, prims, vb ? vb->data + S.vbOffset : 0, S.vbStride, startV); }
     glDrawArrays(primMode(type), (GLint)startV, (GLsizei)vertsFor(type, prims));
     gStats.draws++; gStats.prims += prims;
-    { x86::ComInfo* vb = x86::comInfo(S.vb); pickCheck(*x86::currentMachine(), "DP", type, prims, vb ? vb->data + S.vbOffset : 0, S.vbStride, startV); }
+    if (gPickOn) { x86::ComInfo* vb = x86::comInfo(S.vb); pickCheck(*x86::currentMachine(), "DP", type, prims, vb ? vb->data + S.vbOffset : 0, S.vbStride, startV); }
 }
 
-void drawUP(x86::M& m, const uint32_t* a, bool indexed) {
+// (verts, idx: the vertex and index data, copied by the recorder or the engine's own)
+void drawUP(const uint32_t* a, bool indexed, const uint8_t* verts, const uint8_t* idx) {
     // DrawPrimitiveUP(type, prims, data, stride)
     // DrawIndexedPrimitiveUP(type, minIndex, numVertices, prims, indices, indexFormat, data, stride)
     const uint32_t type = a[0];
     const uint32_t prims = indexed ? a[3] : a[1];
     const uint32_t data = indexed ? a[6] : a[2], stride = indexed ? a[7] : a[3];
     if (!prims || !data) return;
-    if (gTraceLeft) traceDraw(m, indexed ? "DIPUP" : "DPUP", type, prims, data, stride, 0);
+    if (gTraceLeft) traceDraw(*x86::currentMachine(), indexed ? "DIPUP" : "DPUP", type, prims, data, stride, 0);
     const Layout* L; Prog* P;
     if (!prepare(L, P)) return;
     const uint32_t nidx = vertsFor(type, prims);
     const uint32_t nverts = indexed ? a[1] + a[2] : nidx;
     glBindBuffer(GL_ARRAY_BUFFER, gUpBuf);
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)nverts * stride, m.p(data), GL_STREAM_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)nverts * stride, verts, GL_STREAM_DRAW);
     attribs(*L, stride, 0);
     if (indexed) {
         const bool i32 = a[5] == FMT_INDEX32;
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gUpIdx);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)nidx * (i32 ? 4 : 2), m.p(a[4]), GL_STREAM_DRAW);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)nidx * (i32 ? 4 : 2), idx, GL_STREAM_DRAW);
         glDrawElements(primMode(type), (GLsizei)nidx, i32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT, nullptr);
     } else glDrawArrays(primMode(type), 0, (GLsizei)nidx);
     gStats.draws++; gStats.prims += prims;
-    pickCheck(m, indexed ? "DIPUP" : "DPUP", type, prims, data, stride, 0);
+    if (gPickOn) pickCheck(*x86::currentMachine(), indexed ? "DIPUP" : "DPUP", type, prims, data, stride, 0);
 }
 
-void clear(x86::M& m, const uint32_t* a) {
+// (rects: count of them, 16 bytes each)
+void clear(const uint32_t* a, const uint8_t* rects16) {
     const uint32_t count = a[0], rects = a[1], flags = a[2], color = a[3], stencil = a[5];
     const float z = f32(a[4]);
     bindTarget();
@@ -1785,10 +1800,611 @@ void clear(x86::M& m, const uint32_t* a) {
         glClear(bits);
     };
     if (std::getenv("D3D9GL_CLEARLOG")) std::fprintf(stderr, "[clear] frame %llu count %u flags %x color %08x z %g vp %u %u %u %u target %dx%d\n", (unsigned long long)gStats.frames, count, flags, color, z, S.vp.x, S.vp.y, S.vp.w, S.vp.h, gTargetW, gTargetH);
-    if (count && rects) for (uint32_t i = 0; i < count; ++i) rect((int)m.r32(rects + 16 * i), (int)m.r32(rects + 16 * i + 4), (int)m.r32(rects + 16 * i + 8), (int)m.r32(rects + 16 * i + 12));
+    auto rd = [&](uint32_t i, int k) { int32_t v; std::memcpy(&v, rects16 + 16 * i + 4 * k, 4); return (int)v; };
+    if (count && rects && rects16) for (uint32_t i = 0; i < count; ++i) rect(rd(i, 0), rd(i, 1), rd(i, 2), rd(i, 3));
     else rect(0, 0, gTargetW, gTargetH);
     glDisable(GL_SCISSOR_TEST);
     glForget();
+}
+
+// ---------------------------------------------------------------- recording and executing
+// Every call the engine makes is handled in two steps. Recording (on the engine's thread) reads
+// what it needs of the engine's memory and object table - argument blocks, vertex data of the UP
+// draws, textures and buffers the engine changed since GL last had them - and makes a command of
+// it. Executing does the GL work from the command alone. Run one after the other in place
+// (the default without a render thread, and every scripted debugging run) or on a thread of its
+// own that owns the GL context and runs a frame behind the engine, so the engine's next frame and
+// GL's work on this one overlap.
+enum Op : uint16_t { OP_TEXDATA = 200, OP_BUFDATA, OP_SURFINFO, OP_CALL, OP_RELEASE, OP_ISSUE, OP_GPUTEX };
+struct Cmd {
+    uint16_t op = 0;
+    uint32_t self = 0;
+    uint32_t a[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    const uint8_t* p[2] = {nullptr, nullptr};   // payloads: the engine's own memory (executed at once) ...
+    uint32_t off[2] = {0, 0}, len[2] = {0, 0};  // ... or copied into the frame
+};
+struct Frame {
+    std::vector<Cmd> cmds;
+    std::vector<uint8_t> blob;
+    std::vector<TexUp> tex;
+    std::vector<BufUp> buf;
+    std::vector<std::function<void()>> calls;
+    void clear() {
+        cmds.clear(); blob.clear(); tex.clear(); buf.clear(); calls.clear();
+        if (blob.capacity() > (64u << 20)) std::vector<uint8_t>().swap(blob);   // (a loading frame's textures)
+    }
+};
+bool gThreaded = false;
+Frame gRec, gExec;
+std::mutex gTmu;
+std::condition_variable gTcv;
+bool gBusy = false, gHostPending = false;
+std::function<void()> gHostCall;
+Stats gPub;                       // gStats as the GL thread left them after its last batch
+double gEngMs = 0, gWaitMs = 0;   // the engine's thread: time in here, of it waiting for GL
+double gThreadMs = 0;             // the GL thread: time busy
+uint64_t gRecFrames = 0, gFrameSent = 0;
+
+// the recorder's side: what it last gave GL
+struct RecState { uint32_t tex[8] = {0}; uint32_t vb[16] = {0}; uint32_t ib = 0; } R;
+std::unordered_map<uint32_t, uint32_t> gRecTexGen;
+struct RecBuf { uint32_t gen = 0, bytes = 0; };
+std::unordered_map<uint32_t, RecBuf> gRecBuf;
+std::unordered_set<uint32_t> gRecGpu, gRecSurf;   // render-target textures (never uploaded); surfaces described
+// Occlusion queries with the render thread: the engine asks without waiting (GetData with no flush)
+// and asks again next frame when the answer is "not yet", as a D3D9 driver often says. The GL
+// thread publishes each query's result once GL has it; the recorder answers from that.
+struct RecQuery { uint32_t type = 0, seq = 0, polls = 0; };
+std::unordered_map<uint32_t, RecQuery> gRecQ;
+struct QueryPub { uint32_t seq = 0, v = 0; };
+std::unordered_map<uint32_t, QueryPub> gQPub;   // (gTmu)
+uint64_t gSyncs = 0;                            // calls that waited for GL's answer
+
+uint32_t blobPut(const uint8_t* src, size_t n) {
+    const size_t o = gRec.blob.size();
+    if (n) gRec.blob.insert(gRec.blob.end(), src, src + n);
+    return (uint32_t)o;
+}
+void exec(const Cmd& c, const Frame* f);
+void emit(Cmd& c) {
+    if (!gThreaded) { exec(c, nullptr); return; }
+    for (int i = 0; i < 2; ++i) if (c.p[i]) { c.off[i] = blobPut(c.p[i], c.len[i]); c.p[i] = nullptr; }
+    gRec.cmds.push_back(c);
+}
+void submit(bool wait);
+template <class F> void syncCall(F&& fn) {
+    if (!gThreaded) { fn(); return; }
+    Cmd c; c.op = OP_CALL; c.a[0] = (uint32_t)gRec.calls.size();
+    gRec.calls.emplace_back(std::forward<F>(fn));
+    gRec.cmds.push_back(c);
+    submit(true);
+}
+void markGpuRec(uint32_t tex) { gRecGpu.insert(tex); }
+
+// A texture the engine changed since GL had it: its levels for an upload (copied, or pointed at)
+bool texSnap(uint32_t obj, bool copy, TexUp& u) {
+    if (!obj || gRecGpu.count(obj)) return false;
+    x86::ComInfo* ci = x86::comInfo(obj);
+    if (!ci) return false;
+    const bool isCube = ci->iface == "IDirect3DCubeTexture9";
+    if (!isCube && ci->iface != "IDirect3DTexture9") { warnOnce("SetTexture with a " + ci->iface); return false; }
+    static const bool noCache = std::getenv("D3D9GL_NOCACHE") != nullptr;
+    auto it = gRecTexGen.find(obj);
+    if (it != gRecTexGen.end() && it->second == ci->gen && !noCache) return false;
+    gRecTexGen[obj] = ci->gen;
+    u.obj = obj; u.cube = isCube; u.fmt = ci->format; u.w = ci->width; u.h = ci->height; u.gen = ci->gen;
+    u.ciLevels = ci->levels; u.written = (uint32_t)ci->hostLevels.size();
+    // levels from 0 that the engine wrote, as one complete chain
+    int levels = 0;
+    const int faces = isCube ? 6 : 1;
+    for (uint32_t lv = 0; lv < ci->levels && lv < 16; ++lv) {
+        bool any = false;
+        for (int f = 0; f < faces; ++f) if (ci->hostLevels.count(f * 32 + lv)) any = true;
+        if (!any) break;
+        levels = (int)lv + 1;
+    }
+    u.levels = levels;
+    for (int lv = 0; lv < levels; ++lv)
+        for (int f = 0; f < faces; ++f) {
+            uint32_t pitch = 0;
+            const uint8_t* const src = x86::comLevelHost(obj, (uint32_t)(f * 32 + lv), &pitch);
+            if (!src) continue;
+            TexLv e; e.lv = (uint32_t)lv; e.f = (uint32_t)f; e.pitch = pitch;
+            if (copy) e.off = blobPut(src, x86::comLevelBytes(*ci, (uint32_t)lv, nullptr));
+            else e.ptr = src;
+            u.lv.push_back(e);
+        }
+    return true;
+}
+void refTexture(uint32_t obj) {
+    if (!obj) return;
+    if (!gThreaded) { TexUp u; if (texSnap(obj, false, u)) uploadTexture(u, nullptr); return; }
+    TexUp u;
+    if (!texSnap(obj, true, u)) return;
+    Cmd c; c.op = OP_TEXDATA; c.a[0] = (uint32_t)gRec.tex.size();
+    gRec.tex.push_back(std::move(u));
+    gRec.cmds.push_back(c);
+}
+void ensureTextureNow(uint32_t obj) { TexUp u; if (texSnap(obj, false, u)) uploadTexture(u, nullptr); }
+// A buffer the engine wrote since GL had it: all of it (new, or resized) or the span it locked
+void refBuffer(uint32_t obj) {
+    if (!obj) return;
+    x86::ComInfo* ci = x86::comInfo(obj);
+    if (!ci || !ci->data) return;
+    auto it = gRecBuf.find(obj);
+    const bool fresh = it == gRecBuf.end();
+    RecBuf& b = fresh ? gRecBuf[obj] : it->second;
+    const uint8_t* base = x86::space().base + ci->data;
+    BufUp u; u.obj = obj;
+    if (fresh || b.bytes != ci->bytes) {
+        u.whole = true; u.bytes = ci->bytes; u.len = ci->bytes;
+        b.gen = ci->gen; b.bytes = ci->bytes;
+    } else if (b.gen != ci->gen) {
+        // only what was locked since: the engine appends small pieces to
+        // large dynamic buffers, and sending the whole buffer each time cost
+        // more than the frame
+        b.gen = ci->gen;
+        if (ci->dirtyHi > ci->dirtyLo) { u.lo = ci->dirtyLo; u.len = ci->dirtyHi - ci->dirtyLo; }
+        else { ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0; return; }
+    } else return;
+    ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0;
+    const uint8_t* src = base + (u.whole ? 0 : u.lo);
+    if (!gThreaded) { u.ptr = src; uploadBuffer(u, nullptr); return; }
+    u.off = blobPut(src, u.len);
+    Cmd c; c.op = OP_BUFDATA; c.a[0] = (uint32_t)gRec.buf.size();
+    gRec.buf.push_back(u);
+    gRec.cmds.push_back(c);
+}
+void refDraw() { for (int i = 0; i < 8; ++i) if (R.tex[i]) refTexture(R.tex[i]); }
+void refStreams() { for (int s = 0; s < 16; ++s) if (R.vb[s]) refBuffer(R.vb[s]); }
+// a surface the engine renders into: what GL needs of it, once
+void noteSurf(uint32_t s) {
+    if (!s || gRecSurf.count(s)) return;
+    x86::ComInfo* ci = x86::comInfo(s);
+    if (!ci) return;
+    gRecSurf.insert(s);
+    SurfInfo si; si.w = ci->width; si.h = ci->height; si.parent = ci->parent; si.sub = ci->sub; si.fmt = ci->format;
+    if (ci->parent) if (x86::ComInfo* ti = x86::comInfo(ci->parent)) {
+        si.hasParent = 1; si.pw = ti->width; si.ph = ti->height; si.pcube = ti->iface == "IDirect3DCubeTexture9"; si.fmt = ti->format;
+    }
+    Cmd c; c.op = OP_SURFINFO; c.self = s; c.p[0] = (const uint8_t*)&si; c.len[0] = sizeof si;
+    emit(c);
+}
+
+uint32_t queryResult(uint32_t self);
+void queryIssue(uint32_t self, uint32_t flags, uint32_t seq) {
+    Query& q = gQueries[self];
+    if (q.type != 9) { q.issued = true; return; }
+    if (!q.id) glGenQueries(1, &q.id);
+    if (flags & 2) {          // D3DISSUE_BEGIN
+        if (gActiveQuery && gActiveQuery != &q) { glEndQuery(kOcclusionTarget); gActiveQuery->active = false; }
+        bindTarget();
+        glBeginQuery(kOcclusionTarget, q.id); q.active = true; q.pixels = 0; gActiveQuery = &q;
+    } else if (flags & 1) {   // D3DISSUE_END
+        if (q.active) { glEndQuery(kOcclusionTarget); q.active = false; if (gActiveQuery == &q) gActiveQuery = nullptr; }
+        q.issued = true; q.seq = seq; q.pending = gThreaded;
+    }
+}
+// (the GL thread, after a batch: the results GL has by now, for the recorder)
+void queryPublish() {
+    for (auto& kv : gQueries) {
+        Query& q = kv.second;
+        if (!q.pending || q.active || !q.id) continue;
+        GLuint avail = 0;
+        glGetQueryObjectuiv(q.id, GL_QUERY_RESULT_AVAILABLE, &avail);
+        if (!avail) continue;
+        q.pending = false;
+        const uint32_t v = queryResult(kv.first);
+        std::lock_guard<std::mutex> lk(gTmu);
+        gQPub[kv.first] = QueryPub{q.seq, v};
+    }
+}
+uint32_t queryResult(uint32_t self) {
+    // the result is waited for, so it is always ready
+    Query& q = gQueries[self];
+    uint32_t v = 1;
+    if (q.type == 9 && q.id && q.issued) {
+        GLuint r = 0;
+        glGetQueryObjectuiv(q.id, GL_QUERY_RESULT, &r);
+#if defined(SLRR_GL_DESKTOP)
+        v = r;
+#else
+        v = r ? (uint32_t)std::max<uint64_t>(q.pixels, 1) : 0;
+#endif
+    }
+    return v;
+}
+void createDevice(x86::M& m, const uint32_t* a) {
+    // the device object is in the out-parameter; its size was recorded by x86com
+    const uint32_t devObj = m.r32(a[5]);
+    x86::ComInfo* di = x86::comInfo(devObj);
+    int w = di && di->width ? (int)di->width : 800, h = di && di->height ? (int)di->height : 600;
+    if (a[4]) gWantFullscreen = m.r32(a[4] + 32) == 0;   // D3DPRESENT_PARAMETERS.Windowed
+    std::fprintf(stderr, "[d3d9gl] device %dx%d%s\n", w, h, gWantFullscreen ? " full screen" : "");
+    defaults();
+    glBindFramebuffer(GL_FRAMEBUFFER, gFbo);
+    makeBackBuffer(w, h);
+    gTargetDirty = true;
+}
+void resetDevice(x86::M& m, const uint32_t* a) {
+    // (D3DPRESENT_PARAMETERS*): a new back buffer size, everything else default again
+    const int w = (int)m.r32(a[0]), h = (int)m.r32(a[0] + 4);
+    gWantFullscreen = m.r32(a[0] + 32) == 0;
+    std::fprintf(stderr, "[d3d9gl] reset %dx%d%s\n", w, h, gWantFullscreen ? " full screen" : "");
+    defaults();
+    makeBackBuffer(w > 0 ? w : gW, h > 0 ? h : gH);
+    gTargetDirty = true;
+}
+
+// ---- recording (the engine's thread)
+void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
+    if (me == ME_Release) {
+        if (ci.refs == 0) {
+            // (x86com keeps every object: a surface released while it is still the target stays
+            // described; textures and buffers are uploaded again if used again, as GL lets them go)
+            gRecTexGen.erase(self); gRecBuf.erase(self); gRecGpu.erase(self);
+            Cmd c; c.op = OP_RELEASE; c.self = self; emit(c);
+        }
+        return;
+    }
+    if (me == ME_CreateDevice) { syncCall([&] { createDevice(m, a); }); return; }
+    if (ci.iface == "IDirect3DQuery9") {
+        RecQuery& rq = gRecQ[self];
+        if (me == ME_Issue) {
+            if (a[0] & 1) rq.seq++;   // D3DISSUE_END: the result to come
+            Cmd c; c.op = OP_ISSUE; c.self = self; c.a[0] = a[0]; c.a[1] = rq.seq; emit(c);
+        } else if (me == ME_GetData) {
+            // (pData, size, flags)
+            uint32_t v = 1;
+            static const bool det = x86::detMode();
+            if (!gThreaded || det || rq.type != 9 || !rq.seq) {
+                // in place, a deterministic run (the answer is part of the run), not an occlusion
+                // query, or not issued: the result now, waited for
+                if (rq.type == 9 && rq.seq) { syncCall([&] { v = queryResult(self); }); if (gThreaded) gSyncs++; }
+            } else {
+                bool ready = false;
+                {
+                    std::lock_guard<std::mutex> lk(gTmu);
+                    auto it = gQPub.find(self);
+                    if (it != gQPub.end() && it->second.seq == rq.seq) { v = it->second.v; ready = true; }
+                }
+                // (asked again and again within a frame: someone waits for it - give it)
+                if (!ready && ++rq.polls > 64) { syncCall([&] { v = queryResult(self); }); gSyncs++; ready = true; }
+                if (!ready) { m.eax = 1; return; }   // S_FALSE: not yet
+                rq.polls = 0;
+            }
+            if (a[0] && a[1] >= 4) m.w32(a[0], v);
+            m.eax = 0;
+        }
+        return;
+    }
+    if (ci.iface != "IDirect3DDevice9") return;
+    Cmd c; c.op = (uint16_t)me; c.self = self;
+    switch (me) {
+    case ME_CreateTexture: case ME_CreateCubeTexture: {
+        // (w, h, levels, usage, format, pool, out) / (edge, levels, usage, format, pool, out)
+        const bool cube = me == ME_CreateCubeTexture;
+        const uint32_t usage = cube ? a[2] : a[3], fmt = cube ? a[3] : a[4], out = cube ? a[5] : a[6];
+        const uint32_t obj = out ? m.r32(out) : 0;
+        if (obj && (usage & 1)) {
+            gRecGpu.insert(obj);
+            c.op = OP_GPUTEX; c.self = obj; c.a[0] = a[0]; c.a[1] = cube ? a[0] : a[1]; c.a[2] = cube;
+            emit(c);
+        }
+        if (obj && (usage & 2 || isDepthFormat(fmt))) warnOnce("depth texture (shadow map?) created");
+        return;
+    }
+    case ME_CreateVertexShader: {
+        const uint32_t o = a[1] ? m.r32(a[1]) : 0;
+        uint32_t n = 0; while (n < 65536 && m.r32(a[0] + 4 * n) != 0x0000ffffu) ++n;
+        if (o) { c.self = o; c.p[0] = m.p(a[0]); c.len[0] = (n + 1) * 4; emit(c); }
+        if (const char* d = std::getenv("D3D9GL_SHADER_DUMP")) {
+            char path[512]; std::snprintf(path, sizeof path, "%s/vs_%08x.bin", d, o);
+            if (FILE* f = std::fopen(path, "wb")) { std::fwrite(m.p(a[0]), 4, n + 1, f); std::fclose(f); }
+        }
+        return;
+    }
+    case ME_CreateQuery: { const uint32_t o = a[1] ? m.r32(a[1]) : 0; if (o) { gRecQ[o] = RecQuery{a[0], 0, 0}; c.self = o; c.a[0] = a[0]; emit(c); } return; }
+    case ME_GetBackBuffer: { const uint32_t o = m.r32(a[3]); if (o) { c.self = o; emit(c); } return; }
+    case ME_GetRenderTarget: { const uint32_t o = m.r32(a[1]); if (o) { c.self = o; emit(c); } return; }
+    case ME_GetDepthStencilSurface: { const uint32_t o = m.r32(a[0]); if (o) { c.self = o; emit(c); } return; }
+    case ME_SetRenderTarget: if (a[0] == 0) noteSurf(a[1]); c.a[0] = a[0]; c.a[1] = a[1]; emit(c); return;
+    case ME_SetDepthStencilSurface: noteSurf(a[0]); c.a[0] = a[0]; emit(c); return;
+    case ME_SetTexture: if (a[0] < 8) R.tex[a[0]] = a[1]; c.a[0] = a[0]; c.a[1] = a[1]; emit(c); return;
+    case ME_SetStreamSource: if (a[0] < 16) R.vb[a[0]] = a[1]; c.a[0] = a[0]; c.a[1] = a[1]; c.a[2] = a[2]; c.a[3] = a[3]; emit(c); return;
+    case ME_SetIndices: R.ib = a[0]; c.a[0] = a[0]; emit(c); return;
+    case ME_SetRenderState: case ME_LightEnable: case ME_SetFVF: case ME_SetVertexDeclaration: case ME_SetVertexShader:
+    case ME_SetPixelShader: case ME_SetTextureStageState: case ME_SetSamplerState:
+        c.a[0] = a[0]; c.a[1] = a[1]; c.a[2] = a[2]; emit(c); return;
+    case ME_SetTransform: case ME_MultiplyTransform: c.a[0] = a[0]; c.p[0] = m.p(a[1]); c.len[0] = 64; emit(c); return;
+    case ME_SetMaterial: c.p[0] = m.p(a[0]); c.len[0] = 68; emit(c); return;
+    case ME_SetLight: if (a[0] < 8) { c.a[0] = a[0]; c.p[0] = m.p(a[1]); c.len[0] = 104; emit(c); } else warnOnce("light index >= 8"); return;
+    case ME_SetViewport: c.p[0] = m.p(a[0]); c.len[0] = 24; emit(c); return;
+    case ME_SetScissorRect: c.p[0] = m.p(a[0]); c.len[0] = 16; emit(c); return;
+    case ME_SetVertexShaderConstantF: {
+        // (start, data, count)
+        const uint32_t n = a[0] < 256 ? std::min<uint32_t>(a[2], 256 - a[0]) : 0;
+        c.a[0] = a[0]; c.a[2] = n;
+        if (n) { c.p[0] = m.p(a[1]); c.len[0] = n * 16; }
+        emit(c);
+        return;
+    }
+    case ME_CreateVertexDeclaration: {
+        const uint32_t o = a[1] ? m.r32(a[1]) : 0;
+        if (!o) return;
+        std::vector<DeclEl> els;
+        for (uint32_t p2 = a[0]; els.size() < 64; p2 += 8) {
+            DeclEl e; e.stream = m.r16(p2); e.offset = m.r16(p2 + 2); e.type = m.r8(p2 + 4); e.method = m.r8(p2 + 5); e.usage = m.r8(p2 + 6); e.index = m.r8(p2 + 7);
+            if (e.stream == 0xff) break;
+            els.push_back(e);
+        }
+        c.self = o; c.a[0] = (uint32_t)els.size();
+        if (!els.empty()) { c.p[0] = (const uint8_t*)els.data(); c.len[0] = (uint32_t)(els.size() * sizeof(DeclEl)); }
+        emit(c);
+        return;
+    }
+    case ME_Clear:
+        if (!gDrawOn) return;
+        for (int i = 0; i < 6; ++i) c.a[i] = a[i];
+        if (a[0] && a[1]) { c.p[0] = m.p(a[1]); c.len[0] = a[0] * 16; }
+        emit(c);
+        return;
+    case ME_DrawIndexedPrimitive: {
+        if (!gDrawOn) return;
+        refDraw(); refStreams(); refBuffer(R.ib);
+        for (int i = 0; i < 6; ++i) c.a[i] = a[i];
+        x86::ComInfo* ib = R.ib ? x86::comInfo(R.ib) : nullptr;
+        c.a[6] = ib != nullptr; c.a[7] = ib && ib->format == FMT_INDEX32;
+        emit(c);
+        return;
+    }
+    case ME_DrawPrimitive:
+        if (!gDrawOn) return;
+        refDraw(); refStreams();
+        c.a[0] = a[0]; c.a[1] = a[1]; c.a[2] = a[2];
+        emit(c);
+        return;
+    case ME_DrawPrimitiveUP: case ME_DrawIndexedPrimitiveUP: {
+        // DrawPrimitiveUP(type, prims, data, stride)
+        // DrawIndexedPrimitiveUP(type, minIndex, numVertices, prims, indices, indexFormat, data, stride)
+        if (!gDrawOn) return;
+        refDraw();
+        const bool indexed = me == ME_DrawIndexedPrimitiveUP;
+        for (int i = 0; i < 8; ++i) c.a[i] = a[i];
+        const uint32_t type = a[0], prims = indexed ? a[3] : a[1];
+        const uint32_t data = indexed ? a[6] : a[2], stride = indexed ? a[7] : a[3];
+        if (prims && data) {
+            const uint32_t nidx = vertsFor(type, prims);
+            const uint32_t nverts = indexed ? a[1] + a[2] : nidx;
+            c.p[0] = m.p(data); c.len[0] = nverts * stride;
+            if (indexed) { c.p[1] = m.p(a[4]); c.len[1] = nidx * (a[5] == FMT_INDEX32 ? 4 : 2); }
+        }
+        emit(c);
+        return;
+    }
+    case ME_Present:
+        gRecFrames++;
+        emit(c);
+        if (gPresent) gPresent(gRecFrames, gPresentUser);
+        if (gFrameSent != gRecFrames) { submit(false); gFrameSent = gRecFrames; }   // (the host normally sent it, with its presenting)
+        return;
+    case ME_StretchRect: case ME_UpdateSurface: {
+        const bool point = me == ME_UpdateSurface;
+        syncCall([&] { gpuCopy(m, a, point); });
+        if (gThreaded) gSyncs++;
+        return;
+    }
+    case ME_LockRect: {
+        // the engine reading or writing a texture GL alone has up to date
+        if (gThreaded) return;
+        static const bool rtlog = std::getenv("D3D9GL_RTLOG") != nullptr;
+        if (!rtlog) return;
+        const uint32_t tex = ci.parent && ci.iface == "IDirect3DSurface9" ? ci.parent : self;
+        auto it = gTex.find(tex);
+        static std::set<uint32_t> said;
+        if (it != gTex.end() && it->second.gpu && said.insert(tex).second)
+            std::fprintf(stderr, "[rt] LockRect on %08x, a texture GL alone has (%s %ux%u)\n", tex, ci.iface.c_str(), ci.width, ci.height);
+        return;
+    }
+    case ME_UpdateTexture: warnOnce("UpdateTexture"); return;
+    case ME_ColorFill: warnOnce("ColorFill"); return;
+    case ME_GetRenderTargetData: warnOnce("GetRenderTargetData"); return;
+    case ME_Reset: syncCall([&] { resetDevice(m, a); }); return;
+    default: return;
+    }
+}
+
+// ---- executing (the GL thread)
+uint32_t rd32(const uint8_t* p, int k) { uint32_t v; std::memcpy(&v, p + 4 * k, 4); return v; }
+void exec(const Cmd& c, const Frame* f) {
+    const uint8_t* P0 = c.p[0] ? c.p[0] : (f && c.len[0] ? f->blob.data() + c.off[0] : nullptr);
+    const uint8_t* P1 = c.p[1] ? c.p[1] : (f && c.len[1] ? f->blob.data() + c.off[1] : nullptr);
+    const uint32_t* a = c.a;
+    switch (c.op) {
+    case OP_TEXDATA: uploadTexture(f->tex[a[0]], f->blob.data()); return;
+    case OP_BUFDATA: uploadBuffer(f->buf[a[0]], f->blob.data()); return;
+    case OP_SURFINFO: { SurfInfo si; std::memcpy(&si, P0, sizeof si); gSurfInfo[c.self] = si; return; }
+    case OP_CALL: f->calls[a[0]](); return;
+    case OP_RELEASE: {
+        auto t = gTex.find(c.self); if (t != gTex.end()) { glDeleteTextures(1, &t->second.id); gTex.erase(t); }
+        auto b = gBuf.find(c.self); if (b != gBuf.end()) { glDeleteBuffers(1, &b->second.id); gBuf.erase(b); }
+        return;
+    }
+    case OP_ISSUE: queryIssue(c.self, a[0], a[1]); return;
+    case OP_GPUTEX: makeGpuTexture(c.self, a[0], a[1], a[2] != 0); return;
+    default: break;
+    }
+    switch ((Me)c.op) {
+    case ME_CreateVertexShader: {
+        std::vector<uint32_t>& v = gVShaders[c.self];
+        v.resize(c.len[0] / 4);
+        if (P0 && !v.empty()) std::memcpy(v.data(), P0, v.size() * 4);
+        break;
+    }
+    case ME_CreateQuery: gQueries[c.self].type = a[0]; break;
+    case ME_GetBackBuffer: gSurfKind[c.self] = 1; break;
+    case ME_GetRenderTarget: { const uint32_t o = c.self; if (!S.rt) gSurfKind[o] = 1; else gSurfAlias[o] = S.rt; break; }
+    case ME_GetDepthStencilSurface: { const uint32_t o = c.self; if (!S.ds) gSurfKind[o] = 2; else if (S.ds != kNoDepth) gSurfAlias[o] = S.ds; break; }
+    case ME_SetRenderTarget:
+        if (a[0] == 0) {
+            const uint32_t r = resolveSurf(a[1]);
+            S.rt = (!r || gSurfKind[r] == 1) ? 0 : r;
+            gTargetDirty = true;
+            static const bool rtlog = std::getenv("D3D9GL_RTLOG") != nullptr;
+            static std::set<uint32_t> seenRt;
+            if (rtlog && S.rt) if (const SurfInfo* ci = surfInfo(S.rt)) {
+                const uint32_t key = ci->parent ? ci->parent : S.rt;
+                static const bool every = std::getenv("D3D9GL_RTLOG") && std::getenv("D3D9GL_RTLOG")[0] == '2';
+                if (seenRt.insert(key).second || every)
+                    std::fprintf(stderr, "[rt] target %08x (tex %08x): %s %ux%u format %x level %u\n", S.rt, ci->parent, ci->hasParent ? "a texture's level" : "a surface",
+                                 ci->w, ci->h, ci->fmt, ci->sub & 31);
+            }
+            // D3D9 resets the viewport and scissor to the new target
+            uint32_t w = (uint32_t)gW, h = (uint32_t)gH;
+            if (S.rt) if (const SurfInfo* ci = surfInfo(S.rt)) { w = ci->w; h = ci->h; }
+            S.vp = Viewport{0, 0, w, h, 0, 1};
+            S.scissor[0] = S.scissor[1] = 0; S.scissor[2] = w; S.scissor[3] = h;
+        } else if (a[1]) warnOnce("multiple render targets");
+        break;
+    case ME_SetDepthStencilSurface: {
+        const uint32_t d = resolveSurf(a[0]);
+        S.ds = !d ? kNoDepth : gSurfKind[d] == 2 ? 0 : d;
+        gTargetDirty = true;
+        break;
+    }
+    case ME_SetRenderState: if (a[0] < 256) S.rs[a[0]] = a[1]; break;
+    case ME_SetTransform: case ME_MultiplyTransform: {
+        Mat v; std::memcpy(v.m, P0, 64);
+        Mat* t = a[0] == 2 ? &S.view : a[0] == 3 ? &S.proj : a[0] == 256 ? &S.world : (a[0] >= 16 && a[0] < 24) ? &S.tex[a[0] - 16]
+               : (a[0] > 256 && a[0] < 256u + kBlendMats) ? &S.worldN[a[0] - 256] : nullptr;
+        if (t) *t = c.op == ME_SetTransform ? v : mul(v, *t);
+        static const bool tl = std::getenv("D3D9GL_BLENDLOG") != nullptr;
+        static int tn = 0;
+        if (tl && a[0] >= 256 && a[0] < 300 && a[0] != 256 && (v.m[12] != 0 || v.m[13] != 0 || v.m[14] != 0) && tn++ < 200) std::fprintf(stderr, "[blend] transform %u (%.3f %.3f %.3f)\n", a[0], v.m[12], v.m[13], v.m[14]);
+        break;
+    }
+    case ME_SetTexture: if (a[0] < 8) S.textures[a[0]] = a[1]; break;
+    case ME_SetMaterial: std::memcpy(&S.mat, P0, 68); break;
+    case ME_SetLight: {
+        Light& l = S.lights[a[0]]; const bool on = l.on;
+        const uint8_t* p = P0;
+        std::memcpy(&l.type, p, 4); std::memcpy(l.diffuse, p + 4, 16); std::memcpy(l.specular, p + 20, 16); std::memcpy(l.ambient, p + 36, 16);
+        std::memcpy(l.pos, p + 52, 12); std::memcpy(l.dir, p + 64, 12);
+        std::memcpy(&l.range, p + 76, 4); std::memcpy(&l.falloff, p + 80, 4); std::memcpy(&l.att0, p + 84, 4); std::memcpy(&l.att1, p + 88, 4);
+        std::memcpy(&l.att2, p + 92, 4); std::memcpy(&l.theta, p + 96, 4); std::memcpy(&l.phi, p + 100, 4);
+        l.on = on;
+        break;
+    }
+    case ME_LightEnable: if (a[0] < 8) S.lights[a[0]].on = a[1] != 0; break;
+    case ME_SetFVF: S.fvf = a[0]; S.decl = 0; break;
+    case ME_SetVertexDeclaration: S.decl = a[0]; if (a[0]) S.fvf = 0; break;
+    case ME_SetVertexShader: S.vs = a[0]; break;
+    case ME_SetPixelShader: S.ps = a[0]; break;
+    case ME_SetViewport:
+        S.vp.x = rd32(P0, 0); S.vp.y = rd32(P0, 1); S.vp.w = rd32(P0, 2); S.vp.h = rd32(P0, 3);
+        S.vp.minz = f32(rd32(P0, 4)); S.vp.maxz = f32(rd32(P0, 5));
+        if (!S.vp.w) S.vp.w = 1;
+        if (!S.vp.h) S.vp.h = 1;
+        break;
+    case ME_SetScissorRect: for (int i = 0; i < 4; ++i) S.scissor[i] = rd32(P0, i); break;
+    case ME_SetStreamSource:
+        if (a[0] < 16) { S.st[a[0]].vb = a[1]; S.st[a[0]].offset = a[2]; S.st[a[0]].stride = a[3]; }
+        if (a[0] == 0) { S.vb = a[1]; S.vbOffset = a[2]; S.vbStride = a[3]; }
+        break;
+    case ME_SetVertexShaderConstantF:
+        for (uint32_t k = 0; k < a[2]; ++k)
+            for (int cc = 0; cc < 4; ++cc) S.vsConst[a[0] + k][cc] = f32(rd32(P0, (int)(4 * k + cc)));
+        break;
+    case ME_CreateVertexDeclaration: {
+        std::vector<DeclEl> els(a[0]);
+        if (a[0]) std::memcpy(els.data(), P0, a[0] * sizeof(DeclEl));
+        gDecls[c.self] = els;
+        gLayouts.erase((1ull << 32) | c.self);   // (the address may have held another declaration)
+        break;
+    }
+    case ME_SetIndices: S.ib = a[0]; break;
+    case ME_SetTextureStageState: if (a[0] < 8 && a[1] < 33) S.tss[a[0]][a[1]] = a[2]; break;
+    case ME_SetSamplerState: if (a[0] < 16 && a[1] < 14) S.ss[a[0]][a[1]] = a[2]; break;
+    case ME_Clear: clear(a, P0); break;
+    case ME_DrawIndexedPrimitive: drawIndexed(a); break;
+    case ME_DrawPrimitive: drawPlain(a); break;
+    case ME_DrawPrimitiveUP: drawUP(a, false, P0, nullptr); break;
+    case ME_DrawIndexedPrimitiveUP: drawUP(a, true, P0, P1); break;
+    case ME_Present:
+        gStats.frames++;
+        gTargetDirty = true;
+        glForget();
+        break;
+    default: break;
+    }
+}
+
+// ---- the thread
+void execFrame(Frame& f) { for (const Cmd& c : f.cmds) exec(c, &f); }
+void glThreadMain(std::function<bool()> acquire, bool* ok, bool* started) {
+    const bool got = acquire();
+    {
+        std::lock_guard<std::mutex> lk(gTmu);
+        *ok = got; *started = true;
+        if (got) gGlThread = std::this_thread::get_id();
+    }
+    gTcv.notify_all();
+    if (!got) return;
+    std::unique_lock<std::mutex> lk(gTmu);
+    for (;;) {
+        gTcv.wait(lk, [] { return gBusy || gHostPending; });
+        if (gBusy) {
+            lk.unlock();
+            const auto t0 = std::chrono::steady_clock::now();
+            execFrame(gExec);
+            gExec.clear();
+            queryPublish();
+            const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            lk.lock();
+            gThreadMs += ms;
+            gPub = gStats;
+            gBusy = false;
+            gTcv.notify_all();
+            continue;
+        }
+        std::function<void()> fn = std::move(gHostCall);
+        lk.unlock();
+        const auto t0 = std::chrono::steady_clock::now();
+        fn();
+        const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        lk.lock();
+        gThreadMs += ms;
+        gPub = gStats;
+        gHostPending = false;
+        gTcv.notify_all();
+    }
+}
+// Hand what was recorded to the GL thread (after the batch before it is done); wait: and for this
+// one too (what the engine reads back, or the GL side's own state, needs it).
+void submit(bool wait) {
+    if (!gThreaded) return;
+    if (gRec.cmds.empty() && !wait) return;
+    const auto t0 = std::chrono::steady_clock::now();
+    std::unique_lock<std::mutex> lk(gTmu);
+    if (gBusy) {
+        // GL is still on the last frame: the engine's other threads (the loader) may have the CPU
+        // meanwhile. (Not when waiting for a result - the GL thread then reads the engine's
+        // memory - nor in a deterministic run, where who gets the CPU when is part of the run.)
+        static const bool det = x86::detMode();
+        if (!wait && !det) {
+            lk.unlock();
+            const int cpu = x86::cpuSuspend();
+            { std::unique_lock<std::mutex> l2(gTmu); gTcv.wait(l2, [] { return !gBusy && !gHostPending; }); }
+            x86::cpuResume(cpu);
+            lk.lock();
+        }
+        gTcv.wait(lk, [] { return !gBusy && !gHostPending; });
+    }
+    std::swap(gRec, gExec);
+    gBusy = true;
+    gTcv.notify_all();
+    if (wait) gTcv.wait(lk, [] { return !gBusy; });
+    gWaitMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 
 } // namespace
@@ -1805,258 +2421,75 @@ bool init(std::string* err) {
     glGenTextures(1, &gWhiteCube); glBindTexture(GL_TEXTURE_CUBE_MAP, gWhiteCube);
     for (int f = 0; f < 6; ++f) glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, white);
     makeBackBuffer(800, 600);
+    gTraceLeft = std::getenv("D3D9GL_TRACE") ? std::atoi(std::getenv("D3D9GL_TRACE")) : 0;
     if (glGetError() != GL_NO_ERROR) { if (err) *err = "GL error during init"; return false; }
     gReady = true;
     return true;
 }
 
-void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a, Me me);
 // all of d3d9gl's work for one call, timed for the [perf] line
 void observe(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a) {
+    const Me me = methodOf(method);
+    if (me == ME_OTHER || !gReady) return;
     // Present runs the host's whole end of frame (presenting, pacing),
     // which it times itself
-    const Me me = methodOf(method);
-    if (me == ME_OTHER) return;
-    if (method[0] == 'P' && !std::strcmp(method, "Present")) { observeImpl(m, self, ci, method, a, me); return; }
+    if (me == ME_Present) { rec(m, self, ci, me, a); return; }
     // state setters are a few stores each: reading the clock around them
     // cost more than they do (thousands a frame)
     if (me == ME_SetRenderState || me == ME_SetTextureStageState || me == ME_SetSamplerState || me == ME_SetTransform
         || me == ME_SetTexture || me == ME_SetStreamSource || me == ME_SetIndices || me == ME_SetFVF || me == ME_SetMaterial
-        || me == ME_LightEnable || me == ME_SetLight || me == ME_Release) { observeImpl(m, self, ci, method, a, me); return; }
+        || me == ME_LightEnable || me == ME_SetLight || me == ME_Release) { rec(m, self, ci, me, a); return; }
     const auto t0 = std::chrono::steady_clock::now();
-    observeImpl(m, self, ci, method, a, me);
-    gStats.glMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    rec(m, self, ci, me, a);
+    gEngMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
-void observeImpl(x86::M& m, uint32_t self, x86::ComInfo& ci, const char* method, const uint32_t* a, Me me) {
-    if (!gReady) return;
-    if (me == ME_OTHER) return;
-    {
-        // (a call from another thread than GL's: said once. Checked only where it matters - the
-        // check itself was a thread-local read per call, an emulated TLS call on Windows)
-        static const bool check = std::getenv("D3D9GL_THREADCHECK") != nullptr;
-        if (check && std::this_thread::get_id() != gGlThread) {
-            static std::set<std::string> said;
-            static std::mutex mu;
-            std::lock_guard<std::mutex> lk(mu);
-            if (said.insert(ci.iface + "::" + method).second) std::fprintf(stderr, "[d3d9gl] %s::%s from another thread\n", ci.iface.c_str(), method);
-        }
-    }
-    const bool dev = ci.iface == "IDirect3DDevice9";
-    if (me == ME_Release) {
-        if (ci.refs == 0) {
-            auto t = gTex.find(self); if (t != gTex.end()) { glDeleteTextures(1, &t->second.id); gTex.erase(t); }
-            auto b = gBuf.find(self); if (b != gBuf.end()) { glDeleteBuffers(1, &b->second.id); gBuf.erase(b); }
-        }
-        return;
-    }
-    if (me == ME_CreateDevice) {
-        // the device object is in the out-parameter; its size was recorded by x86com
-        const uint32_t devObj = m.r32(a[5]);
-        x86::ComInfo* di = x86::comInfo(devObj);
-        int w = di && di->width ? (int)di->width : 800, h = di && di->height ? (int)di->height : 600;
-        if (a[4]) gWantFullscreen = m.r32(a[4] + 32) == 0;   // D3DPRESENT_PARAMETERS.Windowed
-        std::fprintf(stderr, "[d3d9gl] device %dx%d%s\n", w, h, gWantFullscreen ? " full screen" : "");
-        defaults();
-        glBindFramebuffer(GL_FRAMEBUFFER, gFbo);
-        makeBackBuffer(w, h);
-        gTargetDirty = true;
-        return;
-    }
-    if (ci.iface == "IDirect3DQuery9") {
-        Query& q = gQueries[self];
-        if (me == ME_Issue) {
-            if (q.type != 9) { q.issued = true; return; }
-            if (!q.id) glGenQueries(1, &q.id);
-            if (a[0] & 2) {          // D3DISSUE_BEGIN
-                if (gActiveQuery && gActiveQuery != &q) { glEndQuery(kOcclusionTarget); gActiveQuery->active = false; }
-                bindTarget();
-                glBeginQuery(kOcclusionTarget, q.id); q.active = true; q.pixels = 0; gActiveQuery = &q;
-            } else if (a[0] & 1) {   // D3DISSUE_END
-                if (q.active) { glEndQuery(kOcclusionTarget); q.active = false; if (gActiveQuery == &q) gActiveQuery = nullptr; }
-                q.issued = true;
-            }
-        } else if (me == ME_GetData) {
-            // (pData, size, flags): the result is waited for, so it is always ready
-            uint32_t v = 1;
-            if (q.type == 9 && q.id && q.issued) {
-                GLuint r = 0;
-                glGetQueryObjectuiv(q.id, GL_QUERY_RESULT, &r);
-#if defined(SLRR_GL_DESKTOP)
-                v = r;
-#else
-                v = r ? (uint32_t)std::max<uint64_t>(q.pixels, 1) : 0;
-#endif
-            }
-            if (a[0] && a[1] >= 4) m.w32(a[0], v);
-            m.eax = 0;
-        } else if (me == ME_Release && ci.refs == 0) {
-            if (q.id) glDeleteQueries_safe(q.id);
-            gQueries.erase(self);
-        }
-        return;
-    }
-    if (!dev) return;
-    switch (me) {
-    case ME_CreateTexture: case ME_CreateCubeTexture: {
-        // (w, h, levels, usage, format, pool, out) / (edge, levels, usage, format, pool, out)
-        const bool cube = me == ME_CreateCubeTexture;
-        const uint32_t usage = cube ? a[2] : a[3], fmt = cube ? a[3] : a[4], out = cube ? a[5] : a[6];
-        const uint32_t obj = out ? m.r32(out) : 0;
-        if (obj && (usage & 1)) makeGpuTexture(obj, a[0], cube ? a[0] : a[1], cube);
-        if (obj && (usage & 2 || isDepthFormat(fmt))) warnOnce("depth texture (shadow map?) created");
-        break;
-    }
-    case ME_CreateVertexShader: {
-        {
-            const uint32_t o = a[1] ? m.r32(a[1]) : 0;
-            uint32_t n = 0; while (n < 65536 && m.r32(a[0] + 4 * n) != 0x0000ffffu) ++n;
-            if (o) gVShaders[o].assign((const uint32_t*)m.p(a[0]), (const uint32_t*)m.p(a[0]) + n + 1);
-        }
-        if (const char* d = std::getenv("D3D9GL_SHADER_DUMP")) {
-            uint32_t n = 0; while (n < 65536 && m.r32(a[0] + 4 * n) != 0x0000ffffu) ++n;
-            char path[512]; std::snprintf(path, sizeof path, "%s/vs_%08x.bin", d, m.r32(a[1]));
-            if (FILE* f = std::fopen(path, "wb")) { std::fwrite(m.p(a[0]), 4, n + 1, f); std::fclose(f); }
-        }
-        break;
-    }
-    case ME_CreateQuery: { const uint32_t o = a[1] ? m.r32(a[1]) : 0; if (o) gQueries[o].type = a[0]; break; }
-    case ME_GetBackBuffer: { const uint32_t o = m.r32(a[3]); if (o) gSurfKind[o] = 1; break; }
-    case ME_GetRenderTarget: { const uint32_t o = m.r32(a[1]); if (o) { if (!S.rt) gSurfKind[o] = 1; else gSurfAlias[o] = S.rt; } break; }
-    case ME_GetDepthStencilSurface: { const uint32_t o = m.r32(a[0]); if (o) { if (!S.ds) gSurfKind[o] = 2; else if (S.ds != kNoDepth) gSurfAlias[o] = S.ds; } break; }
-    case ME_SetRenderTarget:
-        if (a[0] == 0) {
-            const uint32_t r = resolveSurf(a[1]);
-            S.rt = (!r || gSurfKind[r] == 1) ? 0 : r;
-            gTargetDirty = true;
-            static const bool rtlog = std::getenv("D3D9GL_RTLOG") != nullptr;
-            static std::set<uint32_t> seenRt;
-            if (rtlog && S.rt) if (x86::ComInfo* ci = x86::comInfo(S.rt)) {
-                const uint32_t key = ci->parent ? ci->parent : S.rt;
-                static const bool every = std::getenv("D3D9GL_RTLOG") && std::getenv("D3D9GL_RTLOG")[0] == '2';
-                if (seenRt.insert(key).second || every) {
-                    x86::ComInfo* ti = ci->parent ? x86::comInfo(ci->parent) : nullptr;
-                    std::fprintf(stderr, "[rt] target %08x (tex %08x): %s %ux%u format %x level %u\n", S.rt, ci->parent, ti ? "a texture's level" : "a surface",
-                                 ci->width, ci->height, ti ? ti->format : ci->format, ci->sub & 31);
-                }
-            }
-            // D3D9 resets the viewport and scissor to the new target
-            uint32_t w = (uint32_t)gW, h = (uint32_t)gH;
-            if (S.rt) if (x86::ComInfo* ci = x86::comInfo(S.rt)) { w = ci->width; h = ci->height; }
-            S.vp = Viewport{0, 0, w, h, 0, 1};
-            S.scissor[0] = S.scissor[1] = 0; S.scissor[2] = w; S.scissor[3] = h;
-        } else if (a[1]) warnOnce("multiple render targets");
-        break;
-    case ME_SetDepthStencilSurface: {
-        const uint32_t d = resolveSurf(a[0]);
-        S.ds = !d ? kNoDepth : gSurfKind[d] == 2 ? 0 : d;
-        gTargetDirty = true;
-        break;
-    }
-    case ME_SetRenderState: if (a[0] < 256) S.rs[a[0]] = a[1]; break;
-    case ME_SetTransform: case ME_MultiplyTransform: {
-        Mat v; std::memcpy(v.m, m.p(a[1]), 64);
-        Mat* t = a[0] == 2 ? &S.view : a[0] == 3 ? &S.proj : a[0] == 256 ? &S.world : (a[0] >= 16 && a[0] < 24) ? &S.tex[a[0] - 16]
-               : (a[0] > 256 && a[0] < 256u + kBlendMats) ? &S.worldN[a[0] - 256] : nullptr;
-        if (t) *t = me == ME_SetTransform ? v : mul(v, *t);
-        static const bool tl = std::getenv("D3D9GL_BLENDLOG") != nullptr;
-        static int tn = 0;
-        if (tl && a[0] >= 256 && a[0] < 300 && a[0] != 256 && (v.m[12] != 0 || v.m[13] != 0 || v.m[14] != 0) && tn++ < 200) std::fprintf(stderr, "[blend] transform %u (%.3f %.3f %.3f)\n", a[0], v.m[12], v.m[13], v.m[14]);
-        break;
-    }
-    case ME_SetTexture: if (a[0] < 8) S.textures[a[0]] = a[1]; break;
-    case ME_SetMaterial: std::memcpy(&S.mat, m.p(a[0]), 68); break;
-    case ME_SetLight: if (a[0] < 8) {
-        Light& l = S.lights[a[0]]; const bool on = l.on;
-        const uint8_t* p = m.p(a[1]);
-        std::memcpy(&l.type, p, 4); std::memcpy(l.diffuse, p + 4, 16); std::memcpy(l.specular, p + 20, 16); std::memcpy(l.ambient, p + 36, 16);
-        std::memcpy(l.pos, p + 52, 12); std::memcpy(l.dir, p + 64, 12);
-        std::memcpy(&l.range, p + 76, 4); std::memcpy(&l.falloff, p + 80, 4); std::memcpy(&l.att0, p + 84, 4); std::memcpy(&l.att1, p + 88, 4);
-        std::memcpy(&l.att2, p + 92, 4); std::memcpy(&l.theta, p + 96, 4); std::memcpy(&l.phi, p + 100, 4);
-        l.on = on;
-    } else warnOnce("light index >= 8");
-        break;
-    case ME_LightEnable: if (a[0] < 8) S.lights[a[0]].on = a[1] != 0; break;
-    case ME_SetFVF: S.fvf = a[0]; S.decl = 0; break;
-    case ME_SetVertexDeclaration: S.decl = a[0]; if (a[0]) S.fvf = 0; break;
-    case ME_SetVertexShader: S.vs = a[0]; break;
-    case ME_SetPixelShader: S.ps = a[0]; break;
-    case ME_SetViewport: {
-        S.vp.x = m.r32(a[0]); S.vp.y = m.r32(a[0] + 4); S.vp.w = m.r32(a[0] + 8); S.vp.h = m.r32(a[0] + 12);
-        S.vp.minz = f32(m.r32(a[0] + 16)); S.vp.maxz = f32(m.r32(a[0] + 20));
-        if (!S.vp.w) S.vp.w = 1;
-        if (!S.vp.h) S.vp.h = 1;
-        break;
-    }
-    case ME_SetScissorRect: for (int i = 0; i < 4; ++i) S.scissor[i] = m.r32(a[0] + 4 * i); break;
-    case ME_SetStreamSource:
-        if (a[0] < 16) { S.st[a[0]].vb = a[1]; S.st[a[0]].offset = a[2]; S.st[a[0]].stride = a[3]; }
-        if (a[0] == 0) { S.vb = a[1]; S.vbOffset = a[2]; S.vbStride = a[3]; }
-        break;
-    case ME_SetVertexShaderConstantF:
-        // (start, data, count)
-        for (uint32_t k = 0; k < a[2] && a[0] + k < 256; ++k)
-            for (int c = 0; c < 4; ++c) S.vsConst[a[0] + k][c] = f32(m.r32(a[1] + 16 * k + 4 * c));
-        break;
-    case ME_CreateVertexDeclaration: {
-        const uint32_t o = a[1] ? m.r32(a[1]) : 0;
-        if (!o) break;
-        std::vector<DeclEl> els;
-        for (uint32_t p2 = a[0]; els.size() < 64; p2 += 8) {
-            DeclEl e; e.stream = m.r16(p2); e.offset = m.r16(p2 + 2); e.type = m.r8(p2 + 4); e.method = m.r8(p2 + 5); e.usage = m.r8(p2 + 6); e.index = m.r8(p2 + 7);
-            if (e.stream == 0xff) break;
-            els.push_back(e);
-        }
-        gDecls[o] = els;
-        gLayouts.erase((1ull << 32) | o);   // (the address may have held another declaration)
-        break;
-    }
-    case ME_SetIndices: S.ib = a[0]; break;
-    case ME_SetTextureStageState: if (a[0] < 8 && a[1] < 33) S.tss[a[0]][a[1]] = a[2]; break;
-    case ME_SetSamplerState: if (a[0] < 16 && a[1] < 14) S.ss[a[0]][a[1]] = a[2]; break;
-    case ME_Clear: if (gDrawOn) clear(m, a); break;
-    case ME_DrawIndexedPrimitive: if (gDrawOn) drawIndexed(a); break;
-    case ME_DrawPrimitive: if (gDrawOn) drawPlain(a); break;
-    case ME_DrawPrimitiveUP: if (gDrawOn) drawUP(m, a, false); break;
-    case ME_DrawIndexedPrimitiveUP: if (gDrawOn) drawUP(m, a, true); break;
-    case ME_Present:
-        gStats.frames++;
-        if (gPresent) gPresent(gStats.frames, gPresentUser);
-        gTargetDirty = true;
-        glForget();
-        break;
-    case ME_StretchRect: case ME_UpdateSurface: gpuCopy(m, a, me == ME_UpdateSurface); break;
-    case ME_LockRect: {
-        // the engine reading or writing a texture GL alone has up to date
-        if (std::this_thread::get_id() != gGlThread) break;
-        static const bool rtlog = std::getenv("D3D9GL_RTLOG") != nullptr;
-        const uint32_t tex = ci.parent && ci.iface == "IDirect3DSurface9" ? ci.parent : self;
-        auto it = gTex.find(tex);
-        static std::set<uint32_t> said;
-        if (rtlog && it != gTex.end() && it->second.gpu && said.insert(tex).second)
-            std::fprintf(stderr, "[rt] LockRect on %08x, a texture GL alone has (%s %ux%u)\n", tex, ci.iface.c_str(), ci.width, ci.height);
-        break;
-    }
-    case ME_UpdateTexture: warnOnce("UpdateTexture"); break;
-    case ME_ColorFill: warnOnce("ColorFill"); break;
-    case ME_GetRenderTargetData: warnOnce("GetRenderTargetData"); break;
-    case ME_Reset: {
-        // (D3DPRESENT_PARAMETERS*): a new back buffer size, everything else default again
-        const int w = (int)m.r32(a[0]), h = (int)m.r32(a[0] + 4);
-        gWantFullscreen = m.r32(a[0] + 32) == 0;
-        std::fprintf(stderr, "[d3d9gl] reset %dx%d%s\n", w, h, gWantFullscreen ? " full screen" : "");
-        defaults();
-        makeBackBuffer(w > 0 ? w : gW, h > 0 ? h : gH);
-        gTargetDirty = true;
-        break;
-    }
-    default: break;
-    }
+
+bool startThread(std::function<void()> release, std::function<bool()> acquire) {
+    if (gThreaded || !gReady) return gThreaded;
+    // SLRR_GL_THREAD=0: in place; and every run that reads the engine's memory from the draws to
+    // debug them
+    if (const char* e = std::getenv("SLRR_GL_THREAD")) if (std::atoi(e) == 0) return false;
+    if (std::getenv("SLRR_ENGINE_SMP")) return false;   // (engine threads at once: the recording is one thread's)
+    for (const char* dbg : {"D3D9GL_TRACE", "D3D9GL_PICK", "D3D9GL_TRACE_DUMPTEX", "D3D9GL_THREADCHECK"})
+        if (std::getenv(dbg)) { std::fprintf(stderr, "[d3d9gl] %s: GL stays on the engine's thread\n", dbg); return false; }
+    release();
+    bool ok = false, started = false;
+    std::thread(glThreadMain, std::move(acquire), &ok, &started).detach();
+    std::unique_lock<std::mutex> lk(gTmu);
+    gTcv.wait(lk, [&] { return started; });
+    if (!ok) { lk.unlock(); std::fprintf(stderr, "[d3d9gl] could not move GL to a thread of its own\n"); return false; }
+    gThreaded = true;
+    std::fprintf(stderr, "[d3d9gl] GL on a thread of its own\n");
+    return true;
 }
+bool threaded() { return gThreaded; }
+void runOnGl(std::function<void()> f, bool wait) {
+    if (!gThreaded || std::this_thread::get_id() == gGlThread) { f(); return; }
+    if (!wait) {
+        // in order with the recorded calls (from the engine's thread, holding the CPU)
+        Cmd c; c.op = OP_CALL; c.a[0] = (uint32_t)gRec.calls.size();
+        gRec.calls.push_back(std::move(f));
+        gRec.cmds.push_back(c);
+        return;
+    }
+    // after everything handed over so far; not through the recording, which the engine's other
+    // threads may be adding to now
+    const auto t0 = std::chrono::steady_clock::now();
+    std::unique_lock<std::mutex> lk(gTmu);
+    gTcv.wait(lk, [] { return !gHostPending; });
+    gHostCall = std::move(f);
+    gHostPending = true;
+    gTcv.notify_all();
+    gTcv.wait(lk, [] { return !gHostPending; });
+    gWaitMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+void submitFrame() { submit(false); gFrameSent = gRecFrames; }
 
 void setPresentCallback(PresentFn f, void* user) { gPresent = f; gPresentUser = user; }
 
 bool readFrame(std::vector<uint8_t>& rgba, int& w, int& h) {
     if (!gReady) return false;
+    if (gThreaded && std::this_thread::get_id() != gGlThread) { bool ok = false; runOnGl([&] { ok = readFrame(rgba, w, h); }, true); return ok; }
     w = gW; h = gH;
     std::vector<uint8_t> up((size_t)w * h * 4);
     glBindFramebuffer(GL_FRAMEBUFFER, gFbo);
@@ -2096,7 +2529,13 @@ void presentToDefault(int w, int h) {
     glForget();
 }
 void backBufferSize(int& w, int& h) { w = gW; h = gH; }
-Stats stats() { return gStats; }
+Stats stats() {
+    if (!gThreaded) { Stats s = gStats; s.glMs = gEngMs; return s; }
+    std::lock_guard<std::mutex> lk(gTmu);
+    Stats s = gPub;
+    s.glMs = gEngMs; s.waitMs = gWaitMs; s.threadMs = gThreadMs; s.threaded = true; s.syncs = gSyncs;
+    return s;
+}
 
 } // namespace d3d9gl
 } // namespace slrr

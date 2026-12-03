@@ -14,6 +14,7 @@
 #pragma once
 #include "x86com.h"
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -49,7 +50,22 @@ bool wantsFullscreen();
 // follow the engine; a frame drawn later is complete).
 void setDrawing(bool on);
 
-struct Stats { uint64_t frames = 0, draws = 0, prims = 0, programs = 0, textureUploads = 0, unsupported = 0; double uploadMs = 0, glMs = 0; };
+// The render thread. After init, GL can move to a thread of its own: release makes the context
+// not current on the calling thread, acquire makes it current on the new one. The engine's calls
+// are then recorded and run there a frame behind, overlapping the engine's next frame. False:
+// it stays in place (SLRR_GL_THREAD=0, a debugging run, or the context would not move).
+bool startThread(std::function<void()> release, std::function<bool()> acquire);
+bool threaded();
+// Run f where GL is. wait = false: in order with the engine's recorded calls (from the engine's
+// thread while it has the CPU: presenting, the swap interval); wait = true: after everything
+// handed over so far, and returns when f has run.
+void runOnGl(std::function<void()> f, bool wait);
+// The frame recorded so far goes to the GL thread (at Present, after the host's presenting).
+void submitFrame();
+
+// glMs: the engine's thread's time in here (in place: all of the GL work; with the render thread:
+// recording, and waitMs of it waiting for the GL thread). threadMs: the GL thread's busy time.
+struct Stats { uint64_t frames = 0, draws = 0, prims = 0, programs = 0, textureUploads = 0, unsupported = 0; double uploadMs = 0, glMs = 0, waitMs = 0, threadMs = 0; uint64_t syncs = 0; bool threaded = false; };
 Stats stats();
 
 } // namespace d3d9gl

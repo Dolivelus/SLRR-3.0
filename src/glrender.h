@@ -140,6 +140,9 @@ public:
     // drop the surface (null) and make one on the new window, keeping the context and everything
     // uploaded. False where that is not possible.
     bool rebindWindow(void* nativeWindow);
+    // The context current on the calling thread / on none (moving GL to a render thread)
+    bool makeCurrent();
+    void doneCurrent();
 
     // The rasteriser's own entry points, on the card (see RasterBackend).
     // Items are drawn in the order given, as the software path draws them.

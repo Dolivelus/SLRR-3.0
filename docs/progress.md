@@ -849,6 +849,56 @@ is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
   (`ABIS="arm64-v8a x86_64" android/build-apk.sh`).
 - **First run on a phone:** it starts and runs; the frame rate is very low.
 
+## The renderer: a GL state cache and a render thread (2026-12-03)
+
+How much of a frame is the renderer? Measured in the city at the player's
+settings (PC, ~2200 draws a frame, 20 fps): the D3D9-on-GL layer took about
+7 ms of the frame's ~48 ms, the GL driver itself about 3% of samples, and
+the engine's own scene code (translated, or rewritten natively) the rest.
+On the phone the layer was 15-40 ms a frame, so there it matters most.
+
+- **State cache.** The layer sent every piece of GL state on every draw.
+  It now remembers what it last gave GL and sends only what changed:
+  program, VAO, textures per unit, sampler parameters, blend, depth,
+  stencil, cull and offset blocks, colour mask, viewport, scissor, depth
+  range, enabled attributes. It also remembers each program's last uniform
+  values. Layouts are cached per FVF and declaration. `glForget()` drops
+  the cache wherever state changes behind it (clears, blits, presenting).
+  A desktop driver already filters repeated calls, so the PC gained
+  nothing; the cache is for phones. `D3D9GL_NOGLCACHE` and
+  `D3D9GL_NOUNICACHE` turn it off.
+- **Render thread.** Each D3D call is now handled in two steps.
+  *Recording*, on the engine's thread, reads what the call needs from the
+  engine's memory and object table: argument blocks, UP-draw vertices, and
+  textures and buffers changed since GL last had them (by their generation,
+  or the span locked since). It turns them into a command. *Executing* does
+  the GL work from the command alone. Without a render thread the two run
+  back to back. With one (the default), a thread that owns the GL context
+  executes a frame behind the engine, so the engine's next frame overlaps
+  GL's work on this one. The host's presenting is queued behind the frame's
+  draws. Calls whose answer the engine reads wait for GL (`syncCall`):
+  creating or resetting the device, StretchRect and UpdateSurface (their
+  readback), and occlusion results in deterministic runs. Elsewhere,
+  `GetData` answers from the results GL has finished and says "not yet"
+  (`S_FALSE`) otherwise. The engine's flare code asks again next frame, as
+  it did with D3D9 drivers. The window coming and going on Android, and
+  reading a frame back, run on the GL thread between batches.
+  `SLRR_GL_THREAD=0`, a debugging trace (`D3D9GL_TRACE`, `D3D9GL_PICK`) or
+  `SLRR_ENGINE_SMP` keep everything on the engine's thread.
+- **Checked:** all 24 scripted runs have the same frame and state hashes
+  with the render thread as without, and release screenshots are
+  byte-identical. One mistake found that way: x86com keeps every object, so
+  a surface released while still the render target must stay described.
+- **Speed.** PC, Valo City at 800x600, every frame drawn: 79 fps in place,
+  115 fps with the render thread. The engine thread's share of the GL work
+  fell from 4-5 ms to 0.3 ms a frame. Menu (~800 draws): 210 fps → 346 fps.
+  On the x86_64 emulator, the main thread's GL work in the same scene fell
+  from 14.5 ms to 8.7 ms. The emulator's engine code is far slower than the
+  PC's, so it says little about a phone.
+- `[perf]` with the render thread gives the engine's code, recording ("D3D",
+  with how many answers were waited for), handing the frame over, the GL
+  thread's busy time and draws, and all waiting for GL.
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each

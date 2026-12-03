@@ -570,6 +570,8 @@ bool GlRenderer::setSwapInterval(int n) {
     static SwapFn f = (SwapFn)(void*)wglGetProcAddress("wglSwapIntervalEXT");
     return f && f(n);
 }
+bool GlRenderer::makeCurrent() { return ctx_ && wglMakeCurrent((HDC)dpy_, (HGLRC)ctx_) == TRUE; }
+void GlRenderer::doneCurrent() { wglMakeCurrent(nullptr, nullptr); }
 
 void GlRenderer::shutdown() {
     if (ctx_) {
@@ -790,6 +792,12 @@ bool GlRenderer::setSwapInterval(int n) {
     if (!ok_ || !windowed_) return false;
     return eglSwapInterval((EGLDisplay)dpy_, n) == EGL_TRUE;
 }
+bool GlRenderer::makeCurrent() {
+    if (!dpy_ || !ctx_) return false;
+    EGLSurface sf = surf_ ? (EGLSurface)surf_ : EGL_NO_SURFACE;
+    return eglMakeCurrent((EGLDisplay)dpy_, sf, sf, (EGLContext)ctx_) == EGL_TRUE;
+}
+void GlRenderer::doneCurrent() { if (dpy_) eglMakeCurrent((EGLDisplay)dpy_, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); }
 
 #endif  // _WIN32 vs EGL
 
@@ -1723,6 +1731,8 @@ uint32_t GlRenderer::textureFor(const TextureFile*, const Image*) { return 0; }
 bool GlRenderer::readback(Image&) { return false; }
 bool GlRenderer::present() { return false; }
 bool GlRenderer::setSwapInterval(int) { return false; }
+bool GlRenderer::makeCurrent() { return false; }
+void GlRenderer::doneCurrent() {}
 void GlRenderer::rbDraw(const Mat4&, const DrawItem*, size_t) {}
 void GlRenderer::rbClear(uint8_t, uint8_t, uint8_t) {}
 void GlRenderer::rbClearDepth() {}

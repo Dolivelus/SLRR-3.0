@@ -66,6 +66,7 @@ Keys while playing: everything is the game's own controls.
 | `SLRR_VERIFY=1` or `=name,name` | run native rewrites against their translations and report differences (needs a build configured with `-DSLRR_VERIFY_BUILD=ON`) |
 | `X86_SEM_STATS=1`, `X86_WAIT_TRACE=N` | semaphore use at exit; the first N waits |
 | `SLRR_ENGINE_READBACK=1` | draw offscreen and copy frames to the window |
+| `SLRR_GL_THREAD=0` | keep GL on the engine's thread (no render thread) |
 | `D3D9GL_NO_S3TC=1` | decode DXT textures on the CPU instead of uploading them compressed |
 | `D3D9GL_TEXDUMP=DIR` | write every uploaded texture as PNG |
 | `X86_FILE_TRACE=1` | log every file the engine opens |
@@ -87,7 +88,9 @@ The interesting lines:
 Every 5 seconds a `[perf]` line: frames per second, then per frame the
 engine's own code, the D3D-on-GL layer (texture uploads separately), time
 spent waiting for the loader thread, presenting, and the frame cap - and
-whether the engine was loading meanwhile.
+whether the engine was loading meanwhile. With the render thread (the default) the D3D part
+is only the recording; the line adds the time handing frames over, the GL
+thread's own busy time, and all the waiting for it.
 
 A crash prints the exception, the crashed engine thread's registers, the
 last engine code blocks it ran (`ring:` - addresses in Slrr_GI.exe) and a
