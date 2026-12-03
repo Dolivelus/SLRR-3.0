@@ -48,6 +48,10 @@ void passApplyConfigGfx(x86::M& m) {
     double d = m.ST(0);
     m.fpop();
     if (!(d >= 0.0)) d = 0.0;   // (NaN or negative: none)
+    // (SLRR_PARTICLE_DENSITY=x: that instead, for testing)
+    if (const char* e = std::getenv("SLRR_PARTICLE_DENSITY")) d = std::atof(e);
+    static double said = -1;
+    if (d != said) { std::fprintf(stderr, "[config] particle density %.2f\n", d); said = d; }
     m.wf(0x618948, d);
     m.eax = eax; m.ecx = ecx; m.edx = edx;
 }

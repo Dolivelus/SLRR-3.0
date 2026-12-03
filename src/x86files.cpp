@@ -16,6 +16,7 @@
 #include <mutex>
 #include <string>
 #include <set>
+#include <unordered_map>
 #include <vector>
 #include <strings.h>
 #include <sys/stat.h>
@@ -33,6 +34,53 @@ std::map<uint32_t, OpenFile> gFiles;
 std::map<uint32_t, Find> gFinds;
 std::map<uint32_t, uint32_t> gMaps;   // mapping -> file handle
 uint32_t gNextHandle = 0x1000;
+
+// Folder listings, cached. Windows ignores case and this file system may not, so a path is found
+// component by component in its folders' listings. Listing a folder every time took most of a
+// load on Android (thousands of opens and probes, a folder read for each part of each path, all
+// of it for a file that is not there), where the PC needs one stat. A listing is read once and
+// forgotten when something in that folder is made, removed or renamed (dirChanged).
+struct DirEnt { std::string name; bool dir = false; };
+struct DirList { std::vector<DirEnt> ents; std::unordered_map<std::string, size_t> byLower; };
+std::mutex gDirMu;
+std::unordered_map<std::string, std::shared_ptr<const DirList>> gDirs;   // (a null entry: no such folder)
+std::atomic<uint64_t> gDirScans{0};
+std::string lowered(const std::string& s) { std::string l = s; for (char& c : l) c = (char)std::tolower((unsigned char)c); return l; }
+std::shared_ptr<const DirList> listDir(const std::string& path) {
+    {
+        std::lock_guard<std::mutex> lk(gDirMu);
+        auto it = gDirs.find(path);
+        if (it != gDirs.end()) return it->second;
+    }
+    std::shared_ptr<DirList> l;
+    if (DIR* d = opendir(path.c_str())) {
+        l = std::make_shared<DirList>();
+        while (dirent* de = readdir(d)) {
+            DirEnt e; e.name = de->d_name;
+            if (e.name == "." || e.name == "..") continue;
+            bool known = false;
+#if !defined(_WIN32) && defined(DT_DIR)
+            if (de->d_type == DT_DIR) { e.dir = true; known = true; }
+            else if (de->d_type == DT_REG) known = true;
+#endif
+            if (!known) { struct stat st; const std::string full = path + "/" + e.name; e.dir = stat(full.c_str(), &st) == 0 && S_ISDIR(st.st_mode); }
+            l->byLower.emplace(lowered(e.name), l->ents.size());   // (the first of names that differ only in case, as before)
+            l->ents.push_back(std::move(e));
+        }
+        closedir(d);
+    }
+    gDirScans++;
+    std::lock_guard<std::mutex> lk(gDirMu);
+    gDirs[path] = l;
+    return l;
+}
+// path was made, removed or renamed: its folder's listing (and its own, if it is a folder) is stale
+void dirChanged(const std::string& path) {
+    std::lock_guard<std::mutex> lk(gDirMu);
+    gDirs.erase(path);
+    const size_t sl = path.find_last_of('/');
+    if (sl != std::string::npos) gDirs.erase(path.substr(0, sl));
+}
 thread_local uint32_t gLastError = 0;   // GetLastError (the engine decides on it: 3 makes it create the folders)
 
 std::string cstr(M& m, uint32_t a) {
@@ -70,11 +118,9 @@ bool resolveIn(const std::string& gRoot, const std::string& win, std::string& ou
         const bool last = e >= p.size();
         if (!part.empty() && part != ".") {
             bool found = false;
-            if (DIR* d = opendir(cur.c_str())) {
-                while (dirent* de = readdir(d)) {
-                    if (strcasecmp(de->d_name, part.c_str()) == 0) { cur += "/" + std::string(de->d_name); found = true; break; }
-                }
-                closedir(d);
+            if (const std::shared_ptr<const DirList> l = listDir(cur)) {
+                auto it = l->byLower.find(lowered(part));
+                if (it != l->byLower.end()) { cur += "/" + l->ents[it->second].name; found = true; }
             }
             if (!found) {
                 if (last && wantNew) cur += "/" + part;
@@ -96,10 +142,11 @@ void makeDirs(const std::string& path) {   // every folder on the way to path (n
     for (size_t i = writeRoot().size() + 1; (i = path.find('/', i)) != std::string::npos; ++i) {
         const std::string d = path.substr(0, i);
 #ifdef _WIN32
-        mkdir(d.c_str());
+        const int r = mkdir(d.c_str());
 #else
-        mkdir(d.c_str(), 0755);
+        const int r = mkdir(d.c_str(), 0755);
 #endif
+        if (r == 0) dirChanged(d);
     }
 }
 
@@ -130,6 +177,7 @@ bool resolve(const std::string& win, std::string& out, bool wantNew = false, boo
         if (FILE* fi = std::fopen(base.c_str(), "rb")) {   // changed in place: start from the game's copy
             if (FILE* fo = std::fopen(out.c_str(), "wb")) { char buf[65536]; size_t r; while ((r = std::fread(buf, 1, sizeof buf, fi)) > 0) std::fwrite(buf, 1, r, fo); std::fclose(fo); }
             std::fclose(fi);
+            dirChanged(out);
         }
     return true;
 }
@@ -168,8 +216,14 @@ struct FileStatScope {
         FileStat& f = gFileStat[name]; f.n++; f.ms += ms; f.bytes += bytes;
     }
 };
-std::atomic<uint64_t> gOpens{0}, gReads{0}, gReadBytes{0};
+std::atomic<uint64_t> gOpens{0}, gReads{0}, gReadBytes{0}, gFileNs{0};
 void fileCounters(uint64_t& opens, uint64_t& reads, uint64_t& bytes) { opens = gOpens; reads = gReads; bytes = gReadBytes; }
+// for the [load] stall lines: time in file calls, folders listed
+void fileTimes(double& ms, uint64_t& scans) { ms = gFileNs / 1e6; scans = gDirScans; }
+struct FileTime {
+    std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
+    ~FileTime() { gFileNs += (uint64_t)std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count(); }
+};
 void fileStatsDump() {
     if (!gFileStatsOn) return;
     std::lock_guard<std::mutex> lk(gFileStatMu);
@@ -186,7 +240,11 @@ bool fileImport(M& m, const char* name) {
         "FlushFileBuffers", "CreateDirectoryA", "DeleteFileA", "FindFirstFileA", "FindNextFileA", "FindClose",
         "SetCurrentDirectoryA", "SetFileTime", "CreateFileMappingA", "MapViewOfFile", "UnmapViewOfFile",
         "SetEndOfFile", "CopyFileA", "MoveFileA"};
-    for (const char* e : kEffects) if (!std::strcmp(name, e)) { verifyEffect(); if (gFileStatsOn) fstat.reset(new FileStatScope(e)); break; }
+    bool fileCall = false;
+    for (const char* e : kEffects) if (!std::strcmp(name, e)) { verifyEffect(); fileCall = true; if (gFileStatsOn) fstat.reset(new FileStatScope(e)); break; }
+    if (!fileCall) fileCall = !std::strcmp(name, "GetFileAttributesA") || !std::strcmp(name, "GetFileSize");
+    std::unique_ptr<FileTime> ftime;
+    if (fileCall) ftime.reset(new FileTime);
     if (gFileStatsOn && !fstat)
         for (const char* e : {"GetFileAttributesA", "GetFileSize", "GetFileTime", "GetFullPathNameA"})
             if (!std::strcmp(name, e)) { fstat.reset(new FileStatScope(e)); break; }
@@ -222,6 +280,10 @@ bool fileImport(M& m, const char* name) {
         const char* mode = !write ? "rb" : (disp == 2 || disp == 5 || !exists) ? "wb" : "r+b";
         FILE* f = std::fopen(path.c_str(), mode);
         if (!f) return fail(5);
+        if (!exists) dirChanged(path);
+        // reads through a 64 KB buffer: the C library's own is 1 KB on Android, and the engine
+        // reads its files in small pieces
+        if (!write) std::setvbuf(f, nullptr, _IOFBF, 65536);
         if (exists && (disp == 2 || disp == 4)) gLastError = 183; else gLastError = 0;
         const uint32_t h = gNextHandle += 4;
         gFiles[h] = {f, path};
@@ -296,11 +358,12 @@ bool fileImport(M& m, const char* name) {
         const int r = mkdir(path.c_str(), 0755);
 #endif
         if (r != 0) { gLastError = 5; return done(0, 2); }
+        dirChanged(path);
         return done(1, 2);
     }
     if (!std::strcmp(name, "DeleteFileA")) {
         std::string path;
-        if (resolve(cstr(m, arg(0)), path) && (writeRoot().empty() || path.compare(0, writeRoot().size(), writeRoot()) == 0)) std::remove(path.c_str());
+        if (resolve(cstr(m, arg(0)), path) && (writeRoot().empty() || path.compare(0, writeRoot().size(), writeRoot()) == 0)) { std::remove(path.c_str()); dirChanged(path); }
         return done(1, 1);
     }
     if (!std::strcmp(name, "FindFirstFileA")) {
@@ -317,19 +380,18 @@ bool fileImport(M& m, const char* name) {
         if (resolveIn(gRoot, dir, path, false)) paths.push_back(path);
         if (!writeRoot().empty() && resolveIn(writeRoot(), dir, path, false) && (paths.empty() || path != paths[0])) paths.push_back(path);
         std::set<std::string> seen;
-        for (const std::string& pth : paths)
-            if (DIR* d = opendir(pth.c_str())) {
-                while (dirent* de = readdir(d)) {
-                    if (!wildMatch(mask.c_str(), de->d_name)) continue;
-                    std::string low = de->d_name;
-                    for (char& c : low) c = (char)std::tolower((unsigned char)c);
-                    if (!seen.insert(low).second) continue;
-                    struct stat st; const std::string full = pth + "/" + de->d_name;
-                    const bool isDir = stat(full.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
-                    f.names.push_back(de->d_name); f.dirs.push_back(isDir);
-                }
-                closedir(d);
+        for (const std::string& pth : paths) {
+            // (with "." and "..", which the listing leaves out, where readdir gave them)
+            const std::shared_ptr<const DirList> l = listDir(pth);
+            if (!l) continue;
+            for (const char* dot : {".", ".."})
+                if (wildMatch(mask.c_str(), dot) && seen.insert(dot).second) { f.names.push_back(dot); f.dirs.push_back(true); }
+            for (const DirEnt& e : l->ents) {
+                if (!wildMatch(mask.c_str(), e.name.c_str())) continue;
+                if (!seen.insert(lowered(e.name)).second) continue;
+                f.names.push_back(e.name); f.dirs.push_back(e.dir);
             }
+        }
         if (f.names.empty()) return done(0xffffffffu, 2);
         const uint32_t h = gNextHandle += 4;
         fillFind(m, arg(1), f);
@@ -400,11 +462,12 @@ bool fileImport(M& m, const char* name) {
     if (!std::strcmp(name, "CopyFileA") || !std::strcmp(name, "MoveFileA")) {
         std::string a, b;
         if (resolve(cstr(m, arg(0)), a, false, name[0] == 'M') && resolve(cstr(m, arg(1)), b, true, true)) {
-            if (name[0] == 'M') std::rename(a.c_str(), b.c_str());
+            if (name[0] == 'M') { std::rename(a.c_str(), b.c_str()); dirChanged(a); }
             else if (FILE* fi = std::fopen(a.c_str(), "rb")) {
                 if (FILE* fo = std::fopen(b.c_str(), "wb")) { char buf[65536]; size_t r; while ((r = std::fread(buf, 1, sizeof buf, fi)) > 0) std::fwrite(buf, 1, r, fo); std::fclose(fo); }
                 std::fclose(fi);
             }
+            dirChanged(b);
         }
         return done(1, name[0] == 'M' ? 2 : 3);
     }
