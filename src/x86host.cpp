@@ -65,6 +65,7 @@ bool commit(uint8_t* base, uint32_t at, uint32_t n) {
 } // namespace
 
 Space& space() { static Space s; return s; }
+uint8_t* gSpaceBase = nullptr;
 
 bool Space::init(const std::string& exePath) {
     if (ready) return true;
@@ -76,6 +77,7 @@ bool Space::init(const std::string& exePath) {
     const uint16_t nsec = le16(d, pe + 6), opt = le16(d, pe + 20);
     const uint32_t imgBase = le32(d, pe + 24 + 28), imgSize = le32(d, pe + 24 + 56);
     base = reserve4g();
+    gSpaceBase = base;
     if (!base) { error = "cannot reserve the 4 GB address space"; return false; }
     // image, heap (committed as it grows) and the stacks
     if (!commit(base, imgBase, imgSize) || !commit(base, 0x0f000000u, 0x00f00000u) || !commit(base, heapNext, 0x01000000u)) {

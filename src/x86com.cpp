@@ -21,6 +21,8 @@
 #include <map>
 #include <unordered_map>
 #include <mutex>
+#include <thread>
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -34,7 +36,25 @@ const Iface kIfaces[] = {
 #include "gen/com_tables.inc"
 };
 
-std::mutex gMu;
+// Taken on every COM call (thousands a frame): a lock of one atomic exchange (MinGW's std::mutex
+// was a few percent of the engine thread). A check build keeps std::mutex for CheckedLock, which
+// lets a crashed rewrite's locks go.
+#ifdef X86_WLOG
+using ComMutex = std::mutex;
+using ComGuard = CheckedLock;
+#else
+struct ComMutex {
+    std::atomic<bool> held{false};
+    void lock() {
+        while (held.exchange(true, std::memory_order_acquire))
+            while (held.load(std::memory_order_relaxed)) std::this_thread::yield();
+    }
+    bool try_lock() { return !held.exchange(true, std::memory_order_acquire); }
+    void unlock() { held.store(false, std::memory_order_release); }
+};
+using ComGuard = std::lock_guard<ComMutex>;
+#endif
+ComMutex gMu;
 // host thunks: address -> (iface index, method index)
 const uint32_t kThunkBase = 0x7e000000u;
 struct Thunk { int iface, method; };
@@ -704,7 +724,7 @@ bool enumInput(M& m, uint32_t self, const Iface& ifc, const Method& me, const ui
     }
     if (!std::strcmp(me.name, "EnumObjects") && !std::strcmp(ifc.name, "IDirectInputDevice8A")) {
         int joy = -1;
-        { CheckedLock lk(gMu); auto it = gObjs.find(self); if (it != gObjs.end()) joy = it->second.joy; }
+        { ComGuard lk(gMu); auto it = gObjs.find(self); if (it != gObjs.end()) joy = it->second.joy; }
         if (joy < 0) return false;   // the keyboard or the mouse: as before
         const uint32_t cb = a[0], ref = a[1], flags = a[2];
         if (cb)
@@ -758,7 +778,7 @@ void dispatch(M& m, int ti) {
     }
     ComInfo* ciP = nullptr;
     {
-        CheckedLock lk(gMu);
+        ComGuard lk(gMu);
         static ComInfo dummy;
         ComInfo* const found = findLocked(self);
         ComInfo& ci = found ? *found : dummy;
@@ -838,11 +858,11 @@ void dispatch(M& m, int ti) {
 } // namespace
 
 uint32_t comCreate(const char* iface) {
-    std::lock_guard<std::mutex> lk(gMu);
+    std::lock_guard<ComMutex> lk(gMu);
     return createLocked(iface);
 }
 ComInfo* comInfo(uint32_t obj) {
-    std::lock_guard<std::mutex> lk(gMu);
+    std::lock_guard<ComMutex> lk(gMu);
     return findLocked(obj);
 }
 void setComObserver(ComObserver f) { gObserver = f; }
@@ -850,7 +870,7 @@ void setInputProvider(InputProvider* p) { gInput = p; }
 void setJoyProvider(JoyProvider* p) { gJoy = p; }
 uint32_t comLevelBytes(const ComInfo& ci, uint32_t level, uint32_t* pitch) { uint32_t p; const uint32_t n = levelBytes(ci, level, p); if (pitch) *pitch = p; return n; }
 const uint8_t* comLevelHost(uint32_t tex, uint32_t sub, uint32_t* pitch) {
-    std::lock_guard<std::mutex> lk(gMu);
+    std::lock_guard<ComMutex> lk(gMu);
     auto it = gObjs.find(tex);
     if (it == gObjs.end()) return nullptr;
     ComInfo& ti = it->second;
@@ -859,7 +879,7 @@ const uint8_t* comLevelHost(uint32_t tex, uint32_t sub, uint32_t* pitch) {
     return levelStore(ti, sub, n).data();
 }
 uint32_t comLevelMemory(uint32_t tex, uint32_t sub, uint32_t* pitch) {
-    std::lock_guard<std::mutex> lk(gMu);
+    std::lock_guard<ComMutex> lk(gMu);
     auto it = gObjs.find(tex);
     if (it == gObjs.end()) return 0;
     ComInfo& ti = it->second;

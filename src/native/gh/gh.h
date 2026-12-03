@@ -19,7 +19,7 @@
 #undef NAN          // Ghidra's NAN(x) is a test, not the constant
 
 namespace slrr {
-namespace x86 { void import(M& m, uint32_t slot, const char* name); }   // (x86host.h: a Win32 import by its slot)
+namespace x86 { void import(M& m, uint32_t slot, const char* name); extern uint8_t* gSpaceBase; }   // (x86host.h: a Win32 import by its slot)
 #ifdef X86_WLOG
 namespace x86 { extern thread_local uint64_t tGuardLoads; void verifyLoopGuard(); }   // (x86verify.cpp)
 #endif
@@ -32,6 +32,7 @@ extern thread_local uint32_t gEsp0; // its stack pointer at entry
 // (tools/ghidra2native.py takes it from Ghidra's /*@ADDRESS:DEPTH*/ marks)
 struct Site { int32_t depth; };
 inline M& mm() { return *gm; }
+inline uint32_t rdm(uint32_t a) { uint32_t v; std::memcpy(&v, x86::gSpaceBase + a, 4); return v; }   // (no thread-local)
 
 struct code {};                      // what a function pointer points at
 struct gfloat;
@@ -104,13 +105,15 @@ template <class T> inline T load(uint32_t a) {
     if (++x86::tGuardLoads > (1ull << 28)) x86::verifyLoopGuard();
 #endif
     typename Mem<T>::type raw;
-    std::memcpy(&raw, mm().base() + a, sizeof raw);
+    std::memcpy(&raw, x86::gSpaceBase + a, sizeof raw);
     return fromMem<T>(raw);
 }
 template <class T> inline void store(uint32_t a, const T& v) {
     const typename Mem<T>::type raw = toMem<T>(v);
+#ifdef X86_WLOG
     mm().logStore(a, sizeof raw);
-    std::memcpy(mm().base() + a, &raw, sizeof raw);
+#endif
+    std::memcpy(x86::gSpaceBase + a, &raw, sizeof raw);
 }
 
 // ---- a place in memory ----------------------------------------------------
@@ -365,11 +368,11 @@ struct VCallee {
 };
 template <class S> inline VCallee vcall(const S& self, uint32_t off) {
     const uint32_t s = bits(self);
-    return VCallee{s, mm().r32(mm().r32(s) + off), false, Site{0}};
+    return VCallee{s, rdm(rdm(s) + off), false, Site{0}};
 }
 template <class S> inline VCallee vcall(const S& self, uint32_t off, const Site& st) {
     const uint32_t s = bits(self);
-    return VCallee{s, mm().r32(mm().r32(s) + off), true, st};
+    return VCallee{s, rdm(rdm(s) + off), true, st};
 }
 // a call through a function pointer stored at `at` (not a vtable): the convention the translated
 // game saw at the call site (tools/ghidra/callsites_sig.txt), a method with `self` in ecx or a
@@ -378,9 +381,9 @@ struct PCallee {
     uint32_t fn; bool setEcx; uint32_t ecx; Site site;
     template <class... A> CallR operator()(const A&... a) const { Args g; putAll(g, a...); return invoke(fn, setEcx, ecx, g, &site); }
 };
-template <class X> inline PCallee pcall(const X& at, const Site& st) { return PCallee{mm().r32(bits(at)), false, 0, st}; }
+template <class X> inline PCallee pcall(const X& at, const Site& st) { return PCallee{rdm(bits(at)), false, 0, st}; }
 template <class X, class S> inline PCallee pcallThis(const X& at, const S& self, const Site& st) {
-    return PCallee{mm().r32(bits(at)), true, bits(self), st};
+    return PCallee{rdm(bits(at)), true, bits(self), st};
 }
 template <class T> template <class... A> auto Ref<T>::operator()(A... args) const { Args g; putAll(g, args...); return invoke(a, false, 0, g); }
 

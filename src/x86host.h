@@ -51,6 +51,9 @@ struct Space {
     void free(uint32_t) {}
 };
 Space& space();
+// the space's base, for code that has no machine at hand (the gh rewrites: their machine is a
+// thread-local, which MinGW emulates with a call)
+extern uint8_t* gSpaceBase;
 
 // A machine on the shared space with its own stack (one per host thread
 // that runs engine code).
