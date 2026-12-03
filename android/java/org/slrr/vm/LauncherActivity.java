@@ -486,46 +486,70 @@ public class LauncherActivity extends Activity {
         dirStatus.setTextColor(Ui.DIM);
         dirStatus.setText("Copying…");
         new Thread(new Runnable() {
-            long files = 0, bytes = 0, lastShown = 0;
-            String error = null;
+            long files = 0, bytes = 0, lastShown = 0, failed = 0;
+            final List<String> errors = new ArrayList<>();
             void show(final String t) {
                 runOnUiThread(new Runnable() { @Override public void run() { dirStatus.setText(t); } });
             }
-            void copyTree(File src, File dst) throws java.io.IOException {
+            void fail(File f, Exception e) {
+                failed++;
+                if (errors.size() < 20) errors.add(f.getAbsolutePath() + ": " + e);
+            }
+            void copyTree(File src, File dst) {
                 if (src.isDirectory()) {
-                    if (!dst.isDirectory() && !dst.mkdirs()) throw new java.io.IOException("cannot make " + dst);
+                    if (!dst.isDirectory() && !dst.mkdirs()) { fail(dst, new java.io.IOException("could not make the folder")); return; }
                     File[] kids = src.listFiles();
-                    if (kids != null) for (File k : kids) copyTree(k, new File(dst, k.getName()));
+                    if (kids == null) { fail(src, new java.io.IOException("could not list the folder")); return; }
+                    for (File k : kids) copyTree(k, new File(dst, k.getName()));
                     return;
                 }
-                if (!(dst.isFile() && dst.length() == src.length())) {
-                    java.io.FileInputStream in = new java.io.FileInputStream(src);
-                    java.io.FileOutputStream out = new java.io.FileOutputStream(dst);
-                    try {
-                        byte[] buf = new byte[1 << 20];
-                        int n;
-                        while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); bytes += n; }
-                    } finally { in.close(); out.close(); }
-                } else bytes += src.length();
-                files++;
+                try {
+                    if (!(dst.isFile() && dst.length() == src.length())) {
+                        java.io.FileInputStream in = new java.io.FileInputStream(src);
+                        try {
+                            java.io.FileOutputStream out = new java.io.FileOutputStream(dst);
+                            try {
+                                byte[] buf = new byte[1 << 20];
+                                int n;
+                                while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); bytes += n; }
+                            } finally { out.close(); }
+                        } finally { in.close(); }
+                    } else bytes += src.length();
+                    files++;
+                } catch (Exception e) {
+                    fail(src, e);
+                }
                 long now = System.currentTimeMillis();
-                if (now - lastShown > 250) { lastShown = now; show("Copying… " + files + " files, " + (bytes >> 20) + " MB"); }
+                if (now - lastShown > 250) { lastShown = now; show("Copying… " + files + " files, " + (bytes >> 20) + " MB" + (failed > 0 ? ", " + failed + " failed" : "")); }
             }
             @Override public void run() {
-                try { copyTree(from, to); } catch (Exception e) { error = e.toString(); }
-                final String err = error;
-                final long f = files, b = bytes;
+                try { copyTree(from, to); } catch (Throwable e) { failed++; errors.add("stopped: " + e); }
+                // the report, in the launcher's log (Share sends it)
+                StringBuilder rep = new StringBuilder();
+                rep.append("[copy] ").append(from.getAbsolutePath()).append(" -> ").append(to.getAbsolutePath()).append('\n');
+                rep.append("[copy] ").append(files).append(" files, ").append(bytes >> 20).append(" MB copied; ").append(failed).append(" failed\n");
+                for (String e : errors) rep.append("[copy] ").append(e).append('\n');
+                try {
+                    java.io.FileWriter w = new java.io.FileWriter(new File(to.getParentFile(), "last-run.log"), false);
+                    w.write(rep.toString()); w.close();
+                } catch (Exception ignored) {}
+                final long f = files, b = bytes, nf = failed;
+                final String first = errors.isEmpty() ? "" : errors.get(0);
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         copying = false;
-                        if (err == null) {
+                        if (nf == 0) {
                             gameDir = to;
                             prefs.edit().putString(KEY_DIR, to.getAbsolutePath()).apply();
                             Toast.makeText(LauncherActivity.this, "Copied " + f + " files (" + (b >> 20) + " MB). The game now runs from the app folder.", Toast.LENGTH_LONG).show();
+                            refresh();
                         } else {
-                            Toast.makeText(LauncherActivity.this, "The copy stopped: " + err, Toast.LENGTH_LONG).show();
+                            refresh();
+                            dirStatus.setTextColor(Ui.BAD);
+                            dirStatus.setText("The copy did not finish: " + nf + " failed (" + f + " copied). The first: " + first
+                                            + "  (all of it is in the log below: Share)");
                         }
-                        refresh();
+                        loadLog();
                     }
                 });
             }
