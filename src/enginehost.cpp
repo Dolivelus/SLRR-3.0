@@ -28,11 +28,13 @@
 #include <link.h>
 #include <dlfcn.h>
 #include <sys/time.h>
-#if defined(__ANDROID__)
-#include <sys/syscall.h>
-#include <sched.h>
-#endif
 #include <ucontext.h>
+#endif
+#if defined(__ANDROID__)
+#include <dlfcn.h>
+#include <sched.h>
+#include <sys/syscall.h>
+#include <sys/ucontext.h>
 #endif
 #include <cstdio>
 #include <cstdlib>
@@ -400,7 +402,7 @@ struct HostProf {
         if (tid || (p && !std::strcmp(p, "0"))) return;
         tid = gettid();
         Dl_info di{};
-        if (dladdr((void*)&hostProfStart, &di)) base = (uintptr_t)di.dli_fbase;
+        if (dladdr((void*)&HostProf::onSig, &di)) base = (uintptr_t)di.dli_fbase;
         struct sigaction sa{}; sa.sa_sigaction = onSig; sa.sa_flags = SA_SIGINFO | SA_RESTART;
         sigaction(SIGPROF, &sa, nullptr);
         std::thread([this] {
