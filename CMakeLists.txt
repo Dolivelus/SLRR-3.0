@@ -237,6 +237,12 @@ if(SLRR_ENGINE AND SLRR_ENGINE_GEN AND (ANDROID OR (SLRR_EGL AND SLRR_GLES) OR (
   file(GLOB SLRR_NATIVE_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/native/*.cpp
                             ${CMAKE_CURRENT_SOURCE_DIR}/src/native/gh/*.cpp)   # decompiled (tools/ghidra2native.py)
   target_sources(slrr_vm PRIVATE ${SLRR_NATIVE_SRC})
+  # decompiled C relies on what the x86 does: signed arithmetic wraps, and memory is read through
+  # whatever type the code names. Without these the optimiser may take an overflow as impossible,
+  # and the result then depends on how a function happened to be inlined.
+  if(NOT MSVC)
+    set_source_files_properties(${SLRR_NATIVE_SRC} PROPERTIES COMPILE_OPTIONS "-fwrapv;-fno-strict-aliasing")
+  endif()
   target_compile_definitions(slrr_vm PRIVATE SLRR_HAVE_ENGINE)
   target_link_libraries(slrr_vm PRIVATE slrr_engine)
   message(STATUS "translated engine: --engine available")

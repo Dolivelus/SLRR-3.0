@@ -99,10 +99,7 @@ template <> struct Mem<bool> { using type = uint8_t; };
 template <class T> T fromMem(typename Mem<T>::type raw);
 template <class T> typename Mem<T>::type toMem(const T& v);
 
-void baseMismatch(uint32_t a, int kind);   // (gh.cpp: a diagnostic)
-inline void checkBase(uint32_t a, int kind) { if (__builtin_expect(!gm || gm->base() != x86::gSpaceBase, 0)) baseMismatch(a, kind); }
 template <class T> inline T load(uint32_t a) {
-    checkBase(a, 0);
 #ifdef X86_WLOG
     // a check build: a rewrite looping forever without storing is caught (verifyLoopGuard)
     if (++x86::tGuardLoads > (1ull << 28)) x86::verifyLoopGuard();
@@ -112,7 +109,6 @@ template <class T> inline T load(uint32_t a) {
     return fromMem<T>(raw);
 }
 template <class T> inline void store(uint32_t a, const T& v) {
-    checkBase(a, 1);
     const typename Mem<T>::type raw = toMem<T>(v);
 #ifdef X86_WLOG
     mm().logStore(a, sizeof raw);
