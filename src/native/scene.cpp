@@ -3,6 +3,7 @@
 #include "calls.h"
 #include <cmath>
 #include <cstring>
+#include <vector>
 
 namespace slrr {
 namespace {
@@ -62,8 +63,28 @@ float asFloat(uint32_t b) { float f; std::memcpy(&f, &b, 4); return f; }
 // Everything not queued is placed (0x419860) and its children collected
 // in turn; the answer is 1 when all of them were (and for a record already
 // handled), else 0, the record then marked queued.
+// The objects come in nearly the same order every frame, each a cache miss or several: the objects
+// of the last frame's walk are fetched a few ahead of this one's (only the cache sees that list).
+// A new frame is a new engine frame number ([0x6200A4]).
+struct VisitOrder {
+    std::vector<uint32_t> prev, cur;
+    uint32_t frame = 0xffffffffu;
+    size_t at = 0;
+    void visit(M& m, uint32_t o) {
+        const uint32_t f = m.r32(0x6200a4);
+        if (f != frame) { frame = f; prev.swap(cur); cur.clear(); at = 0; }
+        if (at + 8 < prev.size()) {
+            const uint8_t* p = m.mem + prev[at + 8];
+            __builtin_prefetch(p + 0x4c); __builtin_prefetch(p + 0x8c); __builtin_prefetch(p + 0xcc);
+        }
+        ++at;
+        if (cur.size() < (1u << 20)) cur.push_back(o);
+    }
+};
+VisitOrder gCollectOrder;
 void rendererCollect(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
+    gCollectOrder.visit(m, o);
     const uint32_t B = esp0 - 0x3c;      // esp after sub esp, 0x2c and four pushes
     auto ret = [&](uint32_t v) { m.eax = v; m.esp = esp0 + 8; };
     m.w32(B + 0x18, r);
