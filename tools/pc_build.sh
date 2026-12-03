@@ -26,6 +26,8 @@ for KIND in "$@"; do
     EXTRA=""; OUT=slrr_vm.exe
     if [ "$KIND" = check ]; then EXTRA="-DSLRR_VERIFY_BUILD=ON"; OUT=slrr_vm_check.exe; fi
     if [ "$KIND" = trace ]; then OUT=slrr_vm_trace.exe; fi   # a coverage build (lifted with --trace): [cover] lines
+    # checks/release_flags.txt: cmake options for the release build only (trying build settings)
+    if [ "$KIND" = release ] && [ -f "$PROJ/checks/release_flags.txt" ]; then EXTRA="$(cat "$PROJ/checks/release_flags.txt")"; fi
     cmake -S "$SRC" -B "$B" -DCMAKE_TOOLCHAIN_FILE="$SRC/tools/mingw-w64.cmake" -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++" -DSLRR_GL_DESKTOP=ON -DSLRR_ENGINE=ON $EXTRA > /dev/null
     t0=$(date +%s)

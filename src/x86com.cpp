@@ -89,9 +89,9 @@ uint32_t vtableFor(int ii) {
 // node pointers (objects are never erased, and their memory is never given back, so an address
 // keeps its node). Under gMu.
 struct CiSlot { uint32_t obj = 0; ComInfo* ci = nullptr; };
-CiSlot gCiCache[2048];
+CiSlot gCiCache[16384];
 ComInfo* findLocked(uint32_t obj) {
-    CiSlot& s = gCiCache[((obj >> 4) ^ (obj >> 15)) & 2047];
+    CiSlot& s = gCiCache[((obj >> 4) ^ (obj >> 18)) & 16383];
     if (s.obj == obj && s.ci) return s.ci;
     auto it = gObjs.find(obj);
     if (it == gObjs.end()) return nullptr;
