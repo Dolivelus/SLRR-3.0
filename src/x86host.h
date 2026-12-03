@@ -86,6 +86,8 @@ void setStubArgBytes(uint32_t addr, uint32_t bytes);
 
 // A call through the import table (KERNEL32 and friends).
 void import(M& m, uint32_t slot, const char* name);
+uint64_t importCalls();     // Win32 calls so far (the [perf] line)
+void importProfDump();      // SLRR_IMPORTPROF: per import, at exit
 
 // The game folder Win32 file calls resolve against (x86files.cpp).
 void setGameRoot(const std::string& root);

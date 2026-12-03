@@ -2,6 +2,8 @@
 #include "x86host.h"
 #include "x86verify.h"
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <unordered_map>
 #include <cstdio>
 #include <cstdlib>
@@ -228,12 +230,73 @@ bool threadImport(M& m, const char* name);
 bool winImport(M& m, const char* name);
 bool comImport(M& m, const char* name);
 bool comThunk(M& m, uint32_t target);
+// Each Win32 call went down the handlers in turn, each a chain of name compares: a heap call or a
+// TLS read some 200 of them, and a lock in x86files on the way (about a microsecond a call, thousands
+// of calls a frame). Which handler answers depends on the name alone (but CloseHandle: a wait handle
+// or a file), and an import slot always has the same name: the first call through a slot finds its
+// handler, the next go straight to it.
+namespace {
+enum : uint8_t { R_NONE, R_THREAD, R_WIN, R_COM, R_FILE, R_TABLE, R_CHAIN };
+constexpr uint32_t kIatLo = 0x5e7000u, kIatSlots = 0x1000u / 4;
+std::atomic<uint8_t> gRoute[kIatSlots];
+std::atomic<uint16_t> gRouteTab[kIatSlots];
+// SLRR_IMPORTPROF=1: calls and time per import, written at exit (and the calls per frame on the
+// [perf] line, always)
+std::atomic<uint64_t> gImpCalls{0};
+struct ImpProf { std::atomic<uint64_t> n{0}, ns{0}; const char* name = nullptr; };
+ImpProf gImpProf[kIatSlots];
+const bool gImpProfOn = std::getenv("SLRR_IMPORTPROF") != nullptr;
+const bool gRouteOn = !std::getenv("SLRR_IMPORT_ROUTE") || std::atoi(std::getenv("SLRR_IMPORT_ROUTE")) != 0;   // =0: every call down the whole chain, as before
+void importSlow(M& m, uint32_t slot, const char* name, uint8_t route, uint16_t tab_);
+} // namespace
+uint64_t importCalls() { return gImpCalls.load(std::memory_order_relaxed); }
+void importProfDump() {
+    if (!gImpProfOn) return;
+    std::vector<const ImpProf*> v;
+    for (const ImpProf& p : gImpProf) if (p.n) v.push_back(&p);
+    std::sort(v.begin(), v.end(), [](const ImpProf* a, const ImpProf* b) { return a->ns > b->ns; });
+    std::fprintf(stderr, "[imports] by time (calls, ms, ns a call):\n");
+    for (const ImpProf* p : v)
+        std::fprintf(stderr, "[imports] %-28s %10llu %9.1f %7.0f\n", p->name ? p->name : "?", (unsigned long long)p->n.load(),
+                     p->ns / 1e6, (double)p->ns / (double)p->n);
+}
 void import(M& m, uint32_t slot, const char* name) {
     cpuMaybeYield();
-    if (threadImport(m, name)) return;
-    if (winImport(m, name)) return;
-    if (comImport(m, name)) return;
-    if (fileImport(m, name)) return;
+    gImpCalls.fetch_add(1, std::memory_order_relaxed);
+    const uint32_t i = (slot - kIatLo) / 4;
+    const bool cached = gRouteOn && slot >= kIatLo && i < kIatSlots;
+    const uint8_t route = cached ? gRoute[i].load(std::memory_order_relaxed) : (uint8_t)R_NONE;
+    if (!gImpProfOn) { importSlow(m, slot, name, route, cached ? gRouteTab[i].load(std::memory_order_relaxed) : 0); return; }
+    const auto t0 = std::chrono::steady_clock::now();
+    importSlow(m, slot, name, route, cached ? gRouteTab[i].load(std::memory_order_relaxed) : 0);
+    if (slot >= kIatLo && i < kIatSlots) {
+        gImpProf[i].name = name;
+        gImpProf[i].n.fetch_add(1, std::memory_order_relaxed);
+        gImpProf[i].ns.fetch_add((uint64_t)std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count(), std::memory_order_relaxed);
+    }
+}
+namespace {
+void learn(uint32_t slot, uint8_t r, uint16_t tab = 0) {
+    const uint32_t i = (slot - kIatLo) / 4;
+    if (slot < kIatLo || i >= kIatSlots) return;
+    gRouteTab[i].store(tab, std::memory_order_relaxed);
+    gRoute[i].store(r, std::memory_order_relaxed);
+}
+void importSlow(M& m, uint32_t slot, const char* name, uint8_t route, uint16_t tab_) {
+    switch (route) {
+    case R_THREAD: if (threadImport(m, name)) return; break;
+    case R_WIN: if (winImport(m, name)) return; break;
+    case R_COM: if (comImport(m, name)) return; break;
+    case R_FILE: if (fileImport(m, name)) return; break;
+    default: break;
+    }
+    // the first call through the slot (or one that did not answer as the first did: the whole chain)
+    const bool fixed = std::strcmp(name, "CloseHandle") != 0;
+    const bool first = route == R_NONE;
+    if (route != R_THREAD && threadImport(m, name)) { if (first) learn(slot, fixed ? R_THREAD : R_CHAIN); return; }
+    if (route != R_WIN && winImport(m, name)) { if (first) learn(slot, fixed ? R_WIN : R_CHAIN); return; }
+    if (route != R_COM && comImport(m, name)) { if (first) learn(slot, fixed ? R_COM : R_CHAIN); return; }
+    if (route != R_FILE && fileImport(m, name)) { if (first) learn(slot, fixed ? R_FILE : R_CHAIN); return; }
     struct Imp { const char* n; int args; uint32_t ret; };
     static const Imp tab[] = {
         {"ReleaseSemaphore", 3, 1}, {"WaitForSingleObject", 2, 0}, {"SetEvent", 1, 1}, {"ResetEvent", 1, 1},
@@ -258,8 +321,12 @@ void import(M& m, uint32_t slot, const char* name) {
         {"GetAsyncKeyState", 1, 0}, {"GetFileType", 1, 1}, {"SetHandleCount", 1, 1},
         {"FormatMessageA", 7, 0}, {"MessageBoxA", 4, 1}, {"OutputDebugStringA", 1, 0},
     };
-    for (const Imp& t : tab) {
+    const size_t nTab = sizeof tab / sizeof tab[0];
+    size_t k = route == R_TABLE && tab_ < nTab && !std::strcmp(tab[tab_].n, name) ? tab_ : 0;
+    for (; k < nTab; ++k) {
+        const Imp& t = tab[k];
         if (std::strcmp(t.n, name) != 0) continue;
+        if (first) learn(slot, fixed ? R_TABLE : R_CHAIN, (uint16_t)k);
         const uint32_t a0 = m.r32(m.esp + 4);
         m.eax = t.ret;
         if (!std::strcmp(name, "QueryPerformanceCounter")) { m.w32(a0, 0); m.w32(a0 + 4, 0); }
@@ -303,6 +370,7 @@ void import(M& m, uint32_t slot, const char* name) {
     if (std::getenv("X86_ICALL_FATAL")) std::exit(4);
     m.eax = 0; m.esp += 4;
 }
+} // namespace
 
 namespace { IcallObserver gIcallObs = nullptr; std::mutex gTraceMu; std::map<uint32_t, uint64_t> gTraceHits; }
 void traceHit(M& m, uint32_t at) {

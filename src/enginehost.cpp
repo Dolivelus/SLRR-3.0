@@ -354,6 +354,7 @@ void engineExitDump() {
     hostProfDump();
     x86::semStatsDump();
     x86::fileStatsDump();
+    x86::importProfDump();
     loadTotalsDump();
 }
 namespace {
@@ -393,7 +394,7 @@ struct Perf {
     double upMs0 = 0, gl0 = 0, wait0 = 0, resumeWait = 0;
     uint64_t draws0 = 0;
     double glWait0 = 0, thread0 = 0;
-    uint64_t syncs0 = 0, opens0 = 0;
+    uint64_t syncs0 = 0, opens0 = 0, imp0 = 0;
     double file0 = 0, drw0 = 0, st0 = 0, buf0 = 0, pres0 = 0, progMs0 = 0;
     uint64_t progC0 = 0, progK0 = 0, progR0 = 0;
 } gPerf;
@@ -685,8 +686,9 @@ void onPresent(uint64_t frame, void*) {
         // the file calls of all engine threads, per frame (on a phone's shared storage, much of a load)
         double fms; uint64_t fscans, fopens, freads, fbytes;
         x86::fileTimes(fms, fscans); x86::fileCounters(fopens, freads, fbytes);
-        char files[96];
-        std::snprintf(files, sizeof files, ", file calls %.1f ms (%.1f opens)", (fms - gPerf.file0) / n, (double)(fopens - gPerf.opens0) / n);
+        char files[128];
+        std::snprintf(files, sizeof files, ", file calls %.1f ms (%.1f opens), %.0f Win32 calls", (fms - gPerf.file0) / n, (double)(fopens - gPerf.opens0) / n,
+                      (double)(x86::importCalls() - gPerf.imp0) / n);
         // new shader programs in this span: compiled, from the cache, and what they took (all frames)
         char progs[160] = "";
         if (st.programsCompiled + st.programsCached > gPerf.progC0 + gPerf.progK0)
@@ -714,7 +716,7 @@ void onPresent(uint64_t frame, void*) {
         gPerf.glWait0 = st.waitMs; gPerf.thread0 = st.threadMs; gPerf.syncs0 = st.syncs;
         gPerf.drw0 = st.drawMs; gPerf.st0 = st.stateMs; gPerf.buf0 = st.bufMs; gPerf.pres0 = st.presentMs;
         gPerf.progC0 = st.programsCompiled; gPerf.progK0 = st.programsCached; gPerf.progR0 = st.programsRejected; gPerf.progMs0 = st.programMs;
-        { double f; uint64_t sc, o, r, b; x86::fileTimes(f, sc); x86::fileCounters(o, r, b); gPerf.file0 = f; gPerf.opens0 = o; }
+        { double f; uint64_t sc, o, r, b; x86::fileTimes(f, sc); x86::fileCounters(o, r, b); gPerf.file0 = f; gPerf.opens0 = o; gPerf.imp0 = x86::importCalls(); }
         gPerf.leftPresent = tOut;
     }
 }
