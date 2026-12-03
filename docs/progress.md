@@ -948,6 +948,42 @@ On the phone the layer was 15-40 ms a frame, so there it matters most.
   with how many answers were waited for), handing the frame over, the GL
   thread's busy time and draws, and all waiting for GL.
 
+## The engine thread's own time (2026-12-03)
+
+The engine profile (`SLRR_PROFILE`) puts a sample on the last translated
+block, so time in natives, the script VM, imports and the D3D layer lands on
+whichever translated function called them: its top entries were mostly not
+theirs. The host profile on Windows (`SLRR_HOSTPROF`, the unstripped exe from
+`checks/getsym.sh`, RVAs plus 0x140000000 for `tools/hostprof.py`) shows the
+engine thread by host function, translated ones included.
+
+- **Engine timers.** Valo City keeps about 9,500 one-shot timers (parts
+  falling off, object behaviours, scripts' `addTimer`), a handful due a tick,
+  and `Engine_TickTimers` (a native) walked all of them: 11% of the engine
+  thread, nearly all of it a cache miss a timer. The walk now compares in
+  floats (the x87 sequence only for the compare whose register, condition
+  codes and ax stay visible) and fetches the timers the last tick met
+  sixteen ahead: 2.2%. `SLRR_TIMER_STATS=1` prints the list per 600 ticks.
+  Checked: 19,672 calls at 0 differences (`SLRR_VERIFY`), and all 24
+  scripted runs hash as before.
+- **The renderer's collect walk** fetches the objects of the last frame's
+  walk eight ahead (4.4% → 3%).
+- **COM calls**: a small cache in front of the object table; the check's
+  thread-local read is gone from builds that cannot check.
+- **Win32 calls** (about 1,700 a frame, mostly the performance counter):
+  each import slot goes straight to the handler that answered it first.
+  `SLRR_IMPORTPROF=1` gives calls and time per import at exit; the `[perf]`
+  line counts them.
+- Tried and dropped: warming the resource GC's lists. Its time is the work
+  done per unused resource (a virtual call each), not the cache.
+- PC, Valo City, every frame drawn: engine 7.6-8.3 ms → 7.1-7.5 ms.
+- **Android**: the engine thread goes to the fastest cores (highest top
+  clock), the GL thread to the two fastest kinds (`SLRR_AFFINITY=0`: left
+  to the scheduler). The engine thread is profiled all the time (a signal a
+  millisecond); every 30 s the log gets `[hostprof]` lines, offsets into
+  `libslrr_vm.so` mapped with the unstripped library of the same build
+  (`SLRR_HOSTPROF=0`: off).
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each

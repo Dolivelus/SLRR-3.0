@@ -63,6 +63,10 @@ Keys while playing: everything is the game's own controls.
 | `SLRR_ENGINE_SMP=1` | let engine threads run in parallel (unsafe; see progress.md) |
 | `SLRR_PROFILE=FILE` | sample the engine threads; map with `tools/profmap.py` |
 | `SLRR_PROFILE_FRAMES=A-B` | only sample frames A to B |
+| `SLRR_HOSTPROF=FILE` | sample the engine thread by host function (Windows, Linux); `SLRR_HOSTPROF_FROM=N` from frame N. Android: on unless `=0`, `[hostprof]` lines in the log every 30 s |
+| `SLRR_IMPORTPROF=1` | calls and time per Win32 import, at exit |
+| `SLRR_TIMER_STATS=1` | the engine's timer list, every 600 ticks |
+| `SLRR_AFFINITY=0` | Android: leave the engine and GL threads to the scheduler (otherwise on the fastest cores) |
 | `SLRR_VERIFY=1` or `=name,name` | run native rewrites against their translations and report differences (needs a build configured with `-DSLRR_VERIFY_BUILD=ON`) |
 | `X86_SEM_STATS=1`, `X86_WAIT_TRACE=N` | semaphore use at exit; the first N waits |
 | `SLRR_ENGINE_READBACK=1` | draw offscreen and copy frames to the window |
