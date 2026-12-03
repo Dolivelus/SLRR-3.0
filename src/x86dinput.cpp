@@ -419,7 +419,12 @@ JoyProvider* makeDinputJoyProvider(void* nativeWindow) {
 #else
 
 namespace slrr { namespace x86 {
+#if defined(__ANDROID__)
+JoyProvider* makeAndroidJoyProvider();   // androidmain.cpp: the phone's game controller
+JoyProvider* makeDinputJoyProvider(void*) { return makeAndroidJoyProvider(); }
+#else
 JoyProvider* makeDinputJoyProvider(void*) { return nullptr; }
+#endif
 } }
 
 #endif

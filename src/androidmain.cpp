@@ -260,11 +260,7 @@ bool engineKeyMap(int32_t kc, int32_t meta, int& dik, int& ch) {
         case AKEYCODE_DPAD_DOWN:    dik = 208; break;
         case AKEYCODE_DPAD_LEFT:    dik = 203; break;
         case AKEYCODE_DPAD_RIGHT:   dik = 205; break;
-        case AKEYCODE_BUTTON_A:     dik = 0x1C; break;   // a pad: A is Enter, B Escape, the shoulders the gears
-        case AKEYCODE_BUTTON_B:     dik = 0x01; break;
-        case AKEYCODE_BUTTON_R1:    dik = 42;  break;
-        case AKEYCODE_BUTTON_L1:    dik = 29;  break;
-        case AKEYCODE_BUTTON_X:     dik = 57;  break;   // handbrake
+        // (a game controller's buttons are not keys: the pad is a joystick, androidpad.inc)
         default: break;
     }
     return dik >= 0;
@@ -337,10 +333,14 @@ void zonesMotion(const Ev* ev) {
 }
 
 
+bool padKey(AInputEvent* ev);      // (androidpad.inc: a game controller, for the engine as a joystick)
+bool padMotion(AInputEvent* ev);
+
 // ---- on the activity's thread ----
 int32_t onInput(android_app*, AInputEvent* ev) {
     Ev e;
     if (AInputEvent_getType(ev) == AINPUT_EVENT_TYPE_KEY) {
+        if (g_engineMode && padKey(ev)) return 1;
         e.type = Ev::KEY;
         e.keycode = AKeyEvent_getKeyCode(ev); e.action = AKeyEvent_getAction(ev); e.meta = AKeyEvent_getMetaState(ev);
         if (e.action == AKEY_EVENT_ACTION_MULTIPLE) return 0;
@@ -352,6 +352,7 @@ int32_t onInput(android_app*, AInputEvent* ev) {
         return 1;
     }
     if (AInputEvent_getType(ev) != AINPUT_EVENT_TYPE_MOTION) return 0;
+    if (padMotion(ev)) return 1;   // (a stick is not a finger)
     e.type = Ev::MOTION;
     e.action = AMotionEvent_getAction(ev);
     e.n = std::min<size_t>(AMotionEvent_getPointerCount(ev), 10);
@@ -537,6 +538,8 @@ std::vector<std::string> splitArgs(const std::string& s) {
 }
 
 } // namespace
+
+#include "androidpad.inc"
 
 namespace slrr {
 

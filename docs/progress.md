@@ -848,6 +848,15 @@ is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
 - **x86_64** is packed beside arm64, for emulators on a PC
   (`ABIS="arm64-v8a x86_64" android/build-apk.sh`).
 - **First run on a phone:** it starts and runs; the frame rate is very low.
+- **Game controllers** are a DirectInput pad for the engine (`src/androidpad.inc`), as a wheel
+  or pad is on Windows, so the game's control setup binds them: sticks as X/Y and Z/Rz, the
+  triggers as Rx/Ry (resting at the top of the range, like pedals), the D-pad as POV 0 and
+  buttons 12-15, A B X Y L1 R1 L2 R2 Select Start and the stick clicks as buttons 0-11. Their
+  buttons are no longer sent as keyboard keys. The pads connected are asked from Android
+  (InputDevice) each time the game looks; it looks when it starts, so a pad is connected first.
+- **Loading from a folder picked with Browse** went through Android's slow shared storage: a
+  folder listing for every part of every path the engine opened or probed made frames of 30-60 s.
+  Listings are cached now (see x86files.cpp); the menu loads in 5 s instead of 55.
 
 ## The renderer: a GL state cache and a render thread (2026-12-03)
 
