@@ -1392,6 +1392,7 @@ void h_gh_516b70(x86::M& m);
 void h_gh_516c20(x86::M& m);
 void h_gh_516c80(x86::M& m);
 void h_gh_5189c0(x86::M& m);
+void h_occPopVisible(x86::M& m);
 void h_gh_519070(x86::M& m);
 void h_gh_51ac20(x86::M& m);
 void h_gh_51bbc0(x86::M& m);
@@ -3465,6 +3466,7 @@ void f_516b70(x86::M& m) { h_gh_516b70(m); }
 void f_516c20(x86::M& m) { h_gh_516c20(m); }
 void f_516c80(x86::M& m) { h_gh_516c80(m); }
 void f_5189c0(x86::M& m) { h_gh_5189c0(m); }
+void f_518bf0(x86::M& m) { h_occPopVisible(m); }
 void f_519070(x86::M& m) { h_gh_519070(m); }
 void f_51ac20(x86::M& m) { h_gh_51ac20(m); }
 void f_51bbc0(x86::M& m) { h_gh_51bbc0(m); }
