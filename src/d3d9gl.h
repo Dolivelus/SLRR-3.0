@@ -71,7 +71,9 @@ void notePresentMs(double ms);
 // recording, and waitMs of it waiting for the GL thread). threadMs: the GL thread's busy time.
 struct Stats { uint64_t frames = 0, draws = 0, prims = 0, programs = 0, textureUploads = 0, unsupported = 0; double uploadMs = 0, glMs = 0, waitMs = 0, threadMs = 0; uint64_t syncs = 0; bool threaded = false;
                // the GL side's parts: draws (whole, with stateMs of it for state, uniforms and binds), buffer uploads, presenting
-               double drawMs = 0, stateMs = 0, bufMs = 0, presentMs = 0; };
+               double drawMs = 0, stateMs = 0, bufMs = 0, presentMs = 0;
+               // programs made: compiled, or loaded from SLRR_SHADER_CACHE; the time both took
+               uint64_t programsCompiled = 0, programsCached = 0, programsRejected = 0; double programMs = 0; };
 Stats stats();
 
 } // namespace d3d9gl

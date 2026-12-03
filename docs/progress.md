@@ -887,6 +887,13 @@ is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
   `[perf]` splits the GL thread into draws (state of it), buffer uploads, textures and presenting
   (which includes waiting for the display). The launcher's Advanced field passes such switches
   (`env=NAME=VALUE` in launch.cfg).
+- **Shader programs kept between runs.** The demo's camera cuts were the big spikes: a frame
+  with 32 draws spent 184 ms in "state", which is where a draw's program is compiled the first
+  time it is needed, and the Mali compiler is slow. Programs are now stored as binaries
+  (`glProgramBinary`, `SLRR_SHADER_CACHE`, on Android the app's private `files/shaders`) keyed
+  by their two sources and the driver, and loaded in about a millisecond the next time. The
+  emulator's translator does not take its binaries back (counted as "rejected"); Mali's does.
+  `[perf]` gives new programs per span: compiled, from the cache, rejected, and their time.
 - **Loading from a folder picked with Browse** went through Android's slow shared storage: a
   folder listing for every part of every path the engine opened or probed made frames of 30-60 s.
   Listings are cached now (see x86files.cpp); the menu loads in 5 s instead of 55.

@@ -16,6 +16,7 @@
 
 #include <android/log.h>
 #include <jni.h>
+#include <sys/stat.h>
 #include <android/native_window.h>
 #include <android_native_app_glue.h>
 
@@ -703,6 +704,12 @@ void android_main(android_app* app) {
     std::string root = ext + "/slrr";
     std::string argline;
     const bool haveCfg = readLaunchCfg(ext + "/launch.cfg", root, argline);
+    // compiled shader programs, kept for the next run (d3d9gl: the phone's compiler is slow)
+    if (app->activity->internalDataPath) {
+        const std::string sc = std::string(app->activity->internalDataPath) + "/shaders";
+        mkdir(sc.c_str(), 0700);
+        setenv("SLRR_SHADER_CACHE", sc.c_str(), 0);
+    }
 
     if (argline.empty() && access((root + "/Slrr_GI.exe").c_str(), R_OK) == 0) {
         // the full game, at about 960 wide in the panel's shape (the compositor scales it up)

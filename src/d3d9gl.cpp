@@ -1365,6 +1365,54 @@ GLuint compile(GLenum type, const std::string& src) {
     return sh;
 }
 
+// Compiled programs kept between runs (SLRR_SHADER_CACHE=folder; GLES: glProgramBinary). A phone's
+// shader compiler takes tens of milliseconds a program, and the game asks for new ones whenever
+// something new comes into view (every camera cut of the demo); a stored binary loads in about one.
+// Keyed by the two sources and the driver; a binary the driver no longer takes is compiled again.
+const char* shaderCacheDir() { static const char* d = std::getenv("SLRR_SHADER_CACHE"); return d && *d ? d : nullptr; }
+uint64_t fnv64(const std::string& a, uint64_t h = 1469598103934665603ull) { for (unsigned char c : a) { h ^= c; h *= 1099511628211ull; } return h; }
+std::string cachePath(uint64_t h) {
+    char b[32]; std::snprintf(b, sizeof b, "/%016llx.bin", (unsigned long long)h);
+    return std::string(shaderCacheDir()) + b;
+}
+bool loadProgramBinary(GLuint id, uint64_t h) {
+#if !defined(SLRR_GL_DESKTOP)
+    FILE* f = std::fopen(cachePath(h).c_str(), "rb");
+    if (!f) return false;
+    std::vector<uint8_t> d;
+    uint32_t fmt = 0;
+    bool ok = std::fread(&fmt, 4, 1, f) == 1;
+    if (ok) { std::fseek(f, 0, SEEK_END); const long n = std::ftell(f) - 4; if (n > 0) { d.resize((size_t)n); std::fseek(f, 4, SEEK_SET); ok = std::fread(d.data(), 1, d.size(), f) == d.size(); } else ok = false; }
+    std::fclose(f);
+    if (!ok) return false;
+    glProgramBinary(id, fmt, d.data(), (GLsizei)d.size());
+    GLint linked = 0; glGetProgramiv(id, GL_LINK_STATUS, &linked);
+    if (!linked) gStats.programsRejected++;   // (the driver would not take it back: compiled again, and stored anew)
+    return linked != 0;
+#else
+    (void)id; (void)h; return false;
+#endif
+}
+void saveProgramBinary(GLuint id, uint64_t h) {
+#if !defined(SLRR_GL_DESKTOP)
+    GLint n = 0; glGetProgramiv(id, GL_PROGRAM_BINARY_LENGTH, &n);
+    if (n <= 0) return;
+    std::vector<uint8_t> d((size_t)n);
+    GLenum fmt = 0; GLsizei got = 0;
+    glGetProgramBinary(id, n, &got, &fmt, d.data());
+    if (got <= 0) return;
+    const std::string path = cachePath(h), tmp = path + ".tmp";
+    if (FILE* f = std::fopen(tmp.c_str(), "wb")) {
+        const uint32_t f32 = fmt;
+        const bool ok = std::fwrite(&f32, 4, 1, f) == 1 && std::fwrite(d.data(), 1, (size_t)got, f) == (size_t)got;
+        std::fclose(f);
+        if (ok) std::rename(tmp.c_str(), path.c_str()); else std::remove(tmp.c_str());
+    }
+#else
+    (void)id; (void)h;
+#endif
+}
+
 Prog& program(const Layout& L, int nst, const bool* stageCube) {
     static std::string k;   // (reused: no allocation per draw)
     key(k, L, nst, stageCube);
@@ -1381,14 +1429,28 @@ Prog& program(const Layout& L, int nst, const bool* stageCube) {
     if (it != gProgs.end()) return it->second;
     Prog& p = gProgs[k];
     if (std::getenv("D3D9GL_KEYS")) { std::fprintf(stderr, "[d3d9gl] program %zu key", gProgs.size()); for (size_t i = 0; i < k.size(); i += 4) { uint32_t v; std::memcpy(&v, k.data() + i, 4); std::fprintf(stderr, " %x", v); } std::fprintf(stderr, "\n"); }
-    const GLuint vs = compile(GL_VERTEX_SHADER, vsh ? genVSShader(*vsh, L, nst) : genVS(L, nst)), fs = compile(GL_FRAGMENT_SHADER, genFS(L, nst, stageCube));
+    const auto tc0 = std::chrono::steady_clock::now();
+    const std::string vsrc = vsh ? genVSShader(*vsh, L, nst) : genVS(L, nst), fsrc = genFS(L, nst, stageCube);
     p.shader = vsh != nullptr;
     p.id = glCreateProgram();
-    glAttachShader(p.id, vs); glAttachShader(p.id, fs);
-    glLinkProgram(p.id);
-    GLint ok = 0; glGetProgramiv(p.id, GL_LINK_STATUS, &ok);
-    if (!ok) { char log[4096]; glGetProgramInfoLog(p.id, sizeof log, nullptr, log); std::fprintf(stderr, "[d3d9gl] link failed: %s\n", log); }
-    glDeleteShader(vs); glDeleteShader(fs);
+    static const std::string driver = [] { const char* r = (const char*)glGetString(GL_RENDERER); const char* v = (const char*)glGetString(GL_VERSION); return std::string(r ? r : "") + "|" + (v ? v : ""); }();
+    const uint64_t h = fnv64(fsrc, fnv64(vsrc, fnv64(driver)));
+    if (shaderCacheDir() && loadProgramBinary(p.id, h)) {
+        gStats.programsCached++;
+    } else {
+        const GLuint vs = compile(GL_VERTEX_SHADER, vsrc), fs = compile(GL_FRAGMENT_SHADER, fsrc);
+        glAttachShader(p.id, vs); glAttachShader(p.id, fs);
+#if !defined(SLRR_GL_DESKTOP)
+        if (shaderCacheDir()) glProgramParameteri(p.id, GL_PROGRAM_BINARY_RETRIEVABLE_HINT, GL_TRUE);
+#endif
+        glLinkProgram(p.id);
+        GLint ok = 0; glGetProgramiv(p.id, GL_LINK_STATUS, &ok);
+        if (!ok) { char log[4096]; glGetProgramInfoLog(p.id, sizeof log, nullptr, log); std::fprintf(stderr, "[d3d9gl] link failed: %s\n", log); }
+        glDeleteShader(vs); glDeleteShader(fs);
+        if (ok && shaderCacheDir()) saveProgramBinary(p.id, h);
+        gStats.programsCompiled++;
+    }
+    gStats.programMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tc0).count();
     auto U = [&](const char* n) { return glGetUniformLocation(p.id, n); };
     p.uWVb = U("uWVb"); p.uWV = U("uWV"); p.uProj = U("uProj"); p.uNrm = U("uNrm"); p.uVp = U("uVp"); p.uFix = U("uFix");
     p.uMatD = U("uMatD"); p.uMatA = U("uMatA"); p.uMatS = U("uMatS"); p.uMatE = U("uMatE"); p.uMatP = U("uMatP"); p.uAmb = U("uAmb");
