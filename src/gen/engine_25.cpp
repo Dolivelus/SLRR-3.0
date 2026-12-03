@@ -5319,7 +5319,7 @@ L_50b250: X86_PCL(0x50b250u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 50b275 pop esi
     esp += 4u; { X86_SO; return; }  // 50b276 ret 
 }
-void f_511180(x86::M& m) {
+void t_511180(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x511180u);
 L_511180: X86_PCL(0x511180u);

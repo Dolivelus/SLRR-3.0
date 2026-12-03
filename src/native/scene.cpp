@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <algorithm>
+#include <map>
 #include <cmath>
 #include <cstring>
 #include <vector>
@@ -87,6 +88,7 @@ struct VisitOrder {
 VisitOrder gCollectOrder;
 // SLRR_COLLECT_STATS=1: what the collect walk visits, per frame (averaged over 300 frames): by the
 // node's type (+0x4C), how many fall under the detail cut, how many are queued for drawing
+bool gTreePathOn() { static const bool on = std::getenv("SLRR_COLLECT_STATS") && std::atoi(std::getenv("SLRR_COLLECT_STATS")) >= 2; return on; }
 struct CollectStats {
     uint32_t frame = 0xffffffffu, frames = 0;
     uint64_t visits[8] = {0}, cut[8] = {0}, queued[8] = {0}, renderers = 0;
@@ -94,11 +96,35 @@ struct CollectStats {
 };
 CollectStats gCS;
 const bool gCSOn = std::getenv("SLRR_COLLECT_STATS") != nullptr;
+// ... and by subtree: the scene walk (0x511180, recursive) keeps the path of nodes it is in; a
+// visit counts for the node two below the walk's root (SLRR_COLLECT_STATS=2)
+std::vector<uint32_t> gTreePath;
+std::map<uint32_t, uint64_t> gBySubtree, gTreeVisits;
+extern std::vector<uint32_t> gSkip;
+void subtreeDump(M& m) {
+    std::vector<std::pair<uint64_t, uint32_t>> v;
+    for (auto& kv : gBySubtree) v.push_back({kv.second, kv.first});
+    std::sort(v.rbegin(), v.rend());
+    static const int skipN = std::getenv("SLRR_SKIP_BIG_SUBTREES") ? std::atoi(std::getenv("SLRR_SKIP_BIG_SUBTREES")) : 0;
+    if (skipN && gSkip.empty() && !v.empty() && v[0].first / 300 > 5000) {
+        for (int i = 0; i < skipN && i < (int)v.size(); ++i) gSkip.push_back(v[i].second);
+        std::fprintf(stderr, "[collect] skipping the %d largest subtrees from now\n", (int)gSkip.size());
+    }
+    uint64_t tot = 0; for (auto& e : v) tot += e.first;
+    std::fprintf(stderr, "[collect] %zu subtrees, by visits a frame (node, type +0x4C, +0x50, vtable, walk visits):\n", v.size());
+    for (size_t i = 0; i < v.size() && i < 14; ++i) {
+        const uint32_t n = v[i].second;
+        std::fprintf(stderr, "[collect]   %8.0f %5.1f%%  node %08x type %u id %08x vt %08x walk %.0f\n", v[i].first / 300.0, 100.0 * v[i].first / (tot ? tot : 1),
+                     n, m.r32(n + 0x4c), m.r32(n + 0x50), m.r32(n), gTreeVisits[n] / 300.0);
+    }
+    gBySubtree.clear(); gTreeVisits.clear();
+}
 void collectStat(M& m, uint32_t r, uint32_t o, int what) {   // what: 0 visit, 1 cut, 2 queued
     const uint32_t f = m.r32(0x6200a4);
     if (f != gCS.frame) {
         gCS.frame = f;
         if (++gCS.frames % 300 == 0) {
+            if (gTreePathOn()) subtreeDump(m);
             std::fprintf(stderr, "[collect] per frame: renderers %.1f;", gCS.renderers / 300.0);
             for (int t = 0; t < 8; ++t) if (gCS.visits[t])
                 std::fprintf(stderr, " type %d: %.0f visited, %.0f under the detail cut, %.0f queued;", t, gCS.visits[t] / 300.0, gCS.cut[t] / 300.0, gCS.queued[t] / 300.0);
@@ -110,9 +136,26 @@ void collectStat(M& m, uint32_t r, uint32_t o, int what) {   // what: 0 visit, 1
     const uint32_t t = std::min<uint32_t>(m.r32(o + 0x4c), 7);
     if (what == 0) {
         gCS.visits[t]++;
+        if (!gTreePath.empty()) gBySubtree[gTreePath.size() > 2 ? gTreePath[2] : gTreePath.back()]++;
         if (std::find(gCS.seenR.begin(), gCS.seenR.end(), r) == gCS.seenR.end()) { gCS.seenR.push_back(r); gCS.renderers++; }
     } else if (what == 1) gCS.cut[t]++;
     else gCS.queued[t]++;
+}
+// 0x511180 (translated) behind a pass entry when SLRR_COLLECT_STATS=2: the path of the walk
+// SLRR_SKIP_BIG_SUBTREES=N (with SLRR_COLLECT_STATS=2): from the 300th frame, the walk skips the
+// N largest subtrees as counted so far (an experiment: what the frame costs without them)
+std::vector<uint32_t> gSkip;
+void passSceneWalk(M& m) {
+    if (!gTreePathOn()) { x86::translated(0x511180)(m); return; }
+    const uint32_t n = m.r32(m.esp + 4);
+    static const int skipN = std::getenv("SLRR_SKIP_BIG_SUBTREES") ? std::atoi(std::getenv("SLRR_SKIP_BIG_SUBTREES")) : 0;
+    if (skipN && gTreePath.size() == 2 && std::find(gSkip.begin(), gSkip.end(), n) != gSkip.end()) {
+        m.eax = 0; m.esp += 12; return;   // (thiscall, ret 8)
+    }
+    gTreePath.push_back(n);
+    if (gTreePath.size() <= 3) gTreeVisits[gTreePath.size() > 2 ? gTreePath[2] : n]++;
+    x86::translated(0x511180)(m);
+    gTreePath.pop_back();
 }
 void rendererCollect(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
@@ -305,6 +348,7 @@ void meshPrepare(M& m) {
 }
 } // namespace
 
+void h_passSceneWalk(x86::M& m) { x86::nativeEntry(m, 0x511180, passSceneWalk, "passSceneWalk"); }
 void h_rendererCollect(x86::M& m) { x86::nativeEntry(m, 0x511940, rendererCollect, "rendererCollect"); }
 void h_meshPrepare(x86::M& m) { x86::nativeEntry(m, 0x529940, meshPrepare, "meshPrepare"); }
 

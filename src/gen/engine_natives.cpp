@@ -1317,6 +1317,7 @@ void h_gh_50fb00(x86::M& m);
 void h_gh_50fcb0(x86::M& m);
 void h_gh_5109d0(x86::M& m);
 void h_gh_510cc0(x86::M& m);
+void h_passSceneWalk(x86::M& m);
 void h_rendererCollect(x86::M& m);
 void h_gh_512010(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
@@ -3391,6 +3392,7 @@ void f_50fb00(x86::M& m) { h_gh_50fb00(m); }
 void f_50fcb0(x86::M& m) { h_gh_50fcb0(m); }
 void f_5109d0(x86::M& m) { h_gh_5109d0(m); }
 void f_510cc0(x86::M& m) { h_gh_510cc0(m); }
+void f_511180(x86::M& m) { h_passSceneWalk(m); }
 void f_511940(x86::M& m) { h_rendererCollect(m); }
 void f_512010(x86::M& m) { h_gh_512010(m); }
 void f_513cc0(x86::M& m) { h_rendererUpdateDetail(m); }
