@@ -948,6 +948,40 @@ On the phone the layer was 15-40 ms a frame, so there it matters most.
   with how many answers were waited for), handing the frame over, the GL
   thread's busy time and draws, and all waiting for GL.
 
+## Valo City at the player's settings (2026-12-03, later)
+
+- The benchmark now runs with the player's own options (`checks/save-user`:
+  view range 2050, shadows 2 at 1024, particles 2.0, object detail amp 4,
+  traffic 0.2; 1024x768 so the scripted clicks land): 25 fps, engine 39 ms,
+  about 2,000 draws. The earlier benchmark (default options, 700 draws) had
+  hidden this.
+- The Windows host profile records call stacks (`SLRR_HOSTPROF_STACKS=1`;
+  `tools/hostprof.py --incl`, `--under NAME`). A frame: rendering 71% (the
+  occlusion sweep 14%, collecting objects 15%, building and submitting draws
+  18%, bounds and LOD 8%), simulation about 20% (traffic 8%).
+- **Decompiled rewrites need `-fwrapv -fno-strict-aliasing`.** Making the gh
+  rewrites' memory access cheaper (no thread-local machine) changed how the
+  compiler optimised them, and Valo City crashed while loading, every time,
+  in a deterministic run too: the decompiled C has signed overflow that the
+  optimiser may assume away. With the flags the deterministic run matches the
+  old build frame for frame. All native sources get them.
+- COM calls: a one-exchange lock instead of MinGW's std::mutex (about 4% of
+  the engine thread), and a 16,384-entry object cache.
+- First hand rewrite in the visibility pass: `occPopVisible` (0x518BF0, the
+  occlusion buffer's heap pop and span test). 4.6 million calls checked, 0
+  differences. Only 27% faster than the translation: the loop waits on
+  memory (each heap entry's key is a cache miss), so translation overhead was
+  not its cost.
+- `checks/release_flags.txt` passes cmake options to the PC release build.
+  Without the per-block crash ring (`-DSLRR_ENGINE_TRACE_PC=OFF`) the engine
+  is about 1 ms a frame faster; kept on for crash reports.
+- Engine time 39.4 → 36.5 ms at those settings.
+- **The view range is the multiplier**: 2050 → 1000 takes the engine from
+  36.5 to 22.3 ms (44 fps) with about the same number of draws. The growth is
+  spread over everything (rendering +9 ms, traffic, animation events, the
+  resource GC): the view range is the radius of the world the engine keeps
+  alive and walks every frame.
+
 ## The engine thread's own time (2026-12-03)
 
 The engine profile (`SLRR_PROFILE`) puts a sample on the last translated
