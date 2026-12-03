@@ -28,6 +28,9 @@
 #include <link.h>
 #include <dlfcn.h>
 #include <sys/time.h>
+#if defined(__ANDROID__)
+#include <sys/syscall.h>
+#endif
 #include <ucontext.h>
 #endif
 #include <cstdio>
@@ -335,6 +338,84 @@ struct HostProf {
         }
         std::fprintf(stderr, "[hostprof] %zu samples written to %s\n", pcs.size(), path.c_str());
     }
+};
+void hostProfStart(const char* p) { HostProf::instance().start(p); }
+void hostProfDump() { HostProf::instance().dump(); }
+#elif defined(__ANDROID__)
+// Android (on by default; SLRR_HOSTPROF=0 turns it off): a thread signals the engine's thread 1000
+// times a second (by the clock, waits included) and the handler keeps where it was. Every 30 s the
+// log gets the places sampled most, as offsets into libslrr_vm.so with the symbol where the library
+// exports one (tools/hostprof.py maps the offsets with the unstripped library of the same build):
+// a phone's own profile, from a log the player sends anyway.
+struct HostProf {
+    static constexpr uint32_t N = 1u << 16;
+    std::atomic<uint64_t> pcs[N];
+    std::atomic<uint32_t> n{0};
+    pid_t tid = 0;
+    uintptr_t base = 0;
+    static void onSig(int, siginfo_t*, void* uc) {
+        HostProf& h = instance();
+        const uint32_t i = h.n.fetch_add(1, std::memory_order_relaxed);
+#if defined(__aarch64__)
+        if (i < N) h.pcs[i].store((uint64_t)((ucontext_t*)uc)->uc_mcontext.pc, std::memory_order_relaxed);
+#elif defined(__x86_64__)
+        if (i < N) h.pcs[i].store((uint64_t)((ucontext_t*)uc)->uc_mcontext.gregs[REG_RIP], std::memory_order_relaxed);
+#endif
+    }
+    static HostProf& instance() { static HostProf h; return h; }
+    void report() {
+        const uint32_t k = std::min<uint32_t>(n.load(), N);
+        n.store(0);
+        if (!k) return;
+        std::map<uint64_t, uint64_t> at;   // function start (or the place itself) -> samples
+        std::map<uint64_t, std::string> names;
+        for (uint32_t i = 0; i < k; ++i) {
+            const uint64_t pc = pcs[i].load(std::memory_order_relaxed);
+            Dl_info di{};
+            uint64_t key = pc;
+            if (dladdr((void*)pc, &di) && di.dli_fbase) {
+                if ((uintptr_t)di.dli_fbase != base) {   // another library: by name
+                    const char* lib = di.dli_fname ? std::strrchr(di.dli_fname, '/') : nullptr;
+                    key = std::hash<std::string>()(std::string(lib ? lib + 1 : "?") + (di.dli_sname ? di.dli_sname : "?")) | (1ull << 63);
+                    if (!names.count(key)) names[key] = std::string(lib ? lib + 1 : "?") + "!" + (di.dli_sname ? di.dli_sname : "?");
+                } else if (di.dli_saddr && di.dli_sname) {
+                    key = (uint64_t)di.dli_saddr;
+                    if (!names.count(key)) names[key] = di.dli_sname;
+                }
+            }
+            at[key]++;
+        }
+        std::vector<std::pair<uint64_t, uint64_t>> v(at.begin(), at.end());
+        std::sort(v.begin(), v.end(), [](const std::pair<uint64_t, uint64_t>& a, const std::pair<uint64_t, uint64_t>& b) { return a.second > b.second; });
+        std::fprintf(stderr, "[hostprof] %u samples of the engine's thread (offsets into libslrr_vm.so):\n", k);
+        for (size_t i = 0; i < v.size() && i < 40; ++i) {
+            const auto nm = names.find(v[i].first);
+            const bool other = v[i].first >> 63;
+            std::fprintf(stderr, "[hostprof] %5.1f%% %s%llx %s\n", 100.0 * v[i].second / k, other ? "-" : "+",
+                         other ? 0ull : (unsigned long long)(v[i].first - base), nm != names.end() ? nm->second.c_str() : "");
+        }
+    }
+    void start(const char* p) {
+        if (tid || (p && !std::strcmp(p, "0"))) return;
+        tid = gettid();
+        Dl_info di{};
+        if (dladdr((void*)&hostProfStart, &di)) base = (uintptr_t)di.dli_fbase;
+        struct sigaction sa{}; sa.sa_sigaction = onSig; sa.sa_flags = SA_SIGINFO | SA_RESTART;
+        sigaction(SIGPROF, &sa, nullptr);
+        std::thread([this] {
+            auto last = std::chrono::steady_clock::now();
+            for (;;) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                syscall(SYS_tgkill, getpid(), tid, SIGPROF);
+                if (std::chrono::steady_clock::now() - last >= std::chrono::seconds(30)) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(2));   // (the last signal handled)
+                    report();
+                    last = std::chrono::steady_clock::now();
+                }
+            }
+        }).detach();
+    }
+    void dump() { report(); }
 };
 void hostProfStart(const char* p) { HostProf::instance().start(p); }
 void hostProfDump() { HostProf::instance().dump(); }
@@ -876,6 +957,9 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     installCrashReport();
     if (const char* pp = std::getenv("SLRR_PROFILE")) gProf.start(pp);
     if (const char* hp = std::getenv("SLRR_HOSTPROF")) if (!std::getenv("SLRR_HOSTPROF_FROM")) hostProfStart(hp);
+#if defined(__ANDROID__)
+    if (!std::getenv("SLRR_HOSTPROF")) hostProfStart(nullptr);   // on by default on a phone (=0: off)
+#endif
 #if defined(_WIN32)
     // Draw at the monitor's real resolution. A program that does not say it
     // is DPI aware gets its window bitmap-stretched by Windows at any display

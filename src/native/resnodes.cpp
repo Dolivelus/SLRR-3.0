@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <vector>
 
 namespace slrr {
 namespace {
@@ -143,7 +144,23 @@ void engineTickTimers(M& m) {
         fnstsw(m);
         pending = 0;
     };
+    // The walk is a chain of loads each waiting on the last (about one cache miss a timer): the
+    // timers the last tick saw, in its order, are fetched ahead of where this walk is. Only the
+    // cache sees that list; the walk itself follows the engine's pointers.
+    struct Seen { uint32_t eng = 0; std::vector<uint32_t> list; };
+    static Seen lists[4];
+    static std::vector<uint32_t> now;
+    Seen* sl = &lists[0];
+    for (Seen& e : lists) if (e.eng == eng) { sl = &e; break; } else if (!e.eng) { e.eng = eng; sl = &e; break; }
+    std::vector<uint32_t>& seen = sl->list;
+    now.clear();
+    size_t at = 0;
+    const uint8_t* const mem = m.mem;
+    for (size_t k = 0; k < 16 && k < seen.size(); ++k) { __builtin_prefetch(mem + seen[k]); __builtin_prefetch(mem + seen[k] + 0x20); }
     for (;;) {
+        if (at + 16 < seen.size()) { __builtin_prefetch(mem + seen[at + 16]); __builtin_prefetch(mem + seen[at + 16] + 0x20); }
+        ++at;
+        now.push_back(t);
         const uint32_t nx = m.r32(t + 4);
         const uint32_t next = (nx && m.r32(nx + 4)) ? nx : 0;
         bool kill = false;
@@ -171,6 +188,7 @@ void engineTickTimers(M& m) {
         t = next;
     }
     flush();
+    seen.swap(now);
     m.esp = esp0 + 4;
 }
 
