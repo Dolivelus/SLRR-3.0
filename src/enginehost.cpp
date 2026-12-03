@@ -394,7 +394,7 @@ struct Perf {
     uint64_t draws0 = 0;
     double glWait0 = 0, thread0 = 0;
     uint64_t syncs0 = 0, opens0 = 0;
-    double file0 = 0;
+    double file0 = 0, drw0 = 0, st0 = 0, buf0 = 0, pres0 = 0;
 } gPerf;
 
 // The engine's background loader is busy (0x47C3B0: the resource manager's
@@ -545,7 +545,11 @@ void onPresent(uint64_t frame, void*) {
     const auto tDraw = Perf::clk::now();
     if (h.direct) {
         const int ww = h.winW, wh = h.winH;
-        d3d9gl::runOnGl([ww, wh] { d3d9gl::presentToDefault(ww, wh); gHostGl->present(); }, false);
+        d3d9gl::runOnGl([ww, wh] {
+            const auto t0 = std::chrono::steady_clock::now();
+            d3d9gl::presentToDefault(ww, wh); gHostGl->present();
+            d3d9gl::notePresentMs(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+        }, false);
     }
     d3d9gl::submitFrame();
     gPerf.drawMs += std::chrono::duration<double, std::milli>(Perf::clk::now() - tDraw).count();
@@ -684,9 +688,10 @@ void onPresent(uint64_t frame, void*) {
         std::snprintf(files, sizeof files, ", file calls %.1f ms (%.1f opens)", (fms - gPerf.file0) / n, (double)(fopens - gPerf.opens0) / n);
         const char* what = gPerf.loadingFrames ? (gPerf.loadingFrames == gPerf.frames ? "loading" : "loading part of the time") : "playing";
         if (st.threaded)   // (D3D: recording the calls; GL thread: drawing them, a frame behind; handing over: waiting for it)
-            std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D %.1f ms (%.1f answers waited for), handing the frame over %.1f ms (waiting for GL %.1f ms in all), GL thread %.1f ms busy (textures %.1f, %.0f draws), waiting for the loader thread %.1f ms%s, cap %.1f ms | %s\n",
+            std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D %.1f ms (%.1f answers waited for), handing the frame over %.1f ms (waiting for GL %.1f ms in all), GL thread %.1f ms busy (%.0f draws: %.1f ms, of it state %.1f; buffers %.1f, textures %.1f, presenting %.1f), waiting for the loader thread %.1f ms%s, cap %.1f ms | %s\n",
                          n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (double)(st.syncs - gPerf.syncs0) / n, gPerf.drawMs / n, (st.waitMs - gPerf.glWait0) / n, (st.threadMs - gPerf.thread0) / n,
-                         (st.uploadMs - gPerf.upMs0) / n, (double)(st.draws - gPerf.draws0) / n, waitAll / n, files, (gPerf.paceMs - gPerf.resumeWait) / n, what);
+                         (double)(st.draws - gPerf.draws0) / n, (st.drawMs - gPerf.drw0) / n, (st.stateMs - gPerf.st0) / n, (st.bufMs - gPerf.buf0) / n,
+                         (st.uploadMs - gPerf.upMs0) / n, (st.presentMs - gPerf.pres0) / n, waitAll / n, files, (gPerf.paceMs - gPerf.resumeWait) / n, what);
         else
         std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D-on-GL %.1f ms (textures %.1f, %.0f draws), waiting for the loader thread %.1f ms%s, present %.1f ms, cap %.1f ms | %s\n",
                      n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (st.uploadMs - gPerf.upMs0) / n, (double)(st.draws - gPerf.draws0) / n, waitAll / n, files, gPerf.drawMs / n, (gPerf.paceMs - gPerf.resumeWait) / n,
@@ -701,6 +706,7 @@ void onPresent(uint64_t frame, void*) {
         gPerf = Perf{};
         gPerf.upMs0 = st.uploadMs; gPerf.gl0 = st.glMs; gPerf.draws0 = st.draws; gPerf.wait0 = x86::cpuWaitedMs();
         gPerf.glWait0 = st.waitMs; gPerf.thread0 = st.threadMs; gPerf.syncs0 = st.syncs;
+        gPerf.drw0 = st.drawMs; gPerf.st0 = st.stateMs; gPerf.buf0 = st.bufMs; gPerf.pres0 = st.presentMs;
         { double f; uint64_t sc, o, r, b; x86::fileTimes(f, sc); x86::fileCounters(o, r, b); gPerf.file0 = f; gPerf.opens0 = o; }
         gPerf.leftPresent = tOut;
     }

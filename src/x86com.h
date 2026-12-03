@@ -19,6 +19,7 @@ struct ComInfo {
     uint32_t parent = 0, sub = 0;                              // a texture's surface: the texture, face*32+level
     uint32_t gen = 0;                                          // bumped when the engine may have written the memory
     uint32_t dirtyLo = 0xffffffffu, dirtyHi = 0;               // buffers: bytes locked since the renderer last took them
+    uint32_t lockOr = 0, lockAnd = 0xffffffffu;                // buffers: the lock flags since then, any and all (DISCARD, NOOVERWRITE)
     // Texture levels and vertex/index buffers live in host memory, outside
     // the engine's 4 GB. While the engine has one locked, the locked span is
     // copied into a window in the 4 GB that it writes through; Unlock copies

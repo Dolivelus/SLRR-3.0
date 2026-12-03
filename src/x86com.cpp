@@ -461,6 +461,7 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             // Lock(offset, size, ppData, flags): size 0 is the whole buffer
             const uint32_t off = std::min(a[0], ci.bytes), n = a[1] ? std::min(a[1], ci.bytes - off) : ci.bytes - off;
             ci.dirtyLo = std::min(ci.dirtyLo, off); ci.dirtyHi = std::max(ci.dirtyHi, off + n);
+            ci.lockOr |= a[3]; ci.lockAnd &= a[3];
             m.w32(a[2], ci.data + off); ci.gen++; m.eax = 0; return true;
         }
         if (mn == "Unlock") { ci.gen++; m.eax = 0; return true; }

@@ -36,6 +36,9 @@ typedef ptrdiff_t     GLintptr;
 
 // Enums beyond 1.1, by value. Every one of these is used by glrender.cpp.
 #define GL_ARRAY_BUFFER                   0x8892
+#define GL_MAP_WRITE_BIT                  0x0002
+#define GL_MAP_INVALIDATE_RANGE_BIT       0x0004
+#define GL_MAP_UNSYNCHRONIZED_BIT         0x0020
 #define GL_ELEMENT_ARRAY_BUFFER           0x8893
 #define GL_STATIC_DRAW                    0x88E4
 #define GL_STREAM_DRAW                    0x88E0
@@ -106,6 +109,8 @@ typedef void (APIENTRY *PFN_GLBINDRENDERBUFFER)(GLenum target, GLuint renderbuff
 typedef void (APIENTRY *PFN_GLBINDVERTEXARRAY)(GLuint array);
 typedef void (APIENTRY *PFN_GLBUFFERDATA)(GLenum target, GLsizeiptr size, const void* data, GLenum usage);
 typedef void (APIENTRY *PFN_GLBUFFERSUBDATA)(GLenum target, GLintptr offset, GLsizeiptr size, const void* data);
+typedef void* (APIENTRY *PFN_GLMAPBUFFERRANGE)(GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access);
+typedef GLboolean (APIENTRY *PFN_GLUNMAPBUFFER)(GLenum target);
 typedef GLenum (APIENTRY *PFN_GLCHECKFRAMEBUFFERSTATUS)(GLenum target);
 typedef void (APIENTRY *PFN_GLCOMPILESHADER)(GLuint shader);
 typedef void (APIENTRY *PFN_GLCOMPRESSEDTEXIMAGE2D)(GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height, GLint border, GLsizei imageSize, const void* data);
@@ -168,6 +173,8 @@ extern PFN_GLBINDRENDERBUFFER slrr_glBindRenderbuffer;
 extern PFN_GLBINDVERTEXARRAY slrr_glBindVertexArray;
 extern PFN_GLBUFFERDATA slrr_glBufferData;
 extern PFN_GLBUFFERSUBDATA slrr_glBufferSubData;
+extern PFN_GLMAPBUFFERRANGE slrr_glMapBufferRange;
+extern PFN_GLUNMAPBUFFER slrr_glUnmapBuffer;
 extern PFN_GLCHECKFRAMEBUFFERSTATUS slrr_glCheckFramebufferStatus;
 extern PFN_GLCOMPILESHADER slrr_glCompileShader;
 extern PFN_GLCOMPRESSEDTEXIMAGE2D slrr_glCompressedTexImage2D;
@@ -237,6 +244,8 @@ bool slrrGlLoad();
 #define glBindVertexArray slrr_glBindVertexArray
 #define glBufferData slrr_glBufferData
 #define glBufferSubData slrr_glBufferSubData
+#define glMapBufferRange slrr_glMapBufferRange
+#define glUnmapBuffer slrr_glUnmapBuffer
 #define glCheckFramebufferStatus slrr_glCheckFramebufferStatus
 #define glCompileShader slrr_glCompileShader
 #define glCompressedTexImage2D slrr_glCompressedTexImage2D

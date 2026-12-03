@@ -725,15 +725,34 @@ bool targetKeepsAlpha() {
 #endif
 // What of a buffer the engine wrote since GL last had it: all of it (new, or a new size) or the
 // span it locked
-struct BufUp { uint32_t obj = 0, bytes = 0, lo = 0, len = 0, off = 0; bool whole = false; const uint8_t* ptr = nullptr; };
+// mode (a partial update): 0 written over what the GPU may still read (synchronised), 1 the engine
+// discarded the buffer (D3DLOCK_DISCARD: a fresh one, the old stays with the draws that use it),
+// 2 every lock promised not to touch what is in use (D3DLOCK_NOOVERWRITE: written unsynchronised)
+struct BufUp { uint32_t obj = 0, bytes = 0, lo = 0, len = 0, off = 0; bool whole = false; uint8_t mode = 0; const uint8_t* ptr = nullptr; };
 void uploadBuffer(const BufUp& u, const uint8_t* blob) {
     Buf& b = gBuf[u.obj];
     if (!b.id) glGenBuffers(1, &b.id);
     // (through the copy target: the array and element bindings - the vertex array's - stay put)
     glBindBuffer(GL_COPY_WRITE_BUFFER, b.id);
     const uint8_t* p = u.ptr ? u.ptr : blob + u.off;
+    const auto t0 = std::chrono::steady_clock::now();
+    // D3D9GL_BUF: "plain" every partial update a glBufferSubData; "orphan" (the default) a buffer the
+    // engine discarded gets fresh storage first; "map" also writes NOOVERWRITE updates through an
+    // unsynchronised mapping (slower on the PC's driver: many small maps)
+    static const int bufMode = [] { const char* e = std::getenv("D3D9GL_BUF"); return !e ? 1 : !std::strcmp(e, "plain") ? 0 : !std::strcmp(e, "map") ? 2 : 1; }();
+    const bool plain = bufMode == 0;
     if (u.whole) { glBufferData(GL_COPY_WRITE_BUFFER, u.bytes, p, GL_DYNAMIC_DRAW); b.bytes = u.bytes; }
-    else if (u.len) glBufferSubData(GL_COPY_WRITE_BUFFER, u.lo, u.len, p);
+    else if (u.len) {
+        // (a GPU that still reads the buffer makes a plain glBufferSubData copy or wait: on a phone's
+        // driver that is much of a frame with the engine's dynamic buffers)
+        if (u.mode == 1 && !plain) { glBufferData(GL_COPY_WRITE_BUFFER, b.bytes, nullptr, GL_DYNAMIC_DRAW); glBufferSubData(GL_COPY_WRITE_BUFFER, u.lo, u.len, p); }
+        else if (u.mode == 2 && bufMode == 2 && glMapBufferRange && glUnmapBuffer) {
+            void* d = glMapBufferRange(GL_COPY_WRITE_BUFFER, u.lo, u.len, GL_MAP_WRITE_BIT | GL_MAP_UNSYNCHRONIZED_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
+            if (d) { std::memcpy(d, p, u.len); glUnmapBuffer(GL_COPY_WRITE_BUFFER); }
+            else glBufferSubData(GL_COPY_WRITE_BUFFER, u.lo, u.len, p);
+        } else glBufferSubData(GL_COPY_WRITE_BUFFER, u.lo, u.len, p);
+    }
+    gStats.bufMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 GLuint bufferFor(uint32_t obj, GLenum target) {
     auto it = gBuf.find(obj);
@@ -1644,7 +1663,15 @@ void traceDraw(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
 }
 
 // everything a draw needs except the vertex source
+bool prepareImpl(const Layout*& Lp, Prog*& P);
+// (timed for the [perf] line: the state, uniforms and binds of a draw)
 bool prepare(const Layout*& Lp, Prog*& P) {
+    const auto t0 = std::chrono::steady_clock::now();
+    const bool r = prepareImpl(Lp, P);
+    gStats.stateMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    return r;
+}
+bool prepareImpl(const Layout*& Lp, Prog*& P) {
     static const bool noCache = std::getenv("D3D9GL_NOGLCACHE") != nullptr;   // (debugging: every GL state every draw)
     if (noCache) glForget();
     if (S.vs && !gVShaders.count(S.vs)) { warnOnce("draw with an unknown vertex shader"); return false; }
@@ -1945,9 +1972,10 @@ void refBuffer(uint32_t obj) {
         // more than the frame
         b.gen = ci->gen;
         if (ci->dirtyHi > ci->dirtyLo) { u.lo = ci->dirtyLo; u.len = ci->dirtyHi - ci->dirtyLo; }
-        else { ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0; return; }
+        else { ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0; ci->lockOr = 0; ci->lockAnd = 0xffffffffu; return; }
+        u.mode = (ci->lockOr & 0x2000) ? 1 : (ci->lockAnd & 0x1000) ? 2 : 0;
     } else return;
-    ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0;
+    ci->dirtyLo = 0xffffffffu; ci->dirtyHi = 0; ci->lockOr = 0; ci->lockAnd = 0xffffffffu;
     const uint8_t* src = base + (u.whole ? 0 : u.lo);
     if (!gThreaded) { u.ptr = src; uploadBuffer(u, nullptr); return; }
     u.off = blobPut(src, u.len);
@@ -2326,10 +2354,14 @@ void exec(const Cmd& c, const Frame* f) {
     case ME_SetTextureStageState: if (a[0] < 8 && a[1] < 33) S.tss[a[0]][a[1]] = a[2]; break;
     case ME_SetSamplerState: if (a[0] < 16 && a[1] < 14) S.ss[a[0]][a[1]] = a[2]; break;
     case ME_Clear: clear(a, P0); break;
-    case ME_DrawIndexedPrimitive: drawIndexed(a); break;
-    case ME_DrawPrimitive: drawPlain(a); break;
-    case ME_DrawPrimitiveUP: drawUP(a, false, P0, nullptr); break;
-    case ME_DrawIndexedPrimitiveUP: drawUP(a, true, P0, P1); break;
+    case ME_DrawIndexedPrimitive: case ME_DrawPrimitive: case ME_DrawPrimitiveUP: case ME_DrawIndexedPrimitiveUP: {
+        const auto t0 = std::chrono::steady_clock::now();
+        if (c.op == ME_DrawIndexedPrimitive) drawIndexed(a);
+        else if (c.op == ME_DrawPrimitive) drawPlain(a);
+        else drawUP(a, c.op == ME_DrawIndexedPrimitiveUP, P0, P1);
+        gStats.drawMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+        break;
+    }
     case ME_Present:
         gStats.frames++;
         gTargetDirty = true;
@@ -2484,6 +2516,7 @@ void runOnGl(std::function<void()> f, bool wait) {
     gWaitMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 }
 void submitFrame() { submit(false); gFrameSent = gRecFrames; }
+void notePresentMs(double ms) { gStats.presentMs += ms; }
 
 void setPresentCallback(PresentFn f, void* user) { gPresent = f; gPresentUser = user; }
 

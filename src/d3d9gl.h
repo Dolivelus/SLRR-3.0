@@ -64,10 +64,14 @@ bool threaded();
 void runOnGl(std::function<void()> f, bool wait);
 // The frame recorded so far goes to the GL thread (at Present, after the host's presenting).
 void submitFrame();
+// (the host's presenting, timed where GL is, for the [perf] line)
+void notePresentMs(double ms);
 
 // glMs: the engine's thread's time in here (in place: all of the GL work; with the render thread:
 // recording, and waitMs of it waiting for the GL thread). threadMs: the GL thread's busy time.
-struct Stats { uint64_t frames = 0, draws = 0, prims = 0, programs = 0, textureUploads = 0, unsupported = 0; double uploadMs = 0, glMs = 0, waitMs = 0, threadMs = 0; uint64_t syncs = 0; bool threaded = false; };
+struct Stats { uint64_t frames = 0, draws = 0, prims = 0, programs = 0, textureUploads = 0, unsupported = 0; double uploadMs = 0, glMs = 0, waitMs = 0, threadMs = 0; uint64_t syncs = 0; bool threaded = false;
+               // the GL side's parts: draws (whole, with stateMs of it for state, uniforms and binds), buffer uploads, presenting
+               double drawMs = 0, stateMs = 0, bufMs = 0, presentMs = 0; };
 Stats stats();
 
 } // namespace d3d9gl

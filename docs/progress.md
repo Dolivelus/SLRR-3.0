@@ -879,6 +879,14 @@ is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
   the engine closes are kept open for its next open of the same file (48 of them), "is it there"
   comes from the cached folder listings, the launcher can copy the game into the app folder, and
   `[perf]` gives the file calls per frame.
+- **Buffer updates and the GL thread's parts.** The engine's buffer locks carry D3DLOCK_DISCARD
+  and NOOVERWRITE; they are kept now (`lockOr`/`lockAnd` in ComInfo). A discarded buffer gets
+  fresh storage before its update, so the GPU never has to finish with the old contents first.
+  NOOVERWRITE updates can go through an unsynchronised mapping (`D3D9GL_BUF=map`); on the PC's
+  driver that cost 2.9 ms a frame where plain updates cost nothing, so it is off by default.
+  `[perf]` splits the GL thread into draws (state of it), buffer uploads, textures and presenting
+  (which includes waiting for the display). The launcher's Advanced field passes such switches
+  (`env=NAME=VALUE` in launch.cfg).
 - **Loading from a folder picked with Browse** went through Android's slow shared storage: a
   folder listing for every part of every path the engine opened or probed made frames of 30-60 s.
   Listings are cached now (see x86files.cpp); the menu loads in 5 s instead of 55.

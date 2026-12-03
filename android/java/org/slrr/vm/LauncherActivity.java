@@ -48,6 +48,7 @@ public class LauncherActivity extends Activity {
     private static final String KEY_DIR = "gameDir";
     private static final String KEY_MODE = "mode";
     private static final String KEY_PIC = "picture";
+    private static final String KEY_ENV = "env";
 
     // What to run. The first element is what the native command line calls it.
     private static final String[][] MODES = {
@@ -254,6 +255,23 @@ public class LauncherActivity extends Activity {
         resHint.setText("The game draws at the resolution in its own video options "
                       + "(lower is faster); this only says how that fills the screen.");
         runCard.addView(resHint);
+
+        // Advanced: switches for testing, NAME=VALUE separated by spaces (into launch.cfg as env=)
+        TextView envLabel = Ui.label(this, "Advanced (test switches, NAME=VALUE …)");
+        envLabel.setPadding(0, Ui.dp(this, 14), 0, 0);
+        runCard.addView(envLabel);
+        final android.widget.EditText envEdit = new android.widget.EditText(this);
+        envEdit.setSingleLine(true);
+        envEdit.setTextSize(13);
+        envEdit.setTextColor(0xFFFFFFFF);
+        envEdit.setHint("empty: none");
+        envEdit.setText(prefs.getString(KEY_ENV, ""));
+        envEdit.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) {}
+            @Override public void onTextChanged(CharSequence c, int a, int b, int d) {}
+            @Override public void afterTextChanged(android.text.Editable e) { prefs.edit().putString(KEY_ENV, e.toString()).apply(); }
+        });
+        runCard.addView(envEdit);
 
         col.addView(runCard, Ui.rowSpace(this, 12));
 
@@ -661,6 +679,8 @@ public class LauncherActivity extends Activity {
         cfg.append("# written by the launcher; edit freely, it is read as-is\n");
         cfg.append("root=").append(gameDir.getAbsolutePath()).append('\n');
         cfg.append("args=").append(args).append('\n');
+        for (String kv : prefs.getString(KEY_ENV, "").trim().split("\\s+"))
+            if (kv.indexOf('=') > 0) cfg.append("env=").append(kv).append('\n');
 
         FileWriter w = null;
         try {

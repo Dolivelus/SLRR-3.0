@@ -592,6 +592,7 @@ void redirectStdio() {
 // launch.cfg, as the launcher writes it:
 //     root=/storage/emulated/0/SLRR
 //     args=--play drive hw size 640 360
+//     env=NAME=VALUE   (any number: environment switches, set before the game starts)
 // Anything else is ignored, and a missing file just means the defaults.
 bool readLaunchCfg(const std::string& path, std::string& root, std::string& args) {
     FILE* f = std::fopen(path.c_str(), "r");
@@ -607,6 +608,10 @@ bool readLaunchCfg(const std::string& path, std::string& root, std::string& args
         const std::string k = s.substr(0, eq), v = s.substr(eq + 1);
         if (k == "root") { root = v; any = true; }
         else if (k == "args") { args = v; any = true; }
+        else if (k == "env") {   // env=NAME=VALUE: a switch for the game (the launcher's Advanced field)
+            const size_t e2 = v.find('=');
+            if (e2 != std::string::npos && e2 > 0) { setenv(v.substr(0, e2).c_str(), v.substr(e2 + 1).c_str(), 1); std::fprintf(stderr, "[launch] %s\n", v.c_str()); }
+        }
     }
     std::fclose(f);
     return any;
