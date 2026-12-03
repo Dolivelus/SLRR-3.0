@@ -35,26 +35,27 @@ struct Chain {
 
 // 0x537ED0  ResourceEngine::GCSweep(int all)  (thiscall, ret 4)
 // For each resource type 1..21 it walks the type's list at +0x150 (+type *
-// 0x90), the resources not used for 8 frames (their frame at +0x74), and
-// most frames the list at +0x17C too. The nodes read: +0xC, +0x10, +0x14,
-// +0x4C, +0x54, +0x64, +0x74.
+// 0x90): the resources not used for 8 frames (their frame at +0x74). The
+// lists at +0x17C (the resources in use, about three times as many) it walks
+// only when a type is over its budget, often stopping early: those are left
+// alone (learning them cost more than the sweep).
 // SLRR_WARM_STATS=1: the lists' lengths every 600 calls.
 void passWarmGCSweep(x86::M& m) {
-    static Chain a[22], b[22];
+    static Chain a[22];
     static uint32_t last = 0;
     const uint32_t self = m.ecx;
     if (self == last)
-        for (int t = 1; t <= 21; ++t) { a[t].warm(m.mem, {0xc, 0x4c, 0x74}); b[t].warm(m.mem, {0xc, 0x4c, 0x74}); }
+        for (int t = 1; t <= 21; ++t) a[t].warm(m.mem, {0xc, 0x74});
     x86::translated(0x537ed0)(m);
     // (the lists as the sweep left them, from the cache)
-    for (int t = 1; t <= 21; ++t) { a[t].learn(m, self + t * 0x90 + 0x150); b[t].learn(m, self + t * 0x90 + 0x17c); }
+    for (int t = 1; t <= 21; ++t) a[t].learn(m, self + t * 0x90 + 0x150);
     last = self;
     static const bool stats = std::getenv("SLRR_WARM_STATS") != nullptr;
     static unsigned calls = 0;
     if (stats && ++calls % 600 == 0) {
-        size_t na = 0, nb = 0;
-        for (int t = 1; t <= 21; ++t) { na += a[t].nodes.size(); nb += b[t].nodes.size(); }
-        std::fprintf(stderr, "[warm] GC sweep lists: %zu + %zu resources\n", na, nb);
+        size_t na = 0;
+        for (int t = 1; t <= 21; ++t) na += a[t].nodes.size();
+        std::fprintf(stderr, "[warm] GC sweep lists: %zu resources\n", na);
     }
 }
 
