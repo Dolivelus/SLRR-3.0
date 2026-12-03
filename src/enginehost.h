@@ -20,6 +20,7 @@ struct EngineOptions {
     std::string recordDir;              // PNGs of presented frames go here...
     int recordEvery = 0;                // ...every this many frames (0: none)
     bool headless = false;              // do not open a window even if there is a display
+    bool stretch = false;               // the frame fills the window, whatever its shape
     bool nodraw = false;                // draw only the frames that are recorded (scripted runs)
     std::string wavPath;                // record the sound here instead of playing it
     // Scripted input, for runs nobody watches: a key (DirectInput scan

@@ -921,6 +921,7 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     if (!glOk && !gl.init(o.width, o.height, &err)) { std::fprintf(stderr, "engine: no GL (%s)\n", err.c_str()); return 1; }
     std::fprintf(stderr, "[engine] GL: %s (%s)\n", gl.info().c_str(), host.direct ? "drawing into the window" : "frames read back");
     if (!d3d9gl::init(&err)) { std::fprintf(stderr, "engine: %s\n", err.c_str()); return 1; }
+    d3d9gl::setStretch(o.stretch);
     d3d9gl::setPresentCallback(onPresent, nullptr);
     x86::setComObserver(d3d9gl::observe);
     // GL on a thread of its own: the engine's next frame runs while GL draws this one

@@ -15,6 +15,7 @@
 #if defined(__ANDROID__)
 
 #include <android/log.h>
+#include <jni.h>
 #include <android/native_window.h>
 #include <android_native_app_glue.h>
 
@@ -131,8 +132,9 @@ void applyZones(const bool now[kZoneCount]) {
 // ---- the full game (--engine): the screen is the mouse ----------------------------------------
 //
 // The translated engine runs the original game, whose menus, garage and map are all driven with
-// the mouse. So there the screen IS the mouse: a finger puts the pointer where it lands and holds
-// the left button, moving it drags, lifting it lets go. A second finger is the right button.
+// the mouse. So there the screen IS the mouse: a finger puts the pointer where it lands; a tap
+// clicks, moving the finger turns the camera (a right drag), holding it still a moment and then
+// moving drags with the left button. A second finger is the right button.
 // Pinching is the wheel (the garage camera's zoom). Three fingers at once switch to the driving
 // zones above and back; four bring up the on-screen keyboard (the profile name). Back is Escape.
 bool g_engineMode = false;
@@ -141,6 +143,15 @@ bool g_keyboardShown = false;
 int32_t g_primaryId = -1, g_secondId = -1;
 float g_pinch0 = 0.f;             // the two fingers' distance at the last wheel notch
 bool g_pinching = false;
+// One finger: undecided while it stays where it landed; lifted then, a left click. Moved, it turns
+// the camera: the right button held while it moves (the game's camera swings round with a right
+// drag, and a left drag did nothing there). Held still a moment first, it is a left drag instead
+// (the sliders, dragging in the menus).
+enum { ONE_NONE, ONE_UNDECIDED, ONE_TURNING, ONE_DRAGGING };
+int g_one = ONE_NONE;
+float g_downX = 0, g_downY = 0;
+std::chrono::steady_clock::time_point g_downAt;
+const auto kHoldToDrag = std::chrono::milliseconds(350);
 
 float pointerDistance(const Ev* ev) {
     const size_t n = ev->n;
@@ -157,12 +168,54 @@ int indexOf(const Ev* ev, int32_t id) {
 void mouseRelease() {
     if (!g_win) return;
     g_win->notifyButton(0, false); g_win->notifyButton(1, false);
-    g_primaryId = g_secondId = -1; g_pinching = false;
+    g_primaryId = g_secondId = -1; g_pinching = false; g_one = ONE_NONE;
+}
+// the one finger lifted: what it was
+void oneFingerUp() {
+    if (!g_win) return;
+    if (g_one == ONE_UNDECIDED) { g_win->notifyButton(0, true); g_win->notifyPress(0); g_win->notifyButton(0, false); }   // a click
+    else if (g_one == ONE_TURNING) g_win->notifyButton(1, false);
+    else if (g_one == ONE_DRAGGING) g_win->notifyButton(0, false);
+    g_one = ONE_NONE;
+}
+// (each pump) a finger held still long enough: a left drag from here
+void touchTick() {
+    if (!g_win || g_one != ONE_UNDECIDED) return;
+    if (std::chrono::steady_clock::now() - g_downAt < kHoldToDrag) return;
+    g_one = ONE_DRAGGING;
+    g_win->notifyButton(0, true); g_win->notifyPress(0);
 }
 void mouseAt(const Ev* ev, int i) {
     if (!g_win || i < 0) return;
     const float fx = evX(ev, i) / (float)g_vw, fy = evY(ev, i) / (float)g_vh;
     g_win->notifyPointer(fx < 0 ? 0 : fx > 1 ? 1 : fx, fy < 0 ? 0 : fy > 1 ? 1 : fy);
+}
+
+// The on-screen keyboard, through GameActivity.setKeyboard: NativeActivity's own view gives the
+// keyboard nothing to type into, and ANativeActivity_showSoftInput showed nothing on current
+// Android. (That call is still the fallback.)
+void showKeyboard(bool show) {
+    if (!g_app || !g_app->activity) return;
+    JavaVM* vm = g_app->activity->vm;
+    JNIEnv* env = nullptr;
+    bool attached = false;
+    if (vm->GetEnv((void**)&env, JNI_VERSION_1_6) != JNI_OK) {
+        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
+        attached = true;
+    }
+    bool done = false;
+    jobject act = g_app->activity->clazz;
+    if (jclass c = env->GetObjectClass(act)) {
+        if (jmethodID m = env->GetMethodID(c, "setKeyboard", "(Z)V")) { env->CallVoidMethod(act, m, (jboolean)show); done = true; }
+        env->DeleteLocalRef(c);
+    }
+    if (env->ExceptionCheck()) { env->ExceptionClear(); done = false; }
+    if (attached) vm->DetachCurrentThread();
+    if (!done) {
+        if (show) ANativeActivity_showSoftInput(g_app->activity, ANATIVEACTIVITY_SHOW_SOFT_INPUT_FORCED);
+        else ANativeActivity_hideSoftInput(g_app->activity, 0);
+    }
+    LOGI("keyboard %s", show ? "shown" : "hidden");
 }
 
 // The motion events of the full game. Returns true when it took the event (false: the driving
@@ -183,8 +236,7 @@ bool engineTouch(const Ev* ev) {
     if (masked == AMOTION_EVENT_ACTION_POINTER_DOWN && n == 4) {
         mouseRelease();
         g_keyboardShown = !g_keyboardShown;
-        if (g_keyboardShown) ANativeActivity_showSoftInput(g_app->activity, ANATIVEACTIVITY_SHOW_SOFT_INPUT_FORCED);
-        else ANativeActivity_hideSoftInput(g_app->activity, 0);
+        showKeyboard(g_keyboardShown);
         return true;
     }
     if (g_zonesOn) return false;
@@ -193,17 +245,28 @@ bool engineTouch(const Ev* ev) {
         case AMOTION_EVENT_ACTION_DOWN:
             g_primaryId = evId(ev, 0);
             mouseAt(ev, 0);
-            g_win->notifyButton(0, true); g_win->notifyPress(0);
+            g_one = ONE_UNDECIDED;
+            g_downX = evX(ev, 0); g_downY = evY(ev, 0); g_downAt = std::chrono::steady_clock::now();
             break;
         case AMOTION_EVENT_ACTION_POINTER_DOWN:
             if (n == 2 && g_secondId < 0) {
+                // two fingers: no longer the one finger's click, turn or drag
+                if (g_one == ONE_TURNING) g_win->notifyButton(1, false);
+                else if (g_one == ONE_DRAGGING) g_win->notifyButton(0, false);
+                g_one = ONE_NONE;
                 g_secondId = evId(ev, idx);
                 g_win->notifyButton(1, true); g_win->notifyPress(1);
                 g_pinch0 = pointerDistance(ev); g_pinching = false;
             }
             break;
         case AMOTION_EVENT_ACTION_MOVE: {
-            mouseAt(ev, indexOf(ev, g_primaryId));
+            const int pi = indexOf(ev, g_primaryId);
+            mouseAt(ev, pi);
+            if (g_one == ONE_UNDECIDED && pi >= 0) {
+                const float dx = evX(ev, pi) - g_downX, dy = evY(ev, pi) - g_downY;
+                const float thr = 0.03f * (float)g_vh;   // (a finger that rolls a little while tapping still taps)
+                if (dx * dx + dy * dy > thr * thr) { g_one = ONE_TURNING; g_win->notifyButton(1, true); g_win->notifyPress(1); }
+            }
             if (n >= 2 && g_secondId >= 0) {
                 // pinching: a wheel notch for every tenth of the screen's height the fingers spread or close
                 const float d = pointerDistance(ev), step = 0.1f * (float)g_vh;
@@ -216,11 +279,11 @@ bool engineTouch(const Ev* ev) {
         case AMOTION_EVENT_ACTION_POINTER_UP: {
             const int32_t id = evId(ev, idx);
             if (id == g_secondId) { g_win->notifyButton(1, false); g_secondId = -1; g_pinching = false; }
-            else if (id == g_primaryId) { mouseAt(ev, (int)idx); g_win->notifyButton(0, false); g_primaryId = -1; }
+            else if (id == g_primaryId) { mouseAt(ev, (int)idx); oneFingerUp(); g_win->notifyButton(0, false); g_primaryId = -1; }
             break;
         }
         case AMOTION_EVENT_ACTION_UP:
-            if (evId(ev, 0) == g_primaryId) mouseAt(ev, 0);
+            if (evId(ev, 0) == g_primaryId) { mouseAt(ev, 0); oneFingerUp(); }
             mouseRelease();
             break;
         case AMOTION_EVENT_ACTION_CANCEL:
@@ -440,6 +503,7 @@ void drain() {
     std::deque<Ev> q;
     { std::lock_guard<std::mutex> lk(g_qMu); q.swap(g_queue); }
     for (const Ev& e : q) process(e);
+    if (g_engineMode) touchTick();
 }
 
 // Everything the host writes with printf goes to logcat AND to a file the

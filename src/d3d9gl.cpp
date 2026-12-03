@@ -2501,8 +2501,10 @@ bool readFrame(std::vector<uint8_t>& rgba, int& w, int& h) {
     return true;
 }
 unsigned backBufferTexture() { return gColor; }
+bool gStretch = false;   // the frame fills the window whatever its shape (setStretch)
+void setStretch(bool on) { gStretch = on; }
 void fitRect(int w, int h, int& x, int& y, int& fw, int& fh) {
-    if (gW <= 0 || gH <= 0 || w <= 0 || h <= 0) { x = y = 0; fw = w; fh = h; return; }
+    if (gStretch || gW <= 0 || gH <= 0 || w <= 0 || h <= 0) { x = y = 0; fw = w; fh = h; return; }
     if ((int64_t)w * gH > (int64_t)h * gW) { fh = h; fw = (int)((int64_t)h * gW / gH); }
     else { fw = w; fh = (int)((int64_t)w * gH / gW); }
     x = (w - fw) / 2; y = (h - fh) / 2;

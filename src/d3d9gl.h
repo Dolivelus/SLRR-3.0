@@ -43,6 +43,8 @@ void backBufferSize(int& w, int& h);
 // Where presentToDefault puts the frame in a w by h window: the largest
 // rectangle with the back buffer's shape, centred (from the top left).
 void fitRect(int w, int h, int& x, int& y, int& fw, int& fh);
+// stretch: the frame fills the window instead (fitRect gives the whole window)
+void setStretch(bool on);
 // The engine created or reset its device with Windowed = FALSE.
 bool wantsFullscreen();
 // Draw the frames from now on (true) or only keep the state (false): for

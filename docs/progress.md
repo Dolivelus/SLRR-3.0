@@ -854,6 +854,15 @@ is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
   buttons 12-15, A B X Y L1 R1 L2 R2 Select Start and the stick clicks as buttons 0-11. Their
   buttons are no longer sent as keyboard keys. The pads connected are asked from Android
   (InputDevice) each time the game looks; it looks when it starts, so a pad is connected first.
+- **Touch, one finger:** a tap clicks; moving the finger turns the camera (the right button held
+  while it moves, the game's own camera drag); held still for 0.35 s and then moved, it drags with
+  the left button (sliders).
+- **The on-screen keyboard** (four fingers) comes from a small text view in GameActivity that
+  turns typed text into key events: NativeActivity's own view gave the keyboard nothing to type
+  into, so `ANativeActivity_showSoftInput` showed nothing on current Android.
+- **The picture:** the launcher's render size became "Correct aspect ratio" or "Stretched". The
+  window is the screen's own size (at most 1080 high) and the frame is put in it with bars at the
+  sides or over all of it (`stretch` on the engine's command line, on the PC too).
 - **Loading from a folder picked with Browse** went through Android's slow shared storage: a
   folder listing for every part of every path the engine opened or probed made frames of 30-60 s.
   Listings are cached now (see x86files.cpp); the menu loads in 5 s instead of 55.

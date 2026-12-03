@@ -47,7 +47,7 @@ public class LauncherActivity extends Activity {
     private static final String PREFS = "slrr";
     private static final String KEY_DIR = "gameDir";
     private static final String KEY_MODE = "mode";
-    private static final String KEY_RES = "res";
+    private static final String KEY_PIC = "picture";
 
     // What to run. The first element is what the native command line calls it.
     private static final String[][] MODES = {
@@ -58,18 +58,19 @@ public class LauncherActivity extends Activity {
         { "selftest",  "Self test",    "Draw one frame twice and compare GPU vs reference" },
     };
 
-    // Render size. The panel is scaled up by the compositor, so these cost
-    // what they say and look better than they sound.
-    private static final String[][] SIZES = {
-        { "640",  "360",  "640 x 360   (fastest)" },
-        { "854",  "480",  "854 x 480" },
-        { "960",  "540",  "960 x 540" },
-        { "1280", "720",  "1280 x 720  (heaviest)" },
+    // The picture: the game's frame at its own shape with bars at the sides, or stretched over the
+    // whole screen. (The game draws at the resolution in its own video options either way; the
+    // window is the screen's size, and putting the frame in it is one copy on the GPU.)
+    private static final String[] PICTURES = {
+        "Correct aspect ratio (bars at the sides)",
+        "Stretched to fill the screen",
     };
+    // the size the host's own modes (--play, the self test) render at
+    private static final String[] HOST_SIZE = { "854", "480" };
 
     private SharedPreferences prefs;
     private File gameDir;
-    private int modeIdx = 0, resIdx = 0;
+    private int modeIdx = 0, picIdx = 0;
 
     private TextView dirPath, dirStatus, logView;
     private Button launchBtn;
@@ -84,7 +85,7 @@ public class LauncherActivity extends Activity {
         if (saved != null) gameDir = new File(saved);
         if (gameDir == null) gameDir = defaultDir();
         modeIdx = prefs.getInt(KEY_MODE, 0);
-        resIdx = prefs.getInt(KEY_RES, 0);
+        picIdx = prefs.getInt(KEY_PIC, 0);
 
         setContentView(buildUi());
         refresh();
@@ -218,16 +219,16 @@ public class LauncherActivity extends Activity {
         modeSpin.setLayoutParams(Ui.rowSpace(this, 6));
         runCard.addView(modeSpin);
 
-        TextView resLabel = Ui.label(this, "Render size");
+        TextView resLabel = Ui.label(this, "Picture");
         resLabel.setPadding(0, Ui.dp(this, 14), 0, 0);
         runCard.addView(resLabel);
 
-        List<String> resNames = new ArrayList<>();
-        for (String[] r : SIZES) resNames.add(r[2]);
-        Spinner resSpin = spinner(resNames, resIdx, new OnPick() {
+        List<String> picNames = new ArrayList<>();
+        for (String p : PICTURES) picNames.add(p);
+        Spinner resSpin = spinner(picNames, picIdx, new OnPick() {
             @Override public void pick(int i) {
-                resIdx = i;
-                prefs.edit().putInt(KEY_RES, i).apply();
+                picIdx = i;
+                prefs.edit().putInt(KEY_PIC, i).apply();
             }
         });
         resSpin.setLayoutParams(Ui.rowSpace(this, 6));
@@ -237,8 +238,8 @@ public class LauncherActivity extends Activity {
         resHint.setTextColor(Ui.DIM);
         resHint.setTextSize(11);
         resHint.setPadding(0, Ui.dp(this, 10), 0, 0);
-        resHint.setText("The game renders at this size and the display scales it up. "
-                      + "Lower is not blurrier by much and is a lot faster.");
+        resHint.setText("The game draws at the resolution in its own video options "
+                      + "(lower is faster); this only says how that fills the screen.");
         runCard.addView(resHint);
 
         col.addView(runCard, Ui.rowSpace(this, 12));
@@ -510,7 +511,7 @@ public class LauncherActivity extends Activity {
             return;
         }
         String[] mode = MODES[clamp(modeIdx, MODES.length)];
-        String[] size = SIZES[clamp(resIdx, SIZES.length)];
+        String[] size = HOST_SIZE;
 
         StringBuilder args = new StringBuilder();
         if ("selftest".equals(mode[0])) {
@@ -528,15 +529,23 @@ public class LauncherActivity extends Activity {
                 .append(" glowgain 0 gl ")
                 .append(new File(dir, "selftest-gpu.png").getAbsolutePath());
         } else if ("engine".equals(mode[0])) {
-            // The translated original game. Touch: a finger is the mouse (tap to click, drag to
-            // drag), a second finger the right button, a pinch the wheel; three fingers switch to
-            // the driving zones and back, four show the keyboard; Back is Escape.
+            // The translated original game. Touch: a finger is the mouse (tap to click; moving it
+            // swings the camera round, as a right-button drag; held still first, it drags), a
+            // second finger the right button, a pinch the wheel; three fingers switch to the
+            // driving zones and back, four show the keyboard; Back is Escape.
             if (!new File(gameDir, "Slrr_GI.exe").isFile()) {
                 Toast.makeText(this, "The full game needs Slrr_GI.exe in that folder",
                         Toast.LENGTH_LONG).show();
                 return;
             }
-            args.append("--engine size ").append(size[0]).append(' ').append(size[1]);
+            // the window: the screen's own size in landscape (at most 1080 high)
+            android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
+            getWindowManager().getDefaultDisplay().getRealMetrics(dm);
+            int sw = Math.max(dm.widthPixels, dm.heightPixels), sh = Math.min(dm.widthPixels, dm.heightPixels);
+            if (sh > 1080) { sw = sw * 1080 / sh; sh = 1080; }
+            if (sw <= 0 || sh <= 0) { sw = 1280; sh = 720; }
+            args.append("--engine size ").append(sw).append(' ').append(sh);
+            if (clamp(picIdx, PICTURES.length) == 1) args.append(" stretch");
         } else {
             args.append("--play ").append(mode[0]).append(" hw size ")
                 .append(size[0]).append(' ').append(size[1]);

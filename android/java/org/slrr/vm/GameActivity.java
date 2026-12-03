@@ -14,6 +14,13 @@ import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.content.Context;
+import android.text.InputType;
+import android.view.KeyEvent;
+import android.view.inputmethod.BaseInputConnection;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodManager;
 
 import java.io.File;
 import java.io.RandomAccessFile;
@@ -47,6 +54,51 @@ public class GameActivity extends NativeActivity {
     private long startedAt;
     private boolean running = false;
     private long lastLogSize = -1;
+    private KeyboardView keyboardView;
+
+    /**
+     * What the on-screen keyboard types into. NativeActivity's own view offers the keyboard no
+     * input connection, so on current Android ANativeActivity_showSoftInput shows nothing. This
+     * view does: a plain connection that turns typed text into key events, which reach the game
+     * through the activity's input queue like a hardware keyboard's (the name box, cheat words).
+     */
+    static final class KeyboardView extends View {
+        KeyboardView(Context c) { super(c); setFocusable(true); setFocusableInTouchMode(true); }
+        @Override public boolean onCheckIsTextEditor() { return true; }
+        @Override public InputConnection onCreateInputConnection(EditorInfo o) {
+            o.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                        | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD;   // (no predictions holding the text back)
+            o.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_ACTION_DONE;
+            return new BaseInputConnection(this, false) {
+                private void key(int code) {
+                    sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
+                    sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+                }
+                // (Backspace and Enter come as these from most keyboards, not as keys)
+                @Override public boolean deleteSurroundingText(int before, int after) {
+                    for (int i = 0; i < Math.max(1, before); i++) key(KeyEvent.KEYCODE_DEL);
+                    return true;
+                }
+                @Override public boolean performEditorAction(int action) { key(KeyEvent.KEYCODE_ENTER); return true; }
+            };
+        }
+    }
+
+    /** Called from the native side (the four-finger tap): show or hide the keyboard. */
+    public void setKeyboard(final boolean show) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm == null || keyboardView == null) return;
+                if (show) {
+                    keyboardView.requestFocus();
+                    imm.showSoftInput(keyboardView, InputMethodManager.SHOW_IMPLICIT);
+                } else {
+                    imm.hideSoftInputFromWindow(keyboardView.getWindowToken(), 0);
+                }
+            }
+        });
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -59,6 +111,8 @@ public class GameActivity extends NativeActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
         handler.post(poll);
+        keyboardView = new KeyboardView(this);
+        addContentView(keyboardView, new ViewGroup.LayoutParams(1, 1));
     }
 
     @Override
