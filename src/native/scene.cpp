@@ -1,6 +1,9 @@
 // The renderer's walk over the scene tree that sorts objects into its draw
 // queues.
 #include "calls.h"
+#include <cstdlib>
+#include <cstdio>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <vector>
@@ -82,16 +85,46 @@ struct VisitOrder {
     }
 };
 VisitOrder gCollectOrder;
+// SLRR_COLLECT_STATS=1: what the collect walk visits, per frame (averaged over 300 frames): by the
+// node's type (+0x4C), how many fall under the detail cut, how many are queued for drawing
+struct CollectStats {
+    uint32_t frame = 0xffffffffu, frames = 0;
+    uint64_t visits[8] = {0}, cut[8] = {0}, queued[8] = {0}, renderers = 0;
+    std::vector<uint32_t> seenR;
+};
+CollectStats gCS;
+const bool gCSOn = std::getenv("SLRR_COLLECT_STATS") != nullptr;
+void collectStat(M& m, uint32_t r, uint32_t o, int what) {   // what: 0 visit, 1 cut, 2 queued
+    const uint32_t f = m.r32(0x6200a4);
+    if (f != gCS.frame) {
+        gCS.frame = f;
+        if (++gCS.frames % 300 == 0) {
+            std::fprintf(stderr, "[collect] per frame: renderers %.1f;", gCS.renderers / 300.0);
+            for (int t = 0; t < 8; ++t) if (gCS.visits[t])
+                std::fprintf(stderr, " type %d: %.0f visited, %.0f under the detail cut, %.0f queued;", t, gCS.visits[t] / 300.0, gCS.cut[t] / 300.0, gCS.queued[t] / 300.0);
+            std::fprintf(stderr, "\n");
+            gCS = CollectStats{}; gCS.frame = f;
+        }
+        gCS.seenR.clear();
+    }
+    const uint32_t t = std::min<uint32_t>(m.r32(o + 0x4c), 7);
+    if (what == 0) {
+        gCS.visits[t]++;
+        if (std::find(gCS.seenR.begin(), gCS.seenR.end(), r) == gCS.seenR.end()) { gCS.seenR.push_back(r); gCS.renderers++; }
+    } else if (what == 1) gCS.cut[t]++;
+    else gCS.queued[t]++;
+}
 void rendererCollect(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
     gCollectOrder.visit(m, o);
+    if (gCSOn) collectStat(m, r, o, 0);
     const uint32_t B = esp0 - 0x3c;      // esp after sub esp, 0x2c and four pushes
     auto ret = [&](uint32_t v) { m.eax = v; m.esp = esp0 + 8; };
     m.w32(B + 0x18, r);
     if (m.r32(o + 0x4c) == 2) { ret(0); return; }
     m.esp = B;
     call(m, 0x513cc0, r, {o, 0});
-    if (c0(m.rf(o + 0x6c), m.rf(0x65c33c))) { call(m, 0x511e60, r, {o}); ret(0); return; }
+    if (c0(m.rf(o + 0x6c), m.rf(0x65c33c))) { if (gCSOn) collectStat(m, r, o, 1); call(m, 0x511e60, r, {o}); ret(0); return; }
     uint32_t rec = findRecord(m, r, o);
     const uint32_t type = m.r32(o + 0x4c);
     bool place = true;
@@ -110,6 +143,7 @@ void rendererCollect(M& m) {
             for (int k = 0; k < 16; k += 4) m.w32(base + i * 16 + k, m.r32(e + k));
             i = p;
         }
+        if (gCSOn) collectStat(m, r, o, 2);
         const uint32_t at = m.r32(0x65c3e0) + i * 16;
         m.w32(at, key); m.w32(at + 4, m.r32(B + 0x30)); m.w32(at + 8, o); m.w32(at + 0xc, rec);
         ret(0); return;
@@ -133,6 +167,7 @@ void rendererCollect(M& m) {
                 for (int k = 0; k < 16; k += 4) m.w32(base + i * 16 + k, m.r32(base + p * 16 + k));
                 i = p;
             }
+            if (gCSOn) collectStat(m, r, o, 2);
             const uint32_t at = m.r32(0x65c388) + i * 16;
             for (int k = 0; k < 16; k += 4) m.w32(at + k, m.r32(B + 0x1c + k));
             ret(0); return;
