@@ -2,6 +2,7 @@
 #include "x86host.h"
 #include "x86verify.h"
 #include <algorithm>
+#include <deque>
 #include <atomic>
 #include <chrono>
 #include <unordered_map>
@@ -118,6 +119,8 @@ uint32_t Space::alloc(uint32_t n, uint32_t align) {
 namespace {
 const uint32_t kHeapTag = 0x48454150u;   // "HEAP"
 std::map<uint32_t, std::vector<uint32_t>> gFreeBlocks;   // capacity -> blocks
+std::deque<std::pair<uint32_t, uint32_t>> gQuarantine;     // freed, not yet reusable: (block, capacity)
+uint64_t gQuarantineBytes = 0;
 uint32_t heapClass(uint32_t n) {
     if (n <= 16) return 16;
     if (n <= 65536) { uint32_t c = 32; while (c < n) c <<= 1; return c; }
@@ -163,8 +166,25 @@ void Space::heapFree(uint32_t p) {
     uint32_t used; std::memcpy(&used, base + p - 8, 4);
     if (!used) return;   // freed twice: the second is ignored
     used = 0; std::memcpy(base + p - 8, &used, 4);
-    gFreeBlocks[cap].push_back(p);
     heapInUse -= cap;
+    // A freed block is not handed out again at once: the engine reads some objects after freeing
+    // them (resource nodes when a detail change unloads many at once), which the MSVC heap it was
+    // written for forgave - the memory stayed as it was for a while. Blocks wait in a queue until
+    // SLRR_HEAP_QUARANTINE_MB more have been freed
+    // after them (off by default: deterministic runs keep the addresses their baselines have).
+    // SLRR_HEAP_NOREUSE=1: never reused (a test).
+    static const bool noReuse = std::getenv("SLRR_HEAP_NOREUSE") != nullptr;
+    if (noReuse) return;
+    static const uint64_t limit = (uint64_t)(std::getenv("SLRR_HEAP_QUARANTINE_MB") ? std::atoi(std::getenv("SLRR_HEAP_QUARANTINE_MB")) : 0) << 20;
+    if (!limit) { gFreeBlocks[cap].push_back(p); return; }
+    gQuarantine.push_back({p, cap});
+    gQuarantineBytes += cap;
+    while (gQuarantineBytes > limit && !gQuarantine.empty()) {
+        const auto [q, c] = gQuarantine.front();
+        gQuarantine.pop_front();
+        gQuarantineBytes -= c;
+        gFreeBlocks[c].push_back(q);
+    }
 }
 uint32_t Space::heapRealloc(uint32_t p, uint32_t n) {
     if (!p) return heapAlloc(n);

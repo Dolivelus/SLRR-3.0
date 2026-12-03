@@ -51,6 +51,7 @@ std::vector<std::pair<uint32_t, uint32_t>> threadStacks();   // the other engine
 } }
 
 namespace slrr {
+void applyPendingDetail(x86::M& m);   // native/passthrough.cpp
 namespace x86 { void semStatsDump(); void fileStatsDump(); void fileCounters(uint64_t&, uint64_t&, uint64_t&); void fileTimes(double&, uint64_t&); }
 void engineExitDump();
 
@@ -636,6 +637,7 @@ void onPresent(uint64_t frame, void*) {
             // A loading screen says so: System.setLdPriority(1) sets [0x640920] (and the main loop
             // then pumps every finished load each frame): the big batch at once, not after a second.
             const bool ldPriority = cm->r32(0x640920) != 0;
+            if (loading && ldPriority) applyPendingDetail(*cm);   // (passthrough.cpp)
             // (not in a deterministic run: those keep the frames their baselines were made with)
             const uint32_t want = (loadingFor > 60 || (loading && ldPriority && !x86::detMode())) && batch ? batch : 20;
             if (cm->r32(0x618d6c) != want) cm->w32(0x618d6c, want);

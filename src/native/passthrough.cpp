@@ -39,10 +39,25 @@ void passLoadGameInit(x86::M& m) {
 // the exe starts with; 0 did not stop the particles). The value is read again here and stored where
 // StreetLegal_Redline.exe stores it ([0x618948]). The five float reads whose stores were removed
 // also left their values on the x87 stack; the stack is put back as it was before the call.
+// The object detail ([0x65C424], read here from Config.object_detail) changed while a map is in
+// play crashes the engine within moments (reproduced with the translation alone, nothing native: a
+// car's parts that drop under the new cut are unloaded while its bone binding still holds them,
+// 0x448F20 -> ResourceEngine_TouchResNode on a stale node). So after the first time, a new value
+// waits for the next loading screen (applyPendingDetail, from the host's frame).
+float gDetailPending = -1.f;
+bool gConfigApplied = false;
 void passApplyConfigGfx(x86::M& m) {
     const int top0 = m.top;
+    const float detail0 = m.rf(0x65c424);
     x86::translated(0x427bf0)(m);
     m.top = top0;
+    const float detail = m.rf(0x65c424);
+    if (gConfigApplied && detail != detail0) {
+        m.wf(0x65c424, detail0);
+        gDetailPending = detail;
+        std::fprintf(stderr, "[config] object detail %.4f from the next loading screen (changing it in play crashes the engine)\n", detail);
+    }
+    gConfigApplied = true;
     const uint32_t eax = m.eax, ecx = m.ecx, edx = m.edx;
     native::ccall(m, 0x4261f0, {0x60cbf0});   // Config_getFloat("particle_density")
     double d = m.ST(0);
@@ -56,6 +71,14 @@ void passApplyConfigGfx(x86::M& m) {
     m.eax = eax; m.ecx = ecx; m.edx = edx;
 }
 } // namespace
+
+// called by the host while a loading screen is up: the object detail chosen in play takes effect
+void applyPendingDetail(x86::M& m) {
+    if (gDetailPending < 0) return;
+    m.wf(0x65c424, gDetailPending);
+    std::fprintf(stderr, "[config] object detail %.4f now\n", gDetailPending);
+    gDetailPending = -1.f;
+}
 
 void h_passApplyConfigGfx(x86::M& m) { x86::nativeEntry(m, 0x427bf0, passApplyConfigGfx, "passApplyConfigGfx"); }
 void h_passEnqueueLodLoad(x86::M& m) { x86::nativeEntry(m, 0x537240, passEnqueueLodLoad, "passEnqueueLodLoad"); }
