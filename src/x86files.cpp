@@ -28,7 +28,7 @@ namespace x86 {
 namespace {
 std::string gRoot = ".";
 std::mutex gMu;
-struct OpenFile { FILE* f = nullptr; std::string path; };
+struct OpenFile { FILE* f = nullptr; std::string path; bool readOnly = false; };
 struct Find { std::vector<std::string> names; std::vector<bool> dirs; size_t at = 0; };
 std::map<uint32_t, OpenFile> gFiles;
 std::map<uint32_t, Find> gFinds;
@@ -74,6 +74,41 @@ std::shared_ptr<const DirList> listDir(const std::string& path) {
     gDirs[path] = l;
     return l;
 }
+// Whether path is there and a folder, from its folder's (cached) listing: one storage call fewer
+// per open (resolve has already found the name in it). Windows: stat, as before.
+bool statFast(const std::string& path, bool& isDir) {
+#ifndef _WIN32
+    const size_t sl = path.find_last_of('/');
+    if (sl != std::string::npos) {
+        if (const std::shared_ptr<const DirList> l = listDir(path.substr(0, sl))) {
+            auto it = l->byLower.find(lowered(path.substr(sl + 1)));
+            if (it == l->byLower.end() || l->ents[it->second].name != path.substr(sl + 1)) return false;
+            isDir = l->ents[it->second].dir;
+            return true;
+        }
+    }
+#endif
+    struct stat st;
+    if (stat(path.c_str(), &st) != 0) return false;
+    isDir = S_ISDIR(st.st_mode);
+    return true;
+}
+// Game files the engine closed, kept open for its next open of the same file: it opens and closes
+// the same packs again and again (part.rpk ~400 times getting into the city), and on a phone's
+// shared storage an open costs milliseconds. Forgotten when the file is written, removed or renamed.
+struct Parked { std::string path; FILE* f; };
+std::vector<Parked> gParked;   // (gMu) oldest first
+const size_t kParkMax = 48;
+FILE* unpark(const std::string& path) {
+    for (size_t i = gParked.size(); i-- > 0;)
+        if (gParked[i].path == path) { FILE* f = gParked[i].f; gParked.erase(gParked.begin() + (long)i); return f; }
+    return nullptr;
+}
+void park(const std::string& path, FILE* f) {
+    gParked.push_back({path, f});
+    if (gParked.size() > kParkMax) { std::fclose(gParked.front().f); gParked.erase(gParked.begin()); }
+}
+void forgetParked(const std::string& path) { while (FILE* f = unpark(path)) std::fclose(f); }
 // path was made, removed or renamed: its folder's listing (and its own, if it is a folder) is stale
 void dirChanged(const std::string& path) {
     std::lock_guard<std::mutex> lk(gDirMu);
@@ -272,9 +307,19 @@ bool fileImport(M& m, const char* name) {
             std::string dummy;
             return fail(sl != std::string::npos && !resolve(parent.substr(0, sl), dummy) ? 3 : 2);
         }
-        struct stat st;
-        const bool exists = stat(path.c_str(), &st) == 0;
-        if (exists && S_ISDIR(st.st_mode)) return fail(5);
+        if (!write && !creates)
+            if (FILE* pf = unpark(path)) {   // opened before and kept: from the start again
+                std::clearerr(pf); std::fseek(pf, 0, SEEK_SET);
+                gLastError = 0;
+                const uint32_t h = gNextHandle += 4;
+                gFiles[h] = {pf, path, true};
+                gOpens++;
+                return done(h, 7);
+            }
+        if (write) forgetParked(path);
+        bool isDir = false;
+        const bool exists = statFast(path, isDir);
+        if (exists && isDir) return fail(5);
         if (!exists && (disp == 3 || disp == 5)) return fail(2);
         if (exists && disp == 1) return fail(80);
         const char* mode = !write ? "rb" : (disp == 2 || disp == 5 || !exists) ? "wb" : "r+b";
@@ -286,7 +331,7 @@ bool fileImport(M& m, const char* name) {
         if (!write) std::setvbuf(f, nullptr, _IOFBF, 65536);
         if (exists && (disp == 2 || disp == 4)) gLastError = 183; else gLastError = 0;
         const uint32_t h = gNextHandle += 4;
-        gFiles[h] = {f, path};
+        gFiles[h] = {f, path, !write};
         gOpens++;
         return done(h, 7);
     }
@@ -331,7 +376,10 @@ bool fileImport(M& m, const char* name) {
     }
     if (!std::strcmp(name, "CloseHandle")) {
         auto it = gFiles.find(arg(0));
-        if (it != gFiles.end()) { std::fclose(it->second.f); gFiles.erase(it); }
+        if (it != gFiles.end()) {
+            if (it->second.readOnly) park(it->second.path, it->second.f); else std::fclose(it->second.f);
+            gFiles.erase(it);
+        }
         return done(1, 1);
     }
     if (!std::strcmp(name, "FlushFileBuffers")) {
@@ -342,9 +390,9 @@ bool fileImport(M& m, const char* name) {
     if (!std::strcmp(name, "GetFileAttributesA")) {
         std::string path;
         if (!resolve(cstr(m, arg(0)), path)) return done(0xffffffffu, 1);
-        struct stat st;
-        if (stat(path.c_str(), &st) != 0) return done(0xffffffffu, 1);
-        return done(S_ISDIR(st.st_mode) ? 0x10u : 0x80u, 1);
+        bool isDir = false;
+        if (!statFast(path, isDir)) return done(0xffffffffu, 1);
+        return done(isDir ? 0x10u : 0x80u, 1);
     }
     if (!std::strcmp(name, "CreateDirectoryA")) {
         std::string path;
@@ -363,7 +411,7 @@ bool fileImport(M& m, const char* name) {
     }
     if (!std::strcmp(name, "DeleteFileA")) {
         std::string path;
-        if (resolve(cstr(m, arg(0)), path) && (writeRoot().empty() || path.compare(0, writeRoot().size(), writeRoot()) == 0)) { std::remove(path.c_str()); dirChanged(path); }
+        if (resolve(cstr(m, arg(0)), path) && (writeRoot().empty() || path.compare(0, writeRoot().size(), writeRoot()) == 0)) { forgetParked(path); std::remove(path.c_str()); dirChanged(path); }
         return done(1, 1);
     }
     if (!std::strcmp(name, "FindFirstFileA")) {
@@ -462,7 +510,8 @@ bool fileImport(M& m, const char* name) {
     if (!std::strcmp(name, "CopyFileA") || !std::strcmp(name, "MoveFileA")) {
         std::string a, b;
         if (resolve(cstr(m, arg(0)), a, false, name[0] == 'M') && resolve(cstr(m, arg(1)), b, true, true)) {
-            if (name[0] == 'M') { std::rename(a.c_str(), b.c_str()); dirChanged(a); }
+            forgetParked(b);
+            if (name[0] == 'M') { forgetParked(a); std::rename(a.c_str(), b.c_str()); dirChanged(a); }
             else if (FILE* fi = std::fopen(a.c_str(), "rb")) {
                 if (FILE* fo = std::fopen(b.c_str(), "wb")) { char buf[65536]; size_t r; while ((r = std::fread(buf, 1, sizeof buf, fi)) > 0) std::fwrite(buf, 1, r, fo); std::fclose(fo); }
                 std::fclose(fi);

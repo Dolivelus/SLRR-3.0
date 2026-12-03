@@ -393,7 +393,8 @@ struct Perf {
     double upMs0 = 0, gl0 = 0, wait0 = 0, resumeWait = 0;
     uint64_t draws0 = 0;
     double glWait0 = 0, thread0 = 0;
-    uint64_t syncs0 = 0;
+    uint64_t syncs0 = 0, opens0 = 0;
+    double file0 = 0;
 } gPerf;
 
 // The engine's background loader is busy (0x47C3B0: the resource manager's
@@ -676,14 +677,19 @@ void onPresent(uint64_t frame, void*) {
         const auto st = d3d9gl::stats();
         const double n = (double)gPerf.frames;
         const double waitAll = x86::cpuWaitedMs() - gPerf.wait0, waitIn = waitAll - gPerf.resumeWait, gl = st.glMs - gPerf.gl0;
+        // the file calls of all engine threads, per frame (on a phone's shared storage, much of a load)
+        double fms; uint64_t fscans, fopens, freads, fbytes;
+        x86::fileTimes(fms, fscans); x86::fileCounters(fopens, freads, fbytes);
+        char files[96];
+        std::snprintf(files, sizeof files, ", file calls %.1f ms (%.1f opens)", (fms - gPerf.file0) / n, (double)(fopens - gPerf.opens0) / n);
         const char* what = gPerf.loadingFrames ? (gPerf.loadingFrames == gPerf.frames ? "loading" : "loading part of the time") : "playing";
         if (st.threaded)   // (D3D: recording the calls; GL thread: drawing them, a frame behind; handing over: waiting for it)
-            std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D %.1f ms (%.1f answers waited for), handing the frame over %.1f ms (waiting for GL %.1f ms in all), GL thread %.1f ms busy (textures %.1f, %.0f draws), waiting for the loader thread %.1f ms, cap %.1f ms | %s\n",
+            std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D %.1f ms (%.1f answers waited for), handing the frame over %.1f ms (waiting for GL %.1f ms in all), GL thread %.1f ms busy (textures %.1f, %.0f draws), waiting for the loader thread %.1f ms%s, cap %.1f ms | %s\n",
                          n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (double)(st.syncs - gPerf.syncs0) / n, gPerf.drawMs / n, (st.waitMs - gPerf.glWait0) / n, (st.threadMs - gPerf.thread0) / n,
-                         (st.uploadMs - gPerf.upMs0) / n, (double)(st.draws - gPerf.draws0) / n, waitAll / n, (gPerf.paceMs - gPerf.resumeWait) / n, what);
+                         (st.uploadMs - gPerf.upMs0) / n, (double)(st.draws - gPerf.draws0) / n, waitAll / n, files, (gPerf.paceMs - gPerf.resumeWait) / n, what);
         else
-        std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D-on-GL %.1f ms (textures %.1f, %.0f draws), waiting for the loader thread %.1f ms, present %.1f ms, cap %.1f ms | %s\n",
-                     n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (st.uploadMs - gPerf.upMs0) / n, (double)(st.draws - gPerf.draws0) / n, waitAll / n, gPerf.drawMs / n, (gPerf.paceMs - gPerf.resumeWait) / n,
+        std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D-on-GL %.1f ms (textures %.1f, %.0f draws), waiting for the loader thread %.1f ms%s, present %.1f ms, cap %.1f ms | %s\n",
+                     n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (st.uploadMs - gPerf.upMs0) / n, (double)(st.draws - gPerf.draws0) / n, waitAll / n, files, gPerf.drawMs / n, (gPerf.paceMs - gPerf.resumeWait) / n,
                      what);
 #if defined(__ANDROID__)
         {   // memory: what ends a run on a phone without a word (the system kills the biggest app)
@@ -695,6 +701,7 @@ void onPresent(uint64_t frame, void*) {
         gPerf = Perf{};
         gPerf.upMs0 = st.uploadMs; gPerf.gl0 = st.glMs; gPerf.draws0 = st.draws; gPerf.wait0 = x86::cpuWaitedMs();
         gPerf.glWait0 = st.waitMs; gPerf.thread0 = st.threadMs; gPerf.syncs0 = st.syncs;
+        { double f; uint64_t sc, o, r, b; x86::fileTimes(f, sc); x86::fileCounters(o, r, b); gPerf.file0 = f; gPerf.opens0 = o; }
         gPerf.leftPresent = tOut;
     }
 }

@@ -868,6 +868,17 @@ is in `bin/android/`, and the launcher's first mode, "Full game", runs it.
 - **The picture:** the launcher's render size became "Correct aspect ratio" or "Stretched". The
   window is the screen's own size (at most 1080 high) and the frame is put in it with bars at the
   sides or over all of it (`stretch` on the engine's command line, on the PC too).
+- **Where a phone's frame goes (2026-12-03).** With the render thread the GL work is 8-35 ms
+  on the GL thread; the engine's own code is 7-14 ms a frame in menus, 23-60 ms driving in the city
+  and 100-290 ms while the city streams in. A profile of the same city run on the PC: the main
+  thread's biggest single item is `FilePool_OpenRead` (9%, and 92% of the loader thread), then the
+  resource manager (queue pump, GC sweep, lookups ~10%) and the scene walk spread over many
+  functions. Into the city the engine opens files 6,302 times (3,440 different ones: loose .scx
+  meshes, script classes, cfgs, DDS textures; part.rpk alone ~400 times); on the phone's shared
+  storage an open costs ~4 ms (0.1 ms in the app's own folder on the emulator). So: game files
+  the engine closes are kept open for its next open of the same file (48 of them), "is it there"
+  comes from the cached folder listings, the launcher can copy the game into the app folder, and
+  `[perf]` gives the file calls per frame.
 - **Loading from a folder picked with Browse** went through Android's slow shared storage: a
   folder listing for every part of every path the engine opened or probed made frames of 30-60 s.
   Listings are cached now (see x86files.cpp); the menu loads in 5 s instead of 55.

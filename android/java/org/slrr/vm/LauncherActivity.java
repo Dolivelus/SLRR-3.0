@@ -73,6 +73,8 @@ public class LauncherActivity extends Activity {
     private int modeIdx = 0, picIdx = 0;
 
     private TextView dirPath, dirStatus, logView;
+    private Button copyBtn;
+    private volatile boolean copying = false;
     private Button launchBtn;
     private LinearLayout permCard;
 
@@ -171,12 +173,23 @@ public class LauncherActivity extends Activity {
         dirBtns.addView(useApp, Ui.weighted());
         dirCard.addView(dirBtns);
 
+        // A game folder outside the app's own goes through Android's shared-storage layer, where
+        // every file open costs milliseconds (and the game opens thousands while loading). The
+        // app folder does not; this copies the game there and uses the copy.
+        copyBtn = Ui.button(this, "Copy the game into the app folder (much faster loading)", false);
+        copyBtn.setLayoutParams(Ui.rowSpace(this, 8));
+        copyBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { copyIntoApp(); }
+        });
+        dirCard.addView(copyBtn);
+
         TextView pushHint = new TextView(this);
         pushHint.setTextColor(Ui.DIM);
         pushHint.setTextSize(11);
         pushHint.setPadding(0, Ui.dp(this, 10), 0, 0);
         pushHint.setText("“App folder” is " + defaultDir().getAbsolutePath()
-                + " — it needs no permission, and adb push writes there directly.");
+                + " — it needs no permission, adb push writes there directly, and the game loads "
+                + "much faster from it. Uninstalling the app deletes it, saves included.");
         dirCard.addView(pushHint);
 
         col.addView(dirCard, Ui.rowSpace(this, 18));
@@ -457,6 +470,68 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    /** Copies the chosen game folder into the app folder (files already there with the same size
+     *  are kept: a copy that was stopped goes on where it was), then uses the copy. */
+    private void copyIntoApp() {
+        if (copying || gameDir == null) return;
+        final File from = gameDir, to = defaultDir();
+        if (from.getAbsolutePath().equals(to.getAbsolutePath())) return;
+        if (to.getAbsolutePath().startsWith(from.getAbsolutePath() + "/")) {   // (it would copy itself)
+            Toast.makeText(this, "The app folder is inside that folder; pick the game's own folder", Toast.LENGTH_LONG).show();
+            return;
+        }
+        copying = true;
+        copyBtn.setEnabled(false);
+        launchBtn.setEnabled(false);
+        dirStatus.setTextColor(Ui.DIM);
+        dirStatus.setText("Copying…");
+        new Thread(new Runnable() {
+            long files = 0, bytes = 0, lastShown = 0;
+            String error = null;
+            void show(final String t) {
+                runOnUiThread(new Runnable() { @Override public void run() { dirStatus.setText(t); } });
+            }
+            void copyTree(File src, File dst) throws java.io.IOException {
+                if (src.isDirectory()) {
+                    if (!dst.isDirectory() && !dst.mkdirs()) throw new java.io.IOException("cannot make " + dst);
+                    File[] kids = src.listFiles();
+                    if (kids != null) for (File k : kids) copyTree(k, new File(dst, k.getName()));
+                    return;
+                }
+                if (!(dst.isFile() && dst.length() == src.length())) {
+                    java.io.FileInputStream in = new java.io.FileInputStream(src);
+                    java.io.FileOutputStream out = new java.io.FileOutputStream(dst);
+                    try {
+                        byte[] buf = new byte[1 << 20];
+                        int n;
+                        while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); bytes += n; }
+                    } finally { in.close(); out.close(); }
+                } else bytes += src.length();
+                files++;
+                long now = System.currentTimeMillis();
+                if (now - lastShown > 250) { lastShown = now; show("Copying… " + files + " files, " + (bytes >> 20) + " MB"); }
+            }
+            @Override public void run() {
+                try { copyTree(from, to); } catch (Exception e) { error = e.toString(); }
+                final String err = error;
+                final long f = files, b = bytes;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        copying = false;
+                        if (err == null) {
+                            gameDir = to;
+                            prefs.edit().putString(KEY_DIR, to.getAbsolutePath()).apply();
+                            Toast.makeText(LauncherActivity.this, "Copied " + f + " files (" + (b >> 20) + " MB). The game now runs from the app folder.", Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(LauncherActivity.this, "The copy stopped: " + err, Toast.LENGTH_LONG).show();
+                        }
+                        refresh();
+                    }
+                });
+            }
+        }).start();
+    }
+
     private void refresh() {
         if (dirPath == null) return;
         if (permCard != null)
@@ -464,8 +539,15 @@ public class LauncherActivity extends Activity {
         dirPath.setText(gameDir == null ? "—" : gameDir.getAbsolutePath());
         String status = GameDir.describe(gameDir);
         boolean ok = GameDir.looksRight(gameDir);
-        dirStatus.setText(status);
-        dirStatus.setTextColor(ok ? Ui.GOOD : Ui.BAD);
+        if (!copying) {
+            dirStatus.setText(status);
+            dirStatus.setTextColor(ok ? Ui.GOOD : Ui.BAD);
+        }
+        if (copyBtn != null) {
+            boolean inApp = gameDir != null && gameDir.getAbsolutePath().equals(defaultDir().getAbsolutePath());
+            copyBtn.setVisibility(ok && !inApp ? View.VISIBLE : View.GONE);
+            copyBtn.setEnabled(!copying);
+        }
         if (launchBtn != null) {
             launchBtn.setEnabled(ok);
             launchBtn.setAlpha(ok ? 1f : 0.45f);
