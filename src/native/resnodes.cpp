@@ -130,17 +130,31 @@ void engineTickTimers(M& m) {
     uint32_t t = m.r32(eng + 0x94);
     m.eax = m.r32(t + 4);
     if (!m.eax || !t) { m.esp = esp0 + 4; return; }
+    // Thousands of timers in Valo City (one-shots due seconds later), a handful due a tick: the
+    // compare is done here in floats (x87 compares the same two floats, widened), and the x87
+    // sequence the original runs (push, compare, pop, status word into ax) is made only for the
+    // last compare before a call or the end, the one whose register, condition codes and ax are
+    // still there afterwards (each compare writes the same register below the top).
+    uint32_t pending = 0, pendingTarget = 0;
+    auto flush = [&] {
+        if (!pending) return;
+        m.eax = pendingTarget;
+        m.fpush((double)m.rf(pending + 0x1c)); m.fcom(m.ST(0), (double)m.rf(m.r32(0x617650))); m.fpop();
+        fnstsw(m);
+        pending = 0;
+    };
     for (;;) {
         const uint32_t nx = m.r32(t + 4);
         const uint32_t next = (nx && m.r32(nx + 4)) ? nx : 0;
         bool kill = false;
         if (gTimerStatsOn) gTimerStats.seen++;
-        if (!m.r32(t + 0x14)) kill = true;
+        const uint32_t target = m.r32(t + 0x14);
+        if (!target) kill = true;
         else {
-            m.eax = m.r32(t + 0x14);
-            m.fpush((double)m.rf(t + 0x1c)); m.fcom(m.ST(0), (double)m.rf(m.r32(0x617650))); m.fpop();
-            fnstsw(m);
-            if (m.eax & 0x4100) {
+            pending = t; pendingTarget = target;
+            const float when = m.rf(t + 0x1c), now = m.rf(m.r32(0x617650));
+            if (!(when > now)) {   // C0 or C3: before or at the clock, or unordered
+                flush();
                 if (gTimerStatsOn) gTimerStats.due++;
                 call(m, 0x4265c0, 0x636338, {t + 0xc, 0, m.r32(t + 0x24) & 0x0fffffffu, m.r32(t + 0x28), m.r32(t + 0x2c)});
                 if (m.r32(t + 0x24) & 0x80000000u) kill = true;
@@ -148,6 +162,7 @@ void engineTickTimers(M& m) {
             }
         }
         if (kill) {
+            flush();
             if (gTimerStatsOn) gTimerStats.killed++;
             vcall(m, t, 0, &M::eax, {1});
             m.w32(eng + 0xd8, m.r32(eng + 0xd8) - 1);
@@ -155,6 +170,7 @@ void engineTickTimers(M& m) {
         if (!next) break;
         t = next;
     }
+    flush();
     m.esp = esp0 + 4;
 }
 
