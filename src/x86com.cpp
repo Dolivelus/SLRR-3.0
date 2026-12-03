@@ -39,21 +39,8 @@ const Iface kIfaces[] = {
 // Taken on every COM call (thousands a frame): a lock of one atomic exchange (MinGW's std::mutex
 // was a few percent of the engine thread). A check build keeps std::mutex for CheckedLock, which
 // lets a crashed rewrite's locks go.
-#ifdef X86_WLOG
-using ComMutex = std::mutex;
+using ComMutex = std::mutex;   // (a spinning lock here changed the loader thread's timing and crashed it: kept as it was)
 using ComGuard = CheckedLock;
-#else
-struct ComMutex {
-    std::atomic<bool> held{false};
-    void lock() {
-        while (held.exchange(true, std::memory_order_acquire))
-            while (held.load(std::memory_order_relaxed)) std::this_thread::yield();
-    }
-    bool try_lock() { return !held.exchange(true, std::memory_order_acquire); }
-    void unlock() { held.store(false, std::memory_order_release); }
-};
-using ComGuard = std::lock_guard<ComMutex>;
-#endif
 ComMutex gMu;
 // host thunks: address -> (iface index, method index)
 const uint32_t kThunkBase = 0x7e000000u;
