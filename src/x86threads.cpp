@@ -117,11 +117,15 @@ void cpuMaybeYield() {
     if (std::chrono::steady_clock::now() - tCpuSince < slice) return;
     cpuResume(cpuSuspend());
 }
-// From every translated block while another thread waits: look at the
-// clock only every 64th time (a block is a few nanoseconds; the clock is not).
+// From every translated block while another thread waits (the loader, nearly always while the city
+// streams): look at the clock only every 4096th time. A block is a few nanoseconds and the clock
+// (QueryPerformanceCounter) tens: every 64th, as it was, read it two million times a second - with
+// the thread-local counter (an emulated TLS call per block on Windows) about 8% of the main thread.
+// 4096 blocks are some tens of microseconds, against slices of 1 to 8 ms. (One thread runs engine
+// code at a time, so a plain counter does.)
+unsigned gPreemptN = 0;
 void cpuPreempt() {
-    static thread_local unsigned n = 0;
-    if (++n & 63) return;
+    if (++gPreemptN & 4095) return;
     cpuMaybeYield();
 }
 
