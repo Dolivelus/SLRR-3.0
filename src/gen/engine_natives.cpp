@@ -1269,6 +1269,7 @@ void h_gh_5080c0(x86::M& m);
 void h_gh_5080f0(x86::M& m);
 void h_gh_508100(x86::M& m);
 void h_gh_508160(x86::M& m);
+void h_lightTouches(x86::M& m);
 void h_gh_5092c0(x86::M& m);
 void h_gh_509310(x86::M& m);
 void h_gh_509360(x86::M& m);
@@ -1319,6 +1320,7 @@ void h_gh_5109d0(x86::M& m);
 void h_gh_510cc0(x86::M& m);
 void h_passSceneWalk(x86::M& m);
 void h_rendererCollect(x86::M& m);
+void h_rendererRelease(x86::M& m);
 void h_gh_512010(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_gh_513fb0(x86::M& m);
@@ -3344,6 +3346,7 @@ void f_5080c0(x86::M& m) { h_gh_5080c0(m); }
 void f_5080f0(x86::M& m) { h_gh_5080f0(m); }
 void f_508100(x86::M& m) { h_gh_508100(m); }
 void f_508160(x86::M& m) { h_gh_508160(m); }
+void f_509110(x86::M& m) { h_lightTouches(m); }
 void f_5092c0(x86::M& m) { h_gh_5092c0(m); }
 void f_509310(x86::M& m) { h_gh_509310(m); }
 void f_509360(x86::M& m) { h_gh_509360(m); }
@@ -3394,6 +3397,7 @@ void f_5109d0(x86::M& m) { h_gh_5109d0(m); }
 void f_510cc0(x86::M& m) { h_gh_510cc0(m); }
 void f_511180(x86::M& m) { h_passSceneWalk(m); }
 void f_511940(x86::M& m) { h_rendererCollect(m); }
+void f_511e60(x86::M& m) { h_rendererRelease(m); }
 void f_512010(x86::M& m) { h_gh_512010(m); }
 void f_513cc0(x86::M& m) { h_rendererUpdateDetail(m); }
 void f_513fb0(x86::M& m) { h_gh_513fb0(m); }

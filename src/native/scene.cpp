@@ -50,6 +50,89 @@ uint32_t sortKey(M& m, uint32_t o) {
 }
 float asFloat(uint32_t b) { float f; std::memcpy(&f, &b, 4); return f; }
 
+// 0x511E60  void Renderer::release(Object* o)  (thiscall, ret 4)
+//
+// An object under the detail cut, and everything below it: its record for
+// this renderer (if it has one) is taken off the object's list (the last
+// one moved into its place; the list freed when it was the only one, the
+// object's detail +0x6C and its second setter cleared, the frame stamped)
+// and given back (0x513FB0) after the record is marked released (+0x1C:
+// bits 0 and 2 off, bit 1 on). Either way the object gets detail 0
+// (0x513CC0 with off = 1), a non-mesh its first setter's 1.0, its level of
+// detail prepared (0x5447D0 with 0xE0000000, 0, 10.0) and, when that left
+// it loaded and its part (virtual +0xC(1.0)) is there, its children the
+// same. Every frame, for every object under the cut: Valo City sends a few
+// thousand here, and through them their subtrees.
+void rendererRelease(M& m) {
+    const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
+    const uint32_t cEbx = m.ebx, cEbp = m.ebp, cEsi = m.esi, cEdi = m.edi;
+    m.w32(esp0 - 4, cEbx); m.w32(esp0 - 8, cEbp); m.w32(esp0 - 0xc, cEsi); m.w32(esp0 - 0x10, cEdi);
+    const uint32_t B = esp0 - 0x10;
+    m.ebx = r; m.esi = o;
+    // its record, if it has one
+    uint32_t rec = 0;
+    {
+        const uint32_t n = m.r32(o + 0xd0);
+        if (n) {
+            const uint32_t arr = m.r32(o + 0xd4);
+            for (uint32_t i = 0; i < n; i++) { const uint32_t e = m.r32(arr + 4 * i); if (m.r32(e) == r) { rec = e; break; } }
+        }
+    }
+    m.esp = B;
+    call(m, 0x513cc0, r, {o, 1});
+    if (rec) {
+        m.edi = rec;
+        m.w32(rec + 0x1c, (m.r32(rec + 0x1c) & ~5u) | 2);
+        const uint32_t n = m.r32(o + 0xd0);
+        if (n) {
+            const uint32_t arr = m.r32(o + 0xd4);
+            m.w32(esp0 + 4, arr);
+            uint32_t i = 0;
+            while (i < n && m.r32(m.r32(arr + 4 * i)) != r) i++;
+            if (i < n) {
+                m.ebp = m.r32(arr + 4 * i);
+                if (n > 1) {
+                    m.w32(arr + 4 * i, m.r32(arr + 4 * n - 4));
+                    m.esp = B;
+                    ccall(m, 0x54f580, {m.r32(o + 0xd4), (m.r32(o + 0xd0) << 5) - 0x20});   // Engine_realloc (the size as the original works it out)
+                    m.w32(o + 0xd4, m.eax);
+                } else {
+                    m.esp = B;
+                    ccall(m, 0x54f5b0, {arr});                  // Engine_free
+                    m.w32(o + 0xd4, 0); m.w32(o + 0x6c, 0);
+                    m.esp = B;
+                    vcall(m, o, 0x18, &M::edx, {0});
+                    m.w32(o + 0x78, m.r32(0x6200a4));
+                }
+                m.w32(o + 0xd0, m.r32(o + 0xd0) - 1);
+            }
+        }
+        m.esp = B;
+        call(m, 0x513fb0, r, {rec});
+    }
+    if (m.r32(o + 0x4c) != 1) { m.esp = B; vcall(m, o, 0x14, &M::edx, {0x3f800000u}); }
+    m.esp = B;
+    call(m, 0x5447d0, o, {0xe0000000u, 0, 0x41200000u});
+    if (!(m.eax & 0x80000000u)) {
+        m.esp = B;
+        vcall(m, o, 0xc, &M::eax, {0x3f800000u});
+        if (m.eax) {
+            const uint32_t head = m.r32(o + 0x20);
+            uint32_t c = m.r32(head + 4) ? head : 0;
+            m.esi = head;
+            while (c) {
+                m.edi = c;
+                m.esp = B;
+                call(m, 0x511e60, r, {c});
+                c = m.r32(c + 4);
+                if (!c || !m.r32(c + 4)) break;
+            }
+        }
+    }
+    m.ebx = cEbx; m.ebp = cEbp; m.esi = cEsi; m.edi = cEdi;
+    m.eax = 0; m.esp = esp0 + 8;
+}
+
 // 0x511940  int Renderer::collect(Object* o)  (thiscall, ret 4)
 //
 // Containers (+0x4C == 2) are skipped. The object's detail is updated
@@ -349,6 +432,7 @@ void meshPrepare(M& m) {
 } // namespace
 
 void h_passSceneWalk(x86::M& m) { x86::nativeEntry(m, 0x511180, passSceneWalk, "passSceneWalk"); }
+void h_rendererRelease(x86::M& m) { x86::nativeEntry(m, 0x511e60, rendererRelease, "rendererRelease"); }
 void h_rendererCollect(x86::M& m) { x86::nativeEntry(m, 0x511940, rendererCollect, "rendererCollect"); }
 void h_meshPrepare(x86::M& m) { x86::nativeEntry(m, 0x529940, meshPrepare, "meshPrepare"); }
 

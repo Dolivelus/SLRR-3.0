@@ -2076,3 +2076,5 @@
 5d8841=gh_5d8841
 518bf0=occPopVisible
 511180=passSceneWalk
+511e60=rendererRelease
+509110=lightTouches

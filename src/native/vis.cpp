@@ -3,10 +3,72 @@
 // [0x65C428]). Hand-written from the translation, register for register where
 // a caller can see it.
 #include "calls.h"
+#include <cstring>
 
 namespace slrr {
 namespace {
 using namespace native;
+
+// 0x509110  bool Light::touches(const Volume* v)  (thiscall, ret 4)
+// Whether a light reaches an object's bounding volume: v is {kind, centre x,
+// y, z, extent} (kind 1: the extent is a vector and its length the radius,
+// kind 0: the radius itself, else 0); the light is off when +0x38 or +0x3C is
+// set. By its kind +0x48: 1 and 4 (a point light at +0x7C) reach it when the
+// squared distance is within (radius + range +0xD4)^2; 2 and 5 (a spot) when
+// that holds and the centre is not behind the light by more than the radius
+// (the light's direction +0x88); 3 always; others never. Called for every
+// light and every object drawn (0x50A5D0), so a city at night calls it
+// hundreds of thousands of times a frame. The x87 sequence's precision is
+// kept: the point light's y and z differences are stored as floats first.
+void lightTouches(M& m) {
+    const uint32_t L = m.ecx, esp0 = m.esp, v = m.r32(esp0 + 4);
+    m.w32(esp0 - 0x24, m.esi);
+    const uint32_t cx = m.r32(v + 4), cy = m.r32(v + 8), cz = m.r32(v + 0xc);
+    m.w32(esp0 - 0x18, cx); m.w32(esp0 - 0x14, cy); m.w32(esp0 - 0x10, cz);
+    const uint32_t kind = m.r32(v);
+    m.edx = cy;
+    if (kind == 1) {
+        m.esp = esp0 - 0x24;
+        m.ecx = v + 0x10; m.esp -= 4; m.icall(0x4369b0);
+        const float r = (float)m.ST(0); m.fpop();
+        uint32_t b; std::memcpy(&b, &r, 4); m.w32(esp0 + 4, b);
+    } else if (kind == 0) { m.ecx = m.r32(v + 0x10); m.w32(esp0 + 4, m.ecx); }
+    else { m.ecx = v; m.w32(esp0 + 4, 0); }
+    auto ret = [&](uint32_t eax) { m.eax = eax; m.esp = esp0 + 8; };
+    if (m.r32(L + 0x38) || m.r32(L + 0x3c)) { ret(0); return; }
+    const uint32_t t = m.r32(L + 0x48) - 1;
+    m.eax = t;
+    const double r = m.rf(esp0 + 4);
+    auto f = [&](uint32_t b) { float x; std::memcpy(&x, &b, 4); return (double)x; };
+    if (t == 0 || t == 3) {          // a point light
+        const float dz = (float)(f(cz) - (double)m.rf(L + 0x84));
+        const float dy = (float)(f(cy) - (double)m.rf(L + 0x80));
+        uint32_t b; std::memcpy(&b, &dz, 4); m.w32(esp0 - 0x1c, b); std::memcpy(&b, &dy, 4); m.w32(esp0 - 0x20, b);
+        const double dx = f(cx) - (double)m.rf(L + 0x7c);
+        const double R = r + (double)m.rf(L + 0xd4);
+        const double d2 = dx * dx + (double)dy * (double)dy + (double)dz * (double)dz;
+        const double R2 = R * R;
+        m.fcom(R2, d2);
+        ret((m.fsw & 0x100) ? 0 : 1);
+        return;
+    }
+    if (t == 1 || t == 4) {          // a spot
+        m.edx = m.r32(L + 0x80);
+        m.w32(esp0 - 8, m.edx); m.w32(esp0 - 4, m.r32(L + 0x84));
+        const double dx = f(cx) - (double)m.rf(L + 0x7c);
+        const double dy = f(cy) - (double)m.rf(L + 0x80);
+        const double dz = f(cz) - (double)m.rf(L + 0x84);
+        const double R = r + (double)m.rf(L + 0xd4);
+        const double s2 = (dx * dx + dz * dz) + dy * dy;
+        m.fcom(R * R, s2);
+        if (m.fsw & 0x100) { ret(0); return; }
+        const double along = (dz * (double)m.rf(L + 0x90) + dy * (double)m.rf(L + 0x8c)) + dx * (double)m.rf(L + 0x88);
+        m.fcom(-r, along);
+        ret((m.fsw & 0x4100) ? 1 : 0);
+        return;
+    }
+    ret(t == 2 ? 1 : 0);
+}
 
 // 0x518BF0  OcclusionBuffer::popVisible(out[3])  (thiscall, ret 4)
 // The buffer keeps a binary min-heap of events (array at +0x14, count at +0x18,
@@ -110,6 +172,7 @@ void occPopVisible(M& m) {
 
 } // namespace
 
+void h_lightTouches(x86::M& m) { x86::nativeEntry(m, 0x509110, lightTouches, "lightTouches"); }
 void h_occPopVisible(x86::M& m) { x86::nativeEntry(m, 0x518bf0, occPopVisible, "occPopVisible"); }
 
 } // namespace slrr

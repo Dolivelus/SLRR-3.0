@@ -4472,7 +4472,7 @@ L_509670: X86_PCL(0x509670u);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 5096ad pop ebx
     esp += 4u; { X86_SO; return; }  // 5096ae ret 
 }
-void f_511e60(x86::M& m) {
+void t_511e60(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x511e60u);
     goto L_511e60;

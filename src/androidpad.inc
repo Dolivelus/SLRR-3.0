@@ -15,9 +15,19 @@
 //   buttons 0 A, 1 B, 2 X, 3 Y, 4 L1, 5 R1, 6 L2, 7 R2, 8 Select, 9 Start, 10 left stick,
 //           11 right stick, 12-15 the D-pad up, down, left, right
 // (L2 and R2 as buttons only on a pad without trigger axes, so a trigger binds as an axis.)
+//
+// Rumble: a pad that can vibrate is offered with force feedback on X, so the engine makes its three
+// effects (Input_DiDevice_initEffects: a constant force, a spring, a damper) as on a wheel. Every
+// 20 ms while a car is driven it moves the spring (Input_DiDevice_applyForceFeedback): the offset is
+// the steering force, the coefficient that force's size times the game's "FFB strength". A pad
+// cannot push the stick, so the spring becomes rumble: the strong motor follows the load above a
+// third of full, the weak one quick changes of the force (kerbs, bumps, a hit). FFB strength 0 in
+// the options, or SLRR_RUMBLE=0, turns it off; SLRR_RUMBLE=0.5 halves it, 2 doubles it.
 #include "x86com.h"
 #include <jni.h>
 #include <android/input.h>
+#include <condition_variable>
+#include <thread>
 
 namespace {
 
@@ -89,7 +99,7 @@ bool padMotion(AInputEvent* ev) {
 }
 
 // The pads connected now (InputDevice through JNI), so the game finds one before it is touched
-std::vector<std::string> listPads() {
+std::vector<std::string> listPads(std::vector<int>* idsOut = nullptr) {
     std::vector<std::string> names;
     if (!g_app || !g_app->activity || !g_app->activity->vm) return names;
     JavaVM* vm = g_app->activity->vm;
@@ -120,6 +130,7 @@ std::vector<std::string> listPads() {
                             env->DeleteLocalRef(js);
                         }
                         names.push_back(nm);
+                        if (idsOut) idsOut->push_back((int)id);
                     }
                     env->DeleteLocalRef(d);
                 }
@@ -131,6 +142,186 @@ std::vector<std::string> listPads() {
     if (env->ExceptionCheck()) env->ExceptionClear();
     if (attached) vm->DetachCurrentThread();
     return names;
+}
+
+
+// ---- rumble ----
+// The engine's spring updates become a strong and a weak motor level; a thread of its own (attached
+// to the VM) sends them to the pad's vibrators every 40 ms as short one-shot vibrations, and stops
+// them when the levels drop or the updates stop (a menu, a pause).
+struct Rumble {
+    std::mutex mu;
+    std::condition_variable cv;
+    float strong = 0, weak = 0, lastOffset = 0;
+    std::chrono::steady_clock::time_point updated{};
+    int deviceId = -1;
+    bool threadOn = false;
+    int told = 0;
+} g_rumble;
+
+float rumbleScale() {
+    static const float s = [] { const char* e = std::getenv("SLRR_RUMBLE"); return e ? (float)std::atof(e) : 1.f; }();
+    return s;
+}
+
+struct JniVib {
+    JNIEnv* env = nullptr;
+    std::vector<jobject> vibs;   // global refs: the strong motor first
+    std::vector<bool> on;
+    jclass effCls = nullptr; jmethodID oneShot = nullptr;
+    jmethodID vibrate = nullptr, cancel = nullptr, hasAmp = nullptr;
+    bool amp = true;
+    void clear() {
+        for (size_t k = 0; k < vibs.size(); ++k) {
+            if (on[k]) env->CallVoidMethod(vibs[k], cancel);
+            env->DeleteGlobalRef(vibs[k]);
+        }
+        vibs.clear(); on.clear();
+        if (env->ExceptionCheck()) env->ExceptionClear();
+    }
+    // the vibrators of input device id: its VibratorManager's (Android 12 and later), else its one Vibrator
+    void open(int id) {
+        clear();
+        jclass dc = env->FindClass("android/view/InputDevice");
+        jclass vc = env->FindClass("android/os/Vibrator");
+        if (!effCls) {
+            jclass ec = env->FindClass("android/os/VibrationEffect");
+            if (ec) { effCls = (jclass)env->NewGlobalRef(ec); oneShot = env->GetStaticMethodID(ec, "createOneShot", "(JI)Landroid/os/VibrationEffect;"); env->DeleteLocalRef(ec); }
+        }
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        if (!dc || !vc || !effCls || !oneShot) return;
+        vibrate = env->GetMethodID(vc, "vibrate", "(Landroid/os/VibrationEffect;)V");
+        cancel = env->GetMethodID(vc, "cancel", "()V");
+        hasAmp = env->GetMethodID(vc, "hasAmplitudeControl", "()Z");
+        jmethodID hasVib = env->GetMethodID(vc, "hasVibrator", "()Z");
+        jmethodID get = env->GetStaticMethodID(dc, "getDevice", "(I)Landroid/view/InputDevice;");
+        jobject dev = get ? env->CallStaticObjectMethod(dc, get, id) : nullptr;
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        if (!dev) return;
+        auto add = [&](jobject v) {
+            if (!v) return;
+            if (env->CallBooleanMethod(v, hasVib)) { vibs.push_back(env->NewGlobalRef(v)); on.push_back(false); }
+            env->DeleteLocalRef(v);
+        };
+        jmethodID getMgr = env->GetMethodID(dc, "getVibratorManager", "()Landroid/os/VibratorManager;");
+        if (env->ExceptionCheck()) { env->ExceptionClear(); getMgr = nullptr; }
+        if (getMgr) {
+            jobject mgr = env->CallObjectMethod(dev, getMgr);
+            jclass mc = env->FindClass("android/os/VibratorManager");
+            if (mgr && mc) {
+                jmethodID idsM = env->GetMethodID(mc, "getVibratorIds", "()[I");
+                jmethodID one = env->GetMethodID(mc, "getVibrator", "(I)Landroid/os/Vibrator;");
+                if (jintArray arr = (jintArray)env->CallObjectMethod(mgr, idsM)) {
+                    const jsize n = env->GetArrayLength(arr);
+                    std::vector<jint> v((size_t)n);
+                    env->GetIntArrayRegion(arr, 0, n, v.data());
+                    for (jint k : v) add(env->CallObjectMethod(mgr, one, k));
+                    env->DeleteLocalRef(arr);
+                }
+            }
+            if (mgr) env->DeleteLocalRef(mgr);
+            if (mc) env->DeleteLocalRef(mc);
+            if (env->ExceptionCheck()) env->ExceptionClear();
+        }
+        if (vibs.empty()) {
+            jmethodID getVib = env->GetMethodID(dc, "getVibrator", "()Landroid/os/Vibrator;");
+            if (getVib) add(env->CallObjectMethod(dev, getVib));
+            if (env->ExceptionCheck()) env->ExceptionClear();
+        }
+        amp = true;
+        for (jobject v : vibs) if (!env->CallBooleanMethod(v, hasAmp)) amp = false;
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(dev); env->DeleteLocalRef(dc); env->DeleteLocalRef(vc);
+    }
+    void set(size_t k, float level) {
+        if (k >= vibs.size()) return;
+        const int a = (int)std::lround(std::min(1.f, std::max(0.f, level)) * 255);
+        if (a < 10) {
+            if (on[k]) { env->CallVoidMethod(vibs[k], cancel); on[k] = false; }
+        } else {
+            // (a vibrator without amplitude control is either on or off: on from half)
+            if (!amp && a < 128) { if (on[k]) { env->CallVoidMethod(vibs[k], cancel); on[k] = false; } return; }
+            jobject e = env->CallStaticObjectMethod(effCls, oneShot, (jlong)90, (jint)(amp ? a : -1));
+            if (e) { env->CallVoidMethod(vibs[k], vibrate, e); env->DeleteLocalRef(e); on[k] = true; }
+        }
+        if (env->ExceptionCheck()) env->ExceptionClear();
+    }
+};
+
+void rumbleThread() {
+    if (!g_app || !g_app->activity || !g_app->activity->vm) return;
+    JavaVM* vm = g_app->activity->vm;
+    JniVib j;
+    if (vm->AttachCurrentThread(&j.env, nullptr) != JNI_OK) return;
+    int openFor = -1;
+    for (;;) {
+        float st, wk; int id; std::chrono::steady_clock::time_point at;
+        {
+            std::unique_lock<std::mutex> lk(g_rumble.mu);
+            g_rumble.cv.wait_for(lk, std::chrono::milliseconds(40));
+            st = g_rumble.strong; wk = g_rumble.weak; id = g_rumble.deviceId; at = g_rumble.updated;
+            g_rumble.weak *= 0.6f;   // (a kick fades unless the next update brings another)
+        }
+        if (std::chrono::steady_clock::now() - at > std::chrono::milliseconds(250)) st = wk = 0;
+        if (id != openFor) {
+            openFor = id;
+            if (id >= 0) {
+                j.open(id);
+                std::fprintf(stderr, "[input] rumble: %zu motor(s)%s\n", j.vibs.size(),
+                             j.vibs.empty() ? "" : (j.amp ? ", with levels" : ", on/off only"));
+            }
+        }
+        if (j.vibs.size() >= 2) { j.set(0, st); j.set(1, wk); }
+        else if (j.vibs.size() == 1) j.set(0, std::max(st, wk));
+    }
+}
+
+// (the engine thread) the spring moved: offset and coefficient as the engine sent them (-10000..10000)
+void rumbleFromSpring(int32_t offset, int32_t coef) {
+    const float scale = rumbleScale();
+    const float o = std::max(-1.f, std::min(1.f, offset / 10000.f));
+    const float load = std::min(1.f, std::fabs(coef / 10000.f));
+    std::lock_guard<std::mutex> lk(g_rumble.mu);
+    const float kick = std::fabs(o - g_rumble.lastOffset);
+    g_rumble.lastOffset = o;
+    g_rumble.strong = scale * std::max(0.f, load - 0.33f) * 1.2f;
+    g_rumble.weak = std::max(g_rumble.weak, scale * std::min(1.f, kick * 5.f));
+    g_rumble.updated = std::chrono::steady_clock::now();
+    if (g_rumble.told < 3) {
+        ++g_rumble.told;
+        std::fprintf(stderr, "[input] rumble: spring offset %d, coefficient %d -> strong %.2f, weak %.2f\n",
+                     (int)offset, (int)coef, g_rumble.strong, g_rumble.weak);
+    }
+}
+void rumbleStop() {
+    std::lock_guard<std::mutex> lk(g_rumble.mu);
+    g_rumble.strong = g_rumble.weak = 0;
+    g_rumble.updated = {};
+}
+// whether input device id can vibrate (asked once per device)
+bool padVibrates(int id) {
+    static int askedFor = -2; static bool answer = false;
+    if (id == askedFor) return answer;
+    askedFor = id; answer = false;
+    if (id < 0 || !g_app || !g_app->activity || !g_app->activity->vm) return false;
+    JavaVM* vm = g_app->activity->vm;
+    JNIEnv* env = nullptr; bool attached = false;
+    if (vm->GetEnv((void**)&env, JNI_VERSION_1_6) != JNI_OK) {
+        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return false;
+        attached = true;
+    }
+    JniVib j; j.env = env; j.open(id);
+    answer = !j.vibs.empty();
+    j.clear();
+    if (j.effCls) env->DeleteGlobalRef(j.effCls);
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    if (attached) vm->DetachCurrentThread();
+    return answer;
+}
+void rumbleUse(int id) {
+    std::lock_guard<std::mutex> lk(g_rumble.mu);
+    g_rumble.deviceId = id;
+    if (!g_rumble.threadOn && rumbleScale() > 0) { g_rumble.threadOn = true; std::thread(rumbleThread).detach(); }
 }
 
 const uint8_t kGuidTail[8] = {0xBF, 0xC7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00};
@@ -147,20 +338,29 @@ struct AndroidPad : slrr::x86::JoyProvider {
     uint32_t dead[8] = {0};
     bool told = false;
     int lastSaid = -1;
+    int deviceId = -1;
+    bool vibrates = false;
+    struct Fx { uint32_t kind; bool used; };   // kind: the effect GUID's first word
+    std::vector<Fx> fx;
     explicit AndroidPad(std::string n) : name(std::move(n)) { for (int k = 0; k < 8; ++k) { lo[k] = 0; hi[k] = 65535; } }
 
     std::vector<slrr::x86::JoyInfo> devices() override {
         // connected now, or used since the start (asked each time the game looks)
-        const std::vector<std::string> pads = listPads();
+        std::vector<int> ids;
+        const std::vector<std::string> pads = listPads(&ids);
         bool seen; { std::lock_guard<std::mutex> lk(g_pad.mu); seen = g_pad.seen; }
         if (pads.empty() && !seen) {
             if (lastSaid != 0) { lastSaid = 0; std::fprintf(stderr, "[input] no game controller connected\n"); }
             return {};
         }
-        if (!pads.empty()) name = pads[0];
+        if (!pads.empty()) {
+            name = pads[0];
+            if (ids[0] != deviceId) { deviceId = ids[0]; vibrates = rumbleScale() > 0 && padVibrates(deviceId); }
+        }
         if (lastSaid != 1) {
             lastSaid = 1;
-            std::fprintf(stderr, "[input] controller: %s (as a DirectInput pad: sticks X/Y and Z/Rz, triggers Rx/Ry, D-pad as POV and buttons 12-15)\n", name.c_str());
+            std::fprintf(stderr, "[input] controller: %s (as a DirectInput pad: sticks X/Y and Z/Rz, triggers Rx/Ry, D-pad as POV and buttons 12-15%s)\n",
+                         name.c_str(), vibrates ? "; rumble from the force feedback" : "");
         }
         slrr::x86::JoyInfo j;
         // a GUID of its own (the engine keeps bindings by device)
@@ -177,7 +377,7 @@ struct AndroidPad : slrr::x86::JoyProvider {
         return 0;
     }
     long caps(int, uint32_t* flags, uint32_t* devType, uint32_t* axes, uint32_t* buttons, uint32_t* povs) override {
-        *flags = 1 | 4;   // DIDC_ATTACHED | DIDC_EMULATED (no force feedback)
+        *flags = 1 | 4 | (vibrates ? 0x100u : 0u);   // DIDC_ATTACHED | DIDC_EMULATED, DIDC_FORCEFEEDBACK when it can rumble
         *devType = 0x0215; *axes = 6; *buttons = 16; *povs = 1;
         return 0;
     }
@@ -191,6 +391,7 @@ struct AndroidPad : slrr::x86::JoyProvider {
             for (int k = 0; k < 6; ++k) {
                 slrr::x86::JoyObject o; guidOf(o.guidType, kAx[k].guid);
                 o.ofs = kAx[k].ofs; o.type = 2u | ((uint32_t)k << 8); o.flags = 0x100; o.name = kAx[k].name;   // DIDFT_ABSAXIS, DIDOI_ASPECTPOSITION
+                if (k == 0 && vibrates) { o.type |= 0x01000000u; o.flags |= 1; }   // DIDFT_FFACTUATOR, DIDOI_FFACTUATOR: the one force axis
                 o.usagePage = 1; o.usage = (uint16_t)(0x30 + k);
                 r.push_back(o);
             }
@@ -273,13 +474,36 @@ struct AndroidPad : slrr::x86::JoyProvider {
         if (!told) { told = true; std::fprintf(stderr, "[input] %s: read by the game\n", name.c_str()); }
         return 0;
     }
-    int createEffect(int, const uint8_t*, const slrr::x86::JoyEffect*, long* hr) override { *hr = (long)0x80004001; return -1; }
-    long effectSet(int, const slrr::x86::JoyEffect&, uint32_t) override { return (long)0x80004001; }
-    long effectStart(int, uint32_t, uint32_t) override { return (long)0x80004001; }
-    long effectStop(int) override { return (long)0x80004001; }
-    long effectStatus(int, uint32_t*) override { return (long)0x80004001; }
-    long effectLoad(int, bool) override { return (long)0x80004001; }
-    void effectRelease(int) override {}
+    // force feedback as rumble: the effects are kept by kind; the spring's changes drive the motors
+    int createEffect(int, const uint8_t* guid, const slrr::x86::JoyEffect*, long* hr) override {
+        if (!vibrates) { *hr = (long)0x80004001; return -1; }
+        uint32_t kind; std::memcpy(&kind, guid, 4);
+        fx.push_back({kind, true});
+        rumbleUse(deviceId);
+        *hr = 0;
+        return (int)fx.size() - 1;
+    }
+    long effectSet(int e, const slrr::x86::JoyEffect& p, uint32_t diep) override {
+        if (e < 0 || e >= (int)fx.size() || !fx[e].used) return (long)0x80070057;
+        if (fx[e].kind == 0x13541C27u && (diep & 0x100) && p.typeSpecific.size() >= 8) {   // GUID_Spring, DIEP_TYPESPECIFICPARAMS: a DICONDITION
+            int32_t off, coef; std::memcpy(&off, p.typeSpecific.data(), 4); std::memcpy(&coef, p.typeSpecific.data() + 4, 4);
+            rumbleFromSpring(off, coef);
+        }
+        return 0;
+    }
+    long effectStart(int e, uint32_t, uint32_t) override { return e >= 0 && e < (int)fx.size() ? 0 : (long)0x80070057; }
+    long effectStop(int e) override {
+        if (e < 0 || e >= (int)fx.size()) return (long)0x80070057;
+        if (fx[e].kind == 0x13541C27u) rumbleStop();
+        return 0;
+    }
+    long effectStatus(int e, uint32_t* st) override { *st = 0; return e >= 0 && e < (int)fx.size() ? 0 : (long)0x80070057; }
+    long effectLoad(int e, bool) override { return e >= 0 && e < (int)fx.size() ? 0 : (long)0x80070057; }
+    void effectRelease(int e) override {
+        if (e < 0 || e >= (int)fx.size()) return;
+        if (fx[e].kind == 0x13541C27u) rumbleStop();
+        fx[e].used = false;
+    }
 };
 
 } // namespace
