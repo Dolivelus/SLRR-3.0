@@ -324,7 +324,7 @@ bool want(const std::string& root, const std::string& pack) {
 #ifdef CITYPROPS_GL
 namespace {
 GLuint gProg = 0, gVao = 0, gInstBuf = 0;
-GLint uView, uProj, uFix, uSunDir, uSunCol, uAmb, uFogP, uFogC, uMode, uTex;
+GLint uView, uProj, uFix, uSunDir, uSunCol, uAmb, uFogP, uFogC, uMode, uTex, uARef;
 bool gGlFailed = false;
 
 GLuint compile(GLenum type, const std::string& src) {
@@ -365,12 +365,12 @@ bool glSetup() {
         "}\n";
     const std::string fs = ver +
         "in vec2 vUv; in vec3 vCol; in float vFog;\n"
-        "uniform sampler2D uTex; uniform vec3 uFogC; uniform int uMode;\n"
+        "uniform sampler2D uTex; uniform vec3 uFogC; uniform int uMode; uniform float uARef;\n"
         "out vec4 oCol;\n"
         "void main() {\n"
         "  vec4 t = uMode >= 4 ? vec4(1.0) : texture(uTex, vUv);\n"
         "  int m = uMode & 3;\n"
-        "  if (m == 1 && t.a < 0.5) discard;\n"
+        "  if (m == 1 && t.a < uARef) discard;\n"
         "  vec3 c = mix(uFogC, t.rgb * vCol, vFog);\n"
         "  oCol = vec4(c, m == 2 ? t.a : 1.0);\n"
         "}\n";
@@ -384,7 +384,7 @@ bool glSetup() {
     uView = glGetUniformLocation(gProg, "uView"); uProj = glGetUniformLocation(gProg, "uProj"); uFix = glGetUniformLocation(gProg, "uFix");
     uSunDir = glGetUniformLocation(gProg, "uSunDir"); uSunCol = glGetUniformLocation(gProg, "uSunCol"); uAmb = glGetUniformLocation(gProg, "uAmb");
     uFogP = glGetUniformLocation(gProg, "uFogP"); uFogC = glGetUniformLocation(gProg, "uFogC"); uMode = glGetUniformLocation(gProg, "uMode");
-    uTex = glGetUniformLocation(gProg, "uTex");
+    uTex = glGetUniformLocation(gProg, "uTex"); uARef = glGetUniformLocation(gProg, "uARef");
     glGenVertexArrays(1, &gVao);
     glGenBuffers(1, &gInstBuf);
     return true;
@@ -547,6 +547,7 @@ void glDraw(const Look& look, const Detail& det) {
     glUniform3fv(uAmb, 1, look.ambient);
     glUniform4f(uFogP, look.fogStart, look.fogEnd, 0, look.fog ? 1.f : 0.f);
     glUniform3fv(uFogC, 1, look.fogColour);
+    glUniform1f(uARef, std::max(look.alphaRef, 1.f / 255.f));
     glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthMask(GL_TRUE);
     glDisable(GL_CULL_FACE); glDisable(GL_BLEND); glDisable(GL_STENCIL_TEST); glDisable(GL_SCISSOR_TEST);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);

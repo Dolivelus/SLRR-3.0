@@ -37,6 +37,7 @@ struct Look {
     bool  fog = false;
     float fogColour[3] = {0, 0, 0}, fogStart = 0, fogEnd = 1;
     float sunDir[3] = {0, -1, 0}, sunColour[3] = {1, 1, 1}, ambient[3] = {0.3f, 0.3f, 0.3f};
+    float alphaRef = 0.5f;   // the engine's alpha test reference, as its last alpha-tested draw set it
 };
 
 // (the GL thread) draw what is ready. Leaves GL state changed: the caller

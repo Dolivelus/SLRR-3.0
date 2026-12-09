@@ -1831,6 +1831,7 @@ void noteScene() {
             break;
         }
     }
+    if (S.rs[RS_ALPHATESTENABLE]) L.alphaRef = (float)(S.rs[RS_ALPHAREF] & 0xff) / 255.f;
     gCityLookOk = true;
 }
 
