@@ -69,6 +69,7 @@ Keys while playing: everything is the game's own controls.
 | `SLRR_POKE=FRAME:ADDR:FLOAT,...` | write a float into engine memory at a frame (testing settings changed mid-game; e.g. `3000:65C424:0.02` is the object detail) |
 | `SLRR_HEAP_QUARANTINE_MB=N` | hold freed engine memory back N MB before reusing it (finding use-after-free) |
 | `SLRR_HEAP_NOREUSE=1` | never reuse freed engine memory (same purpose; the run grows without limit) |
+| `SLRR_RUMBLE=0` / `0.5` / `2` | Android: a game controller's rumble off, halved, doubled |
 | `SLRR_AFFINITY=0` | Android: leave the engine and GL threads to the scheduler (otherwise on the fastest cores) |
 | `SLRR_VERIFY=1` or `=name,name` | run native rewrites against their translations and report differences (needs a build configured with `-DSLRR_VERIFY_BUILD=ON`) |
 | `X86_SEM_STATS=1`, `X86_WAIT_TRACE=N` | semaphore use at exit; the first N waits |

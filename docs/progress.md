@@ -1041,6 +1041,40 @@ engine thread by host function, translated ones included.
   already gets 8 ms slices to the main thread's 4 while a loading screen is
   up. Not slower than before; the view range (2050) decides how much loads.
 
+## Mods, a crash at object detail 0.02, rumble (2026-12-09, later)
+
+- **Progressive JPEGs crashed the texture loader.** D3DX's libjpeg is built
+  with a register convention inside: `smoothing_ok` (0x5C2D40) takes the
+  cinfo in ebx from its caller. The decompiled native of its caller,
+  `start_output_pass` (gh_5c34f0), never set ebx, so the first progressive
+  JPEG (a mod's rim texture, `Aixam_rims/Textures/Chrome.jpg`; no stock
+  texture is progressive) read address 0xE0 and the game died, on the phone
+  and on the PC alike. Sixteen decompiled natives called a function that reads
+  a register its caller sets (`unaff_EBX`, `unaff_ESI`, `unaff_EDI`,
+  `unaff_EBP` in Ghidra's output); all sixteen run translated again and
+  `tools/ghidra2native.py` refuses such a function from now on.
+- **Mods with missing dependencies.** A car's `.rpk` names the packs it needs.
+  The Lancer CT9A mod needs 17 engine packs (B16B_Vtec, Boxer4, Nissan_RB26,
+  SR20DET, VAG, Nissan_Engine_Pack, ...) and the Skyline R34 one needs
+  Nissan_Engine_Pack; the install has three engine packs. Those cars cannot
+  work in the original game either until the packs are there.
+- **A crash in the original game at object detail 0.02**: Valo City,
+  deterministic run, frame ~4150, the old exe and the plain translation
+  alike: a script's `GameRef.getInfo` (0x47DDF0) on a part whose resource has
+  been freed (vtable 0) calls through it. `src/native/guards.cpp` checks the
+  part's resources are objects (a pointer past 64 KB, a vtable in the exe's
+  image) and answers 0 otherwise, as for a part not loaded; the log says
+  `[guard] GameRef.getInfo: ...`. The run now goes to the end.
+- **Native `Renderer::release` (0x511E60) and `Light::touches` (0x509110)**:
+  2.9 million and 2.1 million calls checked, 0 differences; Valo City hashes
+  the same frame for frame.
+- **Rumble on Android**: a pad that can vibrate is offered with force feedback
+  on X, so the engine makes its effects; every 20 ms its spring update (offset:
+  the steering force, coefficient: its size times FFB strength) becomes the
+  strong motor (load above a third) and the weak one (quick changes). Through
+  `InputDevice`'s `VibratorManager` (Android 12 and later) or its `Vibrator`.
+  `SLRR_RUMBLE` scales it (0 off).
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each
