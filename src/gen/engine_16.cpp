@@ -55,6 +55,7 @@ void f_470720(x86::M& m);
 void f_4707d0(x86::M& m);
 void f_4720a0(x86::M& m);
 void f_472370(x86::M& m);
+void f_47c1d0(x86::M& m);
 void f_48a610(x86::M& m);
 void f_48a800(x86::M& m);
 void f_48aa70(x86::M& m);
@@ -3147,7 +3148,7 @@ L_470e19: X86_PCL(0x470e19u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 470e1c pop ebp
     esp += 12u; { X86_SO; return; }  // 470e1d ret 8
 }
-void t_47c1d0(x86::M& m) {  // IDA: java_render_GfxEngine_forceRendering
+void f_47c1d0(x86::M& m) {  // IDA: java_render_GfxEngine_forceRendering
     X86_LOCALS;
     X86_PCL(0x47c1d0u);
 L_47c1d0: X86_PCL(0x47c1d0u);

@@ -8583,7 +8583,7 @@ L_550520: X86_PCL(0x550520u);
     eax = 0u;   // 550544 xor eax, eax
     esp += 4u; { X86_SO; return; }  // 550546 ret 
 }
-void t_550e50(x86::M& m) {  // IDA: MusicSet_play
+void f_550e50(x86::M& m) {  // IDA: MusicSet_play
     X86_LOCALS;
     X86_PCL(0x550e50u);
 L_550e50: X86_PCL(0x550e50u);

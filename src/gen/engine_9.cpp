@@ -206,6 +206,7 @@ void f_5b4595(x86::M& m);
 void f_5b6ba0(x86::M& m);
 void f_5bc97f(x86::M& m);
 void f_5c2d40(x86::M& m);
+void f_5c34f0(x86::M& m);
 void f_5cbb70(x86::M& m);
 void f_5cbfe0(x86::M& m);
 void f_5d0e10(x86::M& m);
@@ -10304,7 +10305,7 @@ L_5c2e79: X86_PCL(0x5c2e79u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 5c2e7e add esp, 8
     esp += 4u; { X86_SO; return; }  // 5c2e81 ret 
 }
-void t_5c34f0(x86::M& m) {
+void f_5c34f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5c34f0u);
 L_5c34f0: X86_PCL(0x5c34f0u);

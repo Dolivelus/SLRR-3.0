@@ -87,6 +87,7 @@ void f_46b530(x86::M& m);
 void f_477560(x86::M& m);
 void f_477b20(x86::M& m);
 void f_47b980(x86::M& m);
+void f_47c2d0(x86::M& m);
 void f_487f20(x86::M& m);
 void f_48ae40(x86::M& m);
 void f_48aea0(x86::M& m);
@@ -6892,7 +6893,7 @@ L_47bb26: X86_PCL(0x47bb26u);
     { uint32_t a_ = esp, b_ = 0x58u, r_ = (a_ + b_);  esp = r_; }  // 47bb2a add esp, 0x58
     esp += 12u; { X86_SO; return; }  // 47bb2d ret 8
 }
-void t_47c2d0(x86::M& m) {  // IDA: java_render_GfxEngine_flush
+void f_47c2d0(x86::M& m) {  // IDA: java_render_GfxEngine_flush
     X86_LOCALS;
     X86_PCL(0x47c2d0u);
 L_47c2d0: X86_PCL(0x47c2d0u);

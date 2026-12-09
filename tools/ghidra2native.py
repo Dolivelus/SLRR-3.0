@@ -851,6 +851,17 @@ def convert(f, funcs, natives_names):
     body = f.body
     for bad in ('int3', 'halt_baddata', 'in_ST0', 'in_ST1', 'unaff_retaddr', 'in_GS', 'CONCAT62', 'CONCAT71', 'ExceptionList', 'in_DF', 'in_CF', 'in_ZF'):
         if bad in body: return None, bad
+    # a callee that takes a register its decompilation reads before it writes (unaff_EBX: compiled
+    # with a register convention, e.g. libjpeg's smoothing_ok expecting the cinfo in ebx): the
+    # original caller sets that register, this C does not (gh_5c34f0 crashed every progressive JPEG)
+    byname = getattr(convert, '_byname', None)
+    if byname is None:
+        byname = convert._byname = {g.name: g for g in funcs.values()}
+    for callee in set(re.findall(r'\b([A-Za-z_]\w*)\s*\(', body)):
+        g = byname.get(callee)
+        if g is None or g is f: continue
+        rm = re.search(r'\bunaff_(EAX|EBX|ECX|EDX|ESI|EDI|EBP)\b', g.body)
+        if rm: return None, 'calls %s, which takes %s from its caller' % (callee, rm.group(1))
     lines = body.split('\n')
     # the declarations: from "{" to the first blank line
     assert lines[0].strip() == '{'

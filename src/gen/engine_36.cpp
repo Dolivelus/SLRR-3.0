@@ -43,6 +43,7 @@ void f_465bd0(x86::M& m);
 void f_46e400(x86::M& m);
 void f_470e20(x86::M& m);
 void f_473230(x86::M& m);
+void f_47c330(x86::M& m);
 void f_484e20(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48aaf0(x86::M& m);
@@ -2331,7 +2332,7 @@ L_47c046: X86_PCL(0x47c046u);
     x86::wr32(m, MEM, (uint32_t)(0x6178d0u), 0x1u);  // 47c046 mov dword ptr [0x6178d0], 1
     esp += 4u; { X86_SO; return; }  // 47c050 ret 
 }
-void t_47c330(x86::M& m) {  // IDA: java_render_GfxEngine_openVideo
+void f_47c330(x86::M& m) {  // IDA: java_render_GfxEngine_openVideo
     X86_LOCALS;
     X86_PCL(0x47c330u);
 L_47c330: X86_PCL(0x47c330u);

@@ -140,6 +140,7 @@ void f_5248c0(x86::M& m);
 void f_5253b0(x86::M& m);
 void f_52a2b0(x86::M& m);
 void f_52ca10(x86::M& m);
+void f_52f620(x86::M& m);
 void f_530110(x86::M& m);
 void f_537d10(x86::M& m);
 void f_538440(x86::M& m);
@@ -9922,7 +9923,7 @@ L_52c110: X86_PCL(0x52c110u);
     eax = x86::rd32(MEM, (uint32_t)(ecx + 0x118u));  // 52c110 mov eax, dword ptr [ecx + 0x118]
     esp += 4u; { X86_SO; return; }  // 52c116 ret 
 }
-void t_52f620(x86::M& m) {
+void f_52f620(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x52f620u);
 L_52f620: X86_PCL(0x52f620u);

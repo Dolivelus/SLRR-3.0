@@ -87,6 +87,7 @@ void f_47a920(x86::M& m);
 void f_47c6b0(x86::M& m);
 void f_47f270(x86::M& m);
 void f_4870d0(x86::M& m);
+void f_487410(x86::M& m);
 void f_48a8d0(x86::M& m);
 void f_48a920(x86::M& m);
 void f_48ae40(x86::M& m);
@@ -3777,7 +3778,7 @@ L_4870d0: X86_PCL(0x4870d0u);
     { uint32_t a_ = esp, b_ = 0x44u, r_ = (a_ + b_);  esp = r_; }  // 487143 add esp, 0x44
     esp += 4u; { X86_SO; return; }  // 487146 ret 
 }
-void t_487410(x86::M& m) {  // IDA: java_render_Text_getWidthPixels
+void f_487410(x86::M& m) {  // IDA: java_render_Text_getWidthPixels
     X86_LOCALS;
     X86_PCL(0x487410u);
 L_487410: X86_PCL(0x487410u);

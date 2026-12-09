@@ -388,9 +388,9 @@
 52eae0=gh_52eae0
 52f080=gh_52f080
 52f370=gh_52f370
-52f620=gh_52f620
+# calls a function that takes a register its decompilation does not set: 52f620=gh_52f620
 52f8d0=gh_52f8d0
-52fb80=gh_52fb80
+# calls a function that takes a register its decompilation does not set: 52fb80=gh_52fb80
 530250=gh_530250
 530300=gh_530300
 535a40=gh_535a40
@@ -423,8 +423,8 @@
 54f730=gh_54f730
 550500=gh_550500
 5508f0=gh_5508f0
-550e50=gh_550e50
-550f30=gh_550f30
+# calls a function that takes a register its decompilation does not set: 550e50=gh_550e50
+# calls a function that takes a register its decompilation does not set: 550f30=gh_550f30
 551100=gh_551100
 551220=gh_551220
 5512c0=gh_5512c0
@@ -917,7 +917,7 @@
 469500=gh_469500
 4696a0=gh_4696a0
 46b530=gh_46b530
-47c330=gh_47c330
+# calls a function that takes a register its decompilation does not set: 47c330=gh_47c330
 47c510=gh_47c510
 47cf80=gh_47cf80
 47cfc0=gh_47cfc0
@@ -1032,8 +1032,8 @@
 47bd00=gh_47bd00
 47bd30=gh_47bd30
 47bd60=gh_47bd60
-47c1d0=gh_47c1d0
-47c2d0=gh_47c2d0
+# calls a function that takes a register its decompilation does not set: 47c1d0=gh_47c1d0
+# calls a function that takes a register its decompilation does not set: 47c2d0=gh_47c2d0
 47c460=gh_47c460
 47c4b0=gh_47c4b0
 47c790=gh_47c790
@@ -1059,7 +1059,7 @@
 486170=gh_486170
 486da0=gh_486da0
 486f30=gh_486f30
-487410=gh_487410
+# calls a function that takes a register its decompilation does not set: 487410=gh_487410
 487be0=gh_487be0
 487cb0=gh_487cb0
 489e70=gh_489e70
@@ -1090,7 +1090,7 @@
 4b2f60=gh_4b2f60
 4b3c40=gh_4b3c40
 4b5a20=gh_4b5a20
-4b5b80=gh_4b5b80
+# calls a function that takes a register its decompilation does not set: 4b5b80=gh_4b5b80
 4b7b90=gh_4b7b90
 4b7cb0=gh_4b7cb0
 4b7cc0=gh_4b7cc0
@@ -1228,7 +1228,7 @@
 54b100=gh_54b100
 54bed0=gh_54bed0
 54bf00=gh_54bf00
-550fe0=gh_550fe0
+# calls a function that takes a register its decompilation does not set: 550fe0=gh_550fe0
 5511a0=gh_5511a0
 5517f0=gh_5517f0
 552180=gh_552180
@@ -1313,8 +1313,8 @@
 4a5b00=gh_4a5b00
 4ac370=gh_4ac370
 4ac6e0=gh_4ac6e0
-4b33a0=gh_4b33a0
-4b3850=gh_4b3850
+# calls a function that takes a register its decompilation does not set: 4b33a0=gh_4b33a0
+# calls a function that takes a register its decompilation does not set: 4b3850=gh_4b3850
 4d5130=gh_4d5130
 4ebb50=gh_4ebb50
 4ebf40=gh_4ebf40
@@ -1359,13 +1359,13 @@
 48bf50=gh_48bf50
 48c0f0=gh_48c0f0
 4ac2b0=gh_4ac2b0
-4b36b0=gh_4b36b0
+# calls a function that takes a register its decompilation does not set: 4b36b0=gh_4b36b0
 4e6a00=gh_4e6a00
 4f12f0=gh_4f12f0
 4f9320=gh_4f9320
 515800=gh_515800
 5189c0=gh_5189c0
-52d0d0=gh_52d0d0
+# calls a function that takes a register its decompilation does not set: 52d0d0=gh_52d0d0
 52d370=gh_52d370
 52df50=gh_52df50
 52eb60=gh_52eb60
@@ -1726,7 +1726,7 @@
 5affce=gh_5affce
 5b1465=gh_5b1465
 5be440=gh_5be440
-5be470=gh_5be470
+# calls a function that takes a register its decompilation does not set: 5be470=gh_5be470
 5be4b0=gh_5be4b0
 5be9c0=gh_5be9c0
 5bea10=gh_5bea10
@@ -1747,7 +1747,7 @@
 5c22c0=gh_5c22c0
 5c2650=gh_5c2650
 5c26c0=gh_5c26c0
-5c34f0=gh_5c34f0
+# calls a function that takes a register its decompilation does not set: 5c34f0=gh_5c34f0
 5c51c0=gh_5c51c0
 5c53b0=gh_5c53b0
 5c5a00=gh_5c5a00

@@ -137,6 +137,7 @@ void f_54eab0(x86::M& m);
 void f_54ecd0(x86::M& m);
 void f_54ee80(x86::M& m);
 void f_54f580(x86::M& m);
+void f_550f30(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
 void f_5511c0(x86::M& m);
@@ -8642,7 +8643,7 @@ L_54e510: X86_PCL(0x54e510u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 54e5af pop esi
     esp += 8u; { X86_SO; return; }  // 54e5b0 ret 4
 }
-void t_550f30(x86::M& m) {  // IDA: MusicSet_stop
+void f_550f30(x86::M& m) {  // IDA: MusicSet_stop
     X86_LOCALS;
     X86_PCL(0x550f30u);
 L_550f30: X86_PCL(0x550f30u);

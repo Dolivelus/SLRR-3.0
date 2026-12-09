@@ -172,6 +172,7 @@ void f_54fb50(x86::M& m);
 void f_54ff20(x86::M& m);
 void f_550870(x86::M& m);
 void f_550e50(x86::M& m);
+void f_550fe0(x86::M& m);
 void f_551120(x86::M& m);
 void f_551140(x86::M& m);
 void f_551160(x86::M& m);
@@ -9181,7 +9182,7 @@ L_5504f0: X86_PCL(0x5504f0u);
 L_5504fe: X86_PCL(0x5504feu);
     esp += 4u; { X86_SO; return; }  // 5504fe ret 
 }
-void t_550fe0(x86::M& m) {  // IDA: MusicSet_applyVolume
+void f_550fe0(x86::M& m) {  // IDA: MusicSet_applyVolume
     X86_LOCALS;
     X86_PCL(0x550fe0u);
 L_550fe0: X86_PCL(0x550fe0u);

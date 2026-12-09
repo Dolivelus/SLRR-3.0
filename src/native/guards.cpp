@@ -33,6 +33,19 @@ template <class S, class... A> inline CallR ResHandle_PrepareLod(const S& self, 
     return callThis(0x5447d0u, self, a...);
 }
 
+// an object the engine can call: a pointer past the first 64 KB whose vtable lies in the exe's image
+// (a freed object's is cleared, or points anywhere)
+bool notObject(uint32_t o, const char* what) {
+    bool bad = o < 0x10000u;
+    uint32_t vt = 0;
+    if (!bad) { vt = *(P<U4>)o; bad = vt < 0x401000u || vt >= 0x7a0000u; }
+    if (bad) {
+        static int told = 0;
+        if (told++ < 8) std::fprintf(stderr, "[guard] GameRef.getInfo: %s %08x is not an object (vtable %08x): answered 0 instead of crashing\n", what, o, vt);
+    }
+    return bad;
+}
+
 U4 body(uint32_t esp0, const Entry& e) {
     (void)esp0; (void)e;
     Ref<U4> param_1{esp0 + 0x4u};
@@ -62,6 +75,7 @@ U4 body(uint32_t esp0, const Entry& e) {
   }
   piVar1 = *(P<P<int32_t>>)(iVar2 + 0xc);
   if (piVar1 != (P<int32_t>)0x0) {
+    if (notObject((uint32_t)piVar1, "the part's resource")) return 0;
     if (piVar1[0x13] != 1) {
       vcall(piVar1, 0x14, Site{-24})(0x3f800000);
     }
@@ -73,6 +87,7 @@ U4 body(uint32_t esp0, const Entry& e) {
       if (piVar1 == (P<int32_t>)0x0) {
         return 0;
       }
+      if (notObject((uint32_t)piVar1, "the instance's resource")) return 0;
       if (piVar1[0x13] != 1) {
         vcall(piVar1, 0x14, Site{-24})(0x3f800000);
       }
@@ -84,12 +99,7 @@ U4 body(uint32_t esp0, const Entry& e) {
       if (iVar4 == 0) {
         return 0;
       }
-      // the guard: an instance that is not one (a part dropped by the resource collector while a
-      // script still asks about it) - the original reads address 0x14 here and the game dies
-      if ((uint32_t)iVar4 < 0x10000u || (uint32_t)*(P<U4>)(iVar4 + 0xc) < 0x10000u) {
-        static int told = 0;
-        if (told++ < 5) std::fprintf(stderr, "[guard] GameRef.getInfo: part %08x gave instance %08x (its +0xC %08x): answered 0 instead of crashing\n",
-                                     (uint32_t)iVar2, (uint32_t)iVar4, (uint32_t)iVar4 < 0x10000u ? 0u : (uint32_t)*(P<U4>)(iVar4 + 0xc));
+      if ((uint32_t)iVar4 < 0x10000u || notObject((uint32_t)*(P<U4>)(iVar4 + 0xc), "the instance's part")) {
         return 0;
       }
       uVar5 = vcall(*(P<P<int32_t>>)(iVar4 + 0xc), 0x3c, Site{-32})(*(P<U4>)(iVar2 + 0x4c), local_4, local_8);
