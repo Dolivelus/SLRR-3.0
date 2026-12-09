@@ -300,11 +300,12 @@ struct CityPack { int st = -1; std::string name; };   // -1 not asked, 0 not a m
 CityPack gCityPack[0x10000];
 // SLRR_CITY_NEAR=FRAME,R: in that frame, the engine's placements within R of the eye in plan, with
 // their parts, and the host's instances there (cityprops::dumpNear)
-float gNear[3] = {0, 0, -1};   // (x, z, R) while the frame of SLRR_CITY_NEAR is drawn
+float gNear[3] = {0, 0, -1};   // (x, z, R) from the frame of SLRR_CITY_NEAR on, for 3 frames
+uint32_t gNearFrame = 0;
 void cityNear(M& m, uint32_t n, uint32_t id) {
     static std::set<uint32_t> seen;
     const float* q = gNear;
-    if (q[2] <= 0 || seen.count(n)) return;
+    if (q[2] <= 0 || seen.count(n) || m.r32(0x6200a4) > gNearFrame + 3) return;
     const float x = m.rf(n + 0x84), z = m.rf(n + 0x8c);
     if ((x - q[0]) * (x - q[0]) + (z - q[1]) * (z - q[1]) >= q[2] * q[2]) return;
     seen.insert(n);
@@ -369,10 +370,9 @@ void passDrawScene(M& m) {
     static float nearAt[2] = {0, -1};
     static bool nearOnce = (std::getenv("SLRR_CITY_NEAR") && std::sscanf(std::getenv("SLRR_CITY_NEAR"), "%f,%f", &nearAt[0], &nearAt[1]) == 2, true);
     (void)nearOnce;
-    gNear[2] = -1;
     if (nearAt[1] > 0 && (float)m.r32(0x6200a4) >= nearAt[0]) {
         nearAt[1] = -nearAt[1];
-        gNear[0] = d.eye[0]; gNear[1] = d.eye[2]; gNear[2] = -nearAt[1];
+        gNear[0] = d.eye[0]; gNear[1] = d.eye[2]; gNear[2] = -nearAt[1]; gNearFrame = m.r32(0x6200a4);
         std::fprintf(stderr, "[citycmp] frame %u eye %.1f %.1f %.1f\n", m.r32(0x6200a4), d.eye[0], d.eye[1], d.eye[2]);
         cityprops::dumpNear(d.eye, gNear[2]);
     }
