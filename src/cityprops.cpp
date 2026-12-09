@@ -315,6 +315,11 @@ void dumpNear(const float eye[3], float R) {
     }
 }
 
+bool overlay() {
+    static const bool on = [] { const char* e = std::getenv("SLRR_CITY_OVERLAY"); return e && std::atoi(e) != 0; }();
+    return on;
+}
+
 bool want(const std::string& root, const std::string& pack) {
     std::shared_ptr<Pack> p;
     {
@@ -340,7 +345,7 @@ bool want(const std::string& root, const std::string& pack) {
 #ifdef CITYPROPS_GL
 namespace {
 GLuint gProg = 0, gVao = 0, gInstBuf = 0;
-GLint uView, uProj, uFix, uSunDir, uSunCol, uAmb, uFogP, uFogC, uMode, uTex, uARef;
+GLint uView, uProj, uFix, uSunDir, uSunCol, uAmb, uFogP, uFogC, uMode, uTex, uARef, uTint;
 bool gGlFailed = false;
 
 GLuint compile(GLenum type, const std::string& src) {
@@ -381,14 +386,14 @@ bool glSetup() {
         "}\n";
     const std::string fs = ver +
         "in vec2 vUv; in vec3 vCol; in float vFog;\n"
-        "uniform sampler2D uTex; uniform vec3 uFogC; uniform int uMode; uniform float uARef;\n"
+        "uniform sampler2D uTex; uniform vec3 uFogC; uniform int uMode; uniform float uARef; uniform vec3 uTint;\n"
         "out vec4 oCol;\n"
         "void main() {\n"
         "  vec4 t = uMode >= 4 ? vec4(1.0) : texture(uTex, vUv);\n"
         "  int m = uMode & 3;\n"
         "  if (m == 1 && t.a < uARef) discard;\n"
         "  vec3 c = mix(uFogC, t.rgb * vCol, vFog);\n"
-        "  oCol = vec4(c, m == 2 ? t.a : 1.0);\n"
+        "  oCol = vec4(c * uTint, m == 2 ? t.a : 1.0);\n"
         "}\n";
     GLuint v = compile(GL_VERTEX_SHADER, vs), f = compile(GL_FRAGMENT_SHADER, fs);
     if (!v || !f) { gGlFailed = true; return false; }
@@ -400,7 +405,7 @@ bool glSetup() {
     uView = glGetUniformLocation(gProg, "uView"); uProj = glGetUniformLocation(gProg, "uProj"); uFix = glGetUniformLocation(gProg, "uFix");
     uSunDir = glGetUniformLocation(gProg, "uSunDir"); uSunCol = glGetUniformLocation(gProg, "uSunCol"); uAmb = glGetUniformLocation(gProg, "uAmb");
     uFogP = glGetUniformLocation(gProg, "uFogP"); uFogC = glGetUniformLocation(gProg, "uFogC"); uMode = glGetUniformLocation(gProg, "uMode");
-    uTex = glGetUniformLocation(gProg, "uTex"); uARef = glGetUniformLocation(gProg, "uARef");
+    uTex = glGetUniformLocation(gProg, "uTex"); uARef = glGetUniformLocation(gProg, "uARef"); uTint = glGetUniformLocation(gProg, "uTint");
     glGenVertexArrays(1, &gVao);
     glGenBuffers(1, &gInstBuf);
     return true;
@@ -564,6 +569,7 @@ void glDraw(const Look& look, const Detail& det) {
     glUniform4f(uFogP, look.fogStart, look.fogEnd, 0, look.fog ? 1.f : 0.f);
     glUniform3fv(uFogC, 1, look.fogColour);
     glUniform1f(uARef, std::max(look.alphaRef, 1.f / 255.f));
+    { const float red[3] = {1.f, 0.35f, 0.35f}, white[3] = {1.f, 1.f, 1.f}; glUniform3fv(uTint, 1, overlay() ? red : white); }
     glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthMask(GL_TRUE);
     glDisable(GL_CULL_FACE); glDisable(GL_BLEND); glDisable(GL_STENCIL_TEST); glDisable(GL_SCISSOR_TEST);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);

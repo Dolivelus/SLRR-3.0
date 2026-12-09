@@ -339,7 +339,7 @@ bool cityPlacement(M& m, uint32_t n) {
         c.st = 2;
         std::fprintf(stderr, "[city] %s's placements drawn by the host from now on\n", c.name.c_str());
     }
-    return c.st == 2;
+    return c.st == 2 && !cityprops::overlay();
 }
 void passSceneWalk(M& m) {
     const bool city = cityprops::enabled();
