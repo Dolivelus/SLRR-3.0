@@ -1018,6 +1018,29 @@ engine thread by host function, translated ones included.
   `libslrr_vm.so` mapped with the unstripped library of the same build
   (`SLRR_HOSTPROF=0`: off).
 
+## A crash, force feedback and loading (2026-12-09)
+
+- **The crash in play** (in `TouchResNode`, on a node already freed, through
+  the chassis camera binding 0x448F20) follows a change of the object detail
+  slider while driving. Writing the new value mid-game (`SLRR_POKE`) crashes
+  every time, deterministic or not, with the rewrites turned off and with
+  freed memory never reused: the original engine does this. A detail change
+  in the options now takes effect at the next loading screen (the log says
+  `[config] object detail X from the next loading screen`).
+- **Force feedback**: an effect update that names no axes now keeps the
+  axes the effect was made with (DirectInput refused it with E_INVALIDARG,
+  so nothing was felt). A refusal is logged with the effect's name, flags,
+  axes, directions and envelope: `[input] force feedback change refused`.
+  Untested on a wheel yet.
+- **The emulated force feedback slider** is the game's self-centring for
+  devices without force feedback: it bends the steering axis value itself
+  (Input_Device_tickAxes 0x54DBE0, strength × 1e-6). With a real wheel it
+  fights the wheel's own effects; keep it at 0 there.
+- **Loading**: Valo City at the player's settings spends about 36 s in
+  background loading in every build of the last two weeks; the loader
+  already gets 8 ms slices to the main thread's 4 while a loading screen is
+  up. Not slower than before; the view range (2050) decides how much loads.
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each
@@ -1036,4 +1059,4 @@ engine thread by host function, translated ones included.
 - D3D9 calls not yet seen in use: StretchRect, UpdateSurface, ColorFill, the
   hardware cursor, `def` constants in shaders.
 - Android: frame rate and memory of the engine route on a real phone.
-- Force feedback: felt on the wheel while driving (the effects are made; how they feel is untested).
+- Force feedback: felt on the wheel while driving (updates no longer refused; untested on a wheel).
