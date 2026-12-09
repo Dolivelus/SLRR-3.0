@@ -223,6 +223,27 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             d.insts.push_back(in);
         }
     }
+    if (std::getenv("SLRR_CITY_LOG")) {
+        // the meshes placed most often, and the object definitions behind the most placements
+        std::vector<std::pair<uint32_t, uint32_t>> n(d.protos.size());
+        for (uint32_t i = 0; i < n.size(); ++i) n[i] = {0, i};
+        for (const Inst& in : d.insts) n[in.proto].first++;
+        std::sort(n.rbegin(), n.rend());
+        for (const auto& kv : protos) for (size_t i = 0; i < n.size() && i < 25; ++i) if (kv.second == n[i].second)
+            std::fprintf(stderr, "[city]   mesh x%-5u r %6.2f  %zu subs  %s\n", n[i].first, d.protos[kv.second].r, d.protos[kv.second].subs.size(), kv.first.c_str());
+        std::map<uint32_t, int> byDef;
+        for (const MapInstance& inst : mf.instances) byDef[inst.gametype]++;
+        std::vector<std::pair<int, uint32_t>> bd;
+        for (auto& kv : byDef) bd.push_back({kv.second, kv.first});
+        std::sort(bd.rbegin(), bd.rend());
+        for (size_t i = 0; i < bd.size() && i < 12; ++i) {
+            ObjectDef def;
+            readObjectDef(db, *pk, bd[i].second, root, def);   // (all its levels of detail)
+            std::fprintf(stderr, "[city]   object %08x x%d %s (%zu parts):", bd[i].second, bd[i].first, def.name.c_str(), def.parts.size());
+            for (const ObjRenderPart& pt : def.parts) std::fprintf(stderr, " [%x lod %d-%d fl %u var %zu %s]", pt.renderId, pt.lodLo, pt.lodHi, pt.flags, pt.variants.size(), pt.meshPath.c_str());
+            std::fprintf(stderr, "\n");
+        }
+    }
     // the grid: 64 m cells in plan
     std::map<std::pair<int, int>, size_t> cellOf;
     for (uint32_t i = 0; i < d.insts.size(); ++i) {
