@@ -242,6 +242,17 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             std::fprintf(stderr, "[city]   object %08x x%d %s (%zu parts):", bd[i].second, bd[i].first, def.name.c_str(), def.parts.size());
             for (const ObjRenderPart& pt : def.parts) std::fprintf(stderr, " [%x lod %d-%d fl %u var %zu %s]", pt.renderId, pt.lodLo, pt.lodHi, pt.flags, pt.variants.size(), pt.meshPath.c_str());
             std::fprintf(stderr, "\n");
+            for (const ObjRenderPart& pt : def.parts) for (uint32_t v : pt.variants) {
+                const RpkPack* vp = nullptr;
+                const RpkEntry* ro = v ? db.resolve(def.ownerPack ? *def.ownerPack : *pk, v, &vp) : nullptr;
+                std::string mesh = "-";
+                if (ro) {
+                    const std::string mr = ro->value("mesh");
+                    const RpkEntry* me = (!mr.empty() && vp) ? db.resolve(*vp, (uint32_t)std::strtoul(mr.c_str(), nullptr, 0)) : ro;
+                    mesh = me ? me->sourceFile() : std::string("(mesh id unresolved)");
+                }
+                std::fprintf(stderr, "[city]     render %x variant %x: %s %s\n", pt.renderId, v, ro ? ro->name.c_str() : "(unresolved)", mesh.c_str());
+            }
         }
     }
     // the grid: 64 m cells in plan
