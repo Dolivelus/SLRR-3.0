@@ -613,7 +613,7 @@ void h_gh_47da30(x86::M& m);
 void h_gh_47dad0(x86::M& m);
 void h_gh_47dbe0(x86::M& m);
 void h_gh_47dce0(x86::M& m);
-void h_gh_47ddf0(x86::M& m);
+void h_gameRefGetInfo(x86::M& m);
 void h_gh_47df40(x86::M& m);
 void h_gh_47e000(x86::M& m);
 void h_gh_47e050(x86::M& m);
@@ -2690,7 +2690,7 @@ void f_47da30(x86::M& m) { h_gh_47da30(m); }
 void f_47dad0(x86::M& m) { h_gh_47dad0(m); }
 void f_47dbe0(x86::M& m) { h_gh_47dbe0(m); }
 void f_47dce0(x86::M& m) { h_gh_47dce0(m); }
-void f_47ddf0(x86::M& m) { h_gh_47ddf0(m); }
+void f_47ddf0(x86::M& m) { h_gameRefGetInfo(m); }
 void f_47df40(x86::M& m) { h_gh_47df40(m); }
 void f_47e000(x86::M& m) { h_gh_47e000(m); }
 void f_47e050(x86::M& m) { h_gh_47e050(m); }

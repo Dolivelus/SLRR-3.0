@@ -613,7 +613,7 @@ void h_gh_47da30(x86::M& m);
 void h_gh_47dad0(x86::M& m);
 void h_gh_47dbe0(x86::M& m);
 void h_gh_47dce0(x86::M& m);
-void h_gh_47ddf0(x86::M& m);
+void h_gameRefGetInfo(x86::M& m);
 void h_gh_47df40(x86::M& m);
 void h_gh_47e000(x86::M& m);
 void h_gh_47e050(x86::M& m);
@@ -11973,7 +11973,7 @@ Fn lookup(uint32_t a) {
     case 0x47dad0u: return h_gh_47dad0;
     case 0x47dbe0u: return h_gh_47dbe0;
     case 0x47dce0u: return h_gh_47dce0;
-    case 0x47ddf0u: return h_gh_47ddf0;
+    case 0x47ddf0u: return h_gameRefGetInfo;
     case 0x47df40u: return h_gh_47df40;
     case 0x47df80u: return f_47df80;
     case 0x47e000u: return h_gh_47e000;
