@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <algorithm>
 #include <map>
+#include <set>
+#include <functional>
 #include <cmath>
 #include <cstring>
 #include <vector>
@@ -296,9 +298,34 @@ std::vector<uint32_t> gSkip;
 // leaf 0x29). Its pack is the high half of its resource id; the answer is kept per pack.
 struct CityPack { int st = -1; std::string name; };   // -1 not asked, 0 not a map, 1 waiting, 2 drawn by the host
 CityPack gCityPack[0x10000];
+// SLRR_CITY_NEAR=FRAME,R: in that frame, the engine's placements within R of the eye in plan, with
+// their parts, and the host's instances there (cityprops::dumpNear)
+float gNear[3] = {0, 0, -1};   // (x, z, R) while the frame of SLRR_CITY_NEAR is drawn
+void cityNear(M& m, uint32_t n, uint32_t id) {
+    static std::set<uint32_t> seen;
+    const float* q = gNear;
+    if (q[2] <= 0 || seen.count(n)) return;
+    const float x = m.rf(n + 0x84), z = m.rf(n + 0x8c);
+    if ((x - q[0]) * (x - q[0]) + (z - q[1]) * (z - q[1]) >= q[2] * q[2]) return;
+    seen.insert(n);
+    std::fprintf(stderr, "[citycmp] engine %08x id %08x c %.1f %.1f %.1f r %.2f\n", n, id, x, m.rf(n + 0x88), z, m.rf(n + 0x90));
+    std::function<void(uint32_t, int)> kids = [&](uint32_t p, int depth) {
+        const uint32_t head = m.r32(p + 0x20);
+        for (uint32_t c = (head && m.r32(head + 4)) ? head : 0; c && depth < 4; ) {
+            std::fprintf(stderr, "[citycmp]   %*stype %u id %08x vt %08x fl54 %08x c %.1f %.1f %.1f r %.2f  +0x94..:", depth * 2, "", m.r32(c + 0x4c), m.r32(c + 0x50), m.r32(c), m.r32(c + 0x54),
+                         m.rf(c + 0x84), m.rf(c + 0x88), m.rf(c + 0x8c), m.rf(c + 0x90));
+            for (uint32_t k = 0x94; k < 0xe0; k += 4) std::fprintf(stderr, " %g", m.rf(c + k));
+            std::fprintf(stderr, "\n");
+            kids(c, depth + 1);
+            c = m.r32(c + 4); if (!c || !m.r32(c + 4)) break;
+        }
+    };
+    kids(n, 1);
+}
 bool cityPlacement(M& m, uint32_t n) {
     if (m.r32(n) != 0x5f375c || m.r32(n + 0x4c) != 1 || !(m.r32(n + 0x54) & 0x100)) return false;
     const uint32_t id = m.r32(n + 0x50), pk = id >> 16;
+    cityNear(m, n, id);
     if (pk == 0 || pk == 0xffff) return false;
     CityPack& c = gCityPack[pk];
     if (c.st == -1) {
@@ -339,6 +366,16 @@ void passDrawScene(M& m) {
     d.base = m.rf(r + 0x3a4); d.maxDetail = m.rf(0x5f08f0);
     d.nearSq = k != 0.f ? m.rf(0x5f09d4) / (k * k) : 0.f;
     d.cut = m.rf(0x65c33c);
+    static float nearAt[2] = {0, -1};
+    static bool nearOnce = (std::getenv("SLRR_CITY_NEAR") && std::sscanf(std::getenv("SLRR_CITY_NEAR"), "%f,%f", &nearAt[0], &nearAt[1]) == 2, true);
+    (void)nearOnce;
+    gNear[2] = -1;
+    if (nearAt[1] > 0 && (float)m.r32(0x6200a4) >= nearAt[0]) {
+        nearAt[1] = -nearAt[1];
+        gNear[0] = d.eye[0]; gNear[1] = d.eye[2]; gNear[2] = -nearAt[1];
+        std::fprintf(stderr, "[citycmp] frame %u eye %.1f %.1f %.1f\n", m.r32(0x6200a4), d.eye[0], d.eye[1], d.eye[2]);
+        cityprops::dumpNear(d.eye, gNear[2]);
+    }
     d3d9gl::drawCity(d, false);    // drawn before the scene's first blended or screen-space draw ...
     x86::translated(0x50eba0)(m);
     const uint32_t eax = m.eax;

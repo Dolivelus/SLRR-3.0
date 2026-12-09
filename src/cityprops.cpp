@@ -34,8 +34,8 @@ namespace {
 // ------------------------------------------------------------------ data
 struct Vtx { float p[3]; float n[3]; float uv[2]; };
 struct Sub { uint32_t first = 0, count = 0; int tex = -1; uint8_t mode = 0; };   // mode: 0 opaque, 1 cutout, 2 blended
-struct Proto { std::vector<Sub> subs; float c[3] = {0, 0, 0}; float r = 0; };
-struct Inst { float m[12]; uint32_t proto = 0; float c[3]; float r = 0; uint8_t when = 0; };   // when: 0 always, 1 day, 2 night
+struct Proto { std::vector<Sub> subs; float c[3] = {0, 0, 0}; float r = 0; std::string name; };
+struct Inst { float m[12]; uint32_t proto = 0; float c[3]; float r = 0; uint8_t when = 0; uint32_t gametype = 0; };   // when: 0 always, 1 day, 2 night
 struct Cell { float lo[3], hi[3]; std::vector<uint32_t> insts; };
 struct Data {
     std::string pack;
@@ -127,6 +127,7 @@ uint32_t proto(Data& d, std::unordered_map<std::string, uint32_t>& protos, std::
         for (int k = 0; k < 3; ++k) { p.c[k] = (lo[k] + hi[k]) * 0.5f; const float h = (hi[k] - lo[k]) * 0.5f; rr += h * h; }
         p.r = std::sqrt(rr);
     }
+    p.name = meshPath.substr(meshPath.find_last_of("/\\") + 1);
     const uint32_t id = (uint32_t)d.protos.size();
     d.protos.push_back(std::move(p));
     protos.emplace(key, id);
@@ -220,6 +221,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             in.r = P.r;
             in.proto = pid;
             in.when = when;
+            in.gametype = inst.gametype;
             d.insts.push_back(in);
         }
     }
@@ -297,6 +299,20 @@ std::map<std::string, std::shared_ptr<Pack>> gPacks;
 bool enabled() {
     static const bool on = [] { const char* e = std::getenv("SLRR_CITY"); return e && std::atoi(e) != 0; }();
     return on;
+}
+
+void dumpNear(const float eye[3], float R) {
+    std::lock_guard<std::mutex> lk(gMu);
+    for (auto& kv : gPacks) {
+        if (kv.second->state.load() != 1 || !kv.second->data) continue;
+        const Data& d = *kv.second->data;
+        for (const Inst& in : d.insts) {
+            const float dx = in.c[0] - eye[0], dz = in.c[2] - eye[2];
+            if (dx * dx + dz * dz >= R * R) continue;
+            std::fprintf(stderr, "[citycmp] host gametype %08x %s c %.1f %.1f %.1f r %.2f t %.1f %.1f %.1f when %u\n", in.gametype, d.protos[in.proto].name.c_str(),
+                         in.c[0], in.c[1], in.c[2], in.r, in.m[3], in.m[7], in.m[11], in.when);
+        }
+    }
 }
 
 bool want(const std::string& root, const std::string& pack) {

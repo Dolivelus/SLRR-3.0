@@ -44,5 +44,9 @@ struct Look {
 // forgets its cache afterwards.
 void glDraw(const Look& look, const Detail& det);
 
+// SLRR_CITY_NEAR=FRAME,R: the host's instances within R of the eye, in plan
+// (scene.cpp prints the engine's placements there in the same frame)
+void dumpNear(const float eye[3], float R);
+
 } // namespace cityprops
 } // namespace slrr
