@@ -2078,3 +2078,4 @@
 511180=passSceneWalk
 511e60=rendererRelease
 509110=lightTouches
+50eba0=passDrawScene

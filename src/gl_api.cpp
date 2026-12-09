@@ -103,6 +103,10 @@ PFN_GLUSEPROGRAM slrr_glUseProgram = nullptr;
 PFN_GLVERTEXATTRIBPOINTER slrr_glVertexAttribPointer = nullptr;
 #undef glBlitFramebuffer
 PFN_GLBLITFRAMEBUFFER slrr_glBlitFramebuffer = nullptr;
+#undef glDrawElementsInstanced
+PFN_GLDRAWELEMENTSINSTANCED slrr_glDrawElementsInstanced = nullptr;
+#undef glVertexAttribDivisor
+PFN_GLVERTEXATTRIBDIVISOR slrr_glVertexAttribDivisor = nullptr;
 #undef glGenQueries
 PFN_GLGENQUERIES slrr_glGenQueries = nullptr;
 #undef glBeginQuery
@@ -290,6 +294,9 @@ bool slrrGlLoad() {
     slrr_glGetQueryObjectuiv = (PFN_GLGETQUERYOBJECTUIV)loadOne("glGetQueryObjectuiv");
     if (!slrr_glGetQueryObjectuiv) { ok = false; if (!missing) missing = "glGetQueryObjectuiv"; }
     slrr_glBlitFramebuffer = (PFN_GLBLITFRAMEBUFFER)loadOne("glBlitFramebuffer");
+    // (optional: the city's props are drawn instanced when they are there)
+    slrr_glDrawElementsInstanced = (PFN_GLDRAWELEMENTSINSTANCED)loadOne("glDrawElementsInstanced");
+    slrr_glVertexAttribDivisor = (PFN_GLVERTEXATTRIBDIVISOR)loadOne("glVertexAttribDivisor");
     if (!slrr_glBlitFramebuffer) { ok = false; if (!missing) missing = "glBlitFramebuffer"; }
     if (!ok)
         std::fprintf(stderr, "[gl] driver is missing %s (and possibly more)\n",

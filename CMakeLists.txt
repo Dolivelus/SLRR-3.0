@@ -59,6 +59,7 @@ set(SLRR_SOURCES
   src/audio.cpp
   src/third_party/stb_vorbis_impl.cpp
   src/glrender.cpp
+  src/cityprops.cpp
   src/androidmain.cpp
   src/progress.cpp
   src/gl_api.cpp

@@ -1306,6 +1306,7 @@ void h_gh_50eb00(x86::M& m);
 void h_gh_50eb10(x86::M& m);
 void h_gh_50eb40(x86::M& m);
 void h_gh_50eb70(x86::M& m);
+void h_passDrawScene(x86::M& m);
 void h_gh_50fb00(x86::M& m);
 void h_gh_50fcb0(x86::M& m);
 void h_gh_5109d0(x86::M& m);
@@ -3367,6 +3368,7 @@ void f_50eb00(x86::M& m) { h_gh_50eb00(m); }
 void f_50eb10(x86::M& m) { h_gh_50eb10(m); }
 void f_50eb40(x86::M& m) { h_gh_50eb40(m); }
 void f_50eb70(x86::M& m) { h_gh_50eb70(m); }
+void f_50eba0(x86::M& m) { h_passDrawScene(m); }
 void f_50fb00(x86::M& m) { h_gh_50fb00(m); }
 void f_50fcb0(x86::M& m) { h_gh_50fcb0(m); }
 void f_5109d0(x86::M& m) { h_gh_5109d0(m); }

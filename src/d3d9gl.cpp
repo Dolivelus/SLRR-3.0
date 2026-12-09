@@ -26,6 +26,7 @@
 #include "texture.h"
 #include "x86host.h"
 #include "gl_api.h"
+#include "cityprops.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -1800,6 +1801,39 @@ void pickCheck(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
     gTraceLeft = keep;
 }
 // (a[6]: the index buffer is known, a[7]: its indices are 32-bit - the recorder looked)
+
+// What the engine's last draw into the back buffer with a perspective camera looked like: the
+// city's props are drawn with it (drawCity)
+cityprops::Look gCityLook;
+bool gCityLookOk = false;
+void noteScene() {
+    if (S.rt != 0 || S.proj.m[11] == 0.f || !S.rs[RS_ZENABLE]) return;
+    cityprops::Look& L = gCityLook;
+    std::memcpy(L.view, S.view.m, 64); std::memcpy(L.proj, S.proj.m, 64);
+    L.fix[0] = 1.f / (float)(S.vp.w ? S.vp.w : 1); L.fix[1] = 1.f / (float)(S.vp.h ? S.vp.h : 1);
+    L.fog = S.rs[RS_FOGENABLE] != 0;
+    if (L.fog) {
+        float c[4]; argb(S.rs[RS_FOGCOLOR], c);
+        for (int k = 0; k < 3; ++k) L.fogColour[k] = c[k];
+        L.fogStart = f32(S.rs[RS_FOGSTART]); L.fogEnd = f32(S.rs[RS_FOGEND]);
+    }
+    if (S.rs[RS_LIGHTING]) {
+        float a[4]; argb(S.rs[RS_AMBIENT], a);
+        for (int i = 0; i < 8; ++i) {
+            const Light& l = S.lights[i];
+            if (!l.on || l.type != 3) continue;
+            const float len = std::sqrt(l.dir[0] * l.dir[0] + l.dir[1] * l.dir[1] + l.dir[2] * l.dir[2]);
+            for (int k = 0; k < 3; ++k) {
+                L.sunDir[k] = len > 0 ? l.dir[k] / len : 0.f;
+                L.sunColour[k] = l.diffuse[k];
+                L.ambient[k] = a[k] + l.ambient[k];
+            }
+            break;
+        }
+    }
+    gCityLookOk = true;
+}
+
 void drawIndexed(const uint32_t* a) {
     const uint32_t type = a[0]; const int32_t base = (int32_t)a[1]; const uint32_t start = a[4], prims = a[5];
     if (!prims || !S.vb || !S.ib) return;
@@ -1810,6 +1844,7 @@ void drawIndexed(const uint32_t* a) {
     if (!prepare(L, P)) return;
     if (!streamAttribs(*L, base)) return;
     if (!a[6] || !bufferFor(S.ib, GL_ELEMENT_ARRAY_BUFFER)) return;
+    if (!L->rhw) noteScene();
     const bool i32 = a[7] != 0;
     glDrawElements(primMode(type), (GLsizei)vertsFor(type, prims), i32 ? GL_UNSIGNED_INT : GL_UNSIGNED_SHORT, (const void*)(uintptr_t)(start * (i32 ? 4 : 2)));
     gStats.draws++; gStats.prims += prims;
@@ -2555,6 +2590,20 @@ bool startThread(std::function<void()> release, std::function<bool()> acquire) {
     gThreaded = true;
     std::fprintf(stderr, "[d3d9gl] GL on a thread of its own\n");
     return true;
+}
+void drawCity(const CityDetail& det) {
+    cityprops::Detail d;
+    for (int k = 0; k < 3; ++k) d.eye[k] = det.eye[k];
+    d.scale = det.scale; d.base = det.base; d.maxDetail = det.maxDetail; d.nearSq = det.nearSq; d.cut = det.cut;
+    auto f = [d] {
+        if (!gDrawOn || !gCityLookOk) return;
+        cityprops::glDraw(gCityLook, d);
+        glForget();
+    };
+    if (!gThreaded) { f(); return; }
+    Cmd c; c.op = OP_CALL; c.a[0] = (uint32_t)gRec.calls.size();
+    gRec.calls.emplace_back(f);
+    gRec.cmds.push_back(c);
 }
 bool threaded() { return gThreaded; }
 void runOnGl(std::function<void()> f, bool wait) {

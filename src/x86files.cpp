@@ -235,6 +235,7 @@ void fillFind(M& m, uint32_t data, const Find& f) {
 } // namespace
 
 void setGameRoot(const std::string& root) { gRoot = root; }
+const std::string& gameRoot() { return gRoot; }
 
 // SLRR_FILE_STATS=1: the file calls by kind, how many and how long they took (resolving the path
 // included), and the bytes read; at exit (fileStatsDump).

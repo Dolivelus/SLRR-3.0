@@ -1,6 +1,9 @@
 // The renderer's walk over the scene tree that sorts objects into its draw
 // queues.
 #include "calls.h"
+#include "../cityprops.h"
+#include "../d3d9gl.h"
+#include <unordered_map>
 #include <cstdlib>
 #include <cstdio>
 #include <algorithm>
@@ -11,6 +14,7 @@
 #include <string>
 
 namespace slrr {
+namespace x86 { const std::string& gameRoot(); }
 namespace {
 using namespace native;
 
@@ -286,22 +290,69 @@ void collectStat(M& m, uint32_t r, uint32_t o, int what) {   // what: 0 visit, 1
 // SLRR_SKIP_BIG_SUBTREES=N (with SLRR_COLLECT_STATS=2): from the 300th frame, the walk skips the
 // N largest subtrees as counted so far (an experiment: what the frame costs without them)
 std::vector<uint32_t> gSkip;
+// SLRR_CITY=1: the map's placement trees (the depth-2 nodes of the walk whose resource lives in a
+// maps\ pack) are drawn by the host (cityprops.cpp) once their pack has been read; the walk skips
+// them then. The decision is kept per node (a node that is not one is asked about once).
+std::unordered_map<uint32_t, std::pair<uint32_t, int>> gCityRoot;   // node -> (its id, 0 no / 1 waiting / 2 skip)
+bool citySkip(M& m, uint32_t n) {
+    auto it = gCityRoot.find(n);
+    const uint32_t id = m.r32(n + 0x50);
+    if (it == gCityRoot.end() || it->second.first != id) {
+        int st = 0;
+        std::string pk;
+        if (m.r32(n) == 0x5f375c && m.r32(n + 0x4c) == 1 && m.r32(n + 0x80) == 1) {
+            pk = packName(m, id);
+            std::string lo = pk; for (char& c : lo) c = (char)std::tolower((unsigned char)c);
+            if (lo.compare(0, 5, "maps\\") == 0) st = 1;
+        }
+        it = gCityRoot.insert_or_assign(n, std::make_pair(id, st)).first;
+        if (st) std::fprintf(stderr, "[city] the walk's tree %08x is %s's placements\n", n, pk.c_str());
+    }
+    if (it->second.second == 1 && cityprops::want(x86::gameRoot(), packName(m, id))) {
+        it->second.second = 2;
+        std::fprintf(stderr, "[city] %s drawn by the host from now on\n", packName(m, id).c_str());
+    }
+    return it->second.second == 2;
+}
 void passSceneWalk(M& m) {
-    if (!gTreePathOn()) { x86::translated(0x511180)(m); return; }
+    const bool city = cityprops::enabled();
+    if (!gTreePathOn() && !city) { x86::translated(0x511180)(m); return; }
     const uint32_t n = m.r32(m.esp + 4);
     static const int skipN = std::getenv("SLRR_SKIP_BIG_SUBTREES") ? std::atoi(std::getenv("SLRR_SKIP_BIG_SUBTREES")) : 0;
     if (skipN && gTreePath.size() == 2 && std::find(gSkip.begin(), gSkip.end(), n) != gSkip.end()) {
         m.eax = 0; m.esp += 12; return;   // (thiscall, ret 8)
     }
+    if (city && gTreePath.size() == 2 && citySkip(m, n)) { m.eax = 0; m.esp += 12; return; }
     gTreePath.push_back(n);
-    if (gTreePath.size() <= 3) gTreeVisits[gTreePath.size() > 2 ? gTreePath[2] : n]++;
+    if (gTreePathOn() && gTreePath.size() <= 3) gTreeVisits[gTreePath.size() > 2 ? gTreePath[2] : n]++;
     x86::translated(0x511180)(m);
     gTreePath.pop_back();
+}
+// 0x50EBA0 GfxCamera_DrawScene (translated) behind a pass entry: with SLRR_CITY=1 the host's props
+// follow the engine's scene, with the camera's own detail formula (Renderer::updateDetail)
+void passDrawScene(M& m) {
+    const uint32_t r = m.ecx;
+    x86::translated(0x50eba0)(m);
+    if (!cityprops::enabled() || !r) return;
+    const uint32_t eax = m.eax;
+    d3d9gl::CityDetail d;
+    for (int k = 0; k < 3; ++k) d.eye[k] = m.rf(r + 0x248 + 4 * k);
+    const float k = m.rf(0x6188c4);
+    d.scale = k != 0.f ? m.rf(r + 0x398) * m.rf(r + 0x3a8) / k : 1.f;
+    d.base = m.rf(r + 0x3a4); d.maxDetail = m.rf(0x5f08f0);
+    d.nearSq = k != 0.f ? m.rf(0x5f09d4) / (k * k) : 0.f;
+    d.cut = m.rf(0x65c33c);
+    d3d9gl::drawCity(d);
+    m.eax = eax;
 }
 void rendererCollect(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
     gCollectOrder.visit(m, o);
     if (gCSOn) collectStat(m, r, o, 0);
+    if (!gCityRoot.empty()) {
+        auto it = gCityRoot.find(o);
+        if (it != gCityRoot.end() && it->second.second == 2 && it->second.first == m.r32(o + 0x50)) { m.eax = 0; m.esp = esp0 + 8; return; }
+    }
     const uint32_t B = esp0 - 0x3c;      // esp after sub esp, 0x2c and four pushes
     auto ret = [&](uint32_t v) { m.eax = v; m.esp = esp0 + 8; };
     m.w32(B + 0x18, r);
@@ -489,6 +540,7 @@ void meshPrepare(M& m) {
 }
 } // namespace
 
+void h_passDrawScene(x86::M& m) { x86::nativeEntry(m, 0x50eba0, passDrawScene, "passDrawScene"); }
 void h_passSceneWalk(x86::M& m) { x86::nativeEntry(m, 0x511180, passSceneWalk, "passSceneWalk"); }
 void h_rendererRelease(x86::M& m) { x86::nativeEntry(m, 0x511e60, rendererRelease, "rendererRelease"); }
 void h_rendererCollect(x86::M& m) { x86::nativeEntry(m, 0x511940, rendererCollect, "rendererCollect"); }

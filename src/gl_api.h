@@ -163,6 +163,8 @@ typedef void (APIENTRY *PFN_GLBEGINQUERY)(GLenum target, GLuint id);
 typedef void (APIENTRY *PFN_GLENDQUERY)(GLenum target);
 typedef void (APIENTRY *PFN_GLGETQUERYOBJECTUIV)(GLuint id, GLenum pname, GLuint* params);
 typedef void (APIENTRY *PFN_GLBLITFRAMEBUFFER)(GLint srcX0, GLint srcY0, GLint srcX1, GLint srcY1, GLint dstX0, GLint dstY0, GLint dstX1, GLint dstY1, GLbitfield mask, GLenum filter);
+typedef void (APIENTRY *PFN_GLDRAWELEMENTSINSTANCED)(GLenum mode, GLsizei count, GLenum type, const void* indices, GLsizei instancecount);
+typedef void (APIENTRY *PFN_GLVERTEXATTRIBDIVISOR)(GLuint index, GLuint divisor);
 typedef void (APIENTRY *PFN_GLVERTEXATTRIBPOINTER)(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, const void* pointer);
 
 extern PFN_GLACTIVETEXTURE slrr_glActiveTexture;
@@ -211,6 +213,8 @@ extern PFN_GLUNIFORMMATRIX4FV slrr_glUniformMatrix4fv;
 extern PFN_GLUSEPROGRAM slrr_glUseProgram;
 extern PFN_GLVERTEXATTRIBPOINTER slrr_glVertexAttribPointer;
 extern PFN_GLBLITFRAMEBUFFER slrr_glBlitFramebuffer;
+extern PFN_GLDRAWELEMENTSINSTANCED slrr_glDrawElementsInstanced;
+extern PFN_GLVERTEXATTRIBDIVISOR slrr_glVertexAttribDivisor;
 extern PFN_GLGENQUERIES slrr_glGenQueries;
 extern PFN_GLBEGINQUERY slrr_glBeginQuery;
 extern PFN_GLENDQUERY slrr_glEndQuery;
@@ -282,6 +286,8 @@ bool slrrGlLoad();
 #define glUseProgram slrr_glUseProgram
 #define glVertexAttribPointer slrr_glVertexAttribPointer
 #define glBlitFramebuffer slrr_glBlitFramebuffer
+#define glDrawElementsInstanced slrr_glDrawElementsInstanced
+#define glVertexAttribDivisor slrr_glVertexAttribDivisor
 #define glGenQueries slrr_glGenQueries
 #define glBeginQuery slrr_glBeginQuery
 #define glEndQuery slrr_glEndQuery

@@ -76,5 +76,10 @@ struct Stats { uint64_t frames = 0, draws = 0, prims = 0, programs = 0, textureU
                uint64_t programsCompiled = 0, programsCached = 0, programsRejected = 0; double programMs = 0; };
 Stats stats();
 
+// The city's props (cityprops.cpp): drawn where GL is, in order with the engine's calls, with the
+// scene's camera, fog and sun as the engine's last draws into the back buffer left them.
+struct CityDetail { float eye[3]; float scale, base, maxDetail, nearSq, cut; };
+void drawCity(const CityDetail& det);
+
 } // namespace d3d9gl
 } // namespace slrr

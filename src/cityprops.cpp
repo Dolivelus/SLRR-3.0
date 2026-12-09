@@ -1,0 +1,542 @@
+// The city's props drawn by the host: see cityprops.h.
+#include "cityprops.h"
+
+#if defined(SLRR_HAVE_GL)
+#define CITYPROPS_GL 1
+#include "gl_api.h"
+#endif
+
+#include "map.h"
+#include "objlib.h"
+#include "rpk.h"
+#include "scx.h"
+#include "texture.h"
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <set>
+#include <thread>
+#include <unordered_map>
+#include <vector>
+
+namespace slrr {
+namespace cityprops {
+namespace {
+
+// ------------------------------------------------------------------ data
+struct Vtx { float p[3]; float n[3]; float uv[2]; };
+struct Sub { uint32_t first = 0, count = 0; int tex = -1; uint8_t mode = 0; };   // mode: 0 opaque, 1 cutout, 2 blended
+struct Proto { std::vector<Sub> subs; float c[3] = {0, 0, 0}; float r = 0; };
+struct Inst { float m[12]; uint32_t proto = 0; float c[3]; float r = 0; uint8_t when = 0; };   // when: 0 always, 1 day, 2 night
+struct Cell { float lo[3], hi[3]; std::vector<uint32_t> insts; };
+struct Data {
+    std::string pack;
+    std::vector<Vtx> verts;
+    std::vector<uint32_t> idx;
+    std::vector<Proto> protos;
+    std::vector<Inst> insts;
+    std::vector<const TextureFile*> texs;
+    std::map<std::string, std::unique_ptr<TextureFile>> texStore;
+    std::vector<Cell> cells;
+    size_t skipped = 0;
+};
+
+const uint32_t kFlagsDay = 68, kFlagsNight = 4;
+
+void mul3(const float a[9], const float b[9], float o[9]) {
+    for (int r = 0; r < 3; ++r) for (int c = 0; c < 3; ++c) o[r * 3 + c] = a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c];
+}
+
+const TextureFile* texture(Data& d, const std::string& root, const std::string& rel, int& id) {
+    id = -1;
+    if (rel.empty()) return nullptr;
+    const std::string path = resolveCaseInsensitive(root, rel);
+    if (path.empty()) return nullptr;
+    auto it = d.texStore.find(path);
+    if (it == d.texStore.end()) {
+        std::unique_ptr<TextureFile> tf(new TextureFile);
+        std::string e;
+        if (loadTexture(path, *tf, &e)) buildMipChain(*tf);
+        if (!tf->ok()) tf.reset();
+        it = d.texStore.emplace(path, std::move(tf)).first;
+    }
+    if (!it->second) return nullptr;
+    const TextureFile* t = it->second.get();
+    for (size_t i = 0; i < d.texs.size(); ++i) if (d.texs[i] == t) { id = (int)i; return t; }
+    d.texs.push_back(t);
+    id = (int)d.texs.size() - 1;
+    return t;
+}
+
+// One mesh with the part's texture list, in its own frame.
+uint32_t proto(Data& d, std::unordered_map<std::string, uint32_t>& protos, std::map<std::string, ScxFile>& meshes,
+               const std::string& root, const std::string& meshPath, const std::vector<std::string>& texPaths) {
+    std::string key = meshPath;
+    for (const std::string& t : texPaths) { key += '|'; key += t; }
+    auto it = protos.find(key);
+    if (it != protos.end()) return it->second;
+    auto mit = meshes.find(meshPath);
+    if (mit == meshes.end()) {
+        ScxFile sf; std::string e;
+        if (!loadScx(meshPath, sf, &e)) sf.meshes.clear();
+        mit = meshes.emplace(meshPath, std::move(sf)).first;
+    }
+    Proto p;
+    float lo[3] = {1e30f, 1e30f, 1e30f}, hi[3] = {-1e30f, -1e30f, -1e30f};
+    for (const ScxMesh& sm : mit->second.meshes) {
+        if (sm.physics || sm.verts.empty() || sm.indices.size() < 3) continue;
+        Sub s;
+        const ScxTexMap& base = sm.material.baseMap();
+        if (base.present && base.index < texPaths.size()) {
+            const TextureFile* tf = texture(d, root, texPaths[base.index], s.tex);
+            if (tf) {
+                switch (classifyAlpha(tf->levels[0].image).kind) {
+                case AlphaKind::kCutout: s.mode = 1; break;
+                case AlphaKind::kDecal: s.mode = 2; break;
+                case AlphaKind::kModulate: bakeModulate(*const_cast<TextureFile*>(tf)); break;
+                default: break;
+                }
+            }
+        }
+        const uint32_t v0 = (uint32_t)d.verts.size();
+        for (const ScxVertex& v : sm.verts) {
+            Vtx o;
+            for (int k = 0; k < 3; ++k) { o.p[k] = v.pos[k]; o.n[k] = v.nrm[k]; lo[k] = std::min(lo[k], v.pos[k]); hi[k] = std::max(hi[k], v.pos[k]); }
+            o.uv[0] = v.uv[0][0]; o.uv[1] = v.uv[0][1];
+            d.verts.push_back(o);
+        }
+        s.first = (uint32_t)d.idx.size();
+        for (size_t t = 0; t + 2 < sm.indices.size(); t += 3) {
+            const uint32_t a = sm.indices[t], b = sm.indices[t + 1], c = sm.indices[t + 2];
+            if (a >= sm.verts.size() || b >= sm.verts.size() || c >= sm.verts.size()) continue;
+            d.idx.push_back(v0 + a); d.idx.push_back(v0 + b); d.idx.push_back(v0 + c);
+        }
+        s.count = (uint32_t)d.idx.size() - s.first;
+        if (s.count) p.subs.push_back(s);
+    }
+    if (!p.subs.empty()) {
+        float rr = 0;
+        for (int k = 0; k < 3; ++k) { p.c[k] = (lo[k] + hi[k]) * 0.5f; const float h = (hi[k] - lo[k]) * 0.5f; rr += h * h; }
+        p.r = std::sqrt(rr);
+    }
+    const uint32_t id = (uint32_t)d.protos.size();
+    d.protos.push_back(std::move(p));
+    protos.emplace(key, id);
+    return id;
+}
+
+// A lottery slot's choice: the engine's own seed is not known, so a hash of the placement's position
+// (stable for a building, different between neighbours).
+uint32_t lottery(const MapInstance& inst, const ObjRenderPart& part) {
+    uint32_t h = 2166136261u;
+    for (int k = 0; k < 3; ++k) {
+        uint32_t bits; const float q = std::floor(inst.pos[k] * 16.0f);
+        std::memcpy(&bits, &q, 4);
+        h = (h ^ bits) * 16777619u;
+    }
+    h ^= part.renderId * 2654435761u;
+    return part.variants[h % part.variants.size()];
+}
+
+bool build(const std::string& root, const std::string& packName, Data& d) {
+    static std::mutex dbMu;   // (one build at a time: the resource database is shared)
+    std::lock_guard<std::mutex> lk(dbMu);
+    const auto t0 = std::chrono::steady_clock::now();
+    ResourceDB& db = resourceDB();
+    if (!db.packCount()) db.loadAll(root);
+    std::string base = packName;
+    for (char& c : base) if (c == '\\') c = '/';
+    const RpkPack* pk = db.pack(base.substr(base.find_last_of('/') + 1));
+    if (!pk) { std::fprintf(stderr, "[city] %s: no such pack\n", packName.c_str()); return false; }
+    MapFile mf;
+    if (!readMap(*pk, mf, &db, root)) { std::fprintf(stderr, "[city] %s: no map in it\n", packName.c_str()); return false; }
+    std::map<uint32_t, ObjectDef> defs;
+    std::map<uint32_t, std::pair<std::string, std::vector<std::string>>> variantMesh;
+    std::unordered_map<std::string, uint32_t> protos;
+    std::map<std::string, ScxFile> meshes;
+    for (const MapInstance& inst : mf.instances) {
+        auto it = defs.find(inst.gametype);
+        if (it == defs.end()) {
+            ObjectDef def;
+            if (readObjectDef(db, *pk, inst.gametype, root, def)) keepTopLod(def);
+            it = defs.emplace(inst.gametype, std::move(def)).first;
+        }
+        const ObjectDef& def = it->second;
+        if (!def.ok()) { d.skipped++; continue; }
+        float wm[9];
+        yprMatrix(inst.rot, wm);
+        for (const ObjRenderPart& part : def.parts) {
+            if (part.meshResolved.empty()) continue;           // a light, or a gap
+            uint8_t when = 0;
+            if (part.flags == kFlagsDay) when = 1;
+            else if (part.flags == kFlagsNight) when = 2;
+            else if (part.flags != 0) continue;
+            std::string meshPath = part.meshResolved;
+            std::vector<std::string> texPaths = part.texturePaths;
+            if (!part.variants.empty()) {
+                const uint32_t pick = lottery(inst, part);
+                if (pick == 0) continue;                       // an empty slot
+                if (pick != part.renderId) {
+                    auto vit = variantMesh.find(pick);
+                    if (vit == variantMesh.end()) {
+                        std::string mp;
+                        const RpkPack* vp = nullptr;
+                        const RpkEntry* ro = db.resolve(def.ownerPack ? *def.ownerPack : *pk, pick, &vp);
+                        if (ro) {
+                            const std::string mr = ro->value("mesh");
+                            const RpkEntry* me = ro;
+                            if (!mr.empty() && vp) me = db.resolve(*vp, (uint32_t)std::strtoul(mr.c_str(), nullptr, 0));
+                            if (me && !me->sourceFile().empty()) {
+                                std::string ext = me->sourceFile().size() > 4 ? me->sourceFile().substr(me->sourceFile().size() - 4) : "";
+                                for (char& c : ext) c = (char)std::tolower((unsigned char)c);
+                                if (ext == ".scx" || ext == ".scy") mp = resolveCaseInsensitive(root, me->sourceFile());
+                            }
+                        }
+                        vit = variantMesh.emplace(pick, std::make_pair(mp, texPaths)).first;
+                    }
+                    if (vit->second.first.empty()) continue;
+                    meshPath = vit->second.first;
+                }
+            }
+            const uint32_t pid = proto(d, protos, meshes, root, meshPath, texPaths);
+            const Proto& P = d.protos[pid];
+            if (P.subs.empty()) continue;
+            float pm[9], R[9];
+            yprMatrix(part.rot, pm);
+            mul3(wm, pm, R);
+            float t[3];
+            transformPoint(wm, inst.pos, part.pos, t);
+            Inst in;
+            for (int r = 0; r < 3; ++r) { in.m[r * 4] = R[r * 3]; in.m[r * 4 + 1] = R[r * 3 + 1]; in.m[r * 4 + 2] = R[r * 3 + 2]; in.m[r * 4 + 3] = t[r]; }
+            for (int r = 0; r < 3; ++r) in.c[r] = R[r * 3] * P.c[0] + R[r * 3 + 1] * P.c[1] + R[r * 3 + 2] * P.c[2] + t[r];
+            in.r = P.r;
+            in.proto = pid;
+            in.when = when;
+            d.insts.push_back(in);
+        }
+    }
+    // the grid: 64 m cells in plan
+    std::map<std::pair<int, int>, size_t> cellOf;
+    for (uint32_t i = 0; i < d.insts.size(); ++i) {
+        const Inst& in = d.insts[i];
+        const std::pair<int, int> key((int)std::floor(in.c[0] / 64.f), (int)std::floor(in.c[2] / 64.f));
+        auto it = cellOf.find(key);
+        if (it == cellOf.end()) {
+            Cell c;
+            for (int k = 0; k < 3; ++k) { c.lo[k] = 1e30f; c.hi[k] = -1e30f; }
+            d.cells.push_back(c);
+            it = cellOf.emplace(key, d.cells.size() - 1).first;
+        }
+        Cell& c = d.cells[it->second];
+        for (int k = 0; k < 3; ++k) { c.lo[k] = std::min(c.lo[k], in.c[k] - in.r); c.hi[k] = std::max(c.hi[k], in.c[k] + in.r); }
+        c.insts.push_back(i);
+    }
+    // within a cell, by mesh: the instances of one mesh are drawn together
+    for (Cell& c : d.cells) std::sort(c.insts.begin(), c.insts.end(), [&](uint32_t a, uint32_t b) { return d.insts[a].proto < d.insts[b].proto; });
+    const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    std::fprintf(stderr, "[city] %s: %zu placements -> %zu instances of %zu meshes, %zu triangles, %zu textures, %zu cells (%zu without a definition), %.1f s\n",
+                 packName.c_str(), mf.instances.size(), d.insts.size(), d.protos.size(), d.idx.size() / 3, d.texs.size(), d.cells.size(), d.skipped, s);
+    return !d.insts.empty();
+}
+
+// ------------------------------------------------------------------ packs
+struct Pack {
+    std::atomic<int> state{0};   // 0 building, 1 ready, 2 failed
+    std::unique_ptr<Data> data;
+    bool uploaded = false;
+#ifdef CITYPROPS_GL
+    GLuint vbo = 0, ibo = 0;
+    std::vector<GLuint> tex;
+#endif
+};
+std::mutex gMu;
+std::map<std::string, std::shared_ptr<Pack>> gPacks;
+
+} // namespace
+
+bool enabled() {
+    static const bool on = [] { const char* e = std::getenv("SLRR_CITY"); return e && std::atoi(e) != 0; }();
+    return on;
+}
+
+bool want(const std::string& root, const std::string& pack) {
+    std::shared_ptr<Pack> p;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gPacks.find(pack);
+        if (it == gPacks.end()) {
+            p = std::make_shared<Pack>();
+            gPacks.emplace(pack, p);
+            std::thread([p, pack, root] {
+                std::unique_ptr<Data> d(new Data);
+                d->pack = pack;
+                const bool ok = build(root, pack, *d);
+                if (ok) p->data = std::move(d);
+                p->state.store(ok ? 1 : 2);
+            }).detach();
+            return false;
+        }
+        p = it->second;
+    }
+    return p->state.load() == 1;
+}
+
+#ifdef CITYPROPS_GL
+namespace {
+GLuint gProg = 0, gVao = 0, gInstBuf = 0;
+GLint uView, uProj, uFix, uSunDir, uSunCol, uAmb, uFogP, uFogC, uMode, uTex;
+bool gGlFailed = false;
+
+GLuint compile(GLenum type, const std::string& src) {
+    GLuint s = glCreateShader(type);
+    const char* p = src.c_str();
+    glShaderSource(s, 1, &p, nullptr);
+    glCompileShader(s);
+    GLint ok = 0; glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+    if (!ok) { char log[1024]; glGetShaderInfoLog(s, sizeof log, nullptr, log); std::fprintf(stderr, "[city] shader: %s\n", log); glDeleteShader(s); return 0; }
+    return s;
+}
+bool glSetup() {
+    if (gProg) return true;
+    if (gGlFailed) return false;
+#if defined(SLRR_GL_DESKTOP)
+    if (!glDrawElementsInstanced || !glVertexAttribDivisor) { gGlFailed = true; std::fprintf(stderr, "[city] the driver has no instanced drawing\n"); return false; }
+    const std::string ver = "#version 330 core\n";
+#else
+    const std::string ver = "#version 300 es\nprecision highp float;\n";
+#endif
+    const std::string vs = ver +
+        "layout(location = 0) in vec3 aPos; layout(location = 1) in vec3 aNrm; layout(location = 2) in vec2 aUv;\n"
+        "layout(location = 3) in vec4 aR0; layout(location = 4) in vec4 aR1; layout(location = 5) in vec4 aR2;\n"
+        "uniform mat4 uView, uProj; uniform vec4 uFix; uniform vec3 uSunDir, uSunCol, uAmb; uniform vec4 uFogP;\n"
+        "out vec2 vUv; out vec3 vCol; out float vFog;\n"
+        "void main() {\n"
+        "  vec4 p = vec4(aPos, 1.0);\n"
+        "  vec3 w = vec3(dot(aR0, p), dot(aR1, p), dot(aR2, p));\n"
+        "  vec3 n = vec3(dot(aR0.xyz, aNrm), dot(aR1.xyz, aNrm), dot(aR2.xyz, aNrm));\n"
+        "  float nl = length(n) > 0.0 ? max(dot(normalize(n), -uSunDir), 0.0) : 1.0;\n"
+        "  vec4 e = uView * vec4(w, 1.0);\n"
+        "  vec4 c = uProj * e;\n"
+        "  c.x += uFix.x * c.w; c.y = -c.y + uFix.y * c.w;\n"
+        "  gl_Position = vec4(c.x, c.y, 2.0 * c.z - c.w, c.w);\n"
+        "  vCol = clamp(uAmb + uSunCol * nl, 0.0, 1.0);\n"
+        "  vUv = aUv;\n"
+        "  vFog = uFogP.w > 0.5 ? clamp((uFogP.y - abs(e.z)) / max(uFogP.y - uFogP.x, 1e-6), 0.0, 1.0) : 1.0;\n"
+        "}\n";
+    const std::string fs = ver +
+        "in vec2 vUv; in vec3 vCol; in float vFog;\n"
+        "uniform sampler2D uTex; uniform vec3 uFogC; uniform int uMode;\n"
+        "out vec4 oCol;\n"
+        "void main() {\n"
+        "  vec4 t = uMode >= 4 ? vec4(1.0) : texture(uTex, vUv);\n"
+        "  int m = uMode & 3;\n"
+        "  if (m == 1 && t.a < 0.5) discard;\n"
+        "  vec3 c = mix(uFogC, t.rgb * vCol, vFog);\n"
+        "  oCol = vec4(c, m == 2 ? t.a : 1.0);\n"
+        "}\n";
+    GLuint v = compile(GL_VERTEX_SHADER, vs), f = compile(GL_FRAGMENT_SHADER, fs);
+    if (!v || !f) { gGlFailed = true; return false; }
+    gProg = glCreateProgram();
+    glAttachShader(gProg, v); glAttachShader(gProg, f);
+    glLinkProgram(gProg);
+    GLint ok = 0; glGetProgramiv(gProg, GL_LINK_STATUS, &ok);
+    if (!ok) { char log[1024]; glGetProgramInfoLog(gProg, sizeof log, nullptr, log); std::fprintf(stderr, "[city] program: %s\n", log); gGlFailed = true; gProg = 0; return false; }
+    uView = glGetUniformLocation(gProg, "uView"); uProj = glGetUniformLocation(gProg, "uProj"); uFix = glGetUniformLocation(gProg, "uFix");
+    uSunDir = glGetUniformLocation(gProg, "uSunDir"); uSunCol = glGetUniformLocation(gProg, "uSunCol"); uAmb = glGetUniformLocation(gProg, "uAmb");
+    uFogP = glGetUniformLocation(gProg, "uFogP"); uFogC = glGetUniformLocation(gProg, "uFogC"); uMode = glGetUniformLocation(gProg, "uMode");
+    uTex = glGetUniformLocation(gProg, "uTex");
+    glGenVertexArrays(1, &gVao);
+    glGenBuffers(1, &gInstBuf);
+    return true;
+}
+void upload(Pack& p) {
+    Data& d = *p.data;
+    glGenBuffers(1, &p.vbo); glGenBuffers(1, &p.ibo);
+    glBindBuffer(GL_ARRAY_BUFFER, p.vbo);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(d.verts.size() * sizeof(Vtx)), d.verts.data(), GL_STATIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, p.ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)(d.idx.size() * 4), d.idx.data(), GL_STATIC_DRAW);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+    const double mb = (d.verts.size() * sizeof(Vtx) + d.idx.size() * 4) / 1048576.0;
+    p.tex.assign(d.texs.size(), 0);
+    for (size_t i = 0; i < d.texs.size(); ++i) {
+        const TextureFile& t = *d.texs[i];
+        GLuint id = 0;
+        glGenTextures(1, &id);
+        glBindTexture(GL_TEXTURE_2D, id);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        for (size_t l = 0; l < t.levels.size(); ++l) {
+            const Image& im = t.levels[l].image;
+            glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA8, (GLsizei)im.width, (GLsizei)im.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, im.rgba.data());
+        }
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)t.levels.size() - 1);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        p.tex[i] = id;
+    }
+    glBindTexture(GL_TEXTURE_2D, 0);
+    p.uploaded = true;
+    std::fprintf(stderr, "[city] %s on the card: %.1f MB of meshes, %zu textures\n", d.pack.c_str(), mb, d.texs.size());
+    // GL has them now
+    std::vector<Vtx>().swap(d.verts); std::vector<uint32_t>().swap(d.idx);
+    d.texStore.clear(); d.texs.clear();
+}
+
+struct Batch { uint32_t proto; uint32_t first, count; };   // instances [first, first + count) of the frame's list
+
+void drawPack(Pack& p, const Look& look, const Detail& det, bool night, double& tris, size_t& drawn) {
+    Data& d = *p.data;
+    // frustum planes from view * proj (row vectors: clip = p * M)
+    float M[16];
+    for (int r = 0; r < 4; ++r) for (int c = 0; c < 4; ++c) {
+        float s = 0; for (int k = 0; k < 4; ++k) s += look.view[r * 4 + k] * look.proj[k * 4 + c];
+        M[r * 4 + c] = s;
+    }
+    auto col = [&](int c, float o[4]) { for (int r = 0; r < 4; ++r) o[r] = M[r * 4 + c]; };
+    float pl[6][4], c0[4], c1[4], c2[4], c3[4];
+    col(0, c0); col(1, c1); col(2, c2); col(3, c3);
+    for (int k = 0; k < 4; ++k) {
+        pl[0][k] = c3[k] + c0[k]; pl[1][k] = c3[k] - c0[k];
+        pl[2][k] = c3[k] + c1[k]; pl[3][k] = c3[k] - c1[k];
+        pl[4][k] = c2[k];         pl[5][k] = c3[k] - c2[k];
+    }
+    for (auto& q : pl) { const float l = std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]); if (l > 0) for (int k = 0; k < 4; ++k) q[k] /= l; }
+    auto sphereIn = [&](const float c[3], float r) {
+        for (auto& q : pl) if (q[0] * c[0] + q[1] * c[1] + q[2] * c[2] + q[3] < -r) return false;
+        return true;
+    };
+    auto boxIn = [&](const float lo[3], const float hi[3]) {
+        for (auto& q : pl) {
+            const float x = q[0] > 0 ? hi[0] : lo[0], y = q[1] > 0 ? hi[1] : lo[1], z = q[2] > 0 ? hi[2] : lo[2];
+            if (q[0] * x + q[1] * y + q[2] * z + q[3] < 0) return false;
+        }
+        return true;
+    };
+    // the visible instances, by mesh
+    static std::vector<uint32_t> vis;
+    vis.clear();
+    for (const Cell& c : d.cells) {
+        if (!boxIn(c.lo, c.hi)) continue;
+        for (uint32_t i : c.insts) {
+            const Inst& in = d.insts[i];
+            if (in.when == 1 && night) continue;
+            if (in.when == 2 && !night) continue;
+            const float dx = det.eye[0] - in.c[0], dy = det.eye[1] - in.c[1], dz = det.eye[2] - in.c[2];
+            const float dd = dx * dx + dy * dy + dz * dz;
+            float detail = det.maxDetail;
+            if (dd >= det.nearSq) { detail = std::min(det.maxDetail, in.r * det.scale / std::sqrt(dd)); }
+            if (detail + det.base < det.cut) continue;
+            if (!sphereIn(in.c, in.r)) continue;
+            vis.push_back(i);
+        }
+    }
+    std::sort(vis.begin(), vis.end(), [&](uint32_t a, uint32_t b) { return d.insts[a].proto < d.insts[b].proto; });
+    static std::vector<float> mats;
+    static std::vector<Batch> batches;
+    mats.resize(vis.size() * 12);
+    batches.clear();
+    for (size_t k = 0; k < vis.size(); ++k) {
+        const Inst& in = d.insts[vis[k]];
+        std::memcpy(&mats[k * 12], in.m, 48);
+        if (batches.empty() || batches.back().proto != in.proto) batches.push_back({in.proto, (uint32_t)k, 0});
+        batches.back().count++;
+    }
+    drawn += vis.size();
+    if (vis.empty()) return;
+    glBindBuffer(GL_ARRAY_BUFFER, gInstBuf);
+    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(mats.size() * 4), mats.data(), GL_STREAM_DRAW);
+    struct Draw { uint32_t batch; uint32_t off, count; int tex; uint8_t mode; };
+    static std::vector<Draw> draws;
+    draws.clear();
+    for (uint32_t b = 0; b < batches.size(); ++b)
+        for (const Sub& s : d.protos[batches[b].proto].subs) draws.push_back({b, s.first, s.count, s.tex, s.mode});
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, p.ibo);
+    glBindBuffer(GL_ARRAY_BUFFER, p.vbo);
+    glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vtx), (const void*)0);
+    glEnableVertexAttribArray(1); glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vtx), (const void*)12);
+    glEnableVertexAttribArray(2); glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vtx), (const void*)24);
+    for (int a = 3; a < 6; ++a) { glEnableVertexAttribArray((GLuint)a); glVertexAttribDivisor((GLuint)a, 1); }
+    // opaque and cut out first, blended after (no depth write)
+    for (int pass = 0; pass < 2; ++pass) {
+        if (pass == 1) { glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glDepthMask(GL_FALSE); }
+        int curTex = -2, curMode = -1;
+        uint32_t curBatch = ~0u;
+        for (const Draw& dr : draws) {
+            if ((dr.mode == 2) != (pass == 1)) continue;
+            if (dr.batch != curBatch) {
+                curBatch = dr.batch;
+                glBindBuffer(GL_ARRAY_BUFFER, gInstBuf);
+                const uintptr_t o = (uintptr_t)batches[dr.batch].first * 48;
+                glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, 48, (const void*)o);
+                glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, 48, (const void*)(o + 16));
+                glVertexAttribPointer(5, 4, GL_FLOAT, GL_FALSE, 48, (const void*)(o + 32));
+            }
+            const int mode = dr.mode | (dr.tex < 0 ? 4 : 0);
+            if (mode != curMode) { glUniform1i(uMode, mode); curMode = mode; }
+            if (dr.tex != curTex && dr.tex >= 0) { glBindTexture(GL_TEXTURE_2D, p.tex[(size_t)dr.tex]); curTex = dr.tex; }
+            glDrawElementsInstanced(GL_TRIANGLES, (GLsizei)dr.count, GL_UNSIGNED_INT, (const void*)(uintptr_t)(dr.off * 4), (GLsizei)batches[dr.batch].count);
+            tris += (double)dr.count / 3 * batches[dr.batch].count;
+        }
+    }
+    glDisable(GL_BLEND); glDepthMask(GL_TRUE);
+    for (int a = 3; a < 6; ++a) { glVertexAttribDivisor((GLuint)a, 0); glDisableVertexAttribArray((GLuint)a); }
+    for (int a = 0; a < 3; ++a) glDisableVertexAttribArray((GLuint)a);
+}
+} // namespace
+
+void glDraw(const Look& look, const Detail& det) {
+    std::vector<std::shared_ptr<Pack>> ready;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        for (auto& kv : gPacks) if (kv.second->state.load() == 1) ready.push_back(kv.second);
+    }
+    if (ready.empty() || !glSetup()) return;
+    for (auto& p : ready) if (!p->uploaded) upload(*p);
+    glUseProgram(gProg);
+    glBindVertexArray(gVao);
+    glActiveTexture(GL_TEXTURE0);
+    glUniform1i(uTex, 0);
+    glUniformMatrix4fv(uView, 1, GL_FALSE, look.view);
+    glUniformMatrix4fv(uProj, 1, GL_FALSE, look.proj);
+    glUniform4f(uFix, look.fix[0], look.fix[1], 0, 0);
+    glUniform3fv(uSunDir, 1, look.sunDir);
+    glUniform3fv(uSunCol, 1, look.sunColour);
+    glUniform3fv(uAmb, 1, look.ambient);
+    glUniform4f(uFogP, look.fogStart, look.fogEnd, 0, look.fog ? 1.f : 0.f);
+    glUniform3fv(uFogC, 1, look.fogColour);
+    glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthMask(GL_TRUE);
+    glDisable(GL_CULL_FACE); glDisable(GL_BLEND); glDisable(GL_STENCIL_TEST); glDisable(GL_SCISSOR_TEST);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);
+    const float sunLum = 0.2126f * look.sunColour[0] + 0.7152f * look.sunColour[1] + 0.0722f * look.sunColour[2];
+    const bool night = sunLum < 0.3f;
+    double tris = 0; size_t drawn = 0;
+    for (auto& p : ready) drawPack(*p, look, det, night, tris, drawn);
+    glBindVertexArray(0);
+    glUseProgram(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    static int frames = 0; static double sumTris = 0; static size_t sumDrawn = 0;
+    sumTris += tris; sumDrawn += drawn;
+    if (++frames == 300) {
+        std::fprintf(stderr, "[city] per frame: %.0f props drawn, %.0f k triangles%s\n", sumDrawn / 300.0, sumTris / 300.0 / 1000.0, night ? " (night)" : "");
+        frames = 0; sumTris = 0; sumDrawn = 0;
+    }
+}
+#else
+void glDraw(const Look&, const Detail&) {}
+#endif
+
+} // namespace cityprops
+} // namespace slrr

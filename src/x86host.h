@@ -94,6 +94,7 @@ void importProfDump();      // SLRR_IMPORTPROF: per import, at exit
 
 // The game folder Win32 file calls resolve against (x86files.cpp).
 void setGameRoot(const std::string& root);
+const std::string& gameRoot();
 
 // What the engine's window calls see (x86win.cpp): the client size, the
 // pointer (GetCursorPos, in client pixels) and the keys GetAsyncKeyState
