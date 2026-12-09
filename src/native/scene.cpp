@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstring>
 #include <vector>
+#include <string>
 
 namespace slrr {
 namespace {
@@ -184,6 +185,55 @@ const bool gCSOn = std::getenv("SLRR_COLLECT_STATS") != nullptr;
 std::vector<uint32_t> gTreePath;
 std::map<uint32_t, uint64_t> gBySubtree, gTreeVisits;
 extern std::vector<uint32_t> gSkip;
+
+// SLRR_PROPS_DUMP=FRAME (with SLRR_COLLECT_STATS=2): at that frame, what the largest subtrees of
+// the walk hold - per node its type, resource id and pack, vtable, flags, volume and children -
+// for the native city renderer (docs/city-renderer-plan.md, stage 1)
+std::string packName(M& m, uint32_t id) {
+    if ((id >> 16) == 0 || (id >> 16) == 0xffff) return "-";
+    const uint32_t esp0 = m.esp, eax = m.eax, ecx = m.ecx, edx = m.edx;
+    m.esp -= 0x40;
+    call(m, 0x5383f0, m.r32(0x618d48), {id});
+    std::string s;
+    for (int i = 0; m.eax && i < 63; ++i) { const char c = (char)m.r8(m.eax + 0xc + i); if (!c) break; s += c; }
+    m.esp = esp0; m.eax = eax; m.ecx = ecx; m.edx = edx;
+    return s.empty() ? "?" : s;
+}
+struct PropsDump {
+    std::map<std::string, uint64_t> hist;
+    int lines = 0;
+    void node(M& m, uint32_t n, int depth, bool print) {
+        if (!n || depth > 12) return;
+        const uint32_t type = m.r32(n + 0x4c), id = m.r32(n + 0x50), vt = m.r32(n);
+        uint32_t kids = 0;
+        const uint32_t head = m.r32(n + 0x20);
+        for (uint32_t c = (head && m.r32(head + 4)) ? head : 0; c; ) { kids++; c = m.r32(c + 4); if (!c || !m.r32(c + 4)) break; }
+        char key[96]; std::snprintf(key, sizeof key, "depth %d type %u vt %08x kids %s", depth, type, vt, kids == 0 ? "0" : kids == 1 ? "1" : kids < 10 ? "2-9" : "10+");
+        hist[key]++;
+        if (print && lines < 400) {
+            lines++;
+            std::fprintf(stderr, "[props] %*s%08x type %u id %08x (%s) vt %08x fl54 %08x kind %u c %.1f %.1f %.1f r %.2f kids %u det %.4f\n", depth * 2, "", n, type, id,
+                         packName(m, id).c_str(), vt, m.r32(n + 0x54), m.r32(n + 0x80), m.rf(n + 0x84), m.rf(n + 0x88), m.rf(n + 0x8c), m.rf(n + 0x90), kids, m.rf(n + 0x6c));
+            if (lines <= 12) {
+                std::fprintf(stderr, "[props] %*s  raw:", depth * 2, "");
+                for (uint32_t k = 0; k < 0xe0; k += 4) std::fprintf(stderr, "%s%08x", k % 32 ? " " : "\n[props]      ", m.r32(n + k));
+                std::fprintf(stderr, "\n");
+            }
+        }
+        int printed = 0;
+        for (uint32_t c = (head && m.r32(head + 4)) ? head : 0; c; ) {
+            node(m, c, depth + 1, print && printed++ < (depth < 2 ? 6 : 3));
+            c = m.r32(c + 4); if (!c || !m.r32(c + 4)) break;
+        }
+    }
+};
+void propsDump(M& m, const std::vector<uint32_t>& roots) {
+    PropsDump d;
+    for (uint32_t r : roots) { std::fprintf(stderr, "[props] subtree %08x\n", r); d.node(m, r, 0, true); }
+    std::fprintf(stderr, "[props] node kinds in these subtrees:\n");
+    for (auto& kv : d.hist) std::fprintf(stderr, "[props]   %8llu  %s\n", (unsigned long long)kv.second, kv.first.c_str());
+}
+
 void subtreeDump(M& m) {
     std::vector<std::pair<uint64_t, uint32_t>> v;
     for (auto& kv : gBySubtree) v.push_back({kv.second, kv.first});
@@ -199,6 +249,14 @@ void subtreeDump(M& m) {
         const uint32_t n = v[i].second;
         std::fprintf(stderr, "[collect]   %8.0f %5.1f%%  node %08x type %u id %08x vt %08x walk %.0f\n", v[i].first / 300.0, 100.0 * v[i].first / (tot ? tot : 1),
                      n, m.r32(n + 0x4c), m.r32(n + 0x50), m.r32(n), gTreeVisits[n] / 300.0);
+    }
+    static const long dumpAt = std::getenv("SLRR_PROPS_DUMP") ? std::atol(std::getenv("SLRR_PROPS_DUMP")) : 0;
+    static bool dumped = false;
+    if (dumpAt && !dumped && (long)m.r32(0x6200a4) >= dumpAt) {
+        dumped = true;
+        std::vector<uint32_t> roots;
+        for (size_t i = 0; i < v.size() && i < 4; ++i) roots.push_back(v[i].second);
+        propsDump(m, roots);
     }
     gBySubtree.clear(); gTreeVisits.clear();
 }
