@@ -79,7 +79,8 @@ Stats stats();
 // The city's props (cityprops.cpp): drawn where GL is, in order with the engine's calls, with the
 // scene's camera, fog and sun as the engine's last draws into the back buffer left them.
 struct CityDetail { float eye[3]; float scale, base, maxDetail, nearSq, cut; };
-void drawCity(const CityDetail& det);
+// end = false: when the scene draws its first blended or screen-space thing; true: now, if not yet.
+void drawCity(const CityDetail& det, bool end);
 
 } // namespace d3d9gl
 } // namespace slrr

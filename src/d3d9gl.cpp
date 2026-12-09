@@ -1834,9 +1834,25 @@ void noteScene() {
     gCityLookOk = true;
 }
 
+// (the city's props go in before the scene's first blended or screen-space draw: after the opaque
+// world, under what is see-through and the interface)
+cityprops::Detail gCityDet;
+bool gCityPending = false;
+void cityNow() {
+    gCityPending = false;
+    if (!gDrawOn || !gCityLookOk) return;
+    cityprops::glDraw(gCityLook, gCityDet);
+    glForget();
+}
+inline void cityBefore() {
+    const bool rhw = !S.vs && !S.decl && (S.fvf & 0xe) == 0x4;
+    if (!gCityPending) return;
+    if (rhw || (S.rs[RS_ALPHABLENDENABLE] && !S.rs[RS_ZWRITEENABLE] && S.rs[RS_ZENABLE] && S.rt == 0)) cityNow();
+}
 void drawIndexed(const uint32_t* a) {
     const uint32_t type = a[0]; const int32_t base = (int32_t)a[1]; const uint32_t start = a[4], prims = a[5];
     if (!prims || !S.vb || !S.ib) return;
+    cityBefore();
     if (gTraceLeft) { x86::ComInfo* vb = x86::comInfo(S.vb); x86::ComInfo* ib = x86::comInfo(S.ib);
         uint32_t first = 0; if (ib && ib->data) first = ib->format == FMT_INDEX32 ? x86::currentMachine()->r32(ib->data + 4 * start) : x86::currentMachine()->r16(ib->data + 2 * start);
         traceDraw(*x86::currentMachine(), "DIP", type, prims, vb ? vb->data + S.vbOffset : 0, S.vbStride, (uint32_t)(base + (int32_t)first)); }
@@ -1856,6 +1872,7 @@ void drawIndexed(const uint32_t* a) {
 void drawPlain(const uint32_t* a) {
     const uint32_t type = a[0], startV = a[1], prims = a[2];
     if (!prims || !S.vb) return;
+    cityBefore();
     const Layout* L; Prog* P;
     if (!prepare(L, P)) return;
     if (!streamAttribs(*L, 0)) return;
@@ -1873,6 +1890,7 @@ void drawUP(const uint32_t* a, bool indexed, const uint8_t* verts, const uint8_t
     const uint32_t prims = indexed ? a[3] : a[1];
     const uint32_t data = indexed ? a[6] : a[2], stride = indexed ? a[7] : a[3];
     if (!prims || !data) return;
+    cityBefore();
     if (gTraceLeft) traceDraw(*x86::currentMachine(), indexed ? "DIPUP" : "DPUP", type, prims, data, stride, 0);
     const Layout* L; Prog* P;
     if (!prepare(L, P)) return;
@@ -2591,14 +2609,13 @@ bool startThread(std::function<void()> release, std::function<bool()> acquire) {
     std::fprintf(stderr, "[d3d9gl] GL on a thread of its own\n");
     return true;
 }
-void drawCity(const CityDetail& det) {
+void drawCity(const CityDetail& det, bool end) {
     cityprops::Detail d;
     for (int k = 0; k < 3; ++k) d.eye[k] = det.eye[k];
     d.scale = det.scale; d.base = det.base; d.maxDetail = det.maxDetail; d.nearSq = det.nearSq; d.cut = det.cut;
-    auto f = [d] {
-        if (!gDrawOn || !gCityLookOk) return;
-        cityprops::glDraw(gCityLook, d);
-        glForget();
+    auto f = [d, end] {
+        if (!end) { gCityDet = d; gCityPending = true; return; }
+        if (gCityPending) cityNow();
     };
     if (!gThreaded) { f(); return; }
     Cmd c; c.op = OP_CALL; c.a[0] = (uint32_t)gRec.calls.size();

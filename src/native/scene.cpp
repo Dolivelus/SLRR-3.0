@@ -290,29 +290,28 @@ void collectStat(M& m, uint32_t r, uint32_t o, int what) {   // what: 0 visit, 1
 // SLRR_SKIP_BIG_SUBTREES=N (with SLRR_COLLECT_STATS=2): from the 300th frame, the walk skips the
 // N largest subtrees as counted so far (an experiment: what the frame costs without them)
 std::vector<uint32_t> gSkip;
-// SLRR_CITY=1: the map's placement trees (the depth-2 nodes of the walk whose resource lives in a
-// maps\ pack) are drawn by the host (cityprops.cpp) once their pack has been read; the walk skips
-// them then. The decision is kept per node (a node that is not one is asked about once).
-std::unordered_map<uint32_t, std::pair<uint32_t, int>> gCityRoot;   // node -> (its id, 0 no / 1 waiting / 2 skip)
-bool citySkip(M& m, uint32_t n) {
-    auto it = gCityRoot.find(n);
-    const uint32_t id = m.r32(n + 0x50);
-    if (it == gCityRoot.end() || it->second.first != id) {
-        int st = 0;
-        std::string pk;
-        if (m.r32(n) == 0x5f375c && m.r32(n + 0x4c) == 1 && m.r32(n + 0x80) == 1) {
-            pk = packName(m, id);
-            std::string lo = pk; for (char& c : lo) c = (char)std::tolower((unsigned char)c);
-            if (lo.compare(0, 5, "maps\\") == 0) st = 1;
-        }
-        it = gCityRoot.insert_or_assign(n, std::make_pair(id, st)).first;
-        if (st) std::fprintf(stderr, "[city] the walk's tree %08x is %s's placements\n", n, pk.c_str());
+// SLRR_CITY=1: the map's placements are drawn by the host (cityprops.cpp) once their pack has been
+// read, and the walk skips them then. A placement is a node of the map's tree with render parts:
+// vtable 0x5F375C, type 1, flag 0x100 at +0x54 (the tree's own nodes carry 0x9, a light or sound
+// leaf 0x29). Its pack is the high half of its resource id; the answer is kept per pack.
+struct CityPack { int st = -1; std::string name; };   // -1 not asked, 0 not a map, 1 waiting, 2 drawn by the host
+CityPack gCityPack[0x10000];
+bool cityPlacement(M& m, uint32_t n) {
+    if (m.r32(n) != 0x5f375c || m.r32(n + 0x4c) != 1 || !(m.r32(n + 0x54) & 0x100)) return false;
+    const uint32_t id = m.r32(n + 0x50), pk = id >> 16;
+    if (pk == 0 || pk == 0xffff) return false;
+    CityPack& c = gCityPack[pk];
+    if (c.st == -1) {
+        c.name = packName(m, id);
+        std::string lo = c.name; for (char& ch : lo) ch = (char)std::tolower((unsigned char)ch);
+        c.st = lo.compare(0, 5, "maps\\") == 0 ? 1 : 0;
+        if (c.st) std::fprintf(stderr, "[city] placements of %s met in the walk\n", c.name.c_str());
     }
-    if (it->second.second == 1 && cityprops::want(x86::gameRoot(), packName(m, id))) {
-        it->second.second = 2;
-        std::fprintf(stderr, "[city] %s drawn by the host from now on\n", packName(m, id).c_str());
+    if (c.st == 1 && cityprops::want(x86::gameRoot(), c.name)) {
+        c.st = 2;
+        std::fprintf(stderr, "[city] %s's placements drawn by the host from now on\n", c.name.c_str());
     }
-    return it->second.second == 2;
+    return c.st == 2;
 }
 void passSceneWalk(M& m) {
     const bool city = cityprops::enabled();
@@ -322,7 +321,7 @@ void passSceneWalk(M& m) {
     if (skipN && gTreePath.size() == 2 && std::find(gSkip.begin(), gSkip.end(), n) != gSkip.end()) {
         m.eax = 0; m.esp += 12; return;   // (thiscall, ret 8)
     }
-    if (city && gTreePath.size() == 2 && citySkip(m, n)) { m.eax = 0; m.esp += 12; return; }
+    if (city && cityPlacement(m, n)) { m.eax = 0; m.esp += 12; return; }
     gTreePath.push_back(n);
     if (gTreePathOn() && gTreePath.size() <= 3) gTreeVisits[gTreePath.size() > 2 ? gTreePath[2] : n]++;
     x86::translated(0x511180)(m);
@@ -332,9 +331,7 @@ void passSceneWalk(M& m) {
 // follow the engine's scene, with the camera's own detail formula (Renderer::updateDetail)
 void passDrawScene(M& m) {
     const uint32_t r = m.ecx;
-    x86::translated(0x50eba0)(m);
-    if (!cityprops::enabled() || !r) return;
-    const uint32_t eax = m.eax;
+    if (!cityprops::enabled() || !r) { x86::translated(0x50eba0)(m); return; }
     d3d9gl::CityDetail d;
     for (int k = 0; k < 3; ++k) d.eye[k] = m.rf(r + 0x248 + 4 * k);
     const float k = m.rf(0x6188c4);
@@ -342,17 +339,17 @@ void passDrawScene(M& m) {
     d.base = m.rf(r + 0x3a4); d.maxDetail = m.rf(0x5f08f0);
     d.nearSq = k != 0.f ? m.rf(0x5f09d4) / (k * k) : 0.f;
     d.cut = m.rf(0x65c33c);
-    d3d9gl::drawCity(d);
+    d3d9gl::drawCity(d, false);    // drawn before the scene's first blended or screen-space draw ...
+    x86::translated(0x50eba0)(m);
+    const uint32_t eax = m.eax;
+    d3d9gl::drawCity(d, true);     // ... or after the scene, if it had none
     m.eax = eax;
 }
 void rendererCollect(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
     gCollectOrder.visit(m, o);
     if (gCSOn) collectStat(m, r, o, 0);
-    if (!gCityRoot.empty()) {
-        auto it = gCityRoot.find(o);
-        if (it != gCityRoot.end() && it->second.second == 2 && it->second.first == m.r32(o + 0x50)) { m.eax = 0; m.esp = esp0 + 8; return; }
-    }
+    if (cityprops::enabled() && cityPlacement(m, o)) { m.eax = 0; m.esp = esp0 + 8; return; }
     const uint32_t B = esp0 - 0x3c;      // esp after sub esp, 0x2c and four pushes
     auto ret = [&](uint32_t v) { m.eax = v; m.esp = esp0 + 8; };
     m.w32(B + 0x18, r);
