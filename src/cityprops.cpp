@@ -347,6 +347,23 @@ bool drawsAt(const std::string& pack, const float p[3]) {
     return false;
 }
 
+float nearest(const std::string& pack, const float p[3], float out[3]) {
+    std::shared_ptr<Pack> pk;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gPacks.find(pack);
+        if (it == gPacks.end()) return -1;
+        pk = it->second;
+    }
+    if (pk->state.load() != 1 || !pk->data) return -1;
+    float best = 1e30f;
+    for (const Inst& in : pk->data->insts) {
+        const float dx = in.m[3] - p[0], dy = in.m[7] - p[1], dz = in.m[11] - p[2], d = dx * dx + dy * dy + dz * dz;
+        if (d < best) { best = d; out[0] = in.m[3]; out[1] = in.m[7]; out[2] = in.m[11]; }
+    }
+    return std::sqrt(best);
+}
+
 bool overlay() {
     static const bool on = [] { const char* e = std::getenv("SLRR_CITY_OVERLAY"); return e && std::atoi(e) != 0; }();
     return on;

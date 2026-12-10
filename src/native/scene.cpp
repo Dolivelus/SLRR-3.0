@@ -362,7 +362,15 @@ bool cityPlacement(M& m, uint32_t n) {
             if (m.r32(k + 0x4c) == 3) {
                 const float at[3] = {m.rf(k + 0x84), m.rf(k + 0x88), m.rf(k + 0x8c)};
                 if (cityprops::drawsAt(c.name, at)) { ++mine; hide.push_back(k); }
-                else { ++theirs; gTheirKinds[m.rf(k + 0xbc)]++; }
+                else {
+                    ++theirs; gTheirKinds[m.rf(k + 0xbc)]++;
+                    static size_t shown = 0;
+                    if (++shown <= 40) {
+                        float q[3] = {0, 0, 0};
+                        const float d = cityprops::nearest(c.name, at, q);
+                        std::fprintf(stderr, "[city]   %08x part at %.2f %.2f %.2f (+0xBC %g): the host's nearest %.2f %.2f %.2f, %.2f m\n", id, at[0], at[1], at[2], m.rf(k + 0xbc), q[0], q[1], q[2], d);
+                    }
+                }
             }
             parts(k, depth + 1);
             k = m.r32(k + 4); if (!k || !m.r32(k + 4)) break;

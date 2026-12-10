@@ -21,6 +21,8 @@ bool enabled();                                   // SLRR_CITY=1
 bool overlay();
 // a part of the pack's props stands at p (within 5 cm): the host draws that placement
 bool drawsAt(const std::string& pack, const float p[3]);
+// (diagnostics) the host part nearest to p, and how far it is; -1 if the pack is not ready
+float nearest(const std::string& pack, const float p[3], float out[3]);
 
 // (the engine's thread) the walk met the placement tree of this map pack
 // ("maps\city2.rpk"): read it in the background. True once it can be drawn
