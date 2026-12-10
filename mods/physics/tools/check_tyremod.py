@@ -26,7 +26,31 @@ def parse(path):
         t = line.split()
         if len(t) == 19 and t[0].isdigit():
             rows[(int(t[0]), float(t[1]))] = [float(x) for x in t[2:]]
+        elif t and t[0] == 'ffb':
+            rows['ffb'] = None if '-' in t[1:] else [float(x) for x in t[1:]]
     return rows
+
+
+def check_ffb(mod):
+    """The FFB aligning block the compiled Tyre.class wrote, against SAE 870421."""
+    import numpy as np
+    import fit_ffb as ff
+    P = mod.get('ffb')
+    if not P:
+        print('\nFFB curve: NOT written by the mod')
+        return 1.0
+    T = np.concatenate([ff.mz_real(ff.ALPHA, F) for F in ff.FZ])
+    M = np.concatenate([ff.torque_model(P, ff.ALPHA, F) for F in ff.FZ])
+    g = float(M @ T / (M @ M))
+    err = float(np.max(np.abs(g * M - T)) / np.max(np.abs(T)))
+    print('\nFFB curve written by the mod: torque within %.1f%% of the measured aligning moment' % (err * 100))
+    for F in (2000.0, 4000.0, 6000.0):
+        t = ff.torque_model(P, ff.ALPHA, F); m = ff.mz_real(ff.ALPHA, F)
+        st = ff.torque_model(ff.STOCK, ff.ALPHA, F)
+        print('  %4.0f N  torque peak at %4.1f deg (measured %4.1f, stock %4.1f)' % (
+            F, math.degrees(ff.ALPHA[int(np.argmax(t))]), math.degrees(ff.ALPHA[int(np.argmax(m))]),
+            math.degrees(ff.ALPHA[int(np.argmax(st))])))
+    return err
 
 
 def engine_force(P, Fz, slip):
@@ -83,7 +107,8 @@ def main():
         print('  %-12s stock %+.1f%%   mod %+.1f%%' % (
             NAMES[rt], (k(stock[(rt, 1.8)]) / k(stock[(rt, 2.2)]) - 1) * 100,
             (k(mod[(rt, 1.8)]) / k(mod[(rt, 2.2)]) - 1) * 100))
-    return 0 if worst < 0.05 else 2
+    ffb_err = check_ffb(mod)
+    return 0 if worst < 0.05 and ffb_err < 0.25 else 2
 
 
 if __name__ == '__main__':
