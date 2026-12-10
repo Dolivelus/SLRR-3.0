@@ -1301,7 +1301,7 @@ void h_gh_50e030(x86::M& m);
 void h_gh_50e4b0(x86::M& m);
 void h_gh_50e4d0(x86::M& m);
 void h_gh_50e4e0(x86::M& m);
-void h_gh_50e9e0(x86::M& m);
+void h_passSetupFrame(x86::M& m);
 void h_gh_50eb00(x86::M& m);
 void h_gh_50eb10(x86::M& m);
 void h_gh_50eb40(x86::M& m);
@@ -13399,7 +13399,7 @@ Fn lookup(uint32_t a) {
     case 0x50e4e0u: return h_gh_50e4e0;
     case 0x50e520u: return f_50e520;
     case 0x50e770u: return f_50e770;
-    case 0x50e9e0u: return h_gh_50e9e0;
+    case 0x50e9e0u: return h_passSetupFrame;
     case 0x50eb00u: return h_gh_50eb00;
     case 0x50eb10u: return h_gh_50eb10;
     case 0x50eb30u: return f_50eb30;

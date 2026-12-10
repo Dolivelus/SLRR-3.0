@@ -1301,7 +1301,7 @@ void h_gh_50e030(x86::M& m);
 void h_gh_50e4b0(x86::M& m);
 void h_gh_50e4d0(x86::M& m);
 void h_gh_50e4e0(x86::M& m);
-void h_gh_50e9e0(x86::M& m);
+void h_passSetupFrame(x86::M& m);
 void h_gh_50eb00(x86::M& m);
 void h_gh_50eb10(x86::M& m);
 void h_gh_50eb40(x86::M& m);
@@ -3363,7 +3363,7 @@ void f_50e030(x86::M& m) { h_gh_50e030(m); }
 void f_50e4b0(x86::M& m) { h_gh_50e4b0(m); }
 void f_50e4d0(x86::M& m) { h_gh_50e4d0(m); }
 void f_50e4e0(x86::M& m) { h_gh_50e4e0(m); }
-void f_50e9e0(x86::M& m) { h_gh_50e9e0(m); }
+void f_50e9e0(x86::M& m) { h_passSetupFrame(m); }
 void f_50eb00(x86::M& m) { h_gh_50eb00(m); }
 void f_50eb10(x86::M& m) { h_gh_50eb10(m); }
 void f_50eb40(x86::M& m) { h_gh_50eb40(m); }

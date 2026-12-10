@@ -323,9 +323,12 @@ void cityNear(M& m, uint32_t n, uint32_t id) {
     };
     kids(n, 1);
 }
-uint32_t gMainRenderer = 0;   // the renderer of the frame's first scene (passDrawScene): the world's
-bool cityPlacement(M& m, uint32_t n, uint32_t renderer) {
-    if (renderer != gMainRenderer) return false;   // (the minimap's walk keeps the engine's props)
+// The frame's first camera is the world's; the later ones (the minimap draws the same city at a
+// hundredth of the size, with the same renderer) keep the engine's props
+bool gWorldWalk = false;      // inside the frame's first GfxCamera_SetupFrame (it walks the scene)
+bool gWorldArmed = false;     // its DrawScene is still to come
+bool cityPlacement(M& m, uint32_t n) {
+    if (!gWorldWalk) return false;
     if (m.r32(n) != 0x5f375c || m.r32(n + 0x4c) != 1 || !(m.r32(n + 0x54) & 0x100)) return false;
     const uint32_t id = m.r32(n + 0x50), pk = id >> 16;
     cityNear(m, n, id);
@@ -351,11 +354,24 @@ void passSceneWalk(M& m) {
     if (skipN && gTreePath.size() == 2 && std::find(gSkip.begin(), gSkip.end(), n) != gSkip.end()) {
         m.eax = 0; m.esp += 12; return;   // (thiscall, ret 8)
     }
-    if (city && cityPlacement(m, n, m.ecx)) { m.eax = 0; m.esp += 12; return; }
+    if (city && cityPlacement(m, n)) { m.eax = 0; m.esp += 12; return; }
     gTreePath.push_back(n);
     if (gTreePathOn() && gTreePath.size() <= 3) gTreeVisits[gTreePath.size() > 2 ? gTreePath[2] : n]++;
     x86::translated(0x511180)(m);
     gTreePath.pop_back();
+}
+// 0x50E9E0 GfxCamera_SetupFrame (translated) behind a pass entry: the frame's first one is the
+// world's camera, whose walk leaves the map's placements to the host
+void passSetupFrame(M& m) {
+    if (!cityprops::enabled()) { x86::translated(0x50e9e0)(m); return; }
+    static uint32_t lastFrame = ~0u;
+    const uint32_t frame = m.r32(0x6200a4);
+    const bool world = frame != lastFrame;
+    lastFrame = frame;
+    gWorldWalk = world;
+    x86::translated(0x50e9e0)(m);
+    gWorldWalk = false;
+    if (world) gWorldArmed = true;
 }
 // 0x50EBA0 GfxCamera_DrawScene (translated) behind a pass entry: with SLRR_CITY=1 the host's props
 // follow the engine's scene, with the camera's own detail formula (Renderer::updateDetail)
@@ -378,13 +394,8 @@ void passDrawScene(M& m) {
         std::fprintf(stderr, "[citycmp] frame %u eye %.1f %.1f %.1f\n", m.r32(0x6200a4), d.eye[0], d.eye[1], d.eye[2]);
         cityprops::dumpNear(d.eye, gNear[2]);
     }
-    // only the frame's first scene is the world: the later ones are the interface's own cameras
-    // (the minimap, the car in the garage menus), which must not get the city
-    static uint32_t lastFrame = ~0u;
-    const uint32_t frame = m.r32(0x6200a4);
-    if (frame == lastFrame) { x86::translated(0x50eba0)(m); return; }
-    lastFrame = frame;
-    gMainRenderer = r;
+    if (!gWorldArmed) { x86::translated(0x50eba0)(m); return; }   // (the minimap's camera)
+    gWorldArmed = false;
     d3d9gl::drawCity(d, false);    // drawn before the scene's first blended or screen-space draw ...
     x86::translated(0x50eba0)(m);
     const uint32_t eax = m.eax;
@@ -395,7 +406,7 @@ void rendererCollect(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
     gCollectOrder.visit(m, o);
     if (gCSOn) collectStat(m, r, o, 0);
-    if (cityprops::enabled() && cityPlacement(m, o, r)) { m.eax = 0; m.esp = esp0 + 8; return; }
+    if (cityprops::enabled() && cityPlacement(m, o)) { m.eax = 0; m.esp = esp0 + 8; return; }
     const uint32_t B = esp0 - 0x3c;      // esp after sub esp, 0x2c and four pushes
     auto ret = [&](uint32_t v) { m.eax = v; m.esp = esp0 + 8; };
     m.w32(B + 0x18, r);
@@ -584,6 +595,7 @@ void meshPrepare(M& m) {
 } // namespace
 
 void h_passDrawScene(x86::M& m) { x86::nativeEntry(m, 0x50eba0, passDrawScene, "passDrawScene"); }
+void h_passSetupFrame(x86::M& m) { x86::nativeEntry(m, 0x50e9e0, passSetupFrame, "passSetupFrame"); }
 void h_passSceneWalk(x86::M& m) { x86::nativeEntry(m, 0x511180, passSceneWalk, "passSceneWalk"); }
 void h_rendererRelease(x86::M& m) { x86::nativeEntry(m, 0x511e60, rendererRelease, "rendererRelease"); }
 void h_rendererCollect(x86::M& m) { x86::nativeEntry(m, 0x511940, rendererCollect, "rendererCollect"); }
