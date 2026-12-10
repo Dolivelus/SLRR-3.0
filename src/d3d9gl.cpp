@@ -1806,7 +1806,27 @@ void pickCheck(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
 // city's props are drawn with it (drawCity)
 cityprops::Look gCityLook;
 bool gCityLookOk = false;
+// D3D9GL_CITYLOOK=FRAME: in that frame, every camera the scene's draws use, and the one the
+// city's props are drawn with
+bool cityLookLog() {
+    static const long long at = [] { const char* e = std::getenv("D3D9GL_CITYLOOK"); return e ? std::atoll(e) : -1LL; }();
+    return at == -2 || (at >= 0 && (long long)gStats.frames == at);   // (-2: every frame that draws)
+}
+void logMat(const char* what, const float* m) {
+    std::fprintf(stderr, "[citylook]   %s", what);
+    for (int i = 0; i < 16; ++i) std::fprintf(stderr, "%s%.4g", i % 4 ? " " : " | ", m[i]);
+    std::fprintf(stderr, "\n");
+}
 void noteScene() {
+    if (cityLookLog()) {
+        static float lastV[16], lastP[16]; static uint32_t lastVp[4];
+        const uint32_t vp[4] = {S.vp.x, S.vp.y, S.vp.w, S.vp.h};
+        if (std::memcmp(lastV, S.view.m, 64) || std::memcmp(lastP, S.proj.m, 64) || std::memcmp(lastVp, vp, 16)) {
+            std::fprintf(stderr, "[citylook] draw %llu rt %u z %u vs %u vp %u %u %u %u\n", (unsigned long long)gStats.draws, (unsigned)S.rt, S.rs[RS_ZENABLE], S.vs ? 1u : 0u, vp[0], vp[1], vp[2], vp[3]);
+            logMat("view", S.view.m); logMat("proj", S.proj.m); logMat("world", S.world.m);
+            std::memcpy(lastV, S.view.m, 64); std::memcpy(lastP, S.proj.m, 64); std::memcpy(lastVp, vp, 16);
+        }
+    }
     if (S.rt != 0 || S.proj.m[11] == 0.f || !S.rs[RS_ZENABLE]) return;
     cityprops::Look& L = gCityLook;
     std::memcpy(L.view, S.view.m, 64); std::memcpy(L.proj, S.proj.m, 64);
@@ -1842,6 +1862,11 @@ bool gCityPending = false;
 void cityNow() {
     gCityPending = false;
     if (!gDrawOn || !gCityLookOk) return;
+    if (cityLookLog()) {
+        GLint v[4] = {0, 0, 0, 0}; glGetIntegerv(GL_VIEWPORT, v);
+        std::fprintf(stderr, "[citylook] city drawn at draw %llu, GL viewport %d %d %d %d, eye %.1f %.1f %.1f\n", (unsigned long long)gStats.draws, v[0], v[1], v[2], v[3], gCityDet.eye[0], gCityDet.eye[1], gCityDet.eye[2]);
+        logMat("view", gCityLook.view); logMat("proj", gCityLook.proj);
+    }
     cityprops::glDraw(gCityLook, gCityDet);
     glForget();
 }
