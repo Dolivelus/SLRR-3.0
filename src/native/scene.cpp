@@ -323,7 +323,9 @@ void cityNear(M& m, uint32_t n, uint32_t id) {
     };
     kids(n, 1);
 }
-bool cityPlacement(M& m, uint32_t n) {
+uint32_t gMainRenderer = 0;   // the renderer of the frame's first scene (passDrawScene): the world's
+bool cityPlacement(M& m, uint32_t n, uint32_t renderer) {
+    if (renderer != gMainRenderer) return false;   // (the minimap's walk keeps the engine's props)
     if (m.r32(n) != 0x5f375c || m.r32(n + 0x4c) != 1 || !(m.r32(n + 0x54) & 0x100)) return false;
     const uint32_t id = m.r32(n + 0x50), pk = id >> 16;
     cityNear(m, n, id);
@@ -349,7 +351,7 @@ void passSceneWalk(M& m) {
     if (skipN && gTreePath.size() == 2 && std::find(gSkip.begin(), gSkip.end(), n) != gSkip.end()) {
         m.eax = 0; m.esp += 12; return;   // (thiscall, ret 8)
     }
-    if (city && cityPlacement(m, n)) { m.eax = 0; m.esp += 12; return; }
+    if (city && cityPlacement(m, n, m.ecx)) { m.eax = 0; m.esp += 12; return; }
     gTreePath.push_back(n);
     if (gTreePathOn() && gTreePath.size() <= 3) gTreeVisits[gTreePath.size() > 2 ? gTreePath[2] : n]++;
     x86::translated(0x511180)(m);
@@ -382,6 +384,7 @@ void passDrawScene(M& m) {
     const uint32_t frame = m.r32(0x6200a4);
     if (frame == lastFrame) { x86::translated(0x50eba0)(m); return; }
     lastFrame = frame;
+    gMainRenderer = r;
     d3d9gl::drawCity(d, false);    // drawn before the scene's first blended or screen-space draw ...
     x86::translated(0x50eba0)(m);
     const uint32_t eax = m.eax;
@@ -392,7 +395,7 @@ void rendererCollect(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
     gCollectOrder.visit(m, o);
     if (gCSOn) collectStat(m, r, o, 0);
-    if (cityprops::enabled() && cityPlacement(m, o)) { m.eax = 0; m.esp = esp0 + 8; return; }
+    if (cityprops::enabled() && cityPlacement(m, o, r)) { m.eax = 0; m.esp = esp0 + 8; return; }
     const uint32_t B = esp0 - 0x3c;      // esp after sub esp, 0x2c and four pushes
     auto ret = [&](uint32_t v) { m.eax = v; m.esp = esp0 + 8; };
     m.w32(B + 0x18, r);
