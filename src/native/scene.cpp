@@ -325,8 +325,6 @@ void cityNear(M& m, uint32_t n, uint32_t id) {
 }
 // The frame's first camera is the world's; the later ones (the minimap draws the same city at a
 // hundredth of the size, with the same renderer) keep the engine's props
-std::unordered_map<uint32_t, uint32_t> gHidden;
-std::map<float, size_t> gTheirKinds;   // (diagnostics: what the engine's kept parts are)
 bool gWorldWalk = false;      // inside the frame's first GfxCamera_SetupFrame (it walks the scene)
 bool gWorldArmed = false;     // its DrawScene is still to come
 bool cityPlacement(M& m, uint32_t n) {
@@ -347,64 +345,18 @@ bool cityPlacement(M& m, uint32_t n) {
         std::fprintf(stderr, "[city] %s's placements drawn by the host from now on\n", c.name.c_str());
     }
     if (c.st != 2 || cityprops::overlay()) return false;
-    // The host draws the parts that stand where it put its own. A placement whose parts are all
-    // the host's is skipped whole; one with parts the host does not draw (a lamp's light and glow,
-    // a traffic light's lit lens, the parked cars it cannot read) stays in the walk, and only
-    // the host's parts are left out of it (gHidden, checked in the walk and the collect)
-    static std::unordered_map<uint32_t, int8_t> decided;   // id -> 0 engine, 1 host, 2 mixed
+    // The host's nodes are known by id (cityprops.cpp: every placement in them is a static mesh
+    // object the host draws); the engine skips those whole and keeps every other node whole
+    static std::unordered_map<uint32_t, int8_t> decided;
     auto it = decided.find(id);
-    if (it != decided.end()) return it->second == 1;
-    int mine = 0, theirs = 0, posMatch = 0;
-    std::vector<uint32_t> hide;
-    // the host's placements are known by their scene node's id (map.cpp ties each placement to
-    // its node); their parts within 30 cm of one of the host's are the host's, the rest (lights,
-    // glows, lit lenses) stay the engine's. Other placements need a part within 5 cm.
-    const bool byNode = cityprops::drawsNode(c.name, id) == 1;
-    std::function<void(uint32_t, int)> parts = [&](uint32_t p, int depth) {
-        const uint32_t head = m.r32(p + 0x20);
-        for (uint32_t k = (head && m.r32(head + 4)) ? head : 0; k && depth < 4; ) {
-            if (m.r32(k + 0x4c) == 3) {
-                const float at[3] = {m.rf(k + 0x84), m.rf(k + 0x88), m.rf(k + 0x8c)};
-                const bool there = cityprops::drawsAt(c.name, at, byNode ? 0.3f : 0.05f);
-                posMatch += there;
-                if (there) { ++mine; hide.push_back(k); }
-                else {
-                    ++theirs; gTheirKinds[m.rf(k + 0xbc)]++;
-                    static size_t shown = 0;
-                    if (++shown <= 40) {
-                        float q[3] = {0, 0, 0};
-                        const float d = cityprops::nearest(c.name, at, q);
-                        std::fprintf(stderr, "[city]   %08x part at %.2f %.2f %.2f (+0xBC %g): the host's nearest %.2f %.2f %.2f, %.2f m\n", id, at[0], at[1], at[2], m.rf(k + 0xbc), q[0], q[1], q[2], d);
-                    }
-                }
-            }
-            parts(k, depth + 1);
-            k = m.r32(k + 4); if (!k || !m.r32(k + 4)) break;
-        }
-    };
-    parts(n, 1);
-    static const bool keepMixed = [] { const char* e = std::getenv("SLRR_CITY_MIXED"); return !e || std::atoi(e) != 0; }();
-    const int8_t how = mine == 0 ? 0 : (theirs == 0 || !keepMixed) ? 1 : 2;
-    decided.emplace(id, how);
-    static size_t nByNode = 0, nByNodeNoPos = 0;
-    if (byNode) { ++nByNode; if (!posMatch && ++nByNodeNoPos <= 10) std::fprintf(stderr, "[city] placement %08x is the host's by its node, but no part stands where the host's do\n", id); }
-    static size_t nHow[3] = {0, 0, 0};
-    if (++nHow[how] && decided.size() % 4000 == 0) {
-        std::string k;
-        for (auto& kv : gTheirKinds) { char b[48]; std::snprintf(b, sizeof b, " %g:x%zu", kv.first, kv.second); k += b; }
-        std::fprintf(stderr, "[city] placements decided: %zu engine, %zu host, %zu mixed (%zu by their node, %zu of them with no part where the host's are); the engine's parts by +0xBC:%s\n", nHow[0], nHow[1], nHow[2], nByNode, nByNodeNoPos, k.c_str());
-    }
-    if (how == 2) for (uint32_t k : hide) gHidden[k] = m.r32(k + 0x50);
-    static size_t kept = 0, mixed = 0;
-    if (how == 0 && ++kept <= 10) std::fprintf(stderr, "[city] placement %08x at %.1f %.1f %.1f stays with the engine\n", id, m.rf(n + 0x84), m.rf(n + 0x88), m.rf(n + 0x8c));
-    if (how == 2 && ++mixed <= 10) std::fprintf(stderr, "[city] placement %08x at %.1f %.1f %.1f: %d parts drawn by the host, %d by the engine\n", id, m.rf(n + 0x84), m.rf(n + 0x88), m.rf(n + 0x8c), mine, theirs);
-    return how == 1;
-}
-// a render part of a mixed placement that the host draws (node -> its id, to tell a reused node)
-bool cityHidden(M& m, uint32_t n) {
-    if (gHidden.empty()) return false;
-    auto it = gHidden.find(n);
-    return it != gHidden.end() && it->second == m.r32(n + 0x50) && m.r32(n + 0x4c) == 3;
+    if (it != decided.end()) return it->second != 0;
+    const int byNode = cityprops::drawsNode(c.name, id);
+    if (byNode < 0) return false;          // (not ready: decide later)
+    decided.emplace(id, (int8_t)byNode);
+    static size_t nHow[2] = {0, 0};
+    if (++nHow[byNode] && decided.size() % 4000 == 0)
+        std::fprintf(stderr, "[city] placement nodes decided: %zu kept by the engine, %zu drawn by the host\n", nHow[0], nHow[1]);
+    return byNode == 1;
 }
 void passSceneWalk(M& m) {
     const bool city = cityprops::enabled();
@@ -414,7 +366,7 @@ void passSceneWalk(M& m) {
     if (skipN && gTreePath.size() == 2 && std::find(gSkip.begin(), gSkip.end(), n) != gSkip.end()) {
         m.eax = 0; m.esp += 12; return;   // (thiscall, ret 8)
     }
-    if (city && (cityPlacement(m, n) || (gWorldWalk && cityHidden(m, n)))) { m.eax = 0; m.esp += 12; return; }
+    if (city && cityPlacement(m, n)) { m.eax = 0; m.esp += 12; return; }
     gTreePath.push_back(n);
     if (gTreePathOn() && gTreePath.size() <= 3) gTreeVisits[gTreePath.size() > 2 ? gTreePath[2] : n]++;
     x86::translated(0x511180)(m);
@@ -466,7 +418,7 @@ void rendererCollect(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
     gCollectOrder.visit(m, o);
     if (gCSOn) collectStat(m, r, o, 0);
-    if (cityprops::enabled() && (cityPlacement(m, o) || (gWorldWalk && cityHidden(m, o)))) { m.eax = 0; m.esp = esp0 + 8; return; }
+    if (cityprops::enabled() && cityPlacement(m, o)) { m.eax = 0; m.esp = esp0 + 8; return; }
     const uint32_t B = esp0 - 0x3c;      // esp after sub esp, 0x2c and four pushes
     auto ret = [&](uint32_t v) { m.eax = v; m.esp = esp0 + 8; };
     m.w32(B + 0x18, r);
