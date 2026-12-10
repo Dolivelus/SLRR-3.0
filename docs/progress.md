@@ -1189,6 +1189,36 @@ original is in `backup\Valocity_original.class`). Source and numbers in
   stream (0x54BED0) only takes and gives back its semaphore, so the scripts'
   own diagnostics never reached any file.
 
+## A wheel's steering axis turned over while binding it; the missing pointer (2026-12-10, evening)
+
+- **Steering did nothing after binding (PXN V10 Pro).** The host turns over
+  axes that rest at the bottom of their range, because the engine expects
+  released pedals at the top (`x86dinput.cpp`, `flipAxes`). It waited for an
+  axis to reach either end before judging it. A steering axis rests in the
+  middle, so it was judged the first time it was turned fully left (while
+  the player bound it) and turned over. The log said so:
+  `axis X moves (32767 -> 31733)`, then
+  `axis X rests at the bottom of its range: turned over`. Now each axis is
+  judged once, at its first value other than DirectInput's 32767
+  placeholder: at the bottom it is a pedal and is turned over; anywhere else
+  it is left alone for good. Bindings made with the old build should be made
+  again.
+- **The PXN refused every spring change** (`E_INVALIDARG`, 80070057). The
+  engine sends offset, coefficients and direction together, and this wheel
+  takes no direction on a spring. A refused change now goes again without
+  it (a one-axis condition's direction means nothing), and the effect keeps
+  to that.
+- **No pointer anywhere** (menus too, windowed too, while clicks landed). The
+  engine leaves the pointer to Windows: its `SysCursor` option, which the
+  game's Config always has on and never saves, means it draws no cursor of
+  its own and only calls `ShowCursor`/`SetCursor` (stubs here). The host
+  window used the class arrow, so the cause is not known. The window now
+  sets the arrow over the picture itself (WM_SETCURSOR) and brings the
+  display count back to 0 when it opens, is activated and every 1800 frames.
+  The log says what Windows reports: `[window] pointer (...)`, with the
+  display count, showing or not, and whether Windows suppresses it after
+  touch or pen input.
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each
