@@ -1752,7 +1752,7 @@ L_44edba: X86_PCL(0x44edbau);
     if (!F.c_e()) goto L_44f07c;  // 44eea1 jne 0x44f07c
     m.fpush((double)x86::rdf(MEM, (uint32_t)(ebx + 0x12c0u)));  // 44eea7 fld dword ptr [ebx + 0x12c0]
     edi = x86::rd32(MEM, (uint32_t)(esp + 0x44u));  // 44eead mov edi, dword ptr [esp + 0x44]
-    { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(edi + 0xa20u)); m.ST(0) = A / B; }  // 44eeb1 fdiv dword ptr [edi + 0xa20]
+    ;  // --nop (tools/lift_nops.txt)  // 44eeb1 fdiv dword ptr [edi + 0xa20]
     { double v_ = m.ST(0); m.fpush(v_); }  // 44eeb7 fld st(0)
     { double A = m.ST(0), B = m.ST(1); m.ST(0) = A * B; }  // 44eeb9 fmul st(1)
     m.fpush((double)x86::rdf(MEM, (uint32_t)(esp + 0x18u)));  // 44eebb fld dword ptr [esp + 0x18]
