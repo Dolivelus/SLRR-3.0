@@ -357,10 +357,12 @@ float nearest(const std::string& pack, const float p[3], float out[3]) {
     }
     if (pk->state.load() != 1 || !pk->data) return -1;
     float best = 1e30f;
+    const Inst* hit = nullptr;
     for (const Inst& in : pk->data->insts) {
         const float dx = in.m[3] - p[0], dy = in.m[7] - p[1], dz = in.m[11] - p[2], d = dx * dx + dy * dy + dz * dz;
-        if (d < best) { best = d; out[0] = in.m[3]; out[1] = in.m[7]; out[2] = in.m[11]; }
+        if (d < best) { best = d; out[0] = in.m[3]; out[1] = in.m[7]; out[2] = in.m[11]; hit = &in; }
     }
+    if (hit) std::fprintf(stderr, "[city]     (the host's: gametype %08x %s, R row 0 %.3f %.3f %.3f)\n", hit->gametype, pk->data->protos[hit->proto].name.c_str(), hit->m[0], hit->m[1], hit->m[2]);
     return std::sqrt(best);
 }
 
