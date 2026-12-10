@@ -265,6 +265,25 @@ static int keyIndexDik(int dik) {
 namespace {
 Window* g_active = nullptr;     // only ever one play window
 
+// The pointer showed nowhere in the game for a player (menus too, windowed too, while clicks
+// still landed). A pointer is hidden while this thread's display count is below 0, or while
+// Windows suppresses it (CURSOR_SUPPRESSED: the last input was touch or a pen). Say which, and
+// bring the count back to 0.
+void showPointer(const char* when) {
+    int n = ShowCursor(TRUE), k = 0;
+    while (n < 0 && k++ < 64) n = ShowCursor(TRUE);
+    if (n > 0) n = ShowCursor(FALSE);   // (back to 0: shown, without stacking)
+    CURSORINFO ci = {}; ci.cbSize = sizeof ci;
+    const BOOL got = GetCursorInfo(&ci);
+    static int told = 0;
+    if (told++ < 6)
+        std::fprintf(stderr, "[window] pointer (%s): display count %d%s, %s%s, cursor %p\n", when, n,
+                     k ? " (it was below 0: raised)" : "",
+                     got ? ((ci.flags & CURSOR_SHOWING) ? "showing" : "not showing") : "unknown",
+                     got && (ci.flags & 2 /* CURSOR_SUPPRESSED */) ? ", suppressed by Windows (touch or pen input)" : "",
+                     got ? (void*)ci.hCursor : nullptr);
+}
+
 LRESULT CALLBACK wndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     switch (m) {
         case WM_CLOSE:
@@ -327,7 +346,14 @@ LRESULT CALLBACK wndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             return 0;
         case WM_ACTIVATE:
             if (LOWORD(w) == WA_INACTIVE && g_active) g_active->releaseAllKeys();
+            else showPointer("activated");
             return 0;
+        case WM_SETCURSOR:
+            // The engine leaves the pointer to Windows (its SysCursor option, which the game's
+            // Config always has on: the engine then draws no cursor of its own). So over the
+            // picture it is always the arrow, set here rather than left to the class.
+            if (LOWORD(l) == HTCLIENT) { SetCursor(LoadCursorA(nullptr, (LPCSTR)IDC_ARROW)); return TRUE; }
+            break;
         case WM_ERASEBKGND: return 1;    // we paint every pixel ourselves
     }
     return DefWindowProcA(h, m, w, l);
@@ -381,6 +407,7 @@ bool Window::open(int w, int h, const std::string& title, bool fullscreen) {
     scratch_.assign((size_t)w * h, 0);
     ShowWindow(hwnd, SW_SHOW);
     UpdateWindow(hwnd);
+    showPointer("window opened");
     open_ = true;
     closing_ = false;
     return true;
@@ -399,6 +426,8 @@ void Window::close() {
 
 bool Window::pump() {
     if (!open_) return false;
+    static unsigned pumps = 0;
+    if (++pumps % 1800 == 0) showPointer("every 1800 frames");   // (kept shown, and said once more if not)
     MSG msg;
     while (PeekMessageA(&msg, nullptr, 0, 0, PM_REMOVE)) {
         TranslateMessage(&msg);
