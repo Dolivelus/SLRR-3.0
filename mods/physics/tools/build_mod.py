@@ -7,14 +7,14 @@ Build the physics mod's release folder and zip.
 <game folder> needs the scripts (.class/.java) and the .rpk manifests of the
 install the mod targets (MethanolFuel / Miran Wichur build 606). Steps:
 
- 1. regenerate pmSetCompound() in files/.../Tyre.java from fit_compounds.py
-    and check it matches the committed source;
+ 1. check pmSetCompound() and pmApplyFfbCurve() in files/.../Tyre.java are
+    what fit_compounds.py and fit_ffb.py generate;
  2. check the shipped Tyre.java compiles to the shipped Tyre.class byte for
     byte (so the compiler is right for this install, and the only difference
     in ours is the patch);
  3. compile the patched Tyre.java in a copy of the scripts;
  4. run --tyremod on both and check_tyremod.py (mod within 5% of the real
-    tyres);
+    tyres, FFB curve within 25% of the measured aligning moment);
  5. write manifest.txt (original and new SHA-256 per file) and assemble
     <out>/SLRR3-Physics/ and SLRR3-Physics.zip.
 """
@@ -49,6 +49,9 @@ def main():
     gen = run([sys.executable, os.path.join(HERE, 'fit_compounds.py'), '--java'])
     if gen.strip() not in open(src_java).read():
         sys.exit('files/%s: pmSetCompound() is not what fit_compounds.py --java prints; paste it in.' % REL_JAVA)
+    gen = run([sys.executable, os.path.join(HERE, 'fit_ffb.py'), '--java'])
+    if gen.strip() not in open(src_java).read():
+        sys.exit('files/%s: pmApplyFfbCurve() is not what fit_ffb.py --java prints; paste it in.' % REL_JAVA)
 
     with tempfile.TemporaryDirectory() as tmp:
         work = os.path.join(tmp, 'game')

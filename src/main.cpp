@@ -220,6 +220,7 @@ static int smoke(VM& vm) {
 // physics mod's fit (mods/physics/tools/check_tyremod.py) is checked against
 // what the compiled script really writes, not against its own arithmetic.
 // One line per compound: compound, then every value the engine reads.
+namespace slrr { bool rawEditPeek(uint32_t addr, uint32_t* word); }
 static int tyremodDemo(VM& vm) {
     const char* TYRE = "java.game.parts.rgearpart.reciprocatingrgearpart.Tyre";
     Class* tc = vm.find(TYRE);
@@ -261,6 +262,16 @@ static int tyremodDemo(VM& vm) {
             for (int i = 0; i < 17; i++) std::printf(" %.9g", state->pac[i]);
             std::printf("\n");
         }
+    // the force-feedback aligning block (0x60E0B0), as script left it
+    std::printf("ffb");
+    for (int i = 0; i < 11; i++) {
+        uint32_t w;
+        float f = 0.f;
+        if (rawEditPeek(0x60E0B0 + 4 * i, &w)) std::memcpy(&f, &w, 4);
+        else { std::printf(" -"); continue; }
+        std::printf(" %.9g", f);
+    }
+    std::printf("\n");
     return 0;
 }
 
