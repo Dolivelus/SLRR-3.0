@@ -1833,8 +1833,11 @@ void noteScene() {
     L.fix[0] = 1.f / (float)(S.vp.w ? S.vp.w : 1); L.fix[1] = 1.f / (float)(S.vp.h ? S.vp.h : 1);
     L.vp[0] = (int)S.vp.x; L.vp[1] = (int)S.vp.y; L.vp[2] = (int)S.vp.w; L.vp[3] = (int)S.vp.h;
     L.depth[0] = S.vp.minz; L.depth[1] = S.vp.maxz;
-    L.fog = S.rs[RS_FOGENABLE] != 0;
-    if (L.fog) {
+    // (fog for the frame: some of the scene's draws switch it off, the props take the scene's)
+    static unsigned long long fogFrame = ~0ull;
+    if (gStats.frames != fogFrame) { fogFrame = gStats.frames; L.fog = false; }
+    if (S.rs[RS_FOGENABLE]) {
+        L.fog = true;
         float c[4]; argb(S.rs[RS_FOGCOLOR], c);
         for (int k = 0; k < 3; ++k) L.fogColour[k] = c[k];
         L.fogStart = f32(S.rs[RS_FOGSTART]); L.fogEnd = f32(S.rs[RS_FOGEND]);

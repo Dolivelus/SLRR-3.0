@@ -735,7 +735,7 @@ void glDraw(const Look& engineLook, const Detail& det) {
     // tracks the dark, below 0.30 from 19:00 to 08:00; the sun stays too bright at night)
     const float fogLum = 0.2126f * look.fogColour[0] + 0.7152f * look.fogColour[1] + 0.0722f * look.fogColour[2];
     const bool night = look.fog ? fogLum < 0.3f : sunLum < 0.3f;
-    if (gDay.exchange(night ? 0 : 1) != (night ? 0 : 1))
+    if ((look.fog || gDay.load() < 0) && gDay.exchange(night ? 0 : 1) != (night ? 0 : 1))   // (no fog seen: as before)
         std::fprintf(stderr, "[city] %s (fog %.2f, sun %.2f): street lamps drawn by the %s\n", night ? "night" : "day", look.fog ? fogLum : -1.f, sunLum, night ? "engine" : "host");
     double tris = 0; size_t drawn = 0;
     for (auto& p : ready) drawPack(*p, look, det, night, tris, drawn);
