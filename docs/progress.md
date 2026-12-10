@@ -1081,55 +1081,76 @@ engine thread by host function, translated ones included.
 
 ## The city's props drawn by the host (2026-12-10)
 
-`SLRR_CITY=1` takes Valo City's static props (trees, lamps, benches, bins,
-signs, billboards) out of the engine's scene walk and draws them on the GL
-thread with the host's own readers. It is off by default.
+`SLRR_CITY=1` takes Valo City's static props out of the engine's scene walk:
+trees, benches, bins, signs, billboards and buildings' facades, plus the
+street lamps by day. The host draws them on the GL thread with its own
+readers. It is off by default.
 
 - **What is built.** `src/cityprops.cpp` reads a map pack's placements
   (`src/map.cpp`), their object definitions and meshes (`src/objlib.cpp`,
-  `src/scx.cpp`) on a background thread. city2.rpk: 15,653 placements ->
-  19,787 instances of 123 meshes; city.rpk: 10,168 -> 13,883 of 121. About
-  1 s for both. Instances go into a 64 m grid and are drawn instanced
-  (`glDrawElementsInstanced`) with the engine's camera, fog, sun and alpha
-  reference, culled by the frustum and the engine's own detail formula
-  (0x513CC0).
+  `src/scx.cpp`) on a background thread, in about 1 s for both packs:
+  - city2.rpk: 15,653 placements -> 19,787 instances of 123 meshes;
+  - city.rpk: 10,168 -> 13,883 of 121.
+
+  Instances go into a 64 m grid and are drawn instanced
+  (`glDrawElementsInstanced`). They use the engine's camera, fog, sun and
+  alpha reference, and are culled by the frustum and the engine's own detail
+  formula (0x513CC0).
 - **Where it goes in.** `GfxCamera_SetupFrame` (0x50E9E0, which walks the
-  scene) and `GfxCamera_DrawScene` (0x50EBA0) run behind pass entries. Only
-  the frame's first camera is the world's; the minimap draws the same city
-  at a hundredth of the size with the same renderer and keeps the engine's
-  props. The props go in before the scene's first blended or screen-space
-  draw into the back buffer.
-- **What the engine keeps.** A placement is skipped only where the host
-  draws its parts, matched by position (5 cm). Placements whose parts are
-  all the host's are skipped whole (the fast path). Mixed ones (a lamp and
-  its light and glow, a traffic light and its lit lens) stay in the walk
-  with only the host's parts left out. Objects the host cannot read stay
-  with the engine: gametype 000204d3, the parked cars (126 placements).
-- **Three defects found on the way** (with `SLRR_CITY_OVERLAY=1`, the host's
-  props tinted red over the engine's, and `D3D9GL_CITYLOOK`):
-  1. The engine hands D3D its world in **units of 10 cm**: the view matrix's
-     translation is exactly ten times the eye in metres (6577 against
-     657.7), and 0x511180 sets the eye as `r+0x2C4 * 0.1`. The props, built
-     in metres, came out shrunk towards the camera. This was the "trees too
+  scene) and `GfxCamera_DrawScene` (0x50EBA0) run behind pass entries.
+  - Only the frame's first camera is the world's. The minimap draws the same
+    city at a hundredth of the size, with the same renderer, and keeps the
+    engine's props.
+  - The props go in before the scene's first blended or screen-space draw
+    into the back buffer.
+- **Which props are the host's: by map node, exactly.**
+  - `map.cpp` ties every placement to the map node whose body holds its RSD
+    text (25,821 of 25,821). The engine's scene node for it has the same id,
+    with the pack's own index in the high half.
+  - A node can hold several placements (a traffic-light pole and its lens, a
+    bin and its lid), and skipping a node skips the nodes under it. So a node
+    is the host's only as far as every placement in it and under it is.
+  - A placement is the host's if its object is static meshes only.
+  - Street lamps carry a light (a render slot with no mesh). They are the
+    host's by day and the engine's at night, when their lights and glows are
+    on. Night follows the schedule's fog colour (luminance below 0.30, 19:00
+    to 08:00); the sun stays too bright at night.
+  - Traffic-light lenses (the traffic logic lights them), objects without a
+    definition the host reads (gametype 000204d3, the parked cars) and nodes
+    holding no placement (the map's own geometry) stay with the engine whole.
+- **Defects found on the way.** These were found with `SLRR_CITY_OVERLAY=1`
+  (the host's props tinted red over the engine's) and `D3D9GL_CITYLOOK`:
+  1. The engine hands D3D its world in **units of 10 cm**. The view matrix's
+     translation is exactly ten times the eye in metres (6577 against 657.7),
+     and 0x510FC0 sets the eye as `r+0x2C4 * 0.1`. The props, built in
+     metres, came out shrunk towards the camera. That was the "trees too
      small" of the first screenshots.
   2. The first city draw of a frame went into the 1024x1024 shadow render
-     target (the draw that triggered it had not bound the back buffer yet).
-  3. The interface's cameras (minimap, eye near the origin) re-armed the
-     draw, so the props also went into the minimap.
-- **Measured** (`city_script`, the player's settings, deterministic):
-  engine 35 ms -> 11.6 ms a frame (about 28 -> 82 fps), GL thread 1.7 ms;
-  2,142 props and 347 k triangles drawn a frame. About 300 MB less engine
-  memory in the city: the skipped props' resources are never loaded.
+     target: the draw that triggered it had not bound the back buffer yet.
+  3. The interface's cameras re-armed the draw, so the props also went into
+     the minimap.
+  4. Matching the engine's nodes to the host's props by position failed for
+     about a quarter of them. A scene node's position is not its parts'
+     position (bushes came out 0.1–0.5 m off). Hence the node ids.
+  5. Some of the scene's draws switch fog off, so fog (and with it night) is
+     taken per frame.
+- **Measured** (`city_script`, the player's settings, deterministic, same
+  build):
+  - engine 37 ms -> 23.5 ms a frame (26 -> 41 fps), GL thread 1.7 ms;
+  - 2,100 props and 345 k triangles drawn a frame;
+  - about 300 MB less engine memory in the city, because the skipped props'
+    resources are never loaded.
+  - (An earlier 11.6 ms came from also skipping the map's own geometry nodes.
+    That was wrong.)
 - **Not the same as the engine yet**:
   - only the highest level of detail is drawn;
-  - the lottery (which variant of a sign or lamp head stands where) uses
-    the host's own seed, so some signs differ;
+  - the lottery (which variant of a sign or facade stands where) uses the
+    host's own seed, so some signs differ;
   - no occlusion: distant buildings behind others are drawn;
-  - a prop knocked over is not handled: the host keeps drawing it where it
-    stood (untested);
+  - a prop knocked over is not handled (untested): the host would keep
+    drawing it where it stood;
   - the engine's game state is no longer frame-identical to a run without
-    it (resources load in a different order), so deterministic hashes differ
-    from the plain run after the city loads.
+    it, since resources load in a different order.
 
 ## Open
 
