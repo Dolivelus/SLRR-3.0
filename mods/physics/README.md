@@ -24,6 +24,35 @@ What still works as before: tyre width and pressure (pressure changes
 cornering stiffness by the same 4 % per 0.4 bar it did), wear, prices, names,
 the tuning menu, save games.
 
+## Force feedback
+
+SLRR's wheel force is a spring centred where the front tyres point along the
+direction of travel (that part is good: in a slide the wheel counter-steers
+itself). Its stiffness comes from a hidden aligning-torque curve that is so
+steep the engine's ±1 clamp maxes it out at about 0.01° of slip: the wheel is
+equally heavy at every speed, every load and every slip angle, and never goes
+light when the front tyres run out of grip.
+
+The mod replaces that curve with one fitted to the measured aligning torque of
+the SAE 870421 tyre:
+
+| front load | torque peaks at (mod) | measured | stock |
+|---|---|---|---|
+| 2 kN | 1.8° | 2.0° | keeps rising to ~39° |
+| 4 kN | 2.5° | 3.0° | |
+| 6 kN | 4.2° | 3.7° | |
+
+So the wheel loads up as you turn in, peaks around 2–4° of slip, and goes
+light past that, before the tyres reach their grip limit — the understeer
+warning a real car gives. It also gets heavier with load (braking into a
+corner, a heavy front) and lighter when the front unloads (crests, lift-off).
+Strength reaches full scale at about 4 kN on a front wheel; the in-game
+"real FFB strength" slider still sets the overall level.
+
+With a real force-feedback wheel, set **emulated FFB strength to 0**: it bends
+the steering value itself toward the same spring centre, so the car steers
+differently from where your wheel is (it is meant for pads and keyboards).
+
 ## Install
 
 For **SLRR 3.0** (`slrr_vm --engine`) on the install it was built for
@@ -72,6 +101,9 @@ the tuning menu, or loading the car).
 - `slrr_vm <game> --tyremod` runs the compiled `Tyre.class` through the wheel
   natives and prints what reaches the wheel; `tools/check_tyremod.py` evaluates
   that with the engine's formula against the real tyres (1.6 % worst).
+- `tools/fit_ffb.py` fits the force-feedback curve (a global block at
+  0x60E0B0 read only by the FFB code; Tyre writes it through RawEdit) so that
+  spring strength × slip angle follows the measured aligning moment.
 - `tools/build_mod.py` checks the shipped `Tyre.java` compiles to the shipped
   class byte for byte, compiles the patched one, runs the check, and builds
   this folder.
