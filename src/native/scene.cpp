@@ -326,6 +326,7 @@ void cityNear(M& m, uint32_t n, uint32_t id) {
 // The frame's first camera is the world's; the later ones (the minimap draws the same city at a
 // hundredth of the size, with the same renderer) keep the engine's props
 std::unordered_map<uint32_t, uint32_t> gHidden;
+std::map<float, size_t> gTheirKinds;   // (diagnostics: what the engine's kept parts are)
 bool gWorldWalk = false;      // inside the frame's first GfxCamera_SetupFrame (it walks the scene)
 bool gWorldArmed = false;     // its DrawScene is still to come
 bool cityPlacement(M& m, uint32_t n) {
@@ -360,15 +361,23 @@ bool cityPlacement(M& m, uint32_t n) {
         for (uint32_t k = (head && m.r32(head + 4)) ? head : 0; k && depth < 4; ) {
             if (m.r32(k + 0x4c) == 3) {
                 const float at[3] = {m.rf(k + 0x84), m.rf(k + 0x88), m.rf(k + 0x8c)};
-                if (cityprops::drawsAt(c.name, at)) { ++mine; hide.push_back(k); } else ++theirs;
+                if (cityprops::drawsAt(c.name, at)) { ++mine; hide.push_back(k); }
+                else { ++theirs; gTheirKinds[m.rf(k + 0xbc)]++; }
             }
             parts(k, depth + 1);
             k = m.r32(k + 4); if (!k || !m.r32(k + 4)) break;
         }
     };
     parts(n, 1);
-    const int8_t how = mine == 0 ? 0 : theirs == 0 ? 1 : 2;
+    static const bool keepMixed = [] { const char* e = std::getenv("SLRR_CITY_MIXED"); return !e || std::atoi(e) != 0; }();
+    const int8_t how = mine == 0 ? 0 : (theirs == 0 || !keepMixed) ? 1 : 2;
     decided.emplace(id, how);
+    static size_t nHow[3] = {0, 0, 0};
+    if (++nHow[how] && decided.size() % 4000 == 0) {
+        std::string k;
+        for (auto& kv : gTheirKinds) { char b[48]; std::snprintf(b, sizeof b, " %g:x%zu", kv.first, kv.second); k += b; }
+        std::fprintf(stderr, "[city] placements decided: %zu engine, %zu host, %zu mixed; the engine's parts by +0xBC:%s\n", nHow[0], nHow[1], nHow[2], k.c_str());
+    }
     if (how == 2) for (uint32_t k : hide) gHidden[k] = m.r32(k + 0x50);
     static size_t kept = 0, mixed = 0;
     if (how == 0 && ++kept <= 10) std::fprintf(stderr, "[city] placement %08x at %.1f %.1f %.1f stays with the engine\n", id, m.rf(n + 0x84), m.rf(n + 0x88), m.rf(n + 0x8c));
