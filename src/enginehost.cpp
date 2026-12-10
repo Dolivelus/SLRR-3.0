@@ -692,11 +692,30 @@ void onPresent(uint64_t frame, void*) {
     // The frame to the window: with the render thread, queued behind the frame's draws and handed
     // over with them (from here, while this thread has the CPU: the recording is the engine's)
     const auto tDraw = Perf::clk::now();
+    // The pointer: Windows' arrow in a window (hidden while the game hides its own, driving); in
+    // full screen the driver puts the picture over that arrow, so the host draws one instead, at
+    // the mouse as it is when the frame goes out
+    static bool lastFsPtr = false;
+    const bool wantPtr = x86::engineWantsPointer();
+    int ptrX = -1, ptrY = -1;
+    if (h.windowed) {
+        const bool shown = wantPtr;
+        if (shown != h.win.pointerShown() || h.win.fullscreen() != lastFsPtr) { h.win.setPointerShown(shown); h.win.refreshPointer(); }
+        lastFsPtr = h.win.fullscreen();
+#if defined(_WIN32)
+        if (wantPtr && h.win.fullscreen()) {
+            POINT p;
+            if (GetCursorPos(&p) && ScreenToClient((HWND)(uintptr_t)h.win.nativeWindow(), &p)) { ptrX = p.x; ptrY = p.y; }
+        }
+#endif
+    }
     if (h.direct) {
         const int ww = h.winW, wh = h.winH;
-        d3d9gl::runOnGl([ww, wh] {
+        d3d9gl::runOnGl([ww, wh, ptrX, ptrY] {
             const auto t0 = std::chrono::steady_clock::now();
-            d3d9gl::presentToDefault(ww, wh); gHostGl->present();
+            d3d9gl::presentToDefault(ww, wh);
+            if (ptrX >= 0) d3d9gl::drawPointer(ptrX, ptrY, ww, wh);
+            gHostGl->present();
             d3d9gl::notePresentMs(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
         }, false);
     }

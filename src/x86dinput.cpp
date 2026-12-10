@@ -17,6 +17,7 @@
 #include <dinput.h>
 #include <algorithm>
 #include <cstdio>
+#include <chrono>
 #include <cstring>
 #include <cstdlib>
 #include <mutex>
@@ -372,6 +373,20 @@ struct DinputJoy : JoyProvider {
                 effs[e].noDirection = true;
                 std::fprintf(stderr, "[input] %s effect: the device takes changes without a direction only; sent so from now on\n", effs[e].name);
                 r = r2;
+            }
+        }
+        // what the engine asks of the spring while a car is driven (offset = where the wheel is
+        // pulled to, -10000..10000; coefficient = how hard), every 2 s for the first minute: whether
+        // the pull moves (it follows the car's direction of travel) or the wheel only centres
+        if (SUCCEEDED(r) && !std::strcmp(effs[e].name, "spring") && p.typeSpecific.size() >= 24) {
+            static auto last = std::chrono::steady_clock::now();
+            static int toldSpring = 0;
+            const auto now = std::chrono::steady_clock::now();
+            if (toldSpring < 30 && now - last >= std::chrono::seconds(2)) {
+                last = now; ++toldSpring;
+                const LONG* c = (const LONG*)p.typeSpecific.data();
+                std::fprintf(stderr, "[input] spring: pulled to %ld, coefficients %ld/%ld, saturation %lu/%lu, dead band %ld\n",
+                             (long)c[0], (long)c[1], (long)c[2], (unsigned long)(DWORD)c[3], (unsigned long)(DWORD)c[4], (long)c[5]);
             }
         }
         static int toldSet = 0;

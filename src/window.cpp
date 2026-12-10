@@ -236,6 +236,7 @@ bool Window::resize(int w, int h) {
     return true;
 }
 bool Window::setFullscreen(bool) { return false; }
+void Window::refreshPointer() {}
 bool Window::clientSize(int& w, int& h) const { w = w_; h = h_; return open_; }
 
 #elif defined(_WIN32)
@@ -352,7 +353,10 @@ LRESULT CALLBACK wndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             // The engine leaves the pointer to Windows (its SysCursor option, which the game's
             // Config always has on: the engine then draws no cursor of its own). So over the
             // picture it is always the arrow, set here rather than left to the class.
-            if (LOWORD(l) == HTCLIENT) { SetCursor(LoadCursorA(nullptr, (LPCSTR)IDC_ARROW)); return TRUE; }
+            if (LOWORD(l) == HTCLIENT) {
+                SetCursor(!g_active || g_active->pointerShown() ? LoadCursorA(nullptr, (LPCSTR)IDC_ARROW) : nullptr);
+                return TRUE;
+            }
             break;
         case WM_ERASEBKGND: return 1;    // we paint every pixel ourselves
     }
@@ -469,6 +473,15 @@ bool Window::resize(int w, int h) {
     scratch_.assign((size_t)w * h, 0);
     w_ = w; h_ = h;
     return true;
+}
+
+void Window::refreshPointer() {
+    if (!open_ || !win_) return;
+    POINT p;
+    if (!GetCursorPos(&p) || WindowFromPoint(p) != (HWND)(uintptr_t)win_) return;
+    RECT rc;
+    if (!ScreenToClient((HWND)(uintptr_t)win_, &p) || !GetClientRect((HWND)(uintptr_t)win_, &rc) || !PtInRect(&rc, p)) return;
+    SetCursor(pointerShown() ? LoadCursorA(nullptr, (LPCSTR)IDC_ARROW) : nullptr);
 }
 
 bool Window::setFullscreen(bool on) {
@@ -594,6 +607,7 @@ void Window::present(const uint8_t*, int, int) {
 }
 bool Window::resize(int, int) { return false; }
 bool Window::setFullscreen(bool) { return false; }
+void Window::refreshPointer() {}
 bool Window::clientSize(int& w, int& h) const { w = w_; h = h_; return open_; }
 
 #else   // no window backend at build time
@@ -604,6 +618,7 @@ bool Window::pump() { return false; }
 void Window::present(const uint8_t*, int, int) {}
 bool Window::resize(int, int) { return false; }
 bool Window::setFullscreen(bool) { return false; }
+void Window::refreshPointer() {}
 bool Window::clientSize(int& w, int& h) const { w = w_; h = h_; return open_; }
 
 #endif

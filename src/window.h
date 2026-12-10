@@ -71,6 +71,12 @@ public:
     // framed window of the size it had. False where that is not possible.
     bool setFullscreen(bool on);
     bool fullscreen() const { return fs_; }
+    // Whether Windows' own arrow shows over the picture: not while the game hides its pointer
+    // (driving), and not in full screen, where the host draws it (d3d9gl::drawPointer).
+    // refreshPointer applies it at once rather than at the next mouse move. Win32 only.
+    void setPointerShown(bool on) { pointerShown_ = on; }
+    bool pointerShown() const { return pointerShown_ && !fs_; }
+    void refreshPointer();
     // The client area's size as it is now.
     bool clientSize(int& w, int& h) const;
 
@@ -128,6 +134,7 @@ private:
     bool  escQuits_ = true;
     int   w_ = 0, h_ = 0;
     bool  fs_ = false;
+    bool  pointerShown_ = true;
     int   savedRect_[4] = {0, 0, 0, 0};
     void* dpy_ = nullptr;         // Display*
     unsigned long win_ = 0;       // Window

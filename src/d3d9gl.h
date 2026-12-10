@@ -39,6 +39,8 @@ unsigned backBufferTexture();
 // Draw the back buffer into the default framebuffer (a window's own),
 // w by h, the right way up; the caller swaps.
 void presentToDefault(int w, int h);
+// the pointer over the presented frame, its tip at (x, y) in window pixels from the top left
+void drawPointer(int x, int y, int w, int h);
 void backBufferSize(int& w, int& h);
 // Where presentToDefault puts the frame in a w by h window: the largest
 // rectangle with the back buffer's shape, centred (from the top left).

@@ -22,6 +22,7 @@ namespace {
 const auto kStart = std::chrono::steady_clock::now();
 uint32_t gWinW = 800, gWinH = 600;
 int gCursorX = 400, gCursorY = 300;
+int gShowCursor = 0;   // the engine's ShowCursor count (below 0: it hides the pointer, while driving)
 bool gAsync[256] = {false};
 // ---- the keyboard, US layout: DirectInput scan code -> virtual key -> text
 const uint8_t kDikToVk[256] = {
@@ -86,6 +87,7 @@ void setEngineWindowSize(uint32_t w, uint32_t h) {
     postEngineMessage(0x05, 0, (h << 16) | (w & 0xffff));             // WM_SIZE
 }
 void setEngineCursor(int x, int y) { gCursorX = x; gCursorY = y; }
+bool engineWantsPointer() { return gShowCursor >= 0; }
 void setEngineAsyncKey(int vk, bool down) { if (vk >= 0 && vk < 256) gAsync[vk] = down; }
 void setEngineKey(int dik, bool down) {
     if (dik <= 0 || dik >= 256) return;
@@ -132,7 +134,10 @@ bool winImport(M& m, const char* name) {
         static int n = 0; if (std::getenv("X86_CURSOR_TRACE") && n++ < 50) std::fprintf(stderr, "[engine] SetCursorPos %d %d\n", gCursorX, gCursorY);
         return done(1, 2);
     }
-    if (!std::strcmp(name, "ShowCursor")) return done(0, 1);
+    if (!std::strcmp(name, "ShowCursor")) {   // (the engine's own count: whether it wants a pointer)
+        gShowCursor += arg(0) ? 1 : -1;
+        return done((uint32_t)gShowCursor, 1);
+    }
     if (!std::strcmp(name, "GetAsyncKeyState")) return done(arg(0) < 256 && gAsync[arg(0)] ? 0x8000u : 0u, 1);
     if (!std::strcmp(name, "GetKeyState")) return done(arg(0) < 256 && gAsync[arg(0)] ? 0xff80u : 0u, 1);
     if (!std::strcmp(name, "SetCursor")) return done(0, 1);

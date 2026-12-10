@@ -2724,6 +2724,43 @@ void presentToDefault(int w, int h) {
     gTargetDirty = true;
     glForget();
 }
+// The pointer, drawn by the host over the presented frame: in full screen the driver puts the
+// picture over Windows' own arrow (Windows reports it shown, the player sees nothing). The arrow
+// is Windows' 12x19 one in black and white, scaled with the screen; drawn with scissored clears,
+// so it needs no program or texture. (x, y): its tip, in window pixels from the top left.
+void drawPointer(int x, int y, int w, int h) {
+    if (!gReady || x < 0 || y < 0 || x >= w || y >= h) return;
+    static const char* const kArrow[19] = {
+        "B...........", "BB..........", "BWB.........", "BWWB........", "BWWWB.......", "BWWWWB......",
+        "BWWWWWB.....", "BWWWWWWB....", "BWWWWWWWB...", "BWWWWWWWWB..", "BWWWWWWWWWB.", "BWWWWWWBBBBB",
+        "BWWWBWWB....", "BWWBBWWB....", "BWB..BWWB...", "BB...BWWB...", "B.....BWWB..", "......BWWB..",
+        ".......BB..."};
+    const int sc = std::max(1, h / 720);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glViewport(0, 0, w, h);
+    glColorMask(1, 1, 1, 1);
+    glEnable(GL_SCISSOR_TEST);
+    for (int r = 0; r < 19; ++r) {
+        const char* row = kArrow[r];
+        for (int c = 0; c < 12; ) {
+            const char ch = row[c];
+            int e = c + 1;
+            while (e < 12 && row[e] == ch) ++e;
+            if (ch != '.') {
+                const int px = x + c * sc, py = h - (y + (r + 1) * sc);
+                glScissor(px, py, (e - c) * sc, sc);
+                const float v = ch == 'W' ? 1.f : 0.f;
+                glClearColor(v, v, v, 1.f);
+                glClear(GL_COLOR_BUFFER_BIT);
+            }
+            c = e;
+        }
+    }
+    glDisable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_FRAMEBUFFER, gFbo);
+    gTargetDirty = true;
+    glForget();
+}
 void backBufferSize(int& w, int& h) { w = gW; h = gH; }
 Stats stats() {
     if (!gThreaded) { Stats s = gStats; s.glMs = gEngMs; return s; }

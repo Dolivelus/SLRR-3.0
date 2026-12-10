@@ -103,6 +103,7 @@ void setEngineWindowSize(uint32_t w, uint32_t h);
 void setEngineFrame(uint64_t f);
 bool engineThreadsIdle();   // every engine thread but the main one is blocked (x86threads.cpp)   // the frame count, for SLRR_FRAME_MS (x86win.cpp)
 void setEngineCursor(int x, int y);
+bool engineWantsPointer();   // the engine's ShowCursor count is not below 0 (x86win.cpp)
 void setEngineAsyncKey(int vk, bool down);
 // A key by DirectInput scan code, for GetKeyboardState/GetAsyncKeyState and
 // the text the engine makes of it (MapVirtualKeyExA, ToAsciiEx: US layout).
