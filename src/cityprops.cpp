@@ -50,6 +50,8 @@ struct Data {
     size_t skipped = 0;
     std::map<uint32_t, size_t> skippedTypes;   // gametypes without a definition the host can read
     std::unordered_set<uint64_t> at;          // where its parts stand, 5 cm cells (drawsAt)
+    std::unordered_set<uint32_t> nodes;       // the placements it draws, by node id (low 16 bits)
+    size_t partsFlagged = 0;                  // parts left out for flags other than day/night
 };
 
 // a world position as a 5 cm cell
@@ -188,7 +190,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             uint8_t when = 0;
             if (part.flags == kFlagsDay) when = 1;
             else if (part.flags == kFlagsNight) when = 2;
-            else if (part.flags != 0) continue;
+            else if (part.flags != 0) { d.partsFlagged++; continue; }
             std::string meshPath = part.meshResolved;
             std::vector<std::string> texPaths = part.texturePaths;
             if (!part.variants.empty()) {
@@ -232,6 +234,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             in.when = when;
             in.gametype = inst.gametype;
             d.at.insert(cellKey(q5(in.m[3]), q5(in.m[7]), q5(in.m[11])));
+            if (inst.nodeId) d.nodes.insert(inst.nodeId & 0xffff);
             d.insts.push_back(in);
         }
     }
@@ -288,6 +291,12 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
     const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::fprintf(stderr, "[city] %s: %zu placements -> %zu instances of %zu meshes, %zu triangles, %zu textures, %zu cells (%zu without a definition), %.1f s\n",
                  packName.c_str(), mf.instances.size(), d.insts.size(), d.protos.size(), d.idx.size() / 3, d.texs.size(), d.cells.size(), d.skipped, s);
+    {
+        size_t withNode = 0;
+        for (const MapInstance& inst : mf.instances) if (inst.nodeId) ++withNode;
+        std::fprintf(stderr, "[city]   %zu of %zu placements tied to their scene node, %zu drawn by the host; %zu parts left out for their flags\n",
+                     withNode, mf.instances.size(), d.nodes.size(), d.partsFlagged);
+    }
     if (!d.skippedTypes.empty()) {   // (the engine keeps drawing these: drawsAt says no)
         std::string list;
         for (auto& kv : d.skippedTypes) { char b[32]; std::snprintf(b, sizeof b, " %08x x%zu", kv.first, kv.second); list += b; }
@@ -328,6 +337,18 @@ void dumpNear(const float eye[3], float R) {
                          in.c[0], in.c[1], in.c[2], in.r, in.m[3], in.m[7], in.m[11], in.when);
         }
     }
+}
+
+int drawsNode(const std::string& pack, uint32_t id) {
+    std::shared_ptr<Pack> pk;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gPacks.find(pack);
+        if (it == gPacks.end()) return -1;
+        pk = it->second;
+    }
+    if (pk->state.load() != 1 || !pk->data) return -1;
+    return pk->data->nodes.count(id & 0xffff) ? 1 : 0;
 }
 
 bool drawsAt(const std::string& pack, const float p[3]) {

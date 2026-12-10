@@ -354,14 +354,20 @@ bool cityPlacement(M& m, uint32_t n) {
     static std::unordered_map<uint32_t, int8_t> decided;   // id -> 0 engine, 1 host, 2 mixed
     auto it = decided.find(id);
     if (it != decided.end()) return it->second == 1;
-    int mine = 0, theirs = 0;
+    int mine = 0, theirs = 0, posMatch = 0;
     std::vector<uint32_t> hide;
+    // the host's placements are known by their scene node's id (map.cpp ties each placement to
+    // its node); of those, the engine's mesh parts (+0xBC 1) are the host's, the rest (lights,
+    // glows, lit lenses) stay the engine's. Placements not tied to a node fall back to positions.
+    const bool byNode = cityprops::drawsNode(c.name, id) == 1;
     std::function<void(uint32_t, int)> parts = [&](uint32_t p, int depth) {
         const uint32_t head = m.r32(p + 0x20);
         for (uint32_t k = (head && m.r32(head + 4)) ? head : 0; k && depth < 4; ) {
             if (m.r32(k + 0x4c) == 3) {
                 const float at[3] = {m.rf(k + 0x84), m.rf(k + 0x88), m.rf(k + 0x8c)};
-                if (cityprops::drawsAt(c.name, at)) { ++mine; hide.push_back(k); }
+                const bool there = cityprops::drawsAt(c.name, at);
+                posMatch += there;
+                if (byNode ? m.rf(k + 0xbc) == 1.f : there) { ++mine; hide.push_back(k); }
                 else {
                     ++theirs; gTheirKinds[m.rf(k + 0xbc)]++;
                     static size_t shown = 0;
@@ -380,11 +386,13 @@ bool cityPlacement(M& m, uint32_t n) {
     static const bool keepMixed = [] { const char* e = std::getenv("SLRR_CITY_MIXED"); return !e || std::atoi(e) != 0; }();
     const int8_t how = mine == 0 ? 0 : (theirs == 0 || !keepMixed) ? 1 : 2;
     decided.emplace(id, how);
+    static size_t nByNode = 0, nByNodeNoPos = 0;
+    if (byNode) { ++nByNode; if (!posMatch && ++nByNodeNoPos <= 10) std::fprintf(stderr, "[city] placement %08x is the host's by its node, but no part stands where the host's do\n", id); }
     static size_t nHow[3] = {0, 0, 0};
     if (++nHow[how] && decided.size() % 4000 == 0) {
         std::string k;
         for (auto& kv : gTheirKinds) { char b[48]; std::snprintf(b, sizeof b, " %g:x%zu", kv.first, kv.second); k += b; }
-        std::fprintf(stderr, "[city] placements decided: %zu engine, %zu host, %zu mixed; the engine's parts by +0xBC:%s\n", nHow[0], nHow[1], nHow[2], k.c_str());
+        std::fprintf(stderr, "[city] placements decided: %zu engine, %zu host, %zu mixed (%zu by their node, %zu of them with no part where the host's are); the engine's parts by +0xBC:%s\n", nHow[0], nHow[1], nHow[2], nByNode, nByNodeNoPos, k.c_str());
     }
     if (how == 2) for (uint32_t k : hide) gHidden[k] = m.r32(k + 0x50);
     static size_t kept = 0, mixed = 0;

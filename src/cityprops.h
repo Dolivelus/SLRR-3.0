@@ -21,6 +21,8 @@ bool enabled();                                   // SLRR_CITY=1
 bool overlay();
 // a part of the pack's props stands at p (within 5 cm): the host draws that placement
 bool drawsAt(const std::string& pack, const float p[3]);
+// the host draws the placement whose scene node has this id: 1 yes, 0 no, -1 not ready
+int drawsNode(const std::string& pack, uint32_t id);
 // (diagnostics) the host part nearest to p, and how far it is; -1 if the pack is not ready
 float nearest(const std::string& pack, const float p[3], float out[3]);
 

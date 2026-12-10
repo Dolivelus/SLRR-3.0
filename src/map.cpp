@@ -323,6 +323,7 @@ void readInstances(const RpkPack& pk, std::vector<MapInstance>& out) {
         while (c < lineEnd && *c != '\n') c++;
         if (c >= lineEnd) continue;
         MapInstance inst;
+        inst.textOff = (uint32_t)i;
         {
             const char* h = base + i + 8;
             while (h < c && *h != '0') h++;
@@ -514,6 +515,29 @@ bool readMap(const RpkPack& pk, MapFile& out, const ResourceDB* db,
     }
 
     readInstances(pk, out.instances);
+    // which node each placement belongs to: its RSD text sits in that node's body, after the
+    // node's child table (the innermost such body)
+    {
+        struct Span { uint32_t a, b, id; int depth; };
+        std::vector<Span> spans;
+        std::function<void(const std::vector<MapNode>&)> add = [&](const std::vector<MapNode>& ns) {
+            for (const MapNode& n : ns) {
+                const uint32_t a = n.tableEnd ? n.tableEnd : n.bodyOff, b = n.bodyOff + n.bodySize;
+                if (b > a) spans.push_back({a, b, n.id, n.depth});
+                add(n.children);
+            }
+        };
+        for (const MapSection& sec : out.sections) add(sec.nodes);
+        std::sort(spans.begin(), spans.end(), [](const Span& x, const Span& y) { return x.a < y.a; });
+        for (MapInstance& inst : out.instances) {
+            auto it = std::upper_bound(spans.begin(), spans.end(), inst.textOff, [](uint32_t v, const Span& sp) { return v < sp.a; });
+            int best = -1;
+            for (int k = 0; it != spans.begin() && k < 64; ++k) {
+                --it;
+                if (inst.textOff < it->b && it->depth > best) { best = it->depth; inst.nodeId = it->id; }
+            }
+        }
+    }
     return !out.sections.empty();
 }
 

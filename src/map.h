@@ -81,6 +81,10 @@ struct MapInstance {
     uint32_t gametype = 0;
     float    pos[3] = {0, 0, 0};
     float    rot[3] = {0, 0, 0};
+    uint32_t textOff = 0;   // where its RSD text is in the pack
+    uint32_t nodeId = 0;    // the spatial node whose body holds that text (the engine's scene
+                            // node for the placement has this id, with the pack's own index
+                            // in the high half); 0 if none
 };
 
 // A node in the section's spatial tree. A section body is
