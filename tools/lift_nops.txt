@@ -1,0 +1,11 @@
+# Instructions of Slrr_GI.exe that tools/lift.py translates as nothing (--nop).
+# One address per line, then why. lift_engine.sh passes the addresses.
+#
+# Steering help speed ramp (claude/steering-help.md). The ramp is
+#   k = (H*|vz| - vmin) / (vmax - vmin)
+# and the branch that ends it compared H*|vz| with vmax/H instead of vmax
+# (fld [type+0x12C0]; fdiv [H]), so k was continuous only at H = 1: at the
+# default 0.666 it rose to 1.52 (the driver's input weighing 24 %), above 1 it
+# jumped to 1 early. Without the fdiv the branch compares with vmax: the ramp
+# reaches exactly 1 at H*|vz| = vmax and stays there, for any slider value.
+44eeb1  fdiv dword ptr [edi + 0xa20]   steering help ramp ends at vmax, not vmax/H
