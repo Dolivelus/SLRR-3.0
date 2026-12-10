@@ -1152,6 +1152,43 @@ readers. It is off by default.
   - the engine's game state is no longer frame-identical to a run without
     it, since resources load in a different order.
 
+## Street racers streamed around the player (2026-12-10)
+
+`game/sl/Scripts/game/Valocity.class` (over `SLRR\sl\Scripts\game\`; the
+original is in `backup\Valocity_original.class`). Source and numbers in
+`game/README.md`.
+
+- open-SL's `sources/sl/Scripts/game/src/Valocity.java` (SLRR 2.2.1 MWM)
+  compiles to the shipped class **byte for byte** with the host compiler,
+  once the packs its resource literals name exist. So the change is made to
+  the authors' own source, not to a decompilation.
+- The shipped `Valocity.enter` rolls each of the 60 street racers with
+  `Math.random() > 0.2`, so about 48 are out. It builds a car for every one
+  at once (`create_native`, parked 10 km under the map) and hands it to the
+  traffic. The traffic brings it into play near the player (`car_add`) and
+  takes it away (`car_rem`), but every car exists, and is simulated, the
+  whole time: 8 ms a frame and 35 MB.
+- Now the roll is the same, but at most 6 racers have a car. Each joins the
+  traffic at a crossing 150–400 m from the player. One unseen for 30 s is
+  removed and another racer of the day comes in, at most one a second. A
+  racer being raced, or out of the traffic, is never removed. Its car loads
+  through the engine's background loader: no stall.
+- Measured over the 4,800-frame drive with the player's save:
+  - the shipped script crashes at frame ~3750;
+  - the streamed racers run to the end, at 42 ms a frame late in the drive;
+  - with `SLRR_CITY=1` as well: 17.5 ms and 470 MB.
+- **Lead on the random crash.** The shipped run's crash is the one already
+  reproduced (`dr0`): `Chassis_camBindBones` binding to a stale render
+  reference. City's `car_add` handler gives each racer's car a driver figure
+  through a `RenderRef` held only in a local (`"botfigura-corpse"`, then
+  `corpse 0 <id>`), so nothing keeps it alive while the car still points at
+  it. Not proven: with fewer racers in play the timing simply changes. Next
+  step: keep that RenderRef on the Bot, in City.java, which compiles from
+  open-SL the same way.
+- `SLRR_SCRIPT_LOG=1` prints the scripts' `System.log`. The release exe's log
+  stream (0x54BED0) only takes and gives back its semaphore, so the scripts'
+  own diagnostics never reached any file.
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each

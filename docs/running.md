@@ -69,6 +69,7 @@ Keys while playing: everything is the game's own controls.
 | `SLRR_POKE=FRAME:ADDR:FLOAT,...` | write a float into engine memory at a frame (testing settings changed mid-game; e.g. `3000:65C424:0.02` is the object detail) |
 | `SLRR_HEAP_QUARANTINE_MB=N` | hold freed engine memory back N MB before reusing it (finding use-after-free) |
 | `SLRR_HEAP_NOREUSE=1` | never reuse freed engine memory (same purpose; the run grows without limit) |
+| `SLRR_SCRIPT_LOG=1` / `2` | the scripts' `System.log` lines (compiled out of the release exe) as `[script]` lines; `2` adds the VirtualMachine log |
 | `SLRR_CITY=1` | the map's static props (trees, lamps, benches, bins, signs) are drawn by the host instead of the engine's scene walk; see progress.md "The city's props drawn by the host" |
 | `SLRR_CITY_OVERLAY=1` | with `SLRR_CITY=1`: the engine keeps its props and the host's are drawn over them tinted red, to compare the two |
 | `SLRR_CITY_LOG=1` | with `SLRR_CITY=1`: the meshes and object definitions placed most, and the lottery variants |
