@@ -12,7 +12,7 @@ Memory operands print as `esi.f1F8` (dword at esi+0x1F8); a names file maps
 """
 import sys, re, struct, capstone
 from capstone import x86
-sys.path.append('/home/claude/slrr-vm/tools')
+sys.path.append(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from pe import sections
 
 EXE = __import__('os').environ.get('SLRR_EXE','/home/claude/slrr-work/Slrr_GI.exe')
