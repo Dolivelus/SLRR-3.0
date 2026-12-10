@@ -1697,7 +1697,7 @@ void h_gh_54d580(x86::M& m);
 void h_gh_54d5e0(x86::M& m);
 void h_gh_54d750(x86::M& m);
 void h_gh_54d7b0(x86::M& m);
-void h_gh_54d7f0(x86::M& m);
+void h_steerAxisForce(x86::M& m);
 void h_gh_54d810(x86::M& m);
 void h_gh_54dd50(x86::M& m);
 void h_gh_54de20(x86::M& m);
@@ -14213,7 +14213,7 @@ Fn lookup(uint32_t a) {
     case 0x54d700u: return f_54d700;
     case 0x54d750u: return h_gh_54d750;
     case 0x54d7b0u: return h_gh_54d7b0;
-    case 0x54d7f0u: return h_gh_54d7f0;
+    case 0x54d7f0u: return h_steerAxisForce;
     case 0x54d810u: return h_gh_54d810;
     case 0x54d830u: return f_54d830;
     case 0x54dbe0u: return f_54dbe0;

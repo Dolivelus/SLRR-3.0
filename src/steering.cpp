@@ -1,0 +1,283 @@
+// SLRR 3.0 - steering for a real wheel (docs/steering.md).
+//
+// What the engine does (Slrr_GI.exe, read 2026-12-10):
+//  - The car step (0x44E690) reads the driver's steering S, -1..1, from the controller (query 0x43,
+//    channel 1; for the player Input_readLogicalAxis) and stores it at car+0x1DAC (0x44E75B).
+//  - 0x44F4E0 turns the road wheels by [type+0xA0C] * S (the car's road lock, 0.65 rad = 37 deg on
+//    every stock car, the first number of `maxsteer` in its cfg) and the cockpit wheel by
+//    [type+0xA10] * S (the second number: 2.4-3.6 rad, 272-413 deg lock to lock). The car's type is
+//    at car+0x1FBC.
+//  - The input is linear: the whole travel of the player's wheel, whatever it is set to (270 deg or
+//    1080), is the car's lock. A 900 deg wheel turned 45 deg is a fifth of lock.
+//  - Force feedback (claude/force-feedback.md): each step the car sends the player {centre,
+//    strength} (query 0x44 -> Input_setLogicalAxisForce 0x54D7F0). centre is where the steering
+//    would give the front tyres no slip, in S; strength is the tyres' aligning curve times its load,
+//    unbounded. The engine plays it as a DirectInput spring, clamped to +-1 (stock it is on/off: full
+//    at 0.01 deg of slip), every 20 ms. A spring's stiffness tops out at full force over the wheel's
+//    whole half-travel, so on a 900 deg wheel the pull is weak near the centre whatever is asked.
+//
+// What the host does instead, for the player's car:
+//  - Real steering ratio: S = (the wheel's angle) / (the car's cockpit wheel half-angle), so the wheel
+//    in the cockpit turns as far as the player's and the car reaches its lock where its own steering
+//    wheel would. The wheel's angle is read from the device itself (steering.cfg `wheel_degrees`, the
+//    angle the wheel is set to), so the controls' ramp and the emulated FFB do not stand between.
+//  - Soft lock: past the car's lock the force pushes back.
+//  - Force from the tyres: a constant force the host updates at every reading of the wheel,
+//    torque = strength x the front tyres' slip angle (centre - where the wheel is now) with the
+//    strength clamped to +-1 (the physics mod shapes it like a measured aligning moment; stock it is
+//    1 whenever the car rolls). The engine's spring is left at nothing; its damper steadies the wheel.
+#include "steering.h"
+#include "x86host.h"
+#include "x86rt.h"
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <mutex>
+#include <sstream>
+#include <string>
+
+namespace slrr {
+void h_gh_54d7f0(x86::M& m);   // Input_setLogicalAxisForce (decompiled)
+
+namespace steer {
+namespace {
+
+using Clock = std::chrono::steady_clock;
+constexpr float kPi = 3.14159265f;
+
+struct Settings {
+    float wheelDegrees = 900.f;   // 0: the engine's linear steering as it was
+    bool hostFfb = true;
+    float gain = 1.f;
+    float fullSlip = 5.f;         // degrees of front tyre slip at full force (stock tyres)
+    float softLock = 1.f;         // 0: none
+    float lockRange = 8.f;        // degrees past the lock at full force
+    float damping = 0.15f;
+    bool invert = false;
+};
+
+Settings load() {
+    Settings s;
+    const std::string path = x86::gameRoot() + "/steering.cfg";
+    std::ifstream f(path);
+    std::string line;
+    int read = 0;
+    while (std::getline(f, line)) {
+        line = line.substr(0, line.find('#'));
+        std::istringstream ss(line);
+        std::string k, v;
+        if (!(ss >> k >> v)) continue;
+        ++read;
+        const float x = (float)std::atof(v.c_str());
+        if (k == "wheel_degrees") s.wheelDegrees = x;
+        else if (k == "ffb") s.hostFfb = v != "engine";
+        else if (k == "ffb_gain") s.gain = x;
+        else if (k == "ffb_full_slip") s.fullSlip = x;
+        else if (k == "soft_lock") s.softLock = x;
+        else if (k == "soft_lock_range") s.lockRange = x;
+        else if (k == "damping") s.damping = x;
+        else if (k == "ffb_invert") s.invert = x != 0.f;
+        else std::fprintf(stderr, "[steer] steering.cfg: unknown setting \"%s\"\n", k.c_str());
+    }
+    if (const char* e = std::getenv("SLRR_WHEEL_DEG")) s.wheelDegrees = (float)std::atof(e);
+    if (const char* e = std::getenv("SLRR_FFB")) s.hostFfb = std::strcmp(e, "engine") != 0;
+    if (const char* e = std::getenv("SLRR_FFB_GAIN")) s.gain = (float)std::atof(e);
+    if (const char* e = std::getenv("SLRR_FFB_INVERT")) s.invert = std::atoi(e) != 0;
+    s.wheelDegrees = std::max(0.f, s.wheelDegrees);
+    s.fullSlip = std::max(0.5f, s.fullSlip);
+    s.lockRange = std::max(1.f, s.lockRange);
+    s.damping = std::min(1.f, std::max(0.f, s.damping));
+    std::fprintf(stderr, "[steer] %s: wheel %.0f deg%s, force feedback %s (gain %.2f, full at %.1f deg of slip), soft lock %.2f, damping %.2f%s\n",
+                 read ? "steering.cfg" : "defaults (no steering.cfg)", s.wheelDegrees,
+                 s.wheelDegrees > 0 ? " (real steering ratio)" : " (the engine's linear steering)",
+                 s.hostFfb ? "from the tyres" : "the engine's spring", s.gain, s.fullSlip, s.softLock, s.damping,
+                 s.invert ? ", inverted" : "");
+    return s;
+}
+const Settings& cfg() {
+    static const Settings s = load();
+    return s;
+}
+
+struct State {
+    std::mutex mu;
+    float n = 0.f;               // the wheel, as the engine reads it
+    bool haveN = false;
+    // which way the wheel's axis runs against the engine's input, learned while driving
+    int votes = 0, sgn = 0;
+    float agree = 0.5f;          // how well the engine's input follows the wheel (1: it is the wheel)
+    uint32_t cur = 0, player = 0;
+    float roadLock = 0.65f, wheelLock = 2.4f;   // the player's car: [type+0xA0C], [type+0xA10]
+    uint32_t toldType = 0;
+    float centre = 0.f, strength = 0.f, scale = 1.f;
+    Clock::time_point forceAt{};
+    bool toldBound = false, toldShort = false;
+    Clock::time_point toldAt{};
+    int told = 0;
+    // the runaway guard (output())
+    float prevS = 0.f;
+    Clock::time_point prevAt{};
+    int strikes = 0;
+    bool flipped = false;
+};
+State& st() {
+    static State s;
+    return s;
+}
+
+bool bound(const State& s) { return s.sgn != 0 && s.agree > 0.6f; }
+// The wheel's half-travel in radians, and whether the real ratio applies to this car: a wheel set to
+// turn less than the car's own steering wheel keeps the linear mapping (the lock still reachable).
+float halfTravel() { return cfg().wheelDegrees * 0.5f * kPi / 180.f; }
+bool ratioOn(const State& s) { return cfg().wheelDegrees > 0 && bound(s) && halfTravel() > s.wheelLock * 1.02f; }
+// where the wheel is, in the engine's S (past +-1 beyond the car's lock)
+float wheelS(const State& s) {
+    if (!s.sgn) return 0.f;
+    return ratioOn(s) ? s.sgn * s.n * halfTravel() / s.wheelLock : s.sgn * s.n;
+}
+
+void learn(State& s, float raw) {
+    if (!s.haveN) return;
+    if (std::fabs(s.n) > 0.2f && std::fabs(raw) > 0.1f) {
+        s.votes = std::max(-20, std::min(20, s.votes + (s.n * raw > 0 ? 1 : -1)));
+        const int sg = s.votes >= 6 ? 1 : s.votes <= -6 ? -1 : s.sgn;
+        if (sg != s.sgn) {
+            s.sgn = sg;
+            std::fprintf(stderr, "[steer] the wheel's axis runs %s the steering\n", sg > 0 ? "with" : "against");
+        }
+    }
+    if (s.sgn && std::fabs(s.n) > 0.15f) {
+        const bool ok = raw * s.sgn * s.n > 0 && std::fabs(raw) > 0.25f * std::fabs(s.n);
+        s.agree = s.agree * 0.97f + (ok ? 0.03f : 0.f);
+    }
+    if (bound(s) != s.toldBound) {
+        s.toldBound = bound(s);
+        std::fprintf(stderr, "[steer] %s\n", s.toldBound ? "the player steers with the wheel: the host maps it"
+                                                         : "the player's steering no longer follows the wheel: the engine's input as it is");
+    }
+}
+
+}  // namespace
+
+void deviceAxis(float n) {
+    State& s = st();
+    std::lock_guard<std::mutex> lk(s.mu);
+    s.n = n;
+    s.haveN = true;
+}
+
+bool hostFfb() { return cfg().hostFfb; }
+
+Output output() {
+    const Settings& c = cfg();
+    State& s = st();
+    std::lock_guard<std::mutex> lk(s.mu);
+    Output o;
+    o.on = c.hostFfb;
+    o.invert = c.invert != s.flipped;
+    if (!o.on) return o;
+    const auto now = Clock::now();
+    o.driving = s.player != 0 && s.sgn != 0 && now - s.forceAt < std::chrono::milliseconds(300);
+    if (!o.driving) return o;
+    const float S = wheelS(s);
+    const float g = std::max(-1.f, std::min(1.f, s.strength));
+    const float alpha = (S - s.centre) * s.roadLock;              // the front tyres' slip, rad
+    // the tyres' part, scaled by the in-game "FFB strength"; the lock's is not
+    float t = -c.gain * s.scale * g * alpha / (c.fullSlip * kPi / 180.f);   // in S: positive turns S up
+    if (ratioOn(s) && c.softLock > 0 && std::fabs(S) > 1.f) {
+        const float over = (std::fabs(S) - 1.f) * s.wheelLock;    // steering wheel angle past the lock
+        t -= (S > 0 ? 1.f : -1.f) * c.softLock * over / (c.lockRange * kPi / 180.f);
+    }
+    // a soft knee into the device's limit
+    const float a = std::fabs(t);
+    const float k = a < 0.7f ? a : 0.7f + 0.3f * std::tanh((a - 0.7f) / 0.3f);
+    o.force = s.sgn * (t < 0 ? -k : k);                              // S runs with sgn * n
+    // Which way a device's constant force pushes is the device's to say (DirectInput: toward the
+    // effect's direction; the host reads it from how the engine made the effect). If it is the other
+    // way, every force pushes the wheel away - into the lock and on past it. Seen as: well past the
+    // lock, still moving outward fast while the force asked is strong and inward, for 6 readings in a
+    // row (a hand does not turn a wheel on through a full-force wall). Then it is turned over, once.
+    const float dt = std::chrono::duration<float>(now - s.prevAt).count();
+    if (dt > 0.f && dt < 0.1f && ratioOn(s) && !s.flipped) {
+        const float out = (S - s.prevS) / dt * (S > 0 ? 1.f : -1.f);
+        const bool runaway = std::fabs(S) > 1.3f && out > 2.f && t * S < 0 && std::fabs(t) > 0.5f;
+        s.strikes = runaway ? s.strikes + 1 : 0;
+        if (s.strikes >= 6) {
+            s.flipped = true;
+            o.invert = !o.invert;
+            std::fprintf(stderr, "[steer] the force pushed the wheel on past the lock: it is turned over (set ffb_invert %d in steering.cfg)\n",
+                         c.invert ? 0 : 1);
+        }
+    }
+    s.prevS = S;
+    s.prevAt = now;
+    o.damping = c.damping * std::min(1.f, s.scale);
+    if (s.told < 40 && now - s.toldAt > std::chrono::seconds(2)) {
+        s.toldAt = now; ++s.told;
+        std::fprintf(stderr, "[steer] wheel %+.3f (S %+.3f), centre %+.3f, strength %.3f, slip %+.2f deg, force %+.3f%s\n",
+                     s.n, S, s.centre, s.strength, alpha * 180.f / kPi, o.force, ratioOn(s) ? "" : " (linear)");
+    }
+    return o;
+}
+
+}  // namespace steer
+
+namespace x86 {
+// lift.py --patch (tools/lift_patches.txt)
+void patchHit(M& m, uint32_t at) {
+    if (at != 0x44e75bu) return;
+    using namespace steer;
+    State& s = st();
+    std::lock_guard<std::mutex> lk(s.mu);
+    const uint32_t car = m.esi;
+    s.cur = car;
+    if (!car || car != s.player) return;
+    const uint32_t type = m.r32(car + 0x1fbc);
+    if (!type) return;
+    const float Y = m.rf(type + 0xa0c), X = m.rf(type + 0xa10);
+    if (Y > 0.05f && Y < 1.6f && X > 0.3f && X < 20.f) {
+        s.roadLock = Y; s.wheelLock = X;
+        if (type != s.toldType) {
+            s.toldType = type;
+            std::fprintf(stderr, "[steer] the player's car: road wheels lock %.1f deg, its steering wheel %.0f deg lock to lock\n",
+                         Y * 180.f / kPi, 2.f * X * 180.f / kPi);
+        }
+    }
+    float raw;
+    std::memcpy(&raw, &m.ecx, 4);
+    learn(s, raw);
+    if (!ratioOn(s)) {
+        if (cfg().wheelDegrees > 0 && bound(s) && !s.toldShort) {
+            s.toldShort = true;
+            std::fprintf(stderr, "[steer] the wheel (%.0f deg) turns less than this car's steering wheel: linear steering\n", cfg().wheelDegrees);
+        }
+        return;
+    }
+    const float S = std::max(-1.f, std::min(1.f, wheelS(s)));
+    std::memcpy(&m.ecx, &S, 4);
+}
+}  // namespace x86
+
+// Input_setLogicalAxisForce(axis, centre, strength): only the player's car sends it (Player_query
+// 0x44, from the car step that is running), so it also says which car is the player's.
+void h_steerAxisForce(x86::M& m) {
+    {
+        steer::State& s = steer::st();
+        std::lock_guard<std::mutex> lk(s.mu);
+        s.centre = m.rf(m.esp + 8);
+        s.strength = m.rf(m.esp + 12);
+        s.scale = std::max(0.f, std::min(2.f, m.rf(0x61ac40) / 10000.f));   // FFB_strength * 10000
+        s.forceAt = steer::Clock::now();
+        if (s.cur && s.player != s.cur) {
+            s.player = s.cur;
+            std::fprintf(stderr, "[steer] the player's car is %08x\n", s.player);
+        }
+    }
+    h_gh_54d7f0(m);
+}
+
+}  // namespace slrr

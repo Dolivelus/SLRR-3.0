@@ -250,7 +250,15 @@ NO_DEADFLAGS = bool(os.environ.get('LIFT_NO_DEADFLAGS'))
 NO_LOCALREGS = bool(os.environ.get('LIFT_NO_LOCALREGS'))
 REG_RE = re.compile(r'\bm\.(eax|ecx|edx|ebx|esp|ebp|esi|edi)\b')
 CALL_RE = re.compile(r'((?:f_[0-9a-f]+|h_\w+)\(m\);|x86stub\(m, 0x[0-9a-f]+u\);|x86::import\(m, 0x[0-9a-f]+u, "[^"]*"\);'
-                     r'|m\.icall\(t_\);|m\.ijump\(t_\);|x86::traceHit\(m, 0x[0-9a-f]+u\);)')
+                     r'|m\.icall\(t_\);|m\.ijump\(t_\);|x86::traceHit\(m, 0x[0-9a-f]+u\);|x86::patchHit\(m, 0x[0-9a-f]+u\);)')
+# Instructions the host runs code in front of (x86::patchHit, src/steering.cpp), with the
+# machine's registers as they are there: tools/lift_patches.txt, one address and why per line.
+PATCHES = set()
+_pp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lift_patches.txt')
+if os.path.exists(_pp):
+    for _l in open(_pp):
+        _l = _l.split('#')[0].split()
+        if _l: PATCHES.add(int(_l[0], 16))
 HELPER_RE = re.compile(r'\bm\.(rep\w*|movs\w*|stos\w*|lods\w*|scas\w*|cmps\w*|sahf|lahf|eflags|seteflags|fcomi)\(')
 LEFT_RE = re.compile(r'\bm\.(eax|ecx|edx|ebx|esp|ebp|esi|edi|setf|setfc|c_\w+|cf|zf|sf|of|pf|fop|rawf|fa|fb|fr|fsz|cfk|push|pop)\b')
 def localize(code, mnem):
@@ -298,6 +306,7 @@ def translate(f, known, hooks, stops):
         i = f.ins[a]
         if a in f.labels: out.append('L_%x: %s(0x%xu);' % (a, PC, a))
         if a in TRACES: out.append('    ' + (localize('x86::traceHit(m, 0x%xu);' % a, 'nop') if loc else 'x86::traceHit(m, 0x%xu);' % a))
+        if a in PATCHES: out.append('    ' + (localize('x86::patchHit(m, 0x%xu);' % a, 'nop') if loc else 'x86::patchHit(m, 0x%xu);' % a))
         try:
             code = gen(i, f, known, hooks, stops)
         except Exception as ex:

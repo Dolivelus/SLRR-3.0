@@ -1237,6 +1237,39 @@ original is in `backup\Valocity_original.class`). Source and numbers in
   asks for every 2 s while driving (`[input] spring: pulled to ...`), to
   tell the two apart.
 
+## Steering for a wheel: the car's own ratio, a soft lock, force from the tyres (2026-12-10, night)
+
+Delo asked for the steering to be rewritten for wheels, in the engine:
+real steering ratio, soft lock, force feedback from the tyres (and steering
+help, see below). docs/steering.md has the whole of it.
+
+- The original maps the player's whole wheel travel linearly onto the car's
+  lock (0.65 rad of road wheel on every stock car), and plays force feedback
+  as a DirectInput spring whose stiffness cannot exceed full force over the
+  wheel's half-travel: on a 900 deg wheel, full lock at 450 deg and a weak pull
+  near the centre. That is the "just centering" Delo felt.
+- `tools/lift.py` gained instruction patches (`tools/lift_patches.txt`, read by
+  lift.py itself: `x86::patchHit` runs before the instruction with the
+  registers as they are). The one patch, 0x44E75B, is where the car step
+  stores the steering input: for the player's car the host puts in the wheel's
+  angle divided by the car's cockpit half-angle ([type+0xA10]), read from the
+  device, clamped to the lock.
+- `Input_setLogicalAxisForce` (0x54D7F0) is wrapped (`steerAxisForce`, then the
+  decompiled one): it gives the centre and the unclamped strength each step and
+  says which car is the player's.
+- x86dinput plays a constant force at every reading of the wheel, from the
+  front slip (where the wheel is now against the engine's centre) times the
+  clamped strength, plus the soft lock past the car's lock; the engine's spring
+  is sent at nothing and its damper set from steering.cfg. A runaway guard
+  turns the force over if it ever drives the wheel on past the lock.
+- Deterministic runs (keyboard) are untouched: the host maps the wheel only
+  after learning, while driving, that the engine's input follows the wheel.
+- Steering help is left as Delo decided in the steering-help work (every
+  device, its own slider; claude/steering-help.md): with a wheel, 0 gives a
+  true 1:1.
+- Not felt on a wheel yet; the direction of the constant force is the
+  device's own convention (logged, `ffb_invert`).
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each

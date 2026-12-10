@@ -1,0 +1,6 @@
+# Instructions of Slrr_GI.exe the host runs code in front of (x86::patchHit, src/steering.cpp),
+# with the machine's registers as they are there. tools/lift.py reads this file itself.
+#
+# The car step (0x44E690) storing the player's steering input (ecx) at car+0x1DAC: the host's
+# steering takes the wheel's real rotation and the car's own steering ratio here (docs/steering.md).
+44e75b  mov dword ptr [esi + 0x1dac], ecx   steering input: real ratio, soft lock

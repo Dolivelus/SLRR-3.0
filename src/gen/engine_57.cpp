@@ -1191,6 +1191,7 @@ L_44e70b: X86_PCL(0x44e70bu);
     ecx = x86::rd32(MEM, (uint32_t)(eax));  // 44e755 mov ecx, dword ptr [eax]
     x86::pushL(m, MEM, esp, 0x1cu);  // 44e757 push 0x1c
     x86::pushL(m, MEM, esp, 0x43u);  // 44e759 push 0x43
+    X86_SO; x86::patchHit(m, 0x44e75bu); X86_SI;
     x86::wr32(m, MEM, (uint32_t)(esi + 0x1dacu), ecx);  // 44e75b mov dword ptr [esi + 0x1dac], ecx
     x86::pushL(m, MEM, esp, ebp);  // 44e761 push ebp
     ecx = 0x636338u;  // 44e762 mov ecx, 0x636338

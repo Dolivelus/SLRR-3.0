@@ -1697,7 +1697,7 @@ void h_gh_54d580(x86::M& m);
 void h_gh_54d5e0(x86::M& m);
 void h_gh_54d750(x86::M& m);
 void h_gh_54d7b0(x86::M& m);
-void h_gh_54d7f0(x86::M& m);
+void h_steerAxisForce(x86::M& m);
 void h_gh_54d810(x86::M& m);
 void h_gh_54dd50(x86::M& m);
 void h_gh_54de20(x86::M& m);
@@ -3759,7 +3759,7 @@ void f_54d580(x86::M& m) { h_gh_54d580(m); }
 void f_54d5e0(x86::M& m) { h_gh_54d5e0(m); }
 void f_54d750(x86::M& m) { h_gh_54d750(m); }
 void f_54d7b0(x86::M& m) { h_gh_54d7b0(m); }
-void f_54d7f0(x86::M& m) { h_gh_54d7f0(m); }
+void f_54d7f0(x86::M& m) { h_steerAxisForce(m); }
 void f_54d810(x86::M& m) { h_gh_54d810(m); }
 void f_54dd50(x86::M& m) { h_gh_54dd50(m); }
 void f_54de20(x86::M& m) { h_gh_54de20(m); }

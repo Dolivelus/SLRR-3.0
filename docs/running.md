@@ -75,6 +75,7 @@ Keys while playing: everything is the game's own controls.
 | `SLRR_CITY_LOG=1` | with `SLRR_CITY=1`: the meshes and object definitions placed most, and the lottery variants |
 | `SLRR_CITY_NEAR=FRAME,R` | with `SLRR_CITY=1`: at that frame, the engine's placements within R metres of the eye next to the host's instances there (`[citycmp]` lines) |
 | `D3D9GL_CITYLOOK=FRAME` | the cameras a frame's draws use and the one the city props borrow (`-2`: every frame that is drawn) |
+| `SLRR_WHEEL_DEG=n`, `SLRR_FFB=engine`, `SLRR_FFB_GAIN=x`, `SLRR_FFB_INVERT=1` | override `steering.cfg` (the wheel's angle for the real steering ratio, the original spring instead of the tyres' force, its strength, its direction); see docs/steering.md |
 | `SLRR_RUMBLE=0` / `0.5` / `2` | Android: a game controller's rumble off, halved, doubled |
 | `SLRR_AFFINITY=0` | Android: leave the engine and GL threads to the scheduler (otherwise on the fastest cores) |
 | `SLRR_VERIFY=1` or `=name,name` | run native rewrites against their translations and report differences (needs a build configured with `-DSLRR_VERIFY_BUILD=ON`) |

@@ -612,7 +612,6 @@
 54d580=gh_54d580
 54d5e0=gh_54d5e0
 54d7b0=gh_54d7b0
-54d7f0=gh_54d7f0
 54d810=gh_54d810
 54f070=gh_54f070
 54f2e0=gh_54f2e0
@@ -1227,6 +1226,7 @@
 54a7f0=gh_54a7f0
 54b100=gh_54b100
 54bed0=logStreamWrite
+54d7f0=steerAxisForce
 54bf00=gh_54bf00
 # calls a function that takes a register its decompilation does not set: 550fe0=gh_550fe0
 5511a0=gh_5511a0

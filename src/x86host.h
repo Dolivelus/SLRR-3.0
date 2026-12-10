@@ -68,6 +68,8 @@ using IcallObserver = void (*)(M& m, uint32_t target);
 void setIcallObserver(IcallObserver f);
 // Instructions translated with lift.py --trace count here.
 void traceHit(M& m, uint32_t at);   // X86_TRACE_REGS=1 also prints the registers
+// Instructions listed in tools/lift_patches.txt run this first (src/steering.cpp).
+void patchHit(M& m, uint32_t at);
 void traceDump();
 void callSitesDump();   // SLRR_CALLSITES (x86host.cpp)
 
