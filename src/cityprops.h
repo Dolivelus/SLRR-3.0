@@ -19,6 +19,8 @@ bool enabled();                                   // SLRR_CITY=1
 // SLRR_CITY_OVERLAY=1 (with SLRR_CITY=1): the engine keeps drawing its props
 // and the host's are drawn over them tinted red, to compare the two
 bool overlay();
+// a part of the pack's props stands at p (within 5 cm): the host draws that placement
+bool drawsAt(const std::string& pack, const float p[3]);
 
 // (the engine's thread) the walk met the placement tree of this map pack
 // ("maps\city2.rpk"): read it in the background. True once it can be drawn

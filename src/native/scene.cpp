@@ -344,7 +344,29 @@ bool cityPlacement(M& m, uint32_t n) {
         c.st = 2;
         std::fprintf(stderr, "[city] %s's placements drawn by the host from now on\n", c.name.c_str());
     }
-    return c.st == 2 && !cityprops::overlay();
+    if (c.st != 2 || cityprops::overlay()) return false;
+    // the host draws this placement only if its parts stand where the host put its own: objects
+    // the host cannot read (the parked cars) stay with the engine
+    static std::unordered_map<uint32_t, int8_t> decided;
+    auto it = decided.find(id);
+    if (it != decided.end()) return it->second != 0;
+    bool host = false;
+    std::function<void(uint32_t, int)> parts = [&](uint32_t p, int depth) {
+        const uint32_t head = m.r32(p + 0x20);
+        for (uint32_t k = (head && m.r32(head + 4)) ? head : 0; k && depth < 4 && !host; ) {
+            if (m.r32(k + 0x4c) == 3) {
+                const float at[3] = {m.rf(k + 0x84), m.rf(k + 0x88), m.rf(k + 0x8c)};
+                if (cityprops::drawsAt(c.name, at)) host = true;
+            }
+            parts(k, depth + 1);
+            k = m.r32(k + 4); if (!k || !m.r32(k + 4)) break;
+        }
+    };
+    parts(n, 1);
+    decided.emplace(id, host ? 1 : 0);
+    static size_t kept = 0;
+    if (!host && ++kept <= 20) std::fprintf(stderr, "[city] placement %08x at %.1f %.1f %.1f stays with the engine\n", id, m.rf(n + 0x84), m.rf(n + 0x88), m.rf(n + 0x8c));
+    return host;
 }
 void passSceneWalk(M& m) {
     const bool city = cityprops::enabled();

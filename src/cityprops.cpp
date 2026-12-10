@@ -25,6 +25,7 @@
 #include <set>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace slrr {
@@ -47,7 +48,15 @@ struct Data {
     std::map<std::string, std::unique_ptr<TextureFile>> texStore;
     std::vector<Cell> cells;
     size_t skipped = 0;
+    std::map<uint32_t, size_t> skippedTypes;   // gametypes without a definition the host can read
+    std::unordered_set<uint64_t> at;          // where its parts stand, 5 cm cells (drawsAt)
 };
+
+// a world position as a 5 cm cell
+uint64_t cellKey(int64_t x, int64_t y, int64_t z) {
+    return ((uint64_t)(x & 0x1fffff) << 42) | ((uint64_t)(y & 0x1fffff) << 21) | (uint64_t)(z & 0x1fffff);
+}
+int64_t q5(float v) { return (int64_t)std::floor(v * 20.f + 0.5f); }
 
 const uint32_t kFlagsDay = 68, kFlagsNight = 4;
 
@@ -171,7 +180,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             it = defs.emplace(inst.gametype, std::move(def)).first;
         }
         const ObjectDef& def = it->second;
-        if (!def.ok()) { d.skipped++; continue; }
+        if (!def.ok()) { d.skipped++; d.skippedTypes[inst.gametype]++; continue; }
         float wm[9];
         yprMatrix(inst.rot, wm);
         for (const ObjRenderPart& part : def.parts) {
@@ -222,6 +231,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             in.proto = pid;
             in.when = when;
             in.gametype = inst.gametype;
+            d.at.insert(cellKey(q5(in.m[3]), q5(in.m[7]), q5(in.m[11])));
             d.insts.push_back(in);
         }
     }
@@ -278,6 +288,11 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
     const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::fprintf(stderr, "[city] %s: %zu placements -> %zu instances of %zu meshes, %zu triangles, %zu textures, %zu cells (%zu without a definition), %.1f s\n",
                  packName.c_str(), mf.instances.size(), d.insts.size(), d.protos.size(), d.idx.size() / 3, d.texs.size(), d.cells.size(), d.skipped, s);
+    if (!d.skippedTypes.empty()) {   // (the engine keeps drawing these: drawsAt says no)
+        std::string list;
+        for (auto& kv : d.skippedTypes) { char b[32]; std::snprintf(b, sizeof b, " %08x x%zu", kv.first, kv.second); list += b; }
+        std::fprintf(stderr, "[city]   left to the engine (no definition the host reads):%s\n", list.c_str());
+    }
     return !d.insts.empty();
 }
 
@@ -313,6 +328,23 @@ void dumpNear(const float eye[3], float R) {
                          in.c[0], in.c[1], in.c[2], in.r, in.m[3], in.m[7], in.m[11], in.when);
         }
     }
+}
+
+bool drawsAt(const std::string& pack, const float p[3]) {
+    std::shared_ptr<Pack> pk;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gPacks.find(pack);
+        if (it == gPacks.end()) return false;
+        pk = it->second;
+    }
+    if (pk->state.load() != 1 || !pk->data) return false;
+    const int64_t x = q5(p[0]), y = q5(p[1]), z = q5(p[2]);
+    for (int dx = -1; dx <= 1; ++dx)
+        for (int dy = -1; dy <= 1; ++dy)
+            for (int dz = -1; dz <= 1; ++dz)
+                if (pk->data->at.count(cellKey(x + dx, y + dy, z + dz))) return true;
+    return false;
 }
 
 bool overlay() {
