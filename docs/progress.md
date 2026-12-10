@@ -1053,11 +1053,15 @@ engine thread by host function, translated ones included.
   a register its caller sets (`unaff_EBX`, `unaff_ESI`, `unaff_EDI`,
   `unaff_EBP` in Ghidra's output); all sixteen run translated again and
   `tools/ghidra2native.py` refuses such a function from now on.
-- **Mods with missing dependencies.** A car's `.rpk` names the packs it needs.
-  The Lancer CT9A mod needs 17 engine packs (B16B_Vtec, Boxer4, Nissan_RB26,
-  SR20DET, VAG, Nissan_Engine_Pack, ...) and the Skyline R34 one needs
-  Nissan_Engine_Pack; the install has three engine packs. Those cars cannot
-  work in the original game either until the packs are there.
+- **Mods with "missing" dependencies (corrected 2026-12-10).** A car's
+  `.rpk` lists dependency packs, but the list is not a requirement. An earlier
+  version of this entry said the Lancer and the R34 cannot work without their
+  listed packs. That was wrong and untested; the cars work in the original
+  game. The Lancer lists 17 engine packs, but its script uses only the stock
+  `Einvagen_Duhen_Ishima_Focer`. The R34 checks
+  `File.exists("parts\\engines\\nissan_engine_pack.rpk")` and falls back to
+  the stock `Baiern_Emer`. A mod car that fails in the port is a port
+  defect.
 - **A crash in the original game at object detail 0.02**: Valo City,
   deterministic run, frame ~4150, the old exe and the plain translation
   alike: a script's `GameRef.getInfo` (0x47DDF0) on a part whose resource has
