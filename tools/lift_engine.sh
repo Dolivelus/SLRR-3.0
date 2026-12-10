@@ -9,7 +9,7 @@ HOST="src/x86host.cpp src/x86files.cpp src/x86threads.cpp src/x86win.cpp src/x86
 add() { case "$1" in 00[0-3]*) echo "bad target $1 ($2)"; exit 2;; esac; echo "iter $it: $2 adds $1"; echo -n ",$1" >> tools/lift_engine_extra.txt; }
 for it in $(seq 1 ${ITERS:-40}); do
   ENT="$(cat tools/lift_engine_ents.txt)$(cat tools/lift_engine_extra.txt)"
-  python3 -P tools/lift.py src/gen/engine.cpp --split 64 --rt ../x86rt.h --host ../x86host.h --entry "$ENT" --hook $HOOKS --native "$(grep -v '^#' tools/natives.txt | paste -sd, -)" --trace "${TRACE:-}" > /tmp/claude-0/lifteng.log 2>&1 || { cat /tmp/claude-0/lifteng.log; exit 1; }
+  python3 -P tools/lift.py src/gen/engine.cpp --split 64 --rt ../x86rt.h --host ../x86host.h --entry "$ENT" --hook $HOOKS --native "$(grep -v '^#' tools/natives.txt | paste -sd, -)" --trace "${TRACE:-}" --nop "$(grep -v '^#' tools/lift_nops.txt | awk 'NF{print $1}' | paste -sd, -)" > /tmp/claude-0/lifteng.log 2>&1 || { cat /tmp/claude-0/lifteng.log; exit 1; }
   mkdir -p /tmp/claude-0/engobj
   ls src/gen/engine_*.cpp | xargs -P 2 -I{} sh -c 'o=/tmp/claude-0/engobj/$(basename {} .cpp).o; [ "$o" -nt {} ] || '"$CXX"' -c -o "$o" {}' || exit 1
   $CXX -Isrc -o /tmp/claude-0/x86boot tests/x86boot.cpp /tmp/claude-0/engobj/engine_*.o $HOST || exit 1
