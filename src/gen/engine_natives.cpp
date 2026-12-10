@@ -1687,7 +1687,7 @@ void h_gh_54b810(x86::M& m);
 void h_gh_54b850(x86::M& m);
 void h_volumeSideOf(x86::M& m);
 void h_gh_54be70(x86::M& m);
-void h_gh_54bed0(x86::M& m);
+void h_logStreamWrite(x86::M& m);
 void h_gh_54bf00(x86::M& m);
 void h_gh_54bfd0(x86::M& m);
 void h_gh_54c0a0(x86::M& m);
@@ -3749,7 +3749,7 @@ void f_54b810(x86::M& m) { h_gh_54b810(m); }
 void f_54b850(x86::M& m) { h_gh_54b850(m); }
 void f_54bc80(x86::M& m) { h_volumeSideOf(m); }
 void f_54be70(x86::M& m) { h_gh_54be70(m); }
-void f_54bed0(x86::M& m) { h_gh_54bed0(m); }
+void f_54bed0(x86::M& m) { h_logStreamWrite(m); }
 void f_54bf00(x86::M& m) { h_gh_54bf00(m); }
 void f_54bfd0(x86::M& m) { h_gh_54bfd0(m); }
 void f_54c0a0(x86::M& m) { h_gh_54c0a0(m); }

@@ -1687,7 +1687,7 @@ void h_gh_54b810(x86::M& m);
 void h_gh_54b850(x86::M& m);
 void h_volumeSideOf(x86::M& m);
 void h_gh_54be70(x86::M& m);
-void h_gh_54bed0(x86::M& m);
+void h_logStreamWrite(x86::M& m);
 void h_gh_54bf00(x86::M& m);
 void h_gh_54bfd0(x86::M& m);
 void h_gh_54c0a0(x86::M& m);
@@ -14176,7 +14176,7 @@ Fn lookup(uint32_t a) {
     case 0x54be70u: return h_gh_54be70;
     case 0x54be80u: return f_54be80;
     case 0x54beb0u: return f_54beb0;
-    case 0x54bed0u: return h_gh_54bed0;
+    case 0x54bed0u: return h_logStreamWrite;
     case 0x54bf00u: return h_gh_54bf00;
     case 0x54bf60u: return f_54bf60;
     case 0x54bfd0u: return h_gh_54bfd0;

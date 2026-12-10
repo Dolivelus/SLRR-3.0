@@ -70,6 +70,27 @@ float asFloat(uint32_t b) { float f; std::memcpy(&f, &b, 4); return f; }
 // it loaded and its part (virtual +0xC(1.0)) is there, its children the
 // same. Every frame, for every object under the cut: Valo City sends a few
 // thousand here, and through them their subtrees.
+// 0x54BED0 LogStream::write(const char*): the release build compiled the logs out (it only takes
+// and gives back the stream's semaphore). With SLRR_SCRIPT_LOG=1 the scripts' System.log (the
+// "Script log" stream at 0x62DEF8) goes to the host's log as [script] lines; the VirtualMachine
+// stream (0x62F018) too with SLRR_SCRIPT_LOG=2.
+void logStreamWrite(M& m) {
+    const uint32_t esp0 = m.esp, self = m.ecx, text = m.r32(esp0 + 4);
+    static const int want = [] { const char* e = std::getenv("SLRR_SCRIPT_LOG"); return e ? std::atoi(e) : 0; }();
+    if (want && text && (self == 0x62def8u || (want >= 2 && self == 0x62f018u))) {
+        static std::string line;
+        for (uint32_t a = text, n = 0; n < 4096; ++a, ++n) {
+            const char ch = (char)m.r8(a);
+            if (!ch) break;
+            if (ch == '\n' || ch == '\r') {
+                if (!line.empty()) std::fprintf(stderr, "[script] %s\n", line.c_str());
+                line.clear();
+            } else line += ch;
+        }
+    }
+    m.eax = 0; m.esp = esp0 + 8;
+}
+
 void rendererRelease(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
     const uint32_t cEbx = m.ebx, cEbp = m.ebp, cEsi = m.esi, cEdi = m.edi;
@@ -621,6 +642,7 @@ void h_passDrawScene(x86::M& m) { x86::nativeEntry(m, 0x50eba0, passDrawScene, "
 void h_passSetupFrame(x86::M& m) { x86::nativeEntry(m, 0x50e9e0, passSetupFrame, "passSetupFrame"); }
 void h_passSceneWalk(x86::M& m) { x86::nativeEntry(m, 0x511180, passSceneWalk, "passSceneWalk"); }
 void h_rendererRelease(x86::M& m) { x86::nativeEntry(m, 0x511e60, rendererRelease, "rendererRelease"); }
+void h_logStreamWrite(x86::M& m) { x86::nativeEntry(m, 0x54bed0, logStreamWrite, "logStreamWrite"); }
 void h_rendererCollect(x86::M& m) { x86::nativeEntry(m, 0x511940, rendererCollect, "rendererCollect"); }
 void h_meshPrepare(x86::M& m) { x86::nativeEntry(m, 0x529940, meshPrepare, "meshPrepare"); }
 

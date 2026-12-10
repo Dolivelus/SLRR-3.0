@@ -1226,7 +1226,7 @@
 54a5b0=gh_54a5b0
 54a7f0=gh_54a7f0
 54b100=gh_54b100
-54bed0=gh_54bed0
+54bed0=logStreamWrite
 54bf00=gh_54bf00
 # calls a function that takes a register its decompilation does not set: 550fe0=gh_550fe0
 5511a0=gh_5511a0
