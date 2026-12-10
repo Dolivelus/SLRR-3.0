@@ -1862,8 +1862,10 @@ void noteScene() {
 cityprops::Detail gCityDet;
 bool gCityPending = false;
 void cityNow() {
+    if (!gDrawOn || !gCityLookOk) { gCityPending = false; return; }
+    if (S.rt != 0) return;          // (not into a render target: wait for the back buffer)
     gCityPending = false;
-    if (!gDrawOn || !gCityLookOk) return;
+    bindTarget();
     if (cityLookLog()) {
         GLint v[4] = {0, 0, 0, 0}; glGetIntegerv(GL_VIEWPORT, v);
         std::fprintf(stderr, "[citylook] city drawn at draw %llu, GL viewport %d %d %d %d, eye %.1f %.1f %.1f\n", (unsigned long long)gStats.draws, v[0], v[1], v[2], v[3], gCityDet.eye[0], gCityDet.eye[1], gCityDet.eye[2]);

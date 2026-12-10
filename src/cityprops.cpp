@@ -548,7 +548,13 @@ void drawPack(Pack& p, const Look& look, const Detail& det, bool night, double& 
 }
 } // namespace
 
-void glDraw(const Look& look, const Detail& det) {
+// The engine hands D3D its world in units of 10 cm (the view matrix's translation is ten times
+// the eye in metres, D3D9GL_CITYLOOK showed it); the props are built in metres
+constexpr float kEngineUnitsPerMetre = 10.f;
+
+void glDraw(const Look& engineLook, const Detail& det) {
+    Look look = engineLook;
+    for (int i = 0; i < 12; ++i) look.view[i] *= kEngineUnitsPerMetre;   // p * S(10) * view (rows 0-2)
     std::vector<std::shared_ptr<Pack>> ready;
     {
         std::lock_guard<std::mutex> lk(gMu);

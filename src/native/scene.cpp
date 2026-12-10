@@ -376,6 +376,12 @@ void passDrawScene(M& m) {
         std::fprintf(stderr, "[citycmp] frame %u eye %.1f %.1f %.1f\n", m.r32(0x6200a4), d.eye[0], d.eye[1], d.eye[2]);
         cityprops::dumpNear(d.eye, gNear[2]);
     }
+    // only the frame's first scene is the world: the later ones are the interface's own cameras
+    // (the minimap, the car in the garage menus), which must not get the city
+    static uint32_t lastFrame = ~0u;
+    const uint32_t frame = m.r32(0x6200a4);
+    if (frame == lastFrame) { x86::translated(0x50eba0)(m); return; }
+    lastFrame = frame;
     d3d9gl::drawCity(d, false);    // drawn before the scene's first blended or screen-space draw ...
     x86::translated(0x50eba0)(m);
     const uint32_t eax = m.eax;
