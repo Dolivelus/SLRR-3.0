@@ -1218,6 +1218,24 @@ original is in `backup\Valocity_original.class`). Source and numbers in
   The log says what Windows reports: `[window] pointer (...)`, with the
   display count, showing or not, and whether Windows suppresses it after
   touch or pen input.
+- **Still no pointer in full screen.** The log then showed Windows reporting
+  the pointer shown (display count 0, the arrow) while the player saw none,
+  and only in full screen. Our full screen is a borderless window covering
+  the monitor, and the GL driver then puts the picture over the arrow. Now
+  the host draws the pointer itself in full screen
+  (`d3d9gl::drawPointer`: Windows' 12x19 arrow, scaled with the screen,
+  drawn with scissored clears after the frame is blitted) at the mouse as it
+  is when the frame goes out, and blanks Windows' arrow there. Both follow
+  the game's own `ShowCursor`, which the host now counts instead of
+  ignoring: the game hides its pointer while driving, so the arrow goes
+  away in a window too.
+- **"No FFB, just centering"** after the spring changes went through. The
+  engine's FFB is a spring and nothing else: its centre follows the car's
+  direction of travel, and its strength is clamped to on/off
+  (`claude/force-feedback.md`). A wheel that ignores a spring's offset
+  would be left with pure centring. The host now logs the spring the engine
+  asks for every 2 s while driving (`[input] spring: pulled to ...`), to
+  tell the two apart.
 
 ## Open
 
