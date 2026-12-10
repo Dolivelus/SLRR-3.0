@@ -351,12 +351,22 @@ bool cityPlacement(M& m, uint32_t n) {
     // (street lamps, 2, are the host's by day only: at night their lights and glows are on)
     auto it = decided.find(id);
     if (it != decided.end()) return it->second == 1 || (it->second == 2 && cityprops::day());
-    const int byNode = cityprops::drawsNode(c.name, id);
+    int byNode = cityprops::drawsNode(c.name, id);
     if (byNode < 0) return false;          // (not ready: decide later)
+    static size_t nHow[4] = {0, 0, 0, 0};
+    ++nHow[byNode];
+    if (byNode == 3) {
+        static size_t shown = 0;
+        if (++shown <= 12) {
+            int kids = 0; const uint32_t head = m.r32(n + 0x20);
+            for (uint32_t k = (head && m.r32(head + 4)) ? head : 0; k && kids < 999; ) { ++kids; k = m.r32(k + 4); if (!k || !m.r32(k + 4)) break; }
+            std::fprintf(stderr, "[city] node %08x (fl54 %08x) at %.1f %.1f %.1f r %.1f holds no placement; %d children\n", id, m.r32(n + 0x54), m.rf(n + 0x84), m.rf(n + 0x88), m.rf(n + 0x8c), m.rf(n + 0x90), kids);
+        }
+        byNode = 0;
+    }
     decided.emplace(id, (int8_t)byNode);
-    static size_t nHow[3] = {0, 0, 0};
-    if (++nHow[byNode] && decided.size() % 4000 == 0)
-        std::fprintf(stderr, "[city] placement nodes decided: %zu kept by the engine, %zu drawn by the host, %zu by the host by day\n", nHow[0], nHow[1], nHow[2]);
+    if (decided.size() % 4000 == 0)
+        std::fprintf(stderr, "[city] placement nodes decided: %zu kept by the engine (%zu holding no placement), %zu drawn by the host, %zu by the host by day\n", nHow[0] + nHow[3], nHow[3], nHow[1], nHow[2]);
     return byNode == 1 || (byNode == 2 && cityprops::day());
 }
 void passSceneWalk(M& m) {

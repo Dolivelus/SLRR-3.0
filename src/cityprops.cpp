@@ -51,6 +51,7 @@ struct Data {
     std::map<uint32_t, size_t> skippedTypes;   // gametypes without a definition the host can read
     std::unordered_map<uint64_t, std::vector<uint32_t>> at;   // its parts by 1 m cell (drawsAt)
     std::unordered_map<uint32_t, int8_t> nodes;   // the nodes it draws, by id (low 16 bits): 1 always, 2 by day
+    std::unordered_set<uint32_t> known;           // the nodes that hold placements
     size_t partsFlagged = 0;                  // parts left out for flags other than day/night
     size_t leftToEngine = 0;                  // placements in nodes the engine keeps
     size_t byDayOnly = 0;                     // placements the host draws by day only (lamps)
@@ -215,6 +216,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
         auto nit = nodeCls.find(inst.nodeId);
         if (nit == nodeCls.end()) nodeCls.emplace(inst.nodeId, cls); else nit->second = worse(nit->second, cls);
     }
+    for (auto& kv : nodeCls) d.known.insert(kv.first & 0xffff);
     // (a node skipped by the engine takes the nodes under it along: it is the host's only as far
     // as they all are)
     std::function<int(const MapNode&)> treeCls = [&](const MapNode& n) {
@@ -410,7 +412,8 @@ int drawsNode(const std::string& pack, uint32_t id) {
     }
     if (pk->state.load() != 1 || !pk->data) return -1;
     auto it = pk->data->nodes.find(id & 0xffff);
-    return it == pk->data->nodes.end() ? 0 : it->second;
+    if (it != pk->data->nodes.end()) return it->second;
+    return pk->data->known.count(id & 0xffff) ? 0 : 3;
 }
 
 bool drawsAt(const std::string& pack, const float p[3], float tol) {

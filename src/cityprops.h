@@ -22,7 +22,7 @@ bool overlay();
 // a part of the pack's props stands at p (within tol metres, at least 5 cm)
 bool drawsAt(const std::string& pack, const float p[3], float tol = 0.05f);
 // the host draws the placement whose scene node has this id: 1 yes, 2 by day (a street lamp),
-// 0 no, -1 not ready
+// 0 no, 3 no and it holds no placement, -1 not ready
 int drawsNode(const std::string& pack, uint32_t id);
 // it is day in the last frame the props were drawn (unknown counts as night)
 bool day();
