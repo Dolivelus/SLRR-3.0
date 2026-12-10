@@ -731,9 +731,12 @@ void glDraw(const Look& engineLook, const Detail& det) {
     glDisable(GL_CULL_FACE); glDisable(GL_BLEND); glDisable(GL_STENCIL_TEST); glDisable(GL_SCISSOR_TEST);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);
     const float sunLum = 0.2126f * look.sunColour[0] + 0.7152f * look.sunColour[1] + 0.0722f * look.sunColour[2];
-    const bool night = sunLum < 0.3f;
+    // (night as the time-of-day schedule has it: it has no "lamps on" flag, but its fog colour
+    // tracks the dark, below 0.30 from 19:00 to 08:00; the sun stays too bright at night)
+    const float fogLum = 0.2126f * look.fogColour[0] + 0.7152f * look.fogColour[1] + 0.0722f * look.fogColour[2];
+    const bool night = look.fog ? fogLum < 0.3f : sunLum < 0.3f;
     if (gDay.exchange(night ? 0 : 1) != (night ? 0 : 1))
-        std::fprintf(stderr, "[city] %s (the sun's light %.2f): street lamps drawn by the %s\n", night ? "night" : "day", sunLum, night ? "engine" : "host");
+        std::fprintf(stderr, "[city] %s (fog %.2f, sun %.2f): street lamps drawn by the %s\n", night ? "night" : "day", look.fog ? fogLum : -1.f, sunLum, night ? "engine" : "host");
     double tris = 0; size_t drawn = 0;
     for (auto& p : ready) drawPack(*p, look, det, night, tris, drawn);
     glBindVertexArray(0);
