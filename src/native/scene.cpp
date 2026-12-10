@@ -357,17 +357,17 @@ bool cityPlacement(M& m, uint32_t n) {
     int mine = 0, theirs = 0, posMatch = 0;
     std::vector<uint32_t> hide;
     // the host's placements are known by their scene node's id (map.cpp ties each placement to
-    // its node); of those, the engine's mesh parts (+0xBC 1) are the host's, the rest (lights,
-    // glows, lit lenses) stay the engine's. Placements not tied to a node fall back to positions.
+    // its node); their parts within 30 cm of one of the host's are the host's, the rest (lights,
+    // glows, lit lenses) stay the engine's. Other placements need a part within 5 cm.
     const bool byNode = cityprops::drawsNode(c.name, id) == 1;
     std::function<void(uint32_t, int)> parts = [&](uint32_t p, int depth) {
         const uint32_t head = m.r32(p + 0x20);
         for (uint32_t k = (head && m.r32(head + 4)) ? head : 0; k && depth < 4; ) {
             if (m.r32(k + 0x4c) == 3) {
                 const float at[3] = {m.rf(k + 0x84), m.rf(k + 0x88), m.rf(k + 0x8c)};
-                const bool there = cityprops::drawsAt(c.name, at);
+                const bool there = cityprops::drawsAt(c.name, at, byNode ? 0.3f : 0.05f);
                 posMatch += there;
-                if (byNode ? m.rf(k + 0xbc) == 1.f : there) { ++mine; hide.push_back(k); }
+                if (there) { ++mine; hide.push_back(k); }
                 else {
                     ++theirs; gTheirKinds[m.rf(k + 0xbc)]++;
                     static size_t shown = 0;

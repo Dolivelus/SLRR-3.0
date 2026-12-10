@@ -49,16 +49,16 @@ struct Data {
     std::vector<Cell> cells;
     size_t skipped = 0;
     std::map<uint32_t, size_t> skippedTypes;   // gametypes without a definition the host can read
-    std::unordered_set<uint64_t> at;          // where its parts stand, 5 cm cells (drawsAt)
+    std::unordered_map<uint64_t, std::vector<uint32_t>> at;   // its parts by 1 m cell (drawsAt)
     std::unordered_set<uint32_t> nodes;       // the placements it draws, by node id (low 16 bits)
     size_t partsFlagged = 0;                  // parts left out for flags other than day/night
 };
 
-// a world position as a 5 cm cell
+// a world position as a 1 m cell
 uint64_t cellKey(int64_t x, int64_t y, int64_t z) {
     return ((uint64_t)(x & 0x1fffff) << 42) | ((uint64_t)(y & 0x1fffff) << 21) | (uint64_t)(z & 0x1fffff);
 }
-int64_t q5(float v) { return (int64_t)std::floor(v * 20.f + 0.5f); }
+int64_t q1(float v) { return (int64_t)std::floor(v); }
 
 const uint32_t kFlagsDay = 68, kFlagsNight = 4;
 
@@ -183,6 +183,15 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
         }
         const ObjectDef& def = it->second;
         if (!def.ok()) { d.skipped++; d.skippedTypes[inst.gametype]++; continue; }
+        static const std::string traceNodes = [] { const char* e = std::getenv("SLRR_CITY_NODES"); return std::string(e ? e : ""); }();
+        if (!traceNodes.empty()) {
+            char key[16]; std::snprintf(key, sizeof key, "%04x", inst.nodeId & 0xffff);
+            if (traceNodes.find(key) != std::string::npos) {
+                std::fprintf(stderr, "[citynode] %s gametype %08x pos %.4f %.4f %.4f rot %.5f %.5f %.5f\n", key, inst.gametype, inst.pos[0], inst.pos[1], inst.pos[2], inst.rot[0], inst.rot[1], inst.rot[2]);
+                for (const ObjRenderPart& part : def.parts)
+                    std::fprintf(stderr, "[citynode]   part %x pos %.4f %.4f %.4f rot %.5f %.5f %.5f %s\n", part.renderId, part.pos[0], part.pos[1], part.pos[2], part.rot[0], part.rot[1], part.rot[2], part.meshResolved.c_str());
+            }
+        }
         float wm[9];
         yprMatrix(inst.rot, wm);
         for (const ObjRenderPart& part : def.parts) {
@@ -233,7 +242,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             in.proto = pid;
             in.when = when;
             in.gametype = inst.gametype;
-            d.at.insert(cellKey(q5(in.m[3]), q5(in.m[7]), q5(in.m[11])));
+            d.at[cellKey(q1(in.m[3]), q1(in.m[7]), q1(in.m[11]))].push_back((uint32_t)d.insts.size());
             if (inst.nodeId) d.nodes.insert(inst.nodeId & 0xffff);
             d.insts.push_back(in);
         }
@@ -351,7 +360,7 @@ int drawsNode(const std::string& pack, uint32_t id) {
     return pk->data->nodes.count(id & 0xffff) ? 1 : 0;
 }
 
-bool drawsAt(const std::string& pack, const float p[3]) {
+bool drawsAt(const std::string& pack, const float p[3], float tol) {
     std::shared_ptr<Pack> pk;
     {
         std::lock_guard<std::mutex> lk(gMu);
@@ -360,11 +369,20 @@ bool drawsAt(const std::string& pack, const float p[3]) {
         pk = it->second;
     }
     if (pk->state.load() != 1 || !pk->data) return false;
-    const int64_t x = q5(p[0]), y = q5(p[1]), z = q5(p[2]);
+    const Data& d = *pk->data;
+    const int64_t x = q1(p[0]), y = q1(p[1]), z = q1(p[2]);
+    const float tol2 = std::max(tol, 0.05f) * std::max(tol, 0.05f);
     for (int dx = -1; dx <= 1; ++dx)
         for (int dy = -1; dy <= 1; ++dy)
-            for (int dz = -1; dz <= 1; ++dz)
-                if (pk->data->at.count(cellKey(x + dx, y + dy, z + dz))) return true;
+            for (int dz = -1; dz <= 1; ++dz) {
+                auto it = d.at.find(cellKey(x + dx, y + dy, z + dz));
+                if (it == d.at.end()) continue;
+                for (uint32_t i : it->second) {
+                    const Inst& in = d.insts[i];
+                    const float ex = in.m[3] - p[0], ey = in.m[7] - p[1], ez = in.m[11] - p[2];
+                    if (ex * ex + ey * ey + ez * ez <= tol2) return true;
+                }
+            }
     return false;
 }
 

@@ -19,8 +19,8 @@ bool enabled();                                   // SLRR_CITY=1
 // SLRR_CITY_OVERLAY=1 (with SLRR_CITY=1): the engine keeps drawing its props
 // and the host's are drawn over them tinted red, to compare the two
 bool overlay();
-// a part of the pack's props stands at p (within 5 cm): the host draws that placement
-bool drawsAt(const std::string& pack, const float p[3]);
+// a part of the pack's props stands at p (within tol metres, at least 5 cm)
+bool drawsAt(const std::string& pack, const float p[3], float tol = 0.05f);
 // the host draws the placement whose scene node has this id: 1 yes, 0 no, -1 not ready
 int drawsNode(const std::string& pack, uint32_t id);
 // (diagnostics) the host part nearest to p, and how far it is; -1 if the pack is not ready
