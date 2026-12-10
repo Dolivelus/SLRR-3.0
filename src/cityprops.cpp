@@ -570,6 +570,8 @@ void glDraw(const Look& look, const Detail& det) {
     glUniform3fv(uFogC, 1, look.fogColour);
     glUniform1f(uARef, std::max(look.alphaRef, 1.f / 255.f));
     { const float red[3] = {1.f, 0.35f, 0.35f}, white[3] = {1.f, 1.f, 1.f}; glUniform3fv(uTint, 1, overlay() ? red : white); }
+    if (look.vp[2] > 0 && look.vp[3] > 0) glViewport(look.vp[0], look.vp[1], look.vp[2], look.vp[3]);
+    glDepthRangef(look.depth[0], look.depth[1]);
     glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LEQUAL); glDepthMask(GL_TRUE);
     glDisable(GL_CULL_FACE); glDisable(GL_BLEND); glDisable(GL_STENCIL_TEST); glDisable(GL_SCISSOR_TEST);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);

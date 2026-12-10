@@ -36,6 +36,8 @@ struct Detail {
 // The scene as the engine last drew it (d3d9gl tracks it from the draws).
 struct Look {
     float view[16], proj[16];
+    int vp[4] = {0, 0, 0, 0};          // the GL viewport and depth range the camera drew with
+    float depth[2] = {0, 1};
     float fix[2] = {0, 0};
     bool  fog = false;
     float fogColour[3] = {0, 0, 0}, fogStart = 0, fogEnd = 1;

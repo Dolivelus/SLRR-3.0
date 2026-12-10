@@ -1831,6 +1831,8 @@ void noteScene() {
     cityprops::Look& L = gCityLook;
     std::memcpy(L.view, S.view.m, 64); std::memcpy(L.proj, S.proj.m, 64);
     L.fix[0] = 1.f / (float)(S.vp.w ? S.vp.w : 1); L.fix[1] = 1.f / (float)(S.vp.h ? S.vp.h : 1);
+    L.vp[0] = (int)S.vp.x; L.vp[1] = (int)S.vp.y; L.vp[2] = (int)S.vp.w; L.vp[3] = (int)S.vp.h;
+    L.depth[0] = S.vp.minz; L.depth[1] = S.vp.maxz;
     L.fog = S.rs[RS_FOGENABLE] != 0;
     if (L.fog) {
         float c[4]; argb(S.rs[RS_FOGCOLOR], c);
