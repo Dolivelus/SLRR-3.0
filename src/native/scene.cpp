@@ -348,15 +348,16 @@ bool cityPlacement(M& m, uint32_t n) {
     // The host's nodes are known by id (cityprops.cpp: every placement in them is a static mesh
     // object the host draws); the engine skips those whole and keeps every other node whole
     static std::unordered_map<uint32_t, int8_t> decided;
+    // (street lamps, 2, are the host's by day only: at night their lights and glows are on)
     auto it = decided.find(id);
-    if (it != decided.end()) return it->second != 0;
+    if (it != decided.end()) return it->second == 1 || (it->second == 2 && cityprops::day());
     const int byNode = cityprops::drawsNode(c.name, id);
     if (byNode < 0) return false;          // (not ready: decide later)
     decided.emplace(id, (int8_t)byNode);
-    static size_t nHow[2] = {0, 0};
+    static size_t nHow[3] = {0, 0, 0};
     if (++nHow[byNode] && decided.size() % 4000 == 0)
-        std::fprintf(stderr, "[city] placement nodes decided: %zu kept by the engine, %zu drawn by the host\n", nHow[0], nHow[1]);
-    return byNode == 1;
+        std::fprintf(stderr, "[city] placement nodes decided: %zu kept by the engine, %zu drawn by the host, %zu by the host by day\n", nHow[0], nHow[1], nHow[2]);
+    return byNode == 1 || (byNode == 2 && cityprops::day());
 }
 void passSceneWalk(M& m) {
     const bool city = cityprops::enabled();

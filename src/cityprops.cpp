@@ -50,9 +50,10 @@ struct Data {
     size_t skipped = 0;
     std::map<uint32_t, size_t> skippedTypes;   // gametypes without a definition the host can read
     std::unordered_map<uint64_t, std::vector<uint32_t>> at;   // its parts by 1 m cell (drawsAt)
-    std::unordered_set<uint32_t> nodes;       // the placements it draws, by node id (low 16 bits)
+    std::unordered_map<uint32_t, int8_t> nodes;   // the nodes it draws, by id (low 16 bits): 1 always, 2 by day
     size_t partsFlagged = 0;                  // parts left out for flags other than day/night
     size_t leftToEngine = 0;                  // placements in nodes the engine keeps
+    size_t byDayOnly = 0;                     // placements the host draws by day only (lamps)
 };
 
 // a world position as a 1 m cell
@@ -178,8 +179,8 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
     // What the host takes: placements of objects that are static meshes only. An object with a
     // part that has no mesh (a light and its glow) or a traffic light's lens (lit by the traffic
     // logic) stays with the engine. The engine walks a map node with all its placements, so a
-    // node is the host's only if every placement in it is (nodeOk); the engine skips exactly
-    // those nodes (drawsNode) and keeps the rest whole.
+    // node is the host's only as far as every placement in it is (classOf, nodeCls); the engine
+    // skips exactly those nodes (drawsNode) and keeps the rest whole.
     auto defOf = [&](uint32_t gametype) -> const ObjectDef& {
         auto it = defs.find(gametype);
         if (it == defs.end()) {
@@ -190,39 +191,46 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
         return it->second;
     };
     std::map<uint32_t, size_t> engineKeeps;   // gametype -> placements, for the log
-    auto staticOnly = [&](uint32_t gametype) {
+    // 1: static meshes only; 2: meshes and a light (a street lamp: the host's by day, the
+    // engine's at night, when its light and glow are on); 0: the engine's (no definition the
+    // host reads, or a traffic light's lens, which the traffic logic lights)
+    auto classOf = [&](uint32_t gametype) -> int {
         const ObjectDef& def = defOf(gametype);
-        if (!def.ok()) return false;
+        if (!def.ok()) return 0;
+        int cls = 1;
         for (const ObjRenderPart& part : def.parts) {
-            if (part.meshResolved.empty()) return false;              // a light
+            if (part.meshResolved.empty()) { cls = 2; continue; }     // a light
             std::string lo = part.meshResolved;
             for (char& ch : lo) ch = (char)std::tolower((unsigned char)ch);
-            if (lo.find("lamp_lane") != std::string::npos || lo.find("lamp_walker") != std::string::npos) return false;
+            if (lo.find("lamp_lane") != std::string::npos || lo.find("lamp_walker") != std::string::npos) return 0;
         }
-        return true;
+        return cls;
     };
-    std::unordered_map<uint32_t, bool> nodeOk;
+    std::unordered_map<uint32_t, int> nodeCls;   // the lowest class of a node's placements
+    auto worse = [](int a, int b) { return (a == 0 || b == 0) ? 0 : std::max(a, b); };
     for (const MapInstance& inst : mf.instances) {
-        const bool ok = staticOnly(inst.gametype);
-        if (!ok) engineKeeps[inst.gametype]++;
+        const int cls = classOf(inst.gametype);
+        if (cls != 1) engineKeeps[inst.gametype]++;
         if (!inst.nodeId) continue;
-        auto nit = nodeOk.find(inst.nodeId);
-        if (nit == nodeOk.end()) nodeOk.emplace(inst.nodeId, ok); else nit->second = nit->second && ok;
+        auto nit = nodeCls.find(inst.nodeId);
+        if (nit == nodeCls.end()) nodeCls.emplace(inst.nodeId, cls); else nit->second = worse(nit->second, cls);
     }
-    // (a node skipped by the engine takes the nodes under it along: it is the host's only if
-    // they all are)
-    std::function<bool(const MapNode&)> treeOk = [&](const MapNode& n) {
-        bool ok = true;
-        for (const MapNode& ch : n.children) ok = treeOk(ch) && ok;
-        auto nit = nodeOk.find(n.id);
-        if (nit != nodeOk.end()) { ok = ok && nit->second; nit->second = ok; }
-        return ok;
+    // (a node skipped by the engine takes the nodes under it along: it is the host's only as far
+    // as they all are)
+    std::function<int(const MapNode&)> treeCls = [&](const MapNode& n) {
+        int cls = 1;
+        for (const MapNode& ch : n.children) cls = worse(cls, treeCls(ch));
+        auto nit = nodeCls.find(n.id);
+        if (nit != nodeCls.end()) { cls = worse(cls, nit->second); nit->second = cls; }
+        return cls;
     };
-    for (const MapSection& sec : mf.sections) for (const MapNode& n : sec.nodes) treeOk(n);
+    for (const MapSection& sec : mf.sections) for (const MapNode& n : sec.nodes) treeCls(n);
     for (const MapInstance& inst : mf.instances) {
         const ObjectDef& def = defOf(inst.gametype);
         if (!def.ok()) { d.skipped++; d.skippedTypes[inst.gametype]++; continue; }
-        if (inst.nodeId ? !nodeOk[inst.nodeId] : !staticOnly(inst.gametype)) { d.leftToEngine++; continue; }
+        const int cls = inst.nodeId ? nodeCls[inst.nodeId] : classOf(inst.gametype);
+        if (cls == 0) { d.leftToEngine++; continue; }
+        if (cls == 2) d.byDayOnly++;
         static const std::string traceNodes = [] { const char* e = std::getenv("SLRR_CITY_NODES"); return std::string(e ? e : ""); }();
         if (!traceNodes.empty()) {
             char key[16]; std::snprintf(key, sizeof key, "%04x", inst.nodeId & 0xffff);
@@ -240,6 +248,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             if (part.flags == kFlagsDay) when = 1;
             else if (part.flags == kFlagsNight) when = 2;
             else if (part.flags != 0) { d.partsFlagged++; continue; }
+            if (cls == 2) { if (when == 2) continue; when = 1; }   // (a lamp: by day only)
             std::string meshPath = part.meshResolved;
             std::vector<std::string> texPaths = part.texturePaths;
             if (!part.variants.empty()) {
@@ -283,7 +292,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             in.when = when;
             in.gametype = inst.gametype;
             d.at[cellKey(q1(in.m[3]), q1(in.m[7]), q1(in.m[11]))].push_back((uint32_t)d.insts.size());
-            if (inst.nodeId) d.nodes.insert(inst.nodeId & 0xffff);
+            if (inst.nodeId) d.nodes[inst.nodeId & 0xffff] = (int8_t)cls;
             d.insts.push_back(in);
         }
     }
@@ -343,8 +352,8 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
     {
         size_t withNode = 0;
         for (const MapInstance& inst : mf.instances) if (inst.nodeId) ++withNode;
-        std::fprintf(stderr, "[city]   %zu of %zu placements tied to their scene node; %zu nodes drawn by the host, %zu placements left to the engine (lights, traffic lights, or sharing a node with one); %zu parts left out for their flags\n",
-                     withNode, mf.instances.size(), d.nodes.size(), d.leftToEngine, d.partsFlagged);
+        std::fprintf(stderr, "[city]   %zu of %zu placements tied to their scene node; %zu nodes drawn by the host (%zu placements by day only), %zu placements left to the engine (traffic lights, or sharing a node with one); %zu parts left out for their flags\n",
+                     withNode, mf.instances.size(), d.nodes.size(), d.byDayOnly, d.leftToEngine, d.partsFlagged);
         std::string list; size_t n = 0;
         for (auto& kv : engineKeeps) if (++n <= 24) { char b[32]; std::snprintf(b, sizeof b, " %08x x%zu", kv.first, kv.second); list += b; }
         std::fprintf(stderr, "[city]   objects the engine keeps:%s%s\n", list.c_str(), n > 24 ? " ..." : "");
@@ -400,7 +409,8 @@ int drawsNode(const std::string& pack, uint32_t id) {
         pk = it->second;
     }
     if (pk->state.load() != 1 || !pk->data) return -1;
-    return pk->data->nodes.count(id & 0xffff) ? 1 : 0;
+    auto it = pk->data->nodes.find(id & 0xffff);
+    return it == pk->data->nodes.end() ? 0 : it->second;
 }
 
 bool drawsAt(const std::string& pack, const float p[3], float tol) {
@@ -447,6 +457,9 @@ float nearest(const std::string& pack, const float p[3], float out[3]) {
     if (hit) std::fprintf(stderr, "[city]     (the host's: gametype %08x %s, R row 0 %.3f %.3f %.3f)\n", hit->gametype, pk->data->protos[hit->proto].name.c_str(), hit->m[0], hit->m[1], hit->m[2]);
     return std::sqrt(best);
 }
+
+std::atomic<int> gDay{-1};   // set by glDraw from the sun the engine lights with; -1 not yet known
+bool day() { return gDay.load() == 1; }
 
 bool overlay() {
     static const bool on = [] { const char* e = std::getenv("SLRR_CITY_OVERLAY"); return e && std::atoi(e) != 0; }();
@@ -716,6 +729,8 @@ void glDraw(const Look& engineLook, const Detail& det) {
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);
     const float sunLum = 0.2126f * look.sunColour[0] + 0.7152f * look.sunColour[1] + 0.0722f * look.sunColour[2];
     const bool night = sunLum < 0.3f;
+    if (gDay.exchange(night ? 0 : 1) != (night ? 0 : 1))
+        std::fprintf(stderr, "[city] %s (the sun's light %.2f): street lamps drawn by the %s\n", night ? "night" : "day", sunLum, night ? "engine" : "host");
     double tris = 0; size_t drawn = 0;
     for (auto& p : ready) drawPack(*p, look, det, night, tris, drawn);
     glBindVertexArray(0);
