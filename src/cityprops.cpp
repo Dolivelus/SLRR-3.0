@@ -738,7 +738,7 @@ void glDraw(const Look& engineLook, const Detail& det) {
     if ((look.fog || gDay.load() < 0) && gDay.exchange(night ? 0 : 1) != (night ? 0 : 1))   // (no fog seen: as before)
         std::fprintf(stderr, "[city] %s (fog %.2f, sun %.2f): street lamps drawn by the %s\n", night ? "night" : "day", look.fog ? fogLum : -1.f, sunLum, night ? "engine" : "host");
     double tris = 0; size_t drawn = 0;
-    for (auto& p : ready) drawPack(*p, look, det, night, tris, drawn);
+    for (auto& p : ready) drawPack(*p, look, det, gDay.load() == 0, tris, drawn);   // (the frame's night, as decided)
     glBindVertexArray(0);
     glUseProgram(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
