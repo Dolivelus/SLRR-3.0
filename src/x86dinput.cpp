@@ -42,12 +42,12 @@ struct Dev {
     std::vector<uint8_t> first;
     uint32_t told = 0, failures = 0;
     // Axes turned over (lMin..lMax swapped): see flipAxes
-    uint32_t flip = 0, seenHigh = 0, decided = 0;
+    uint32_t flip = 0, decided = 0;
 };
 // an effect: its device, the effect, and what it was made with (an update that does not name its
 // axes still has to say how many there are: DirectInput checks the condition and direction arrays
 // against cAxes)
-struct Eff { int dev = -1; IDirectInputEffect* fx = nullptr; const char* name = ""; std::vector<uint32_t> axes; };
+struct Eff { int dev = -1; IDirectInputEffect* fx = nullptr; const char* name = ""; std::vector<uint32_t> axes; bool noDirection = false; };
 
 // A JoyEffect as DirectInput's own DIEFFECT, with the arrays it points into.
 struct HostEff {
@@ -268,24 +268,25 @@ struct DinputJoy : JoyProvider {
     // (raw 65535, -1), as the wheels of its day did. Some report released pedals and the axes they
     // do not use at raw 0 instead (the PXN V10: five axes and a slider at 0), which the engine sees
     // as six controls held down at once - no control could be bound, and a pedal would read as
-    // pressed. An axis whose first real reading is at the bottom of its range (and which has not
-    // been at the top) is turned over, so it rests where the engine expects. SLRR_JOY_NOFLIP=1
-    // leaves them as they are.
+    // pressed. An axis whose first real reading is at the bottom of its range is turned over, so it
+    // rests where the engine expects. "First real": DirectInput answers every axis at exactly 32767
+    // until the controller reports, so an axis is judged at its first other value, once: at the
+    // bottom (within 1024) it is a pedal at rest and is turned over; anywhere else (a steering axis
+    // in the middle, a pedal at the top) it is left alone for good. (It used to wait for an axis to
+    // reach either end: a wheel centred at rest was then judged when it was first turned fully
+    // left, and turned over - while the player was binding it.) SLRR_JOY_NOFLIP=1 leaves them all.
     void flipAxes(Dev& v, uint8_t* buf) {
         static const bool off = std::getenv("SLRR_JOY_NOFLIP") != nullptr;
         if (off) return;
         LONG* ax = (LONG*)buf;
         for (int k = 0; k < 8; ++k) {
             const uint32_t bit = 1u << k;
-            if (!(v.decided & bit)) {
-                if (ax[k] >= 64511) { v.seenHigh |= bit; v.decided |= bit; }
-                else if (ax[k] <= 1024) {
-                    v.decided |= bit;
-                    if (!(v.seenHigh & bit)) {
-                        v.flip |= bit;
-                        static const char* const kAxis[8] = {"X", "Y", "Z", "Rx", "Ry", "Rz", "slider 0", "slider 1"};
-                        std::fprintf(stderr, "[input] %s: axis %s rests at the bottom of its range: turned over\n", v.name.c_str(), kAxis[k]);
-                    }
+            if (!(v.decided & bit) && ax[k] != 32767) {
+                v.decided |= bit;
+                if (ax[k] <= 1024) {
+                    v.flip |= bit;
+                    static const char* const kAxis[8] = {"X", "Y", "Z", "Rx", "Ry", "Rz", "slider 0", "slider 1"};
+                    std::fprintf(stderr, "[input] %s: axis %s rests at the bottom of its range: turned over\n", v.name.c_str(), kAxis[k]);
                 }
             }
             if (v.flip & bit) ax[k] = 65535 - ax[k];
@@ -359,7 +360,20 @@ struct DinputJoy : JoyProvider {
         JoyEffect q = p;
         if (q.axes.empty() && q.direction.empty() && !effs[e].axes.empty()) q.axes = effs[e].axes;   // (the count it was made with)
         HostEff h(q);
-        const HRESULT r = f->SetParameters(&h.e, diep);
+        // Some wheels (the PXN V10) refuse a spring's direction (E_INVALIDARG for every change the
+        // engine makes: offset, coefficients and direction together). A condition effect's
+        // direction says nothing on one axis, so a refused change goes again without it, and the
+        // effect keeps to what its device takes.
+        if (effs[e].noDirection) diep &= ~(uint32_t)DIEP_DIRECTION;
+        HRESULT r = f->SetParameters(&h.e, diep);
+        if (r == E_INVALIDARG && (diep & DIEP_DIRECTION)) {
+            const HRESULT r2 = f->SetParameters(&h.e, diep & ~(uint32_t)DIEP_DIRECTION);
+            if (SUCCEEDED(r2)) {
+                effs[e].noDirection = true;
+                std::fprintf(stderr, "[input] %s effect: the device takes changes without a direction only; sent so from now on\n", effs[e].name);
+                r = r2;
+            }
+        }
         static int toldSet = 0;
         if (FAILED(r) && toldSet++ < 6)
             std::fprintf(stderr, "[input] force feedback change refused (%08lx): %s effect, what changes %03x, flags %x, %u axes, %zu directions, %zu bytes of parameters%s\n",
