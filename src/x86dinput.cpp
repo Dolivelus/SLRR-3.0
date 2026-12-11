@@ -112,6 +112,8 @@ struct DinputJoy : JoyProvider {
     }
     ~DinputJoy() override {
         for (Eff& f : effs) if (f.fx) { f.fx->Stop(); f.fx->Release(); }
+        if (host.constant) { host.constant->Stop(); host.constant->Release(); }
+        if (host.damper) { host.damper->Stop(); host.damper->Release(); }
         for (Dev& d : devs) if (d.dev) { d.dev->Unacquire(); d.dev->Release(); }
         if (di) di->Release();
     }
@@ -264,7 +266,9 @@ struct DinputJoy : JoyProvider {
         }
         flipAxes(v, buf);
         tell(v, buf, size);
-        if ((v.type & 0xff) == DI8DEVTYPE_DRIVING) {
+        // the wheel: the device the game has to itself for force feedback (the PXN V10 calls itself a
+        // joystick, not a driving device), or else a driving device
+        if (v.exclusive || ((v.type & 0xff) == DI8DEVTYPE_DRIVING && host.dev < 0)) {
             steer::deviceAxis((32768.f - (float)((const LONG*)buf)[0]) / 32768.f);
             if (v.exclusive && v.driving) playHost(i);
         }
@@ -377,7 +381,7 @@ struct DinputJoy : JoyProvider {
         if (effs[e].noDirection) diep &= ~(uint32_t)DIEP_DIRECTION;
         // With the host's force feedback (src/steering.cpp) the engine's spring is left at nothing:
         // the force comes from the constant-force effect instead.
-        if (steer::hostFfb() && !std::strcmp(effs[e].name, "spring") && h.ts.size() >= 24 && hasConstant(effs[e].dev)) {
+        if (!std::strcmp(effs[e].name, "spring") && h.ts.size() >= 24 && hostPlaying(effs[e].dev)) {
             LONG* c = (LONG*)h.ts.data();
             c[0] = 0; c[1] = 0; c[2] = 0; c[5] = 0;
         }
@@ -421,71 +425,88 @@ struct DinputJoy : JoyProvider {
         }
         return r;
     }
-    bool hasConstant(int dev) const {
-        for (const Eff& f : effs) if (f.dev == dev && f.fx && !std::strcmp(f.name, "constant force")) return true;
-        return false;
-    }
     // ---- the host's force feedback (src/steering.cpp), at every reading of the wheel ----
-    struct Host { int constant = -1, damper = -1; LONG sent = 0; bool started = false, zero = true; float damping = -1.f;
-                  float dir = 1.f; std::chrono::steady_clock::time_point at{}; };
+    // The host makes its own effects on the steering axis alone (X, pushing toward larger raw values
+    // for a positive magnitude): the engine makes its effects on every axis marked as an actuator
+    // (the PXN V10 marks X and Y) with a direction of (0, ...), which would push along Y.
+    struct Host { int dev = -1; IDirectInputEffect* constant = nullptr; IDirectInputEffect* damper = nullptr;
+                  LONG sent = 0; bool started = false, failed = false, playing = false; float damping = -1.f;
+                  std::chrono::steady_clock::time_point at{}; };
     Host host;
-    bool toldNoConstant = false;
-    // which way a positive magnitude pushes the axis (towards larger raw values: +1)
-    static float pushSign(const JoyEffect& p) {
-        if (p.direction.empty()) return 1.f;
-        const long d = p.direction[0];
-        if (p.flags & DIEFF_CARTESIAN) return d < 0 ? -1.f : 1.f;
-        if (p.flags & DIEFF_POLAR) return (d > 0 && d < 18000) ? 1.f : -1.f;   // 9000 = east = +x
-        return (d > 9000 && d < 27000) ? -1.f : 1.f;                            // spherical: 0 = +x
+    IDirectInputEffect* makeHostEffect(IDirectInputDevice8A* d, REFGUID g, const void* ts, DWORD cb, const char* what) {
+        DWORD axes[1] = {DIJOFS_X};
+        LONG dir[1] = {1};
+        DIEFFECT e;
+        std::memset(&e, 0, sizeof e);
+        e.dwSize = sizeof e;
+        e.dwFlags = DIEFF_CARTESIAN | DIEFF_OBJECTOFFSETS;
+        e.dwDuration = INFINITE;
+        e.dwGain = DI_FFNOMINALMAX;
+        e.dwTriggerButton = DIEB_NOTRIGGER;
+        e.cAxes = 1; e.rgdwAxes = axes; e.rglDirection = dir;
+        e.cbTypeSpecificParams = cb; e.lpvTypeSpecificParams = const_cast<void*>(ts);
+        IDirectInputEffect* f = nullptr;
+        HRESULT r = d->CreateEffect(g, &e, &f, nullptr);
+        if (SUCCEEDED(r) && f) r = f->Start(1, 0);
+        std::fprintf(stderr, "[steer] the host's %s on the steering axis: %s (%08lx)\n", what, SUCCEEDED(r) && f ? "playing" : "refused", (unsigned long)r);
+        if (FAILED(r) && f) { f->Release(); f = nullptr; }
+        return f;
     }
+    // Whether the host plays the force now (then the engine's spring is sent at nothing).
+    bool hostPlaying(int dev) const { return host.dev == dev && host.constant && host.playing; }
     void playHost(int i) {
         const steer::Output o = steer::output();
-        if (!o.on) return;
-        if (host.constant < 0 || effs[host.constant].dev != i || !effs[host.constant].fx) {
+        if (!o.on || host.failed) return;
+        if (host.dev != i || !host.constant) {
+            IDirectInputDevice8A* d = dev(i);
+            if (!d) return;
+            if (!o.driving) return;   // made once the host knows the wheel steers the player's car
             host = Host();
-            for (int k = 0; k < (int)effs.size(); ++k) {
-                if (effs[k].dev != i || !effs[k].fx) continue;
-                if (!std::strcmp(effs[k].name, "constant force") && host.constant < 0) host.constant = k;
-                if (!std::strcmp(effs[k].name, "damper") && host.damper < 0) host.damper = k;
-            }
-            if (host.constant < 0) {
-                if (!toldNoConstant) { toldNoConstant = true; std::fprintf(stderr, "[steer] %s has no constant-force effect: no force feedback from the tyres\n", devs[i].name.c_str()); }
-                return;
-            }
-            host.dir = pushSign(effs[host.constant].made);
-            std::fprintf(stderr, "[steer] force feedback from the tyres on %s (constant force, pushes %s)\n", devs[i].name.c_str(),
-                         host.dir > 0 ? "as made" : "turned over");
+            host.dev = i;
+            const LONG zero = 0;
+            host.constant = makeHostEffect(d, GUID_ConstantForce, &zero, sizeof zero, "constant force");
+            if (!host.constant) { host.failed = true; std::fprintf(stderr, "[steer] no force feedback from the tyres: the engine's spring stays\n"); return; }
+            const LONG cond[6] = {0, 0, 0, 10000, 10000, 0};
+            host.damper = makeHostEffect(d, GUID_Damper, cond, sizeof cond, "damper");
+            host.started = true;
         }
+        host.playing = o.driving;
         // n = (32768 - raw) / 32768: a force toward larger n pushes toward smaller raw values
-        const float f = o.driving ? -o.force * host.dir * (o.invert ? -1.f : 1.f) : 0.f;
+        const float f = o.driving ? -o.force * (o.invert ? -1.f : 1.f) : 0.f;
         const LONG mag = (LONG)std::lround(std::max(-1.f, std::min(1.f, f)) * 10000.f);
         const auto now = std::chrono::steady_clock::now();
         const bool due = std::labs(mag - host.sent) >= 40 || (mag != host.sent && now - host.at >= std::chrono::milliseconds(20));
-        Eff& ce = effs[host.constant];
-        if (due || !host.started) {
-            JoyEffect q = ce.made;
-            q.typeSpecific.assign(4, 0);
-            std::memcpy(q.typeSpecific.data(), &mag, 4);
-            uint32_t diep = DIEP_TYPESPECIFICPARAMS;
-            if (!host.started) { q.duration = INFINITE; diep |= DIEP_DURATION | DIEP_START; }
-            HostEff h(q);
-            const HRESULT r = ce.fx->SetParameters(&h.e, diep);
-            if (SUCCEEDED(r)) { host.sent = mag; host.at = now; host.started = true; }
+        if (due) {
+            DICONSTANTFORCE cf = {mag};
+            DIEFFECT e;
+            std::memset(&e, 0, sizeof e);
+            e.dwSize = sizeof e;
+            e.dwFlags = DIEFF_CARTESIAN | DIEFF_OBJECTOFFSETS;
+            e.cbTypeSpecificParams = sizeof cf; e.lpvTypeSpecificParams = &cf;
+            HRESULT r = host.constant->SetParameters(&e, DIEP_TYPESPECIFICPARAMS);
+            if (r == DIERR_NOTEXCLUSIVEACQUIRED || r == DIERR_INPUTLOST) {   // (re-acquired: start it again)
+                host.constant->Start(1, 0);
+                r = host.constant->SetParameters(&e, DIEP_TYPESPECIFICPARAMS);
+            }
+            if (SUCCEEDED(r)) { host.sent = mag; host.at = now; }
             else {
                 static int toldFail = 0;
                 if (toldFail++ < 4) std::fprintf(stderr, "[steer] constant force refused (%08lx)\n", (unsigned long)r);
             }
         }
-        if (host.damper >= 0 && effs[host.damper].fx && o.driving && std::fabs(o.damping - host.damping) > 0.01f) {
-            Eff& de = effs[host.damper];
-            JoyEffect q = de.made;
-            const LONG c = (LONG)std::lround(o.damping * 10000.f);
-            const LONG cond[6] = {0, c, c, 10000, 10000, 0};
-            q.typeSpecific.assign((const uint8_t*)cond, (const uint8_t*)cond + sizeof cond);
-            HostEff h(q);
-            const HRESULT r = de.fx->SetParameters(&h.e, DIEP_TYPESPECIFICPARAMS);
-            host.damping = o.damping;
-            std::fprintf(stderr, "[steer] damper %.2f (%08lx)\n", o.damping, (unsigned long)r);
+        const float damp = o.driving ? o.damping : 0.f;
+        if (host.damper && std::fabs(damp - host.damping) > 0.01f) {
+            const LONG c = (LONG)std::lround(damp * 10000.f);
+            DICONDITION cond = {0, c, c, 10000, 10000, 0};
+            DIEFFECT e;
+            std::memset(&e, 0, sizeof e);
+            e.dwSize = sizeof e;
+            e.dwFlags = DIEFF_CARTESIAN | DIEFF_OBJECTOFFSETS;
+            e.cbTypeSpecificParams = sizeof cond; e.lpvTypeSpecificParams = &cond;
+            const HRESULT r = host.damper->SetParameters(&e, DIEP_TYPESPECIFICPARAMS);
+            host.damping = damp;
+            static int toldDamp = 0;
+            if (toldDamp++ < 6) std::fprintf(stderr, "[steer] damper %.2f (%08lx)\n", damp, (unsigned long)r);
         }
     }
     long effectStart(int e, uint32_t iterations, uint32_t flags) override {
@@ -503,7 +524,6 @@ struct DinputJoy : JoyProvider {
     long effectStop(int e) override {
         std::lock_guard<std::mutex> lk(mu);
         IDirectInputEffect* f = fx(e);
-        if (e == host.constant) host.started = false;   // (started again at the next reading)
         return f ? f->Stop() : DIERR_NOTINITIALIZED;
     }
     long effectStatus(int e, uint32_t* st) override {

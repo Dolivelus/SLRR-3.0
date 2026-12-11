@@ -123,6 +123,8 @@ struct State {
     Clock::time_point prevAt{};
     int strikes = 0;
     bool flipped = false;
+    int toldLearn = 0;
+    Clock::time_point learnAt{};
 };
 State& st() {
     static State s;
@@ -250,6 +252,15 @@ void patchHit(M& m, uint32_t at) {
     float raw;
     std::memcpy(&raw, &m.ecx, 4);
     learn(s, raw);
+    // while the host has not taken the wheel: what it sees, every 2 s for the first 30 s of driving
+    if (!bound(s) && s.toldLearn < 15) {
+        const auto now = Clock::now();
+        if (now - s.learnAt > std::chrono::seconds(2)) {
+            s.learnAt = now; ++s.toldLearn;
+            std::fprintf(stderr, "[steer] learning: the car's input %+.3f, the wheel %s%+.3f, votes %d, agreement %.2f\n",
+                         raw, s.haveN ? "" : "(not read) ", s.n, s.votes, s.agree);
+        }
+    }
     if (!ratioOn(s)) {
         if (cfg().wheelDegrees > 0 && bound(s) && !s.toldShort) {
             s.toldShort = true;
