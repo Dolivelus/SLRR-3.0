@@ -1,5 +1,5 @@
 # Instructions of Slrr_GI.exe that tools/lift.py translates as nothing (--nop).
-# One address per line, then why. lift_engine.sh passes the addresses.
+# One address per line, then why. lift.py reads this file itself.
 #
 # Steering help speed ramp (claude/steering-help.md). The ramp is
 #   k = (H*|vz| - vmin) / (vmax - vmin)
