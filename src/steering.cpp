@@ -122,7 +122,6 @@ struct State {
     float prevS = 0.f;
     Clock::time_point prevAt{};
     int strikes = 0;
-    bool flipped = false;
     int toldLearn = 0;
     Clock::time_point learnAt{};
 };
@@ -180,13 +179,15 @@ Output output() {
     std::lock_guard<std::mutex> lk(s.mu);
     Output o;
     o.on = c.hostFfb;
-    o.invert = c.invert != s.flipped;
+    o.invert = c.invert;
     if (!o.on) return o;
     const auto now = Clock::now();
     o.driving = s.player != 0 && s.sgn != 0 && now - s.forceAt < std::chrono::milliseconds(300);
     if (!o.driving) return o;
     const float S = wheelS(s);
-    const float g = std::max(-1.f, std::min(1.f, s.strength));
+    // The engine plays its spring with a stiffness of minus the strength it sends (Delo's drive:
+    // strength -1.3 while the engine's spring went out at +10000), so the tyres pull with -strength.
+    const float g = std::max(-1.f, std::min(1.f, -s.strength));
     const float alpha = (S - s.centre) * s.roadLock;              // the front tyres' slip, rad
     // the tyres' part, scaled by the in-game "FFB strength"; the lock's is not
     float t = -c.gain * s.scale * g * alpha / (c.fullSlip * kPi / 180.f);   // in S: positive turns S up
@@ -198,20 +199,19 @@ Output output() {
     const float a = std::fabs(t);
     const float k = a < 0.7f ? a : 0.7f + 0.3f * std::tanh((a - 0.7f) / 0.3f);
     o.force = s.sgn * (t < 0 ? -k : k);                              // S runs with sgn * n
-    // Which way a device's constant force pushes is the device's to say (DirectInput: toward the
-    // effect's direction; the host reads it from how the engine made the effect). If it is the other
-    // way, every force pushes the wheel away - into the lock and on past it. Seen as: well past the
-    // lock, still moving outward fast while the force asked is strong and inward, for 6 readings in a
-    // row (a hand does not turn a wheel on through a full-force wall). Then it is turned over, once.
+    // Which way a device's constant force pushes is the device's to say (DirectInput: a positive
+    // magnitude toward larger raw values). If a wheel does it the other way, every force pushes the
+    // wheel away; ffb_invert turns it over. The host only says what it sees (well past the lock, still
+    // moving outward fast against a strong pull back): an automatic flip also fired on a hand
+    // turning hard through the soft lock and undid a right ffb_invert.
     const float dt = std::chrono::duration<float>(now - s.prevAt).count();
-    if (dt > 0.f && dt < 0.1f && ratioOn(s) && !s.flipped) {
+    if (dt > 0.f && dt < 0.1f && ratioOn(s) && s.strikes >= 0) {
         const float out = (S - s.prevS) / dt * (S > 0 ? 1.f : -1.f);
         const bool runaway = std::fabs(S) > 1.3f && out > 2.f && t * S < 0 && std::fabs(t) > 0.5f;
         s.strikes = runaway ? s.strikes + 1 : 0;
         if (s.strikes >= 6) {
-            s.flipped = true;
-            o.invert = !o.invert;
-            std::fprintf(stderr, "[steer] the force pushed the wheel on past the lock: it is turned over (set ffb_invert %d in steering.cfg)\n",
+            s.strikes = -1;   // (said once)
+            std::fprintf(stderr, "[steer] the wheel ran on past the lock against the pull back: if the force pushes away from the centre, set ffb_invert %d in steering.cfg\n",
                          c.invert ? 0 : 1);
         }
     }

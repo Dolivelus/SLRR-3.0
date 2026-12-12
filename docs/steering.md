@@ -49,7 +49,7 @@ With a keyboard or pad nothing changes.
 every reading of the wheel:
 
     slip  = (where the wheel is now, in S - centre) * road lock      (rad)
-    force = -gain * FFB strength * clamp(strength, -1, 1) * slip / full_slip
+    force = -gain * FFB strength * clamp(-strength, -1, 1) * slip / full_slip
 
 centre and strength are the engine's own (from the tyres: the slip direction
 and the aligning curve times its load). With the physics mod's tyres the
@@ -62,11 +62,14 @@ damper is set to `damping`.
 **Soft lock** (`soft_lock`, `soft_lock_range`): past the car's lock the force
 pushes back, at full force `soft_lock_range` degrees beyond it.
 
-**Safety**: which way a constant force pushes is the device's own convention
-(the host follows the direction the engine made the effect with). If the force
-ever drives the wheel on past the lock at speed while asking for a strong pull
-back, the host turns the force over and says so in the log (set `ffb_invert`
-to keep it).
+**Direction**: the engine plays its spring with a stiffness of minus the
+strength it sends (Delo's first drive: strength -1.3 while the engine's spring
+went out at +10000), so the tyres' pull uses -strength. Which way a constant
+force pushes is the device's own convention (DirectInput: a positive magnitude
+toward larger raw values; the PXN V10 does so). `ffb_invert` turns it over for
+a wheel that does it the other way. The host only warns in the log if the wheel
+runs on past the lock against a strong pull back; an automatic flip it had at
+first also fired on a hand turning hard through the soft lock.
 
 ## Not changed
 

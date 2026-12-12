@@ -1269,6 +1269,14 @@ help, see below). docs/steering.md has the whole of it.
   true 1:1.
 - Not felt on a wheel yet; the direction of the constant force is the
   device's own convention (logged, `ffb_invert`).
+- First drives (PXN V10): no force at all, because the PXN calls itself a
+  joystick (fixed: the wheel is the device the game owns for force feedback,
+  and the host makes its own constant force and damper on X alone). Then the
+  force pushed away from the centre: the engine's strength is the negative of
+  the spring stiffness it plays (strength -1.3, spring +10000), now used as
+  -strength; and the automatic flip undid Delo's `ffb_invert 1` when he turned
+  through the soft lock, so it only warns now. With both fixed the PXN wants
+  `ffb_invert 0`.
 
 ## Open
 
