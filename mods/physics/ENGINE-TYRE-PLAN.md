@@ -28,6 +28,29 @@ host-side, keyed by the wheel's address (the 0x2B4-byte wheel record).
 | H3 | `Input_setLogicalAxisForce` 0x54D7F0 `(axis, centre, strength)` | the FFB spring before it goes to the wheel | add steering-axis torque terms (below) |
 | H4 | the wheel's spring constraint `setSpring`/`solve` (0x491F80 / 0x491100, GI-patched) | suspension rate, rest length | series tyre spring (below) |
 
+## Physics rate and pressure (2026-12-12)
+
+- The physics now runs at `physics_hz` (docs/physics-rate.md); 1000 Hz costs
+  ~0.2 ms a step on Delo's PC. Deformation is built for that rate: the
+  relaxation filter's explicit step `dt*v/sigma` stays below 1 up to
+  v = sigma/dt = 500 m/s at 1 ms, so it needs no special integrator.
+- **Tyre pressure drives the deformation**, through the game's own tyre model
+  (`TyreCalculations.setVars`, which the garage pressure feeds):
+  - `vstifrate` (kg/mm) is the vertical tyre stiffness, proportional to
+    pressure (`(p/2.5) * loadIndex/(d/2 - rs)`): 205/55 R16 at 2.2 bar
+    -> 21.6 kg/mm = 212 kN/m. That is k_t for the vertical spring.
+  - the contact patch length `vcpl` changes with pressure and load.
+  - lateral carcass stiffness k_y is taken proportional to pressure too
+    (k_y0 set so sigma ~0.5 m at 4 kN and the tyre's optimal pressure), and
+    `sigma = C_alpha(Fz) / k_y(p)`: soft tyres respond later.
+  - the script mod's grip and stiffness already move with pressure.
+- **Getting it to the engine:** `Tyre.SetInflation` (which runs on every
+  pressure change) writes the wheel's address (`w.ptr`), pressure,
+  `vstifrate`, contact patch length and width into a host mailbox through
+  `RawEdit`; the host wraps RawEdit's setter natives and files the values per
+  wheel. No new script native, and a game without the host just writes into
+  an unused address.
+
 ## The models
 
 **Sidewall flex (relaxation length).** Lateral force does not appear
