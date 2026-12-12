@@ -199,9 +199,14 @@ if os.path.exists(_ip):
 UNHANDLED = set()
 
 TRACES = set()
-# Instructions translated as nothing (--nop): fixes to the original's behaviour,
-# listed with their reason in tools/lift_nops.txt.
+# Instructions translated as nothing: fixes to the original's behaviour, listed with
+# their reason in tools/lift_nops.txt (read here, like lift_patches.txt); --nop adds more.
 NOPS = set()
+_np = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lift_nops.txt')
+if os.path.exists(_np):
+    for _l in open(_np):
+        _l = _l.split('#')[0].split()
+        if _l: NOPS.add(int(_l[0], 16))
 
 # Dead flags: x86 code sets the flags on nearly every arithmetic instruction
 # and reads them rarely. An instruction's flags are dead when, before
