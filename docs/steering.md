@@ -65,11 +65,16 @@ pushes back, at full force `soft_lock_range` degrees beyond it.
 **Direction**: the engine plays its spring with a stiffness of minus the
 strength it sends (Delo's first drive: strength -1.3 while the engine's spring
 went out at +10000), so the tyres' pull uses -strength. Which way a constant
-force pushes is the device's own convention (DirectInput: a positive magnitude
-toward larger raw values; the PXN V10 does so). `ffb_invert` turns it over for
-a wheel that does it the other way. The host only warns in the log if the wheel
-runs on past the lock against a strong pull back; an automatic flip it had at
-first also fired on a hand turning hard through the soft lock.
+force turns a wheel is the device's own (DirectInput: a positive magnitude
+toward larger raw values; the PXN V10 does so). With `ffb_invert auto` (the
+default) the host measures it when driving starts: it waits for the wheel to be
+still for 0.4 s (hands off), nudges it at 30 % until it has turned ~7 deg or
+0.3 s, lets it settle 0.2 s, nudges it back, and takes the direction when the
+two moves are opposite and clear. If the wheel is held or turned meanwhile it
+tries again (3 times), and after 8 s without a still wheel it keeps
+DirectInput's convention. The result holds for the rest of the session.
+`ffb_invert 0` / `1` sets it by hand. The host only warns in the log if the
+wheel runs on past the lock against a strong pull back.
 
 ## Not changed
 

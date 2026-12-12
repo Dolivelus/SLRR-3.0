@@ -437,8 +437,12 @@ struct DinputJoy : JoyProvider {
     // (the PXN V10 marks X and Y) with a direction of (0, ...), which would push along Y.
     struct Host { int dev = -1; IDirectInputEffect* constant = nullptr; IDirectInputEffect* damper = nullptr;
                   LONG sent = 0; bool started = false, failed = false, playing = false; float damping = -1.f;
-                  std::chrono::steady_clock::time_point at{}; };
+                  std::chrono::steady_clock::time_point at{};
+                  // ffb_invert auto: which way the force pushes, measured with two nudges (probe())
+                  int step = 0, tries = 0; float still = 0.f, n0 = 0.f, d1 = 0.f;
+                  std::chrono::steady_clock::time_point since{}, waiting{}; };
     Host host;
+    int autoInvert = -1;   // measured: 0 a positive magnitude pushes toward larger raw values, 1 the other way (kept across cars)
     IDirectInputEffect* makeHostEffect(IDirectInputDevice8A* d, REFGUID g, const void* ts, DWORD cb, const char* what) {
         DWORD axes[1] = {DIJOFS_X};
         LONG dir[1] = {1};
@@ -492,6 +496,59 @@ struct DinputJoy : JoyProvider {
     }
     // Whether the host plays the force now (then the engine's spring is sent at nothing).
     bool hostPlaying(int dev) const { return host.dev == dev && host.constant && host.playing; }
+    // ffb_invert auto. Which way a constant force turns a wheel is the device's own (DirectInput
+    // says a positive magnitude pushes toward larger raw values; not every driver agrees). When
+    // driving starts the host waits for the wheel to be still (hands off), nudges it one way (30 %,
+    // until it has turned ~7 deg or 0.3 s), lets it settle, nudges it back, and takes the direction
+    // when the two moves are opposite and clear. Held or turned meanwhile: it tries again (3 times),
+    // then keeps DirectInput's convention. Returns the force to play now, in raw-value direction.
+    float probe(float n) {
+        using namespace std::chrono;
+        const auto now = steady_clock::now();
+        constexpr float P = 0.3f, MOVE = 0.015f, CLEAR = 0.004f;
+        Host& h = host;
+        if (h.waiting == steady_clock::time_point{}) { h.waiting = h.since = now; h.still = n; }
+        switch (h.step) {
+        case 0:   // wait for the wheel to be still for 0.4 s
+            if (std::fabs(n - h.still) > 0.003f) { h.still = n; h.since = now; }
+            if (now - h.since >= milliseconds(400)) {
+                h.n0 = n; h.since = now; h.step = 1;
+                std::fprintf(stderr, "[steer] measuring which way the force turns the wheel (hands off for a second)\n");
+                return P;
+            }
+            if (now - h.waiting > seconds(8)) {
+                autoInvert = 0;
+                std::fprintf(stderr, "[steer] the wheel was never still to measure the force's direction: DirectInput's convention (set ffb_invert 1 if it pushes away)\n");
+            }
+            return 0.f;
+        case 1:   // the first nudge, toward larger raw values
+            if (std::fabs(n - h.n0) < MOVE && now - h.since < milliseconds(300)) return P;
+            h.d1 = n - h.n0; h.since = now; h.step = 2;
+            return 0.f;
+        case 2:   // settle
+            if (now - h.since < milliseconds(200)) return 0.f;
+            h.n0 = n; h.since = now; h.step = 3;
+            return -P;
+        default: {  // the nudge back
+            if (std::fabs(n - h.n0) < MOVE && now - h.since < milliseconds(300)) return -P;
+            const float d2 = n - h.n0;
+            if (std::fabs(h.d1) > CLEAR && std::fabs(d2) > CLEAR && h.d1 * d2 < 0) {
+                // a positive magnitude moved n down (raw up): DirectInput's convention
+                autoInvert = h.d1 < 0 ? 0 : 1;
+                std::fprintf(stderr, "[steer] the force turns the wheel %s (moves %+.3f / %+.3f): %s\n",
+                             autoInvert ? "the other way from DirectInput's convention" : "as DirectInput says",
+                             h.d1, d2, autoInvert ? "turned over" : "as it is");
+            } else if (++h.tries >= 3) {
+                autoInvert = 0;
+                std::fprintf(stderr, "[steer] could not measure the force's direction (moves %+.3f / %+.3f, 3 tries): DirectInput's convention\n", h.d1, d2);
+            } else {
+                std::fprintf(stderr, "[steer] the nudges were not clear (moves %+.3f / %+.3f): again when the wheel is still\n", h.d1, d2);
+                h.step = 0; h.still = n; h.since = now;
+            }
+            return 0.f;
+        }
+        }
+    }
     void playHost(int i) {
         const steer::Output o = steer::output();
         if (!o.on || host.failed) return;
@@ -510,8 +567,14 @@ struct DinputJoy : JoyProvider {
             startFfbThread(i);
         }
         host.playing = o.driving;
-        // n = (32768 - raw) / 32768: a force toward larger n pushes toward smaller raw values
-        const float f = o.driving ? -o.force * (o.invert ? -1.f : 1.f) : 0.f;
+        float f;
+        bool probing = false;
+        if (o.driving && o.invertAuto && autoInvert < 0) { f = probe(o.wheel); probing = true; }
+        else {
+            const bool inv = o.invertAuto ? autoInvert == 1 : o.invert;
+            // n = (32768 - raw) / 32768: a force toward larger n pushes toward smaller raw values
+            f = o.driving ? -o.force * (inv ? -1.f : 1.f) : 0.f;
+        }
         const LONG mag = (LONG)std::lround(std::max(-1.f, std::min(1.f, f)) * 10000.f);
         const auto now = std::chrono::steady_clock::now();
         const bool due = mag != host.sent && now - host.at >= std::chrono::milliseconds(3);
@@ -533,7 +596,7 @@ struct DinputJoy : JoyProvider {
                 if (toldFail++ < 4) std::fprintf(stderr, "[steer] constant force refused (%08lx)\n", (unsigned long)r);
             }
         }
-        const float damp = o.driving ? o.damping : 0.f;
+        const float damp = o.driving && !probing ? o.damping : 0.f;   // (free to move while it is nudged)
         if (host.damper && std::fabs(damp - host.damping) > 0.01f) {
             const LONG c = (LONG)std::lround(damp * 10000.f);
             DICONDITION cond = {0, c, c, 10000, 10000, 0};

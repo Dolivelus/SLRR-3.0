@@ -19,6 +19,8 @@ struct Output {
     float force = 0.f;
     float damping = 0.f;      // 0..1, the damper's coefficient (fraction of full)
     bool invert = false;
+    bool invertAuto = false;  // ffb_invert auto: the device side measures which way the force pushes
+    float wheel = 0.f;        // the wheel's latest reading, n
 };
 Output output();
 

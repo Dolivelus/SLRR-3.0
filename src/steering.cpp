@@ -57,7 +57,7 @@ struct Settings {
     float softLock = 1.f;         // 0: none
     float lockRange = 8.f;        // degrees past the lock at full force
     float damping = 0.3f;
-    bool invert = false;
+    int invert = -1;              // ffb_invert: -1 auto (measured when driving starts), 0, 1
 };
 
 Settings load() {
@@ -80,13 +80,13 @@ Settings load() {
         else if (k == "soft_lock") s.softLock = x;
         else if (k == "soft_lock_range") s.lockRange = x;
         else if (k == "damping") s.damping = x;
-        else if (k == "ffb_invert") s.invert = x != 0.f;
+        else if (k == "ffb_invert") s.invert = v == "auto" ? -1 : x != 0.f ? 1 : 0;
         else std::fprintf(stderr, "[steer] steering.cfg: unknown setting \"%s\"\n", k.c_str());
     }
     if (const char* e = std::getenv("SLRR_WHEEL_DEG")) s.wheelDegrees = (float)std::atof(e);
     if (const char* e = std::getenv("SLRR_FFB")) s.hostFfb = std::strcmp(e, "engine") != 0;
     if (const char* e = std::getenv("SLRR_FFB_GAIN")) s.gain = (float)std::atof(e);
-    if (const char* e = std::getenv("SLRR_FFB_INVERT")) s.invert = std::atoi(e) != 0;
+    if (const char* e = std::getenv("SLRR_FFB_INVERT")) s.invert = !std::strcmp(e, "auto") ? -1 : std::atoi(e) != 0 ? 1 : 0;
     s.wheelDegrees = std::max(0.f, s.wheelDegrees);
     s.fullSlip = std::max(0.5f, s.fullSlip);
     s.lockRange = std::max(1.f, s.lockRange);
@@ -95,7 +95,7 @@ Settings load() {
                  read ? "steering.cfg" : "defaults (no steering.cfg)", s.wheelDegrees,
                  s.wheelDegrees > 0 ? " (real steering ratio)" : " (the engine's linear steering)",
                  s.hostFfb ? "from the tyres" : "the engine's spring", s.gain, s.fullSlip, s.softLock, s.damping,
-                 s.invert ? ", inverted" : "");
+                 s.invert < 0 ? ", direction measured when driving starts" : s.invert ? ", inverted" : "");
     return s;
 }
 const Settings& cfg() {
@@ -179,7 +179,9 @@ Output output() {
     std::lock_guard<std::mutex> lk(s.mu);
     Output o;
     o.on = c.hostFfb;
-    o.invert = c.invert;
+    o.invert = c.invert == 1;
+    o.invertAuto = c.invert < 0;
+    o.wheel = s.n;
     if (!o.on) return o;
     const auto now = Clock::now();
     o.driving = s.player != 0 && s.sgn != 0 && now - s.forceAt < std::chrono::milliseconds(300);
@@ -212,7 +214,7 @@ Output output() {
         if (s.strikes >= 6) {
             s.strikes = -1;   // (said once)
             std::fprintf(stderr, "[steer] the wheel ran on past the lock against the pull back: if the force pushes away from the centre, set ffb_invert %d in steering.cfg\n",
-                         c.invert ? 0 : 1);
+                         c.invert == 1 ? 0 : 1);
         }
     }
     s.prevS = S;
