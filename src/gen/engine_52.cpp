@@ -130,7 +130,6 @@ void f_4a3900(x86::M& m);
 void f_4a3bc0(x86::M& m);
 void f_4a3f90(x86::M& m);
 void f_4a4ed0(x86::M& m);
-void f_4a5190(x86::M& m);
 void f_4a5d00(x86::M& m);
 void f_4a5d40(x86::M& m);
 void f_4a73c0(x86::M& m);
@@ -6937,7 +6936,7 @@ L_49daec: X86_PCL(0x49daecu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 49dafd pop esi
     esp += 4u; { X86_SO; return; }  // 49dafe ret 
 }
-void f_4a5190(x86::M& m) {  // IDA: Physics_Step
+void t_4a5190(x86::M& m) {  // IDA: Physics_Step
     X86_LOCALS;
     X86_PCL(0x4a5190u);
 L_4a5190: X86_PCL(0x4a5190u);

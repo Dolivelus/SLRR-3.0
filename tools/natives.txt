@@ -271,7 +271,7 @@
 49eb10=gh_49eb10
 4a3900=gh_4a3900
 4a5180=gh_4a5180
-4a5580=gh_4a5580
+4a5580=physWorldInit
 4a5d20=gh_4a5d20
 4a7b60=gh_4a7b60
 4a7b70=gh_4a7b70
@@ -2079,3 +2079,4 @@
 511e60=rendererRelease
 509110=lightTouches
 50eba0=passDrawScene
+4a5190=physWorldStep
