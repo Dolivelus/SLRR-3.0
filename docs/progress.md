@@ -1283,6 +1283,9 @@ help, see below). docs/steering.md has the whole of it.
   now reads the wheel and updates the force every 2 ms; defaults softened
   (full force at 8 deg of front slip, damper 0.3). The spring log now says what
   is sent (zero while the host's force plays), not only what the engine asks.
+- `ffb_invert auto` (the default): the force's direction measured with two
+  small nudges in the menus, where nothing else pulls on the wheel (Delo
+  preferred the menus to the start of a drive: the same conditions every time).
 
 ## Open
 

@@ -274,6 +274,7 @@ struct DinputJoy : JoyProvider {
         // joystick, not a driving device), or else a driving device
         if (v.exclusive || ((v.type & 0xff) == DI8DEVTYPE_DRIVING && host.dev < 0)) {
             steer::deviceAxis((32768.f - (float)((const LONG*)buf)[0]) / 32768.f);
+            if (v.exclusive && steer::hostFfb()) startFfbThread(i);   // (it also calibrates, in the menus)
             if (v.exclusive && v.driving) playHost(i);
         }
         return r;
@@ -478,7 +479,7 @@ struct DinputJoy : JoyProvider {
                 std::this_thread::sleep_for(std::chrono::milliseconds(2));
                 std::lock_guard<std::mutex> lk(mu);
                 IDirectInputDevice8A* p = dev(i);
-                if (!p || !devs[i].exclusive || !devs[i].driving) continue;
+                if (!p || !devs[i].exclusive) continue;
                 p->Poll();
                 if (FAILED(p->GetDeviceState(size, buf.data()))) continue;
                 steer::deviceAxis((32768.f - (float)((const LONG*)buf.data())[0]) / 32768.f);
@@ -497,11 +498,13 @@ struct DinputJoy : JoyProvider {
     // Whether the host plays the force now (then the engine's spring is sent at nothing).
     bool hostPlaying(int dev) const { return host.dev == dev && host.constant && host.playing; }
     // ffb_invert auto. Which way a constant force turns a wheel is the device's own (DirectInput
-    // says a positive magnitude pushes toward larger raw values; not every driver agrees). When
-    // driving starts the host waits for the wheel to be still (hands off), nudges it one way (30 %,
-    // until it has turned ~7 deg or 0.3 s), lets it settle, nudges it back, and takes the direction
-    // when the two moves are opposite and clear. Held or turned meanwhile: it tries again (3 times),
-    // then keeps DirectInput's convention. Returns the force to play now, in raw-value direction.
+    // says a positive magnitude pushes toward larger raw values; not every driver agrees). Measured
+    // in the menus, where nothing else pulls on the wheel (Delo: the same conditions every time):
+    // the host waits for the wheel to be still for 0.4 s (hands off), nudges it one way (30 %, until
+    // it has turned ~7 deg or 0.3 s), lets it settle, nudges it back, and takes the direction when
+    // the two moves are opposite and clear. Held or turned meanwhile: again when it is still.
+    // Driving before it is measured: DirectInput's convention until back in the menus.
+    // Returns the force to play now, in raw-value direction.
     float probe(float n) {
         using namespace std::chrono;
         const auto now = steady_clock::now();
@@ -515,10 +518,6 @@ struct DinputJoy : JoyProvider {
                 h.n0 = n; h.since = now; h.step = 1;
                 std::fprintf(stderr, "[steer] measuring which way the force turns the wheel (hands off for a second)\n");
                 return P;
-            }
-            if (now - h.waiting > seconds(8)) {
-                autoInvert = 0;
-                std::fprintf(stderr, "[steer] the wheel was never still to measure the force's direction: DirectInput's convention (set ffb_invert 1 if it pushes away)\n");
             }
             return 0.f;
         case 1:   // the first nudge, toward larger raw values
@@ -538,11 +537,9 @@ struct DinputJoy : JoyProvider {
                 std::fprintf(stderr, "[steer] the force turns the wheel %s (moves %+.3f / %+.3f): %s\n",
                              autoInvert ? "the other way from DirectInput's convention" : "as DirectInput says",
                              h.d1, d2, autoInvert ? "turned over" : "as it is");
-            } else if (++h.tries >= 3) {
-                autoInvert = 0;
-                std::fprintf(stderr, "[steer] could not measure the force's direction (moves %+.3f / %+.3f, 3 tries): DirectInput's convention\n", h.d1, d2);
             } else {
-                std::fprintf(stderr, "[steer] the nudges were not clear (moves %+.3f / %+.3f): again when the wheel is still\n", h.d1, d2);
+                if (h.tries++ < 3)
+                    std::fprintf(stderr, "[steer] the nudges were not clear (moves %+.3f / %+.3f): again when the wheel is still\n", h.d1, d2);
                 h.step = 0; h.still = n; h.since = now;
             }
             return 0.f;
@@ -552,10 +549,11 @@ struct DinputJoy : JoyProvider {
     void playHost(int i) {
         const steer::Output o = steer::output();
         if (!o.on || host.failed) return;
+        const bool calibrate = o.invertAuto && autoInvert < 0 && !o.driving;
         if (host.dev != i || !host.constant) {
             IDirectInputDevice8A* d = dev(i);
             if (!d) return;
-            if (!o.driving) return;   // made once the host knows the wheel steers the player's car
+            if (!o.driving && !calibrate) return;   // made to calibrate in the menus, or once a car is driven
             host = Host();
             host.dev = i;
             const LONG zero = 0;
@@ -564,13 +562,13 @@ struct DinputJoy : JoyProvider {
             const LONG cond[6] = {0, 0, 0, 10000, 10000, 0};
             host.damper = makeHostEffect(d, GUID_Damper, cond, sizeof cond, "damper");
             host.started = true;
-            startFfbThread(i);
         }
         host.playing = o.driving;
         float f;
         bool probing = false;
-        if (o.driving && o.invertAuto && autoInvert < 0) { f = probe(o.wheel); probing = true; }
+        if (calibrate) { f = probe(o.wheel); probing = true; }
         else {
+            if (host.step) { host.step = 0; host.waiting = {}; }   // (a measurement cut off by driving starts over)
             const bool inv = o.invertAuto ? autoInvert == 1 : o.invert;
             // n = (32768 - raw) / 32768: a force toward larger n pushes toward smaller raw values
             f = o.driving ? -o.force * (inv ? -1.f : 1.f) : 0.f;
