@@ -1275,8 +1275,9 @@ help, see below). docs/steering.md has the whole of it.
   force pushed away from the centre: the engine's strength is the negative of
   the spring stiffness it plays (strength -1.3, spring +10000), now used as
   -strength; and the automatic flip undid Delo's `ffb_invert 1` when he turned
-  through the soft lock, so it only warns now. With both fixed the PXN wants
-  `ffb_invert 0`.
+  through the soft lock, so it only warns now. (I first concluded the PXN follows DirectInput's
+  convention; the menu measurement below shows it does the opposite, which is
+  what Delo had set by hand: `ffb_invert 1`.)
 - Then "incredibly aggressive oscillations": the force was updated only when
   the engine read the wheel (once a frame), too slow for a stiff spring made in
   software; and `ffb_invert` was back at 1 (pushing away). A thread of its own
@@ -1286,6 +1287,9 @@ help, see below). docs/steering.md has the whole of it.
 - `ffb_invert auto` (the default): the force's direction measured with two
   small nudges in the menus, where nothing else pulls on the wheel (Delo
   preferred the menus to the start of a drive: the same conditions every time).
+  First run on the PXN V10: a positive magnitude turned the wheel the other way
+  from DirectInput's convention (moves +0.035 / -0.015), so it plays turned
+  over; the force thread reads the wheel ~380 times a second.
 
 ## Open
 

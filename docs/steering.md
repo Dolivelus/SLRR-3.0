@@ -66,7 +66,8 @@ pushes back, at full force `soft_lock_range` degrees beyond it.
 strength it sends (Delo's first drive: strength -1.3 while the engine's spring
 went out at +10000), so the tyres' pull uses -strength. Which way a constant
 force turns a wheel is the device's own (DirectInput: a positive magnitude
-toward larger raw values; the PXN V10 does so). With `ffb_invert auto` (the
+toward larger raw values; the PXN V10 does the opposite, measured in the menu
+2026-12-12: moves +0.035 / -0.015). With `ffb_invert auto` (the
 default) the host measures it in the menus, where nothing else pulls on the
 wheel, so the conditions are the same every time (Delo's call): it waits for
 the wheel to be still for 0.4 s (hands off), nudges it at 30 % until it has
