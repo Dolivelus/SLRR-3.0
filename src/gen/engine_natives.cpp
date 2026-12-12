@@ -833,8 +833,9 @@ void h_gh_4a2720(x86::M& m);
 void h_gh_4a2820(x86::M& m);
 void h_gh_4a3900(x86::M& m);
 void h_gh_4a5180(x86::M& m);
+void h_physWorldStep(x86::M& m);
 void h_gh_4a54b0(x86::M& m);
-void h_gh_4a5580(x86::M& m);
+void h_physWorldInit(x86::M& m);
 void h_gh_4a58e0(x86::M& m);
 void h_gh_4a5910(x86::M& m);
 void h_gh_4a5930(x86::M& m);
@@ -2895,8 +2896,9 @@ void f_4a2720(x86::M& m) { h_gh_4a2720(m); }
 void f_4a2820(x86::M& m) { h_gh_4a2820(m); }
 void f_4a3900(x86::M& m) { h_gh_4a3900(m); }
 void f_4a5180(x86::M& m) { h_gh_4a5180(m); }
+void f_4a5190(x86::M& m) { h_physWorldStep(m); }
 void f_4a54b0(x86::M& m) { h_gh_4a54b0(m); }
-void f_4a5580(x86::M& m) { h_gh_4a5580(m); }
+void f_4a5580(x86::M& m) { h_physWorldInit(m); }
 void f_4a58e0(x86::M& m) { h_gh_4a58e0(m); }
 void f_4a5910(x86::M& m) { h_gh_4a5910(m); }
 void f_4a5930(x86::M& m) { h_gh_4a5930(m); }
