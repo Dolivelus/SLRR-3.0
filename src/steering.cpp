@@ -53,10 +53,10 @@ struct Settings {
     float wheelDegrees = 900.f;   // 0: the engine's linear steering as it was
     bool hostFfb = true;
     float gain = 1.f;
-    float fullSlip = 5.f;         // degrees of front tyre slip at full force (stock tyres)
+    float fullSlip = 8.f;         // degrees of front tyre slip at full force
     float softLock = 1.f;         // 0: none
     float lockRange = 8.f;        // degrees past the lock at full force
-    float damping = 0.15f;
+    float damping = 0.3f;
     bool invert = false;
 };
 

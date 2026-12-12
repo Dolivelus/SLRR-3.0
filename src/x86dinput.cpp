@@ -22,6 +22,8 @@
 #include <cstring>
 #include <cstdlib>
 #include <mutex>
+#include <atomic>
+#include <thread>
 
 namespace slrr {
 namespace x86 {
@@ -111,6 +113,8 @@ struct DinputJoy : JoyProvider {
         for (const Dev& d : devs) std::fprintf(stderr, "[input] controller: %s\n", d.name.c_str());
     }
     ~DinputJoy() override {
+        ffbRun = false;
+        if (ffbThread.joinable()) ffbThread.join();
         for (Eff& f : effs) if (f.fx) { f.fx->Stop(); f.fx->Release(); }
         if (host.constant) { host.constant->Stop(); host.constant->Release(); }
         if (host.damper) { host.damper->Stop(); host.damper->Release(); }
@@ -404,8 +408,10 @@ struct DinputJoy : JoyProvider {
             if (toldSpring < 30 && now - last >= std::chrono::seconds(2)) {
                 last = now; ++toldSpring;
                 const LONG* c = (const LONG*)p.typeSpecific.data();
-                std::fprintf(stderr, "[input] spring: pulled to %ld, coefficients %ld/%ld, saturation %lu/%lu, dead band %ld\n",
-                             (long)c[0], (long)c[1], (long)c[2], (unsigned long)(DWORD)c[3], (unsigned long)(DWORD)c[4], (long)c[5]);
+                const LONG* sent = (const LONG*)h.ts.data();
+                std::fprintf(stderr, "[input] spring: the engine asks pulled to %ld, coefficients %ld/%ld, saturation %lu/%lu, dead band %ld; sent coefficients %ld/%ld%s\n",
+                             (long)c[0], (long)c[1], (long)c[2], (unsigned long)(DWORD)c[3], (unsigned long)(DWORD)c[4], (long)c[5],
+                             (long)sent[1], (long)sent[2], sent[1] == 0 && c[1] != 0 ? " (the host's force plays instead)" : "");
             }
         }
         static int toldSet = 0;
@@ -452,6 +458,38 @@ struct DinputJoy : JoyProvider {
         if (FAILED(r) && f) { f->Release(); f = nullptr; }
         return f;
     }
+    // The force is a stiff spring made in software: updated only when the engine reads the wheel
+    // (once a frame, 60 fps) the wheel has moved on before the force follows, and it overshoots back
+    // and forth. A thread of its own reads the wheel and updates the force every 2 ms instead.
+    std::thread ffbThread;
+    std::atomic<bool> ffbRun{false};
+    void startFfbThread(int i) {
+        if (ffbRun.exchange(true)) return;
+        const uint32_t size = devs[i].dataSize;
+        ffbThread = std::thread([this, i, size] {
+            std::vector<uint8_t> buf(std::max<uint32_t>(size, 80));
+            int reads = 0;
+            auto since = std::chrono::steady_clock::now();
+            while (ffbRun) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(2));
+                std::lock_guard<std::mutex> lk(mu);
+                IDirectInputDevice8A* p = dev(i);
+                if (!p || !devs[i].exclusive || !devs[i].driving) continue;
+                p->Poll();
+                if (FAILED(p->GetDeviceState(size, buf.data()))) continue;
+                steer::deviceAxis((32768.f - (float)((const LONG*)buf.data())[0]) / 32768.f);
+                playHost(i);
+                ++reads;
+                const auto now = std::chrono::steady_clock::now();
+                if (reads == 2000 || (reads < 2000 && now - since > std::chrono::seconds(10))) {
+                    std::fprintf(stderr, "[steer] the force thread: %d readings in %.1f s\n", reads,
+                                 std::chrono::duration<float>(now - since).count());
+                    reads = 2001;
+                }
+            }
+        });
+        std::fprintf(stderr, "[steer] the force follows the wheel every 2 ms (a thread of its own)\n");
+    }
     // Whether the host plays the force now (then the engine's spring is sent at nothing).
     bool hostPlaying(int dev) const { return host.dev == dev && host.constant && host.playing; }
     void playHost(int i) {
@@ -469,13 +507,14 @@ struct DinputJoy : JoyProvider {
             const LONG cond[6] = {0, 0, 0, 10000, 10000, 0};
             host.damper = makeHostEffect(d, GUID_Damper, cond, sizeof cond, "damper");
             host.started = true;
+            startFfbThread(i);
         }
         host.playing = o.driving;
         // n = (32768 - raw) / 32768: a force toward larger n pushes toward smaller raw values
         const float f = o.driving ? -o.force * (o.invert ? -1.f : 1.f) : 0.f;
         const LONG mag = (LONG)std::lround(std::max(-1.f, std::min(1.f, f)) * 10000.f);
         const auto now = std::chrono::steady_clock::now();
-        const bool due = std::labs(mag - host.sent) >= 40 || (mag != host.sent && now - host.at >= std::chrono::milliseconds(20));
+        const bool due = mag != host.sent && now - host.at >= std::chrono::milliseconds(3);
         if (due) {
             DICONSTANTFORCE cf = {mag};
             DIEFFECT e;

@@ -1277,6 +1277,12 @@ help, see below). docs/steering.md has the whole of it.
   -strength; and the automatic flip undid Delo's `ffb_invert 1` when he turned
   through the soft lock, so it only warns now. With both fixed the PXN wants
   `ffb_invert 0`.
+- Then "incredibly aggressive oscillations": the force was updated only when
+  the engine read the wheel (once a frame), too slow for a stiff spring made in
+  software; and `ffb_invert` was back at 1 (pushing away). A thread of its own
+  now reads the wheel and updates the force every 2 ms; defaults softened
+  (full force at 8 deg of front slip, damper 0.3). The spring log now says what
+  is sent (zero while the host's force plays), not only what the engine asks.
 
 ## Open
 
