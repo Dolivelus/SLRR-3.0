@@ -1971,6 +1971,29 @@ void drawUP(const uint32_t* a, bool indexed, const uint8_t* verts, const uint8_t
     } else glDrawArrays(primMode(type), 0, (GLsizei)nidx);
     gStats.draws++; gStats.prims += prims;
     if (gPickOn) pickCheck(*x86::currentMachine(), indexed ? "DIPUP" : "DPUP", type, prims, data, stride, 0);
+    // D3D9GL_RTDRAWLOG: a draw into a texture, its state and the pixel it should have changed
+#ifndef GL_DRAW_FRAMEBUFFER_BINDING
+#define GL_DRAW_FRAMEBUFFER_BINDING 0x8CA6
+#endif
+    static const bool rtDrawLog = std::getenv("D3D9GL_RTDRAWLOG") != nullptr;
+    if (rtDrawLog && S.rt && gSurfKind[resolveSurf(S.rt)] != 1) {
+        GLint fb = 0; glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fb);
+        GLint vp[4]; glGetIntegerv(GL_VIEWPORT, vp);
+        GLboolean cmask[4]; glGetBooleanv(GL_COLOR_WRITEMASK, cmask);
+        const GLboolean cull = glIsEnabled(GL_CULL_FACE), sc = glIsEnabled(GL_SCISSOR_TEST), bl = glIsEnabled(GL_BLEND), dt = glIsEnabled(GL_DEPTH_TEST), st = glIsEnabled(GL_STENCIL_TEST);
+        GLint cf = 0; glGetIntegerv(GL_CULL_FACE_MODE, &cf);
+        uint8_t px[4] = {0};
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, (GLuint)fb);
+        glReadPixels(vp[0] + vp[2] / 2, vp[1] + vp[3] / 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, px);
+        std::fprintf(stderr, "[rtdraw] %s type %u prims %u fvf %x stride %u fbo %d vp %d %d %d %d cmask %d%d%d%d cull %d/%x scissor %d blend %d (%u,%u) depth %d stencil %d atest %u fog %u tf %08x cop %u/%u aop %u/%u stages %d -> centre %02x%02x%02x%02x\n",
+                     indexed ? "DIPUP" : "DPUP", type, prims, S.fvf, stride, fb, vp[0], vp[1], vp[2], vp[3], cmask[0], cmask[1], cmask[2], cmask[3], cull, cf, sc, bl,
+                     S.rs[RS_SRCBLEND], S.rs[RS_DESTBLEND], dt, st, S.rs[RS_ALPHATESTENABLE], S.rs[RS_FOGENABLE], S.rs[RS_TEXTUREFACTOR], S.tss[0][TSS_COLOROP], S.tss[0][TSS_COLORARG1],
+                     S.tss[0][TSS_ALPHAOP], S.tss[0][TSS_ALPHAARG1], activeStages(), px[0], px[1], px[2], px[3]);
+        if (verts && !indexed) for (uint32_t v = 0; v < nverts && v < 4; ++v) {
+            float f[4]; std::memcpy(f, verts + v * stride, 16);
+            std::fprintf(stderr, "    v%u %g %g %g %g\n", v, f[0], f[1], f[2], f[3]);
+        }
+    }
 }
 
 // (rects: count of them, 16 bytes each)
