@@ -1341,7 +1341,10 @@ help, see below). docs/steering.md has the whole of it.
   848x480; the phone's taps land about 5% right of the finger, consistent with
   the window starting 64 px in (camera cut-out) while touches are measured from
   the panel. 0.20 lays the window over the cut-out from the start and logs
-  `[touch]` lines; to be confirmed on the phone.
+  `[touch]` lines. Confirmed on the phone (Delo, 0.20): the window is now the
+  whole 1600x720 panel (content rect 64..1518 inside it, the cut-out and the
+  navigation side), touches and picture measured from the same edge, the
+  catalog hits where the finger is.
 
 ## Open
 
