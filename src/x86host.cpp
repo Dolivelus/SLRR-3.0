@@ -74,6 +74,16 @@ bool Space::init(const std::string& exePath) {
     if (!f) { error = "cannot open " + exePath; return false; }
     std::vector<uint8_t> d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
     if (d.size() < 0x400) { error = "not a PE"; return false; }
+    {
+        // The engine's code was translated from one Slrr_GI.exe (2,473,984 bytes): another build of
+        // it would run this code against data laid out for different code. Said, not refused (a
+        // copy with a patched byte or two in its data may still run).
+        uint64_t h = 0xcbf29ce484222325ull;
+        for (uint8_t b : d) h = (h ^ b) * 0x100000001b3ull;
+        if (d.size() != 2473984u || h != 0x175616f2da3eb642ull)
+            std::fprintf(stderr, "[engine] WARNING: %s is not the Slrr_GI.exe this program was made from (%zu bytes, hash %016llx): expect trouble\n",
+                         exePath.c_str(), d.size(), (unsigned long long)h);
+    }
     const uint32_t pe = le32(d, 0x3c);
     const uint16_t nsec = le16(d, pe + 6), opt = le16(d, pe + 20);
     const uint32_t imgBase = le32(d, pe + 24 + 28), imgSize = le32(d, pe + 24 + 56);

@@ -1330,7 +1330,11 @@ help, see below). docs/steering.md has the whole of it.
   legs still. Found by tracing the palette from `meshPrepare` back to the name
   match (`SLRR_PALETTE_TRACE`, `D3D9GL_TRACE_VS`). The host serves such a file
   with CRLF from a cached copy (`crlfStandIn`, x86files.cpp); shock ends now
-  get different matrices and the driver's bones carry his position.
+  get different matrices and the driver's bones carry his position. Confirmed
+  on the phone (Delo, 0.20): the animations work.
+- **Repaint (#8)**: works on the phone with 0.20 (decals still to be tested).
+- **The wrong Slrr_GI.exe** is now said in the log (size and FNV-1a hash of the
+  one the code was translated from), for players patching their own copy.
 - **Android had no cache folder.** The made files (textures from a `.ptx`, the
   CRLF bone files) went to `/tmp`, which Android does not have: none were made
   there. `TMPDIR` is now the app's own folder (0.20).
