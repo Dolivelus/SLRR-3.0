@@ -11,6 +11,7 @@
 #include "rpk.h"
 #include "scx.h"
 #include "texture.h"
+#include "x86host.h"
 
 #include <algorithm>
 #include <atomic>
@@ -36,7 +37,7 @@ namespace {
 struct Vtx { float p[3]; float n[3]; float uv[2]; };
 struct Sub { uint32_t first = 0, count = 0; int tex = -1; uint8_t mode = 0; };   // mode: 0 opaque, 1 cutout, 2 blended
 struct Proto { std::vector<Sub> subs; float c[3] = {0, 0, 0}; float r = 0; std::string name; };
-struct Inst { float m[12]; uint32_t proto = 0; float c[3]; float r = 0; uint8_t when = 0; uint32_t gametype = 0; };   // when: 0 always, 1 day, 2 night
+struct Inst { float m[12]; uint32_t proto = 0; float c[3]; float r = 0; uint8_t when = 0; uint32_t gametype = 0; uint16_t node = 0; };   // when: 0 always, 1 day, 2 night
 struct Cell { float lo[3], hi[3]; std::vector<uint32_t> insts; };
 struct Data {
     std::string pack;
@@ -52,6 +53,10 @@ struct Data {
     std::unordered_map<uint64_t, std::vector<uint32_t>> at;   // its parts by 1 m cell (drawsAt)
     std::unordered_map<uint32_t, int8_t> nodes;   // the nodes it draws, by id (low 16 bits): 1 always, 2 by day
     std::unordered_set<uint32_t> known;           // the nodes that hold placements
+    // the nodes the engine has been told to skip (handedOver): the host draws a placement only once
+    // its node is one of them, so nothing is drawn by both (a house front in Valo fighting itself
+    // in the depth buffer, Delo #1) and nothing by neither while the decision is still to come
+    std::unique_ptr<std::atomic<uint8_t>[]> handed{new std::atomic<uint8_t>[65536]()};
     size_t partsFlagged = 0;                  // parts left out for flags other than day/night
     size_t leftToEngine = 0;                  // placements in nodes the engine keeps
     size_t byDayOnly = 0;                     // placements the host draws by day only (lamps)
@@ -293,6 +298,7 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
             in.proto = pid;
             in.when = when;
             in.gametype = inst.gametype;
+            in.node = (uint16_t)(inst.nodeId & 0xffff);
             d.at[cellKey(q1(in.m[3]), q1(in.m[7]), q1(in.m[11]))].push_back((uint32_t)d.insts.size());
             if (inst.nodeId) d.nodes[inst.nodeId & 0xffff] = (int8_t)cls;
             d.insts.push_back(in);
@@ -351,6 +357,11 @@ bool build(const std::string& root, const std::string& packName, Data& d) {
     const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::fprintf(stderr, "[city] %s: %zu placements -> %zu instances of %zu meshes, %zu triangles, %zu textures, %zu cells (%zu without a definition), %.1f s\n",
                  packName.c_str(), mf.instances.size(), d.insts.size(), d.protos.size(), d.idx.size() / 3, d.texs.size(), d.cells.size(), d.skipped, s);
+    if (std::getenv("SLRR_CITY_PROTOS")) {   // which meshes the host draws, with how many placements each
+        std::vector<size_t> n(d.protos.size(), 0);
+        for (const Inst& in : d.insts) if (in.proto < n.size()) n[in.proto]++;
+        for (size_t i = 0; i < d.protos.size(); ++i) std::fprintf(stderr, "[city]   mesh %s x%zu r %.1f\n", d.protos[i].name.c_str(), n[i], d.protos[i].r);
+    }
     {
         size_t withNode = 0;
         for (const MapInstance& inst : mf.instances) if (inst.nodeId) ++withNode;
@@ -414,6 +425,18 @@ int drawsNode(const std::string& pack, uint32_t id) {
     auto it = pk->data->nodes.find(id & 0xffff);
     if (it != pk->data->nodes.end()) return it->second;
     return pk->data->known.count(id & 0xffff) ? 0 : 3;
+}
+
+void handedOver(const std::string& pack, uint32_t id) {
+    std::shared_ptr<Pack> pk;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gPacks.find(pack);
+        if (it == gPacks.end()) return;
+        pk = it->second;
+    }
+    if (pk->state.load() != 1 || !pk->data) return;
+    pk->data->handed[id & 0xffff].store(1, std::memory_order_relaxed);
 }
 
 bool drawsAt(const std::string& pack, const float p[3], float tol) {
@@ -632,6 +655,7 @@ void drawPack(Pack& p, const Look& look, const Detail& det, bool night, double& 
         if (!boxIn(c.lo, c.hi)) continue;
         for (uint32_t i : c.insts) {
             const Inst& in = d.insts[i];
+            if (!d.handed[in.node].load(std::memory_order_relaxed)) continue;
             if (in.when == 1 && night) continue;
             if (in.when == 2 && !night) continue;
             const float dx = det.eye[0] - in.c[0], dy = det.eye[1] - in.c[1], dz = det.eye[2] - in.c[2];
@@ -734,7 +758,16 @@ void glDraw(const Look& engineLook, const Detail& det) {
     // (night as the time-of-day schedule has it: it has no "lamps on" flag, but its fog colour
     // tracks the dark, below 0.30 from 19:00 to 08:00; the sun stays too bright at night)
     const float fogLum = 0.2126f * look.fogColour[0] + 0.7152f * look.fogColour[1] + 0.0722f * look.fogColour[2];
-    const bool night = look.fog ? fogLum < 0.3f : sunLum < 0.3f;
+    // The engine's own switch when it has one: System.syncGameTime (0x47BFF0) sets 0x6178D0 for
+    // its night materials (20:00-01:00 and 05:00-07:00). Guessing from the fog took an overcast
+    // day for night, and the host drew a house's night mesh over its day one: the dark dithered
+    // house front in Valo (Delo, #1).
+    bool night = look.fog ? fogLum < 0.3f : sunLum < 0.3f;
+    if (x86::gSpaceBase) {
+        uint32_t flag;
+        std::memcpy(&flag, x86::gSpaceBase + 0x6178d0, 4);
+        night = flag != 0;
+    }
     if ((look.fog || gDay.load() < 0) && gDay.exchange(night ? 0 : 1) != (night ? 0 : 1))   // (no fog seen: as before)
         std::fprintf(stderr, "[city] %s (fog %.2f, sun %.2f): street lamps drawn by the %s\n", night ? "night" : "day", look.fog ? fogLum : -1.f, sunLum, night ? "engine" : "host");
     double tris = 0; size_t drawn = 0;

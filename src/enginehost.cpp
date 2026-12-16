@@ -52,7 +52,7 @@ std::vector<std::pair<uint32_t, uint32_t>> threadStacks();   // the other engine
 
 namespace slrr {
 void applyPendingDetail(x86::M& m);   // native/passthrough.cpp
-namespace x86 { void semStatsDump(); void fileStatsDump(); void fileCounters(uint64_t&, uint64_t&, uint64_t&); void fileTimes(double&, uint64_t&); }
+namespace x86 { void semStatsDump(); void fileStatsDump(); void fileCounters(uint64_t&, uint64_t&, uint64_t&); void fileTimes(double&, uint64_t&); double listingMs(); }
 void engineExitDump();
 
 namespace {
@@ -585,7 +585,7 @@ bool engineLoading() {
 // between two frames), and every stretch with the background loader's busy flag set. At exit a
 // total. (Wall time, whatever the frame clock says.)
 const Perf::clk::time_point gProcStart = Perf::clk::now();
-struct LoadTotals { double stalls = 0, busy = 0; int nStalls = 0; bool first = true; uint64_t o = 0, r = 0, b = 0, scans = 0; double fms = 0; } gLoad;
+struct LoadTotals { double stalls = 0, busy = 0; int nStalls = 0; bool first = true; uint64_t o = 0, r = 0, b = 0, scans = 0; double fms = 0, lms = 0; } gLoad;
 void loadTimeline(uint64_t frame, Perf::clk::time_point now, bool loading) {
     static Perf::clk::time_point prev = gProcStart, busyFrom;
     static bool busy = false;
@@ -605,14 +605,14 @@ void loadTimeline(uint64_t frame, Perf::clk::time_point now, bool loading) {
         // mostly file calls is the storage, one that is not is the engine's own work
         uint64_t o, r, b, scans; double fms;
         x86::fileCounters(o, r, b); x86::fileTimes(fms, scans);
-        std::fprintf(stderr, "[load] frame %llu came %.2f s after the one before (at %.2f s); file calls %.2f s: %llu opens, %llu reads, %.1f MB, %llu folders listed\n",
+        std::fprintf(stderr, "[load] frame %llu came %.2f s after the one before (at %.2f s); file calls %.2f s: %llu opens, %llu reads, %.1f MB, %llu folders listed (%.2f s)\n",
                      (unsigned long long)frame, gap, at, (fms - gLoad.fms) / 1000.0, (unsigned long long)(o - gLoad.o), (unsigned long long)(r - gLoad.r),
-                     (b - gLoad.b) / 1048576.0, (unsigned long long)(scans - gLoad.scans));
+                     (b - gLoad.b) / 1048576.0, (unsigned long long)(scans - gLoad.scans), (x86::listingMs() - gLoad.lms) / 1000.0);
     }
     {   // (the counters as of this frame, for the next stall line)
         uint64_t o, r, b, scans; double fms;
         x86::fileCounters(o, r, b); x86::fileTimes(fms, scans);
-        gLoad.o = o; gLoad.r = r; gLoad.b = b; gLoad.scans = scans; gLoad.fms = fms;
+        gLoad.o = o; gLoad.r = r; gLoad.b = b; gLoad.scans = scans; gLoad.fms = fms; gLoad.lms = x86::listingMs();
     }
     // SLRR_LOAD_FRAMES=1: every frame of a load, how long it took and what it read
     static const bool perFrame = std::getenv("SLRR_LOAD_FRAMES") != nullptr;

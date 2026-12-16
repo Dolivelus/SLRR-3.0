@@ -45,7 +45,7 @@ struct DirEnt { std::string name; bool dir = false; };
 struct DirList { std::vector<DirEnt> ents; std::unordered_map<std::string, size_t> byLower; };
 std::mutex gDirMu;
 std::unordered_map<std::string, std::shared_ptr<const DirList>> gDirs;   // (a null entry: no such folder)
-std::atomic<uint64_t> gDirScans{0};
+std::atomic<uint64_t> gDirScans{0}, gDirNs{0};
 std::string lowered(const std::string& s) { std::string l = s; for (char& c : l) c = (char)std::tolower((unsigned char)c); return l; }
 std::shared_ptr<const DirList> listDir(const std::string& path) {
     {
@@ -54,6 +54,7 @@ std::shared_ptr<const DirList> listDir(const std::string& path) {
         if (it != gDirs.end()) return it->second;
     }
     std::shared_ptr<DirList> l;
+    const auto tList = std::chrono::steady_clock::now();
     if (DIR* d = opendir(path.c_str())) {
         l = std::make_shared<DirList>();
         while (dirent* de = readdir(d)) {
@@ -71,6 +72,7 @@ std::shared_ptr<const DirList> listDir(const std::string& path) {
         closedir(d);
     }
     gDirScans++;
+    gDirNs += (uint64_t)std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - tList).count();
     std::lock_guard<std::mutex> lk(gDirMu);
     gDirs[path] = l;
     return l;
@@ -356,7 +358,8 @@ const std::string& gameRoot() { return gRoot; }
 // SLRR_FILE_STATS=1: the file calls by kind, how many and how long they took (resolving the path
 // included), and the bytes read; at exit (fileStatsDump).
 struct FileStat { uint64_t n = 0; double ms = 0; uint64_t bytes = 0; };
-const bool gFileStatsOn = std::getenv("SLRR_FILE_STATS") != nullptr;
+// (read on first use: on Android launch.cfg's settings are put in place after static start-up)
+bool fileStatsOn() { static const bool on = std::getenv("SLRR_FILE_STATS") != nullptr; return on; }
 std::mutex gFileStatMu;
 std::map<std::string, FileStat> gFileStat;
 struct FileStatScope {
@@ -372,12 +375,13 @@ std::atomic<uint64_t> gOpens{0}, gReads{0}, gReadBytes{0}, gFileNs{0};
 void fileCounters(uint64_t& opens, uint64_t& reads, uint64_t& bytes) { opens = gOpens; reads = gReads; bytes = gReadBytes; }
 // for the [load] stall lines: time in file calls, folders listed
 void fileTimes(double& ms, uint64_t& scans) { ms = gFileNs / 1e6; scans = gDirScans; }
+double listingMs() { return gDirNs / 1e6; }
 struct FileTime {
     std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
     ~FileTime() { gFileNs += (uint64_t)std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count(); }
 };
 void fileStatsDump() {
-    if (!gFileStatsOn) return;
+    if (!fileStatsOn()) return;
     std::lock_guard<std::mutex> lk(gFileStatMu);
     for (auto& kv : gFileStat)
         std::fprintf(stderr, "[file] %s x%llu, %.0f ms, %.1f MB\n", kv.first.c_str(), (unsigned long long)kv.second.n, kv.second.ms, kv.second.bytes / 1048576.0);
@@ -393,11 +397,11 @@ bool fileImport(M& m, const char* name) {
         "SetCurrentDirectoryA", "SetFileTime", "CreateFileMappingA", "MapViewOfFile", "UnmapViewOfFile",
         "SetEndOfFile", "CopyFileA", "MoveFileA"};
     bool fileCall = false;
-    for (const char* e : kEffects) if (!std::strcmp(name, e)) { verifyEffect(); fileCall = true; if (gFileStatsOn) fstat.reset(new FileStatScope(e)); break; }
+    for (const char* e : kEffects) if (!std::strcmp(name, e)) { verifyEffect(); fileCall = true; if (fileStatsOn()) fstat.reset(new FileStatScope(e)); break; }
     if (!fileCall) fileCall = !std::strcmp(name, "GetFileAttributesA") || !std::strcmp(name, "GetFileSize");
     std::unique_ptr<FileTime> ftime;
     if (fileCall) ftime.reset(new FileTime);
-    if (gFileStatsOn && !fstat)
+    if (fileStatsOn() && !fstat)
         for (const char* e : {"GetFileAttributesA", "GetFileSize", "GetFileTime", "GetFullPathNameA"})
             if (!std::strcmp(name, e)) { fstat.reset(new FileStatScope(e)); break; }
     auto arg = [&](int i) { return m.r32(m.esp + 4 + 4 * i); };

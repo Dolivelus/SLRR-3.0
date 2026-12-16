@@ -36,8 +36,10 @@ void slrrWinSelfStart(int& argc, char**& argv) {
             std::setvbuf(stderr, nullptr, _IONBF, 0);
         }
     }
-    // (the host's city props, SLRR_CITY=1, stay off here as on Android: with them a house front in
-    // Valo City shows a dithered pattern, PC only, under investigation; PLAY-city.bat still has them)
+    // the city's static props drawn by the host (trees, benches, signs, houses): far fewer engine
+    // draws near a bundle of trees. (Off for a while: a house front in Valo was drawn with its night
+    // mesh on an overcast day; the host now takes day and night from the engine's own switch.)
+    if (!std::getenv("SLRR_CITY")) _putenv("SLRR_CITY=1");
     args = {mod, root, "--engine"};
     for (auto& a : args) av.push_back(&a[0]);
     av.push_back(nullptr);

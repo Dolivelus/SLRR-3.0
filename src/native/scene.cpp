@@ -386,6 +386,7 @@ bool cityPlacement(M& m, uint32_t n) {
         byNode = 0;
     }
     decided.emplace(id, (int8_t)byNode);
+    if (byNode == 1 || byNode == 2) cityprops::handedOver(c.name, id);
     if (decided.size() % 4000 == 0)
         std::fprintf(stderr, "[city] placement nodes decided: %zu kept by the engine (%zu holding no placement), %zu drawn by the host, %zu by the host by day\n", nHow[0] + nHow[3], nHow[3], nHow[1], nHow[2]);
     return byNode == 1 || (byNode == 2 && cityprops::day());

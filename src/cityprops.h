@@ -24,6 +24,8 @@ bool drawsAt(const std::string& pack, const float p[3], float tol = 0.05f);
 // the host draws the placement whose scene node has this id: 1 yes, 2 by day (a street lamp),
 // 0 no, 3 no and it holds no placement, -1 not ready
 int drawsNode(const std::string& pack, uint32_t id);
+// the engine skips that node from now on: the host draws its placements
+void handedOver(const std::string& pack, uint32_t id);
 // it is day in the last frame the props were drawn (unknown counts as night)
 bool day();
 // (diagnostics) the host part nearest to p, and how far it is; -1 if the pack is not ready
