@@ -1318,6 +1318,31 @@ help, see below). docs/steering.md has the whole of it.
   decoded from the .ptx (`%TEMP%\slrr3-textures`). The GPS shows the car and
   police icons; the status bar has its texture.
 
+- **Shocks, springs, the driver and the walkers (#2, #6, #7): bone names cut
+  short.** The mesh loader (0x501DC0, `.bon`) and the skeleton loader
+  (0x531E90, `.skl`) strip each bone name line's CR LF by cutting two
+  characters. Every `.bon` and `.skl` in this install ends its lines in LF
+  alone, so each name lost its last letter (`bone00`/`bone01` -> `bone0`,
+  `Bip01 Spine` -> `Bip01 Spin`), no bone found its node (0x541FE0 matches
+  them by name), and 0x528FE0 filled the palette with the root's matrix or the
+  identity: both ends of a shock on the body, the driver's bones without his
+  position (drawn at the map's origin on PC, T-posed on the phone), the walkers'
+  legs still. Found by tracing the palette from `meshPrepare` back to the name
+  match (`SLRR_PALETTE_TRACE`, `D3D9GL_TRACE_VS`). The host serves such a file
+  with CRLF from a cached copy (`crlfStandIn`, x86files.cpp); shock ends now
+  get different matrices and the driver's bones carry his position.
+- **Android had no cache folder.** The made files (textures from a `.ptx`, the
+  CRLF bone files) went to `/tmp`, which Android does not have: none were made
+  there. `TMPDIR` is now the app's own folder (0.20).
+- **Valo house (#1), PC only**: the host's city props are the suspect (the
+  phone never draws them). Off when the exe starts itself; `PLAY-city.bat`
+  keeps them for comparing.
+- **Catalog hit boxes (#9), phone**: reproduced as fine on PC at the phone's
+  848x480; the phone's taps land about 5% right of the finger, consistent with
+  the window starting 64 px in (camera cut-out) while touches are measured from
+  the panel. 0.20 lays the window over the cut-out from the start and logs
+  `[touch]` lines; to be confirmed on the phone.
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each
