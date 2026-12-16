@@ -109,6 +109,7 @@ void h_gh_419c30(x86::M& m);
 void h_gh_419d00(x86::M& m);
 void h_gh_41a370(x86::M& m);
 void h_gh_41a450(x86::M& m);
+void h_passPtrVecGuard(x86::M& m);
 void h_gh_41a5c0(x86::M& m);
 void h_ctor41a650(x86::M& m);
 void h_ctor41a680(x86::M& m);
@@ -2171,6 +2172,7 @@ void f_419c30(x86::M& m) { h_gh_419c30(m); }
 void f_419d00(x86::M& m) { h_gh_419d00(m); }
 void f_41a370(x86::M& m) { h_gh_41a370(m); }
 void f_41a450(x86::M& m) { h_gh_41a450(m); }
+void f_41a570(x86::M& m) { h_passPtrVecGuard(m); }
 void f_41a5c0(x86::M& m) { h_gh_41a5c0(m); }
 void f_41a650(x86::M& m) { h_ctor41a650(m); }
 void f_41a680(x86::M& m) { h_ctor41a680(m); }

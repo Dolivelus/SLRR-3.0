@@ -126,3 +126,14 @@ void h_gameRefGetInfo(x86::M& m) {
     }, "gameRefGetInfo", x86::kStack);
 }
 } // namespace slrr
+
+namespace slrr {
+// 0x51183F (lift patch, tools/lift_patches.txt): the scene walk's next child is in edi. A pointer
+// below 64 KB is a freed node's leftover, not a node: the list ends there.
+void guardSceneNext(x86::M& m) {
+    if (m.edi == 0 || m.edi >= 0x10000u) return;
+    static int told = 0;
+    if (told++ < 4) std::fprintf(stderr, "[guard] scene walk: a node's next pointer is %08x, the list ends there\n", m.edi);
+    m.edi = 0;
+}
+} // namespace slrr

@@ -5911,6 +5911,7 @@ L_51182f: X86_PCL(0x51182fu);
     edi = x86::rd32(MEM, (uint32_t)(edi + 0x4u));  // 511839 mov edi, dword ptr [edi + 4]
     { uint32_t a_ = ebp, b_ = eax, r_ = (a_ + b_); F.setf(x86::F_ADD, a_, b_, r_, 32); ebp = r_; }  // 51183c add ebp, eax
     { uint32_t a_ = esi, r_ = (a_ + 1u); F.setf(x86::F_INC, a_, 1u, r_, 32); esi = r_; }  // 51183e inc esi
+    X86_SO; x86::patchHit(m, 0x51183fu); X86_SI;
     { uint32_t r_ = edi & edi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 51183f test edi, edi
     if (F.c_e()) goto L_51184a;  // 511841 je 0x51184a
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x4u));  // 511843 mov eax, dword ptr [edi + 4]

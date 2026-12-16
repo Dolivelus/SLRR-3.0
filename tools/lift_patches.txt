@@ -4,3 +4,8 @@
 # The car step (0x44E690) storing the player's steering input (ecx) at car+0x1DAC: the host's
 # steering takes the wheel's real rotation and the car's own steering ratio here (docs/steering.md).
 44e75b  mov dword ptr [esi + 0x1dac], ecx   steering input: real ratio, soft lock
+#
+# The scene walk (0x511180) stepping to the next child of a node (edi = [edi + 4]). Android crash
+# logs (2026-12-15) end here reading 0x113: the list's next pointer was 0x10F, a freed node's.
+# A next pointer below 64 KB ends the walk of that list (src/native/guards.cpp).
+51183f  test edi, edi   scene walk: a freed node's next pointer ends the list

@@ -54,6 +54,7 @@
 4265c0=passQueueEvent
 53a5e0=passLoadGameInit
 427bf0=passApplyConfigGfx
+41a570=passPtrVecGuard
 529940=meshPrepare
 # decompiled from Ghidra (tools/ghidra2native.py, src/native/gh)
 429350=gh_429350

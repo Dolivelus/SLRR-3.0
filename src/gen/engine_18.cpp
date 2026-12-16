@@ -30,7 +30,6 @@ void f_419860(x86::M& m);
 void f_41a370(x86::M& m);
 void f_41a3d0(x86::M& m);
 void f_41a450(x86::M& m);
-void f_41a570(x86::M& m);
 void f_41ab50(x86::M& m);
 void f_41ab60(x86::M& m);
 void f_41ac88(x86::M& m);
@@ -1170,7 +1169,7 @@ L_41a435: X86_PCL(0x41a435u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 41a445 pop esi
     esp += 4u; { X86_SO; return; }  // 41a446 ret 
 }
-void f_41a570(x86::M& m) {  // IDA: PtrVec_ensureCapacity
+void t_41a570(x86::M& m) {  // IDA: PtrVec_ensureCapacity
     X86_LOCALS;
     X86_PCL(0x41a570u);
 L_41a570: X86_PCL(0x41a570u);

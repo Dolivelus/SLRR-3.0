@@ -70,6 +70,20 @@ void passApplyConfigGfx(x86::M& m) {
     m.wf(0x618948, d);
     m.eax = eax; m.ecx = ecx; m.edx = edx;
 }
+// 0x41A570 PtrVec_ensureCapacity(n), thiscall: grows a pointer vector. Two Android crash logs
+// (Xclipse 920, 2026-12-15) end in it with a "this" of about 0xF7, called over and over from a
+// loop walking a list that was freed under it. A vector that low in memory is not one: it is left
+// alone (the call returns, ret 4) and said once, instead of the game ending.
+void passPtrVecGuard(x86::M& m) {
+    if (m.ecx < 0x10000u) {
+        static int told = 0;
+        if (told++ < 4)
+            std::fprintf(stderr, "[guard] PtrVec_ensureCapacity on %08x (called from %08x): not a vector, left alone\n", m.ecx, m.r32(m.esp));
+        m.esp += 8;
+        return;
+    }
+    x86::translated(0x41a570)(m);
+}
 } // namespace
 
 // called by the host while a loading screen is up: the object detail chosen in play takes effect
@@ -81,6 +95,7 @@ void applyPendingDetail(x86::M& m) {
 }
 
 void h_passApplyConfigGfx(x86::M& m) { x86::nativeEntry(m, 0x427bf0, passApplyConfigGfx, "passApplyConfigGfx"); }
+void h_passPtrVecGuard(x86::M& m) { x86::nativeEntry(m, 0x41a570, passPtrVecGuard, "passPtrVecGuard"); }
 void h_passEnqueueLodLoad(x86::M& m) { x86::nativeEntry(m, 0x537240, passEnqueueLodLoad, "passEnqueueLodLoad"); }
 void h_passTouchResNode(x86::M& m) { x86::nativeEntry(m, 0x537d10, passTouchResNode, "passTouchResNode"); }
 void h_passQueueEvent(x86::M& m) { x86::nativeEntry(m, 0x4265c0, passQueueEvent, "passQueueEvent"); }
