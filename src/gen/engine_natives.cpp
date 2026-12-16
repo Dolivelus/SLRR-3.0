@@ -1745,6 +1745,7 @@ void h_gh_551200(x86::M& m);
 void h_gh_551220(x86::M& m);
 void h_gh_551240(x86::M& m);
 void h_gh_5512c0(x86::M& m);
+void h_passErrorLog(x86::M& m);
 void h_gh_5513f0(x86::M& m);
 void h_gh_551520(x86::M& m);
 void h_gh_551750(x86::M& m);
@@ -3808,6 +3809,7 @@ void f_551200(x86::M& m) { h_gh_551200(m); }
 void f_551220(x86::M& m) { h_gh_551220(m); }
 void f_551240(x86::M& m) { h_gh_551240(m); }
 void f_5512c0(x86::M& m) { h_gh_5512c0(m); }
+void f_5513b0(x86::M& m) { h_passErrorLog(m); }
 void f_5513f0(x86::M& m) { h_gh_5513f0(m); }
 void f_551520(x86::M& m) { h_gh_551520(m); }
 void f_551750(x86::M& m) { h_gh_551750(m); }

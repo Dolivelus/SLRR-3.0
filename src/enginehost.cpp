@@ -921,6 +921,48 @@ void onPresent(uint64_t frame, void*) {
     }
 }
 
+// The script that was running when the engine crashed, as the engine's own error report walks it
+// (0x4190D0): thread+0x20 is the innermost frame; frame+4 the caller's, +0x2C the instruction (its
+// line at +2), +0x34 the method (its class at +4: names at +0x24, its own name at +0x3C), +0x38 the
+// method's name). Every read is checked, since what crashed may have left anything behind.
+void printScriptStack(int fd, x86::M* m) {
+    const uint32_t top = x86::space().heapNext;
+    auto ok = [&](uint32_t a) { return (a >= 0x10000000u && a + 4 <= top) || (a >= 0x401000u && a < 0x7a0000u); };
+    auto rd = [&](uint32_t a) -> uint32_t { return ok(a) ? m->r32(a) : 0u; };
+    auto str = [&](uint32_t a, char* out, size_t n) {
+        size_t k = 0;
+        for (; k + 1 < n && ok(a + (uint32_t)k); ++k) { const char c = (char)m->r8(a + (uint32_t)k); if (!c) break; if (c < 32 || c > 126) return false; out[k] = c; }
+        out[k] = 0;
+        return k > 0;
+    };
+    auto walk = [&](uint32_t thread) {
+        uint32_t f = rd(thread + 0x20);
+        int shown = 0;
+        for (int n = 0; n < 12 && ok(f); ++n) {
+            const uint32_t at = rd(f + 0x2c), ref = rd(f + 0x34);
+            if (!at || !ref) break;
+            const uint32_t method = rd(ref + 4), table = rd(method + 0x24), idx = rd(method + 0x3c);
+            auto entry = [&](uint32_t i) { return i < rd(table + 8) ? rd(rd(table + 0xc) + i * 4) : 0u; };
+            const uint32_t nameRef = entry(idx), name = entry(rd(nameRef + 8));
+            char meth[96], cls[96];
+            if (!str(rd(f + 0x38), meth, sizeof meth) || !str(rd(name + 8), cls, sizeof cls)) break;
+            char b[256];
+            const int l = std::snprintf(b, sizeof b, "[engine] script: %s:%s (line %d)\n", cls, meth, (int)(int16_t)(rd(at) >> 16));
+            if (l > 0) { if (fd >= 0) { ssize_t w = write(fd, b, (size_t)l); (void)w; } else std::fputs(b, stderr); }
+            ++shown;
+            f = rd(f + 4);
+        }
+        return shown;
+    };
+    if (walk(m->ebx)) return;                 // the interpreter (0x420FF0) keeps its thread there
+    for (uint32_t k = 0; k < 4096; ++k) {     // deeper: somewhere up the engine's stack
+        const uint32_t a = m->esp + k * 4;
+        if (a < 0x10000u || a >= 0x10000000u) break;
+        const uint32_t v = m->r32(a);
+        if (v >= 0x10000000u && ok(v) && walk(v)) return;
+    }
+}
+
 // The engine thread that crashed: its registers, and the blocks it last
 // entered when the engine was built with X86_TRACE_PC.
 void printMachine(int fd) {
@@ -954,6 +996,7 @@ void printMachine(int fd) {
         rec = m->r32(rec);
     }
     if (fd >= 0) { ssize_t w = write(fd, "\n", 1); (void)w; } else std::fputs("\n", stderr);
+    printScriptStack(fd, m);
 }
 
 // A crash in the translated engine: say where, so a log from a machine with

@@ -84,6 +84,22 @@ void passPtrVecGuard(x86::M& m) {
     }
     x86::translated(0x41a570)(m);
 }
+// 0x5513B0 Engine_ErrorLogMsgBox(format, ...), cdecl: formats a message into 256 bytes on its own
+// stack, whatever the length, and appends it to error.log (0x558510). A script error's message
+// carries the whole call trace (0x4190D0 builds up to 4 KB): past 256 characters it ran over the
+// return address and the callers' saved registers, and the game was gone right after writing the
+// error down (the new car dealer of a modded install, 2026-12-16: esi and edi held "(line:289)").
+// The same two calls with room for the text.
+void passErrorLog(x86::M& m) {
+    const uint32_t sp = m.esp, format = m.r32(sp + 4);
+    const uint32_t text = (sp - 0x4000u) & ~15u;
+    m.w8(text, 0);
+    m.esp = text - 16;
+    native::ccall(m, 0x553d70, {text, format, sp + 8});   // the engine's vsprintf
+    m.w8(text + 0x3f00u, 0);
+    native::ccall(m, 0x558510, {0x2710u, text});
+    m.esp = sp + 4;
+}
 } // namespace
 
 // called by the host while a loading screen is up: the object detail chosen in play takes effect
@@ -99,6 +115,7 @@ void h_passPtrVecGuard(x86::M& m) { x86::nativeEntry(m, 0x41a570, passPtrVecGuar
 void h_passEnqueueLodLoad(x86::M& m) { x86::nativeEntry(m, 0x537240, passEnqueueLodLoad, "passEnqueueLodLoad"); }
 void h_passTouchResNode(x86::M& m) { x86::nativeEntry(m, 0x537d10, passTouchResNode, "passTouchResNode"); }
 void h_passQueueEvent(x86::M& m) { x86::nativeEntry(m, 0x4265c0, passQueueEvent, "passQueueEvent"); }
+void h_passErrorLog(x86::M& m) { x86::nativeEntry(m, 0x5513b0, passErrorLog, "passErrorLog"); }
 void h_passLoadGameInit(x86::M& m) { x86::nativeEntry(m, 0x53a5e0, passLoadGameInit, "passLoadGameInit"); }
 
 } // namespace slrr

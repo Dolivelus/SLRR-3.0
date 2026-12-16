@@ -10210,7 +10210,7 @@ L_54f620: X86_PCL(0x54f620u);
     { uint32_t a_ = esp, b_ = 0x8u, r_ = (a_ + b_);  esp = r_; }  // 54f62f add esp, 8
     esp += 4u; { X86_SO; return; }  // 54f632 ret 
 }
-void f_5513b0(x86::M& m) {  // IDA: Engine_ErrorLogMsgBox
+void t_5513b0(x86::M& m) {  // IDA: Engine_ErrorLogMsgBox
     X86_LOCALS;
     X86_PCL(0x5513b0u);
 L_5513b0: X86_PCL(0x5513b0u);

@@ -55,8 +55,12 @@ template <class... A> inline CallR File_SlotClose(const A&... a) {
 template <class... A> inline CallR File_SlotRead(const A&... a) {
     return call(0x54cec0u, a...);
 }
-template <class... A> inline CallR JVM_compileHook(const A&... a) {
-    return call(0x412b10u, a...);
+template <class... A> inline CallR JVM_compileHook(const Site& st, const A&... a) {
+    if constexpr (sizeof...(A) == 0) return call(0x412b10u, st);
+    else return callThis(0x412b10u, st, a...);
+}
+template <class S, class... A> inline CallR JVM_compileHook(const S& self, const A&... a) {
+    return callThis(0x412b10u, self, a...);
 }
 template <class... A> inline CallR ReadBE32_thunk(const A&... a) {
     return call(0x54f680u, a...);
