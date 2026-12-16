@@ -3,6 +3,7 @@
 // directory), use either separator and are matched case-insensitively, as
 // the Windows file system does.
 #include "x86host.h"
+#include "texture.h"
 #include "x86verify.h"
 #include "compat_dirent.h"
 #include <atomic>
@@ -185,7 +186,66 @@ void makeDirs(const std::string& path) {   // every folder on the way to path (n
     }
 }
 
-bool resolve(const std::string& win, std::string& out, bool wantNew = false, bool forWrite = false) {
+// A texture asked for by a name the install does not have, whose .ptx is there: the MWM install's
+// frontend.rpk asks for frontend\textures\markers\Player_icon.png, Status_back.png, GPS_Dialog.png,
+// symbol_damage.png, OpeningPic.dds and a few more, and ships only the .ptx (the converted texture).
+// The engine then binds its default 4x4 half-transparent grey texture: the grey squares on the GPS
+// (Delo: "alpha on the minimap"). The host decodes the .ptx and serves it in the format asked for
+// (a PNG for .png, an uncompressed DDS for .dds), made once into a cache folder.
+bool resolve(const std::string& win, std::string& out, bool wantNew = false, bool forWrite = false);
+static bool ptxStandIn(const std::string& win, std::string& out) {
+    const size_t dot = win.find_last_of('.');
+    if (dot == std::string::npos) return false;
+    std::string ext = win.substr(dot);
+    for (char& c : ext) c = (char)std::tolower((unsigned char)c);
+    if (ext != ".png" && ext != ".dds") return false;
+    std::string ptx;
+    if (!resolve(win.substr(0, dot) + ".ptx", ptx, false, false)) return false;
+    std::string name = win;
+    for (char& c : name) if (c == '\\' || c == '/' || c == ':') c = '_';
+#if defined(_WIN32)
+    const char* t = std::getenv("TEMP");
+    const std::string dir = std::string(t ? t : ".") + "\\slrr3-textures";
+    mkdir(dir.c_str());
+    const std::string cache = dir + "\\" + name;
+#else
+    const char* t = std::getenv("TMPDIR");
+    const std::string dir = std::string(t ? t : "/tmp") + "/slrr3-textures";
+    mkdir(dir.c_str(), 0755);
+    const std::string cache = dir + "/" + name;
+#endif
+    struct stat st;
+    if (stat(cache.c_str(), &st) == 0) { out = cache; return true; }
+    TextureFile tf;
+    std::string err;
+    if (!loadPtx(ptx, tf, &err) || !tf.ok()) {
+        std::fprintf(stderr, "[x86] %s: no such file, and its .ptx would not decode (%s)\n", win.c_str(), err.c_str());
+        return false;
+    }
+    const Image& im = tf.levels[0].image;
+    bool ok = false;
+    if (ext == ".png") ok = writePng(cache, im);
+    else {
+        // DDS, A8R8G8B8, one level
+        FILE* f = std::fopen(cache.c_str(), "wb");
+        if (f) {
+            uint32_t h[32] = {0};
+            h[0] = 0x20534444; h[1] = 124; h[2] = 0x1 | 0x2 | 0x4 | 0x8 | 0x1000; h[3] = im.height; h[4] = im.width;
+            h[5] = im.width * 4; h[19] = 32; h[20] = 0x41; h[22] = 32;
+            h[23] = 0x00ff0000; h[24] = 0x0000ff00; h[25] = 0x000000ff; h[26] = 0xff000000; h[27] = 0x1000;
+            std::vector<uint8_t> bgra(im.rgba.size());
+            for (size_t i = 0; i + 3 < im.rgba.size(); i += 4) { bgra[i] = im.rgba[i + 2]; bgra[i + 1] = im.rgba[i + 1]; bgra[i + 2] = im.rgba[i]; bgra[i + 3] = im.rgba[i + 3]; }
+            ok = std::fwrite(h, 4, 32, f) == 32 && std::fwrite(bgra.data(), 1, bgra.size(), f) == bgra.size();
+            std::fclose(f);
+        }
+    }
+    if (!ok) { std::fprintf(stderr, "[x86] %s: could not write its stand-in %s\n", win.c_str(), cache.c_str()); return false; }
+    std::fprintf(stderr, "[x86] %s is not in the install: made from its .ptx (%ux%u)\n", win.c_str(), im.width, im.height);
+    out = cache;
+    return true;
+}
+
+bool resolve(const std::string& win, std::string& out, bool wantNew, bool forWrite) {
     const std::string& w = writeRoot();
     if (w.empty()) return resolveIn(gRoot, win, out, wantNew);
     if (resolveIn(w, win, out, false)) return true;            // written in this run already
@@ -301,7 +361,7 @@ bool fileImport(M& m, const char* name) {
             gLastError = err; return done(0xffffffffu, 7);
         };
         const bool creates = disp == 1 || disp == 2 || disp == 4;   // CREATE_NEW, CREATE_ALWAYS, OPEN_ALWAYS
-        if (!resolve(win, path, creates, write)) {
+        if (!resolve(win, path, creates, write) && !(!write && !creates && ptxStandIn(win, path))) {
             std::string parent = win;
             for (char& c : parent) if (c == '/') c = '\\';
             const size_t sl = parent.find_last_of('\\');
