@@ -230,7 +230,7 @@ Output output() {
 
 }  // namespace steer
 
-namespace slrr { void guardSceneNext(x86::M& m); }
+void guardSceneNext(x86::M& m);   // src/native/guards.cpp
 
 namespace x86 {
 // lift.py --patch (tools/lift_patches.txt)
