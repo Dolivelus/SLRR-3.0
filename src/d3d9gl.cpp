@@ -2456,7 +2456,22 @@ void exec(const Cmd& c, const Frame* f) {
     case OP_SURFINFO: { SurfInfo si; std::memcpy(&si, P0, sizeof si); gSurfInfo[c.self] = si; return; }
     case OP_CALL: f->calls[a[0]](); return;
     case OP_RELEASE: {
-        auto t = gTex.find(c.self); if (t != gTex.end()) { glDeleteTextures(1, &t->second.id); gTex.erase(t); }
+        auto t = gTex.find(c.self);
+        if (t != gTex.end()) {
+            // The framebuffers made for it go too. GL hands the name to the next texture made,
+            // and an FBO cached under the name still held the deleted texture: the paint mode
+            // makes a new render-target texture for every stroke, so from the second stroke on
+            // it drew into the old one, and the car never took the new colour (nor decals).
+            const GLuint id = t->second.id;
+            for (auto it = gFbos.begin(); it != gFbos.end();) {
+                if (!it->first.empty() && it->first[0] == id) {
+                    glDeleteFramebuffers(1, &it->second);   // (if bound, GL falls back to 0: bound again at the next draw)
+                    gTargetDirty = true;
+                    it = gFbos.erase(it);
+                } else ++it;
+            }
+            glDeleteTextures(1, &id); gTex.erase(t);
+        }
         auto b = gBuf.find(c.self); if (b != gBuf.end()) { glDeleteBuffers(1, &b->second.id); gBuf.erase(b); }
         return;
     }
