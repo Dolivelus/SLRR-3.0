@@ -14,6 +14,7 @@ struct ComInfo {
     std::string iface;
     uint32_t refs = 0;
     uint32_t width = 0, height = 0, levels = 0, format = 0;   // textures, surfaces, back buffer
+    uint32_t usage = 0, pool = 1;                              // textures: as created (D3DUSAGE_*, D3DPOOL_*)
     uint32_t bytes = 0, data = 0;                              // buffers; surface memory
     std::map<uint32_t, uint32_t> levelData;                    // texture level (face*32+level) -> memory
     uint32_t parent = 0, sub = 0;                              // a texture's surface: the texture, face*32+level

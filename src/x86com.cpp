@@ -388,6 +388,7 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             ComInfo& ti = gObjs[t];
             ti.width = a[0]; ti.height = cube ? a[0] : a[1];
             ti.levels = cube ? a[1] : a[2]; ti.format = cube ? a[3] : a[4];
+            ti.usage = cube ? a[2] : a[3]; ti.pool = cube ? a[4] : a[5];
             if (!ti.levels) { uint32_t l = 1, s = ti.width > ti.height ? ti.width : ti.height; while (s > 1) { s >>= 1; ++l; } ti.levels = l; }
             m.eax = 0; return true;
         }
@@ -424,7 +425,10 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             const uint32_t lv = a[0], d = a[1]; uint32_t pitch;
             levelBytes(ci, lv, pitch);
             std::memset(m.p(d), 0, 32);
-            m.w32(d, ci.format); m.w32(d + 4, 0); m.w32(d + 8, 0); m.w32(d + 12, 1);
+            // Format, Type (a surface), Usage and Pool as the texture was made: the decal stamp
+            // (0x4F2800) only draws into a texture in the default pool (its render-target copy of
+            // the part's skin) and returned at once while every texture said managed
+            m.w32(d, ci.format); m.w32(d + 4, 1); m.w32(d + 8, ci.usage); m.w32(d + 12, ci.pool);
             m.w32(d + 24, (ci.width >> lv) ? ci.width >> lv : 1); m.w32(d + 28, (ci.height >> lv) ? ci.height >> lv : 1);
             m.eax = 0; return true;
         }
@@ -459,6 +463,7 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         if (mn == "GetDesc") {
             const uint32_t d = a[0]; std::memset(m.p(d), 0, 32);
             m.w32(d, ci.format); m.w32(d + 4, 1); m.w32(d + 24, ci.width); m.w32(d + 28, ci.height);
+            if (ci.parent) { auto pt = gObjs.find(ci.parent); if (pt != gObjs.end()) { m.w32(d + 8, pt->second.usage); m.w32(d + 12, pt->second.pool); } }
             m.eax = 0; return true;
         }
         if (mn == "LockRect") {
