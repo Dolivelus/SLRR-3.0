@@ -1422,6 +1422,28 @@ paint needs `SLRR_DRAW_ALL=1`, or the stroke's draw is skipped.) New diagnostics
 `D3D9GL_RTDRAWLOG` (a draw into a texture, its GL state and the pixel it left),
 `D3D9GL_TRACE_RTTEX`, `X86_COM_TRACE_ARM` (the COM trace from the first StretchRect).
 
+## 2026-12-16 — Decals: fixed
+
+Symptom: a decal showed under the cursor and the sticker count went down, but nothing was
+left once the cursor left the part. Three host faults, found one behind the other:
+- `GetLevelDesc` said every texture was D3DPOOL_MANAGED. The stamp (0x4F2800, renderer vtbl
+  +0x1F4, from 0x5294C0) only draws into a default-pool texture (its render-target copy of
+  the part's skin) and returned at once. Textures now keep the usage and pool they were made
+  with; a texture surface's `GetDesc` reports its texture's.
+- With the pools right, D3DX copied the skin into the render target by locking both
+  surfaces: a lock Direct3D 9 refuses for a default-pool texture that is not dynamic, and
+  here it wrote memory GL never reads (the door went black under the decal). Such a lock now
+  fails as in Direct3D, and D3DX takes UpdateSurface, which reaches GL.
+- The way back is a StretchRect from the render target into a plain lockable surface, then a
+  lock and a copy into the skin; GL never copied into a plain surface. It now reads the
+  pixels back into that surface's memory.
+Checked on the Delo career copy (S598): a Holley sticker on each door stays after the cursor
+leaves; whole-part paint, the catalog's car view and the city still right (S599).
+Resolution: the skins are the car's own 256x256 textures and the paint mode works at that
+size (the saved skin JPEGs are 256 too); sharper decals need bigger skins, a separate job.
+
+(The search notes below were written before the fix.)
+
 ## 2026-12-16 — Decals: open (where the search stands)
 
 Symptom (PC, Delo career copy, a Holley set from the catalog): the decal shows under the
