@@ -1386,3 +1386,24 @@ Saving between `exit` and `enter` instead crashed in `Vehicle.save` on loading a
 career (main menu → garage). Checked with the user's Delo career (tpl-rich):
 their Einvagen shows in the garage, a SunStrip chassis bought in the catalog
 shows, the car dealer loads with the car (S541, S542).
+
+## 2026-12-16 — City loading: 16.8 s -> 4.8 s
+
+The Windows host profiler now samples the engine's other threads too (`FILE.workers`).
+Measured on the city entry (profL flow, `tpl-rich`): 760 frames of background loading,
+16.8 s. Experiments: letting the workers run until they block at each frame (no change),
+pumping the resource queue again within the frame (no change), all engine threads at once
+(`SLRR_ENGINE_SMP=1`, unsafe: 330 frames, 8.7 s), and the main thread's time slice while
+loading. The last one is it: the main thread kept the CPU for 4 ms slices building frames
+under the loading screen, and the file reader / loader, whose work is a chain of short
+steps, got in only a few times a frame. With the loading screen up (busy flag and
+[0x640920]) the main thread now yields to a waiting worker after 0.1 ms:
+
+| main slice | frames | city load |
+|---|---|---|
+| 4 ms (before) | 760 | 16.8 s |
+| 1 ms | > 400 | (not finished by frame 2400) |
+| 0.3 ms | 136 | 6.7 s |
+| 0.1 ms (now) | 86 | 4.8-5.5 s |
+
+Streaming while driving keeps the old slices (frames stay smooth).
