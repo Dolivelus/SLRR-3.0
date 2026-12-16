@@ -11,8 +11,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
           package="org.slrr.vm"
-          android:versionCode="21"
-          android:versionName="0.20">
+          android:versionCode="22"
+          android:versionName="0.21">
 
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -30,6 +30,7 @@
 
     <application
         android:label="SLRR"
+        android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:isGame="true"
         android:extractNativeLibs="false"
@@ -39,6 +40,7 @@
         <activity
             android:name=".LauncherActivity"
             android:label="SLRR"
+        android:icon="@mipmap/ic_launcher"
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:exported="true"
             android:screenOrientation="portrait"
@@ -53,6 +55,7 @@
             android:name=".GameActivity"
             android:windowSoftInputMode="stateAlwaysHidden|adjustNothing"
             android:label="SLRR"
+        android:icon="@mipmap/ic_launcher"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|keyboard|keyboardHidden|navigation|screenSize|smallestScreenSize|screenLayout|density|uiMode"
