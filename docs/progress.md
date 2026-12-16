@@ -1407,3 +1407,17 @@ steps, got in only a few times a frame. With the loading screen up (busy flag an
 | 0.1 ms (now) | 86 | 4.8-5.5 s |
 
 Streaming while driving keeps the old slices (frames stay smooth).
+
+## 2026-12-16 — Paint: only the first stroke took
+
+Delo: after painting a part, another colour on it did nothing (scrolling the can list
+sometimes helped). The paint mode makes a new 256x256 render-target texture for every
+stroke (StretchRect part -> target, a TFACTOR quad, StretchRect back). Framebuffers are
+cached by the GL texture name; a released texture's name is handed to the next texture GL
+makes, and the cached framebuffer still held the deleted texture, so from the second stroke
+on the quad went into a texture nobody read. Releasing a texture now deletes its cached
+framebuffers. Checked: the chassis painted white, then black, then grey (S578). Decals go
+through the same render targets. (Test note: in a scripted run only recorded frames draw;
+paint needs `SLRR_DRAW_ALL=1`, or the stroke's draw is skipped.) New diagnostics:
+`D3D9GL_RTDRAWLOG` (a draw into a texture, its GL state and the pixel it left),
+`D3D9GL_TRACE_RTTEX`, `X86_COM_TRACE_ARM` (the COM trace from the first StretchRect).
