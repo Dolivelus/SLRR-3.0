@@ -9,6 +9,8 @@
 // not loaded, and says so in the log.
 #include "gh/gh.h"
 #include <cstdio>
+#include <cstdlib>
+#include <string>
 
 namespace slrr {
 namespace gh {
@@ -137,3 +139,4 @@ void guardSceneNext(x86::M& m) {
     m.edi = 0;
 }
 } // namespace slrr
+

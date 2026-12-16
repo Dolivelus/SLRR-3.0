@@ -1681,6 +1681,8 @@ void traceDraw(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
     if (onlyRhw && !layoutOf(S.fvf).rhw) return;
     static const bool onlyNoZ = std::getenv("D3D9GL_TRACE_NOZ") != nullptr;
     if (onlyNoZ && S.rs[RS_ZENABLE]) return;
+    static const bool onlyVs = std::getenv("D3D9GL_TRACE_VS") != nullptr;   // only draws through a vertex shader (the humans)
+    if (onlyVs && !S.vs) return;
     static int skip = std::getenv("D3D9GL_TRACE_SKIP") ? std::atoi(std::getenv("D3D9GL_TRACE_SKIP")) : 0;
     if (skip > 0) { --skip; return; }
     gTraceLeft--;
@@ -1717,6 +1719,33 @@ void traceDraw(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
             Image im; im.width = ci->width; im.height = ci->height; im.rgba = rgba;
             char path[512]; std::snprintf(path, sizeof path, "%s/tex_%08x_fmt%x.png", dd, S.textures[0], ci->format);
             writePng(path, im);
+        }
+    }
+    if (S.vs && data) {
+        // the skinning shaders: c0 constants, c2..c5 view-projection, c20.. the bones (3 rows each,
+        // index = byte * c0.w / 255); where the first vertices land under their first bone
+        auto c = [&](int i) { return S.vsConst[i]; };
+        std::fprintf(stderr, "    vs %08x frame %llu c0 %g %g %g %g c1 %g %g %g %g c18 %g %g c19 %g %g %g %g\n", S.vs, (unsigned long long)gStats.frames, c(0)[0], c(0)[1], c(0)[2], c(0)[3],
+                     c(1)[0], c(1)[1], c(1)[2], c(1)[3], c(18)[0], c(18)[1], c(19)[0], c(19)[1], c(19)[2], c(19)[3]);
+        std::fprintf(stderr, "    bones (translation, x-axis):");
+        for (int k = 0; k < 12 && 22 + 3 * k < 256; ++k)
+            std::fprintf(stderr, " [%g %g %g | %g %g %g]", c(20 + 3 * k)[3], c(21 + 3 * k)[3], c(22 + 3 * k)[3], c(20 + 3 * k)[0], c(21 + 3 * k)[0], c(22 + 3 * k)[0]);
+        std::fprintf(stderr, "\n");
+        const uint32_t offIdx = (S.fvf & 0xe) == 0x6 ? 12u : 24u;
+        for (uint32_t v = 0; v < 3; ++v) {
+            const uint32_t b = data + (firstVertex + v) * stride;
+            const uint32_t ix = m.r32(b + offIdx);
+            const float p[4] = {f32(m.r32(b)), f32(m.r32(b + 4)), f32(m.r32(b + 8)), 1.f};
+            const int bone = (int)((ix >> 16 & 0xff) * c(0)[3] / 255.f + 1e-4f);   // .zyxw of the colour: byte 0 is x after the shader's own swizzle
+            const int b0 = (int)((ix & 0xff) * c(0)[3] / 255.f + 1e-4f);
+            float w[3] = {0, 0, 0};
+            const int r = 20 + b0;
+            if (r + 2 < 256) for (int k = 0; k < 3; ++k) w[k] = c(r + k)[0] * p[0] + c(r + k)[1] * p[1] + c(r + k)[2] * p[2] + c(r + k)[3];
+            float cl[4];
+            for (int k = 0; k < 4; ++k) cl[k] = c(2 + k)[0] * w[0] + c(2 + k)[1] * w[1] + c(2 + k)[2] * w[2] + c(2 + k)[3];
+            std::fprintf(stderr, "    v%u idx %08x (row %d / %d) bone row0 %g %g %g %g -> world %g %g %g -> ndc %g %g %g (w %g)\n", v, ix, b0, bone,
+                         r < 256 ? c(r)[0] : 0.f, r < 256 ? c(r)[1] : 0.f, r < 256 ? c(r)[2] : 0.f, r < 256 ? c(r)[3] : 0.f,
+                         w[0], w[1], w[2], cl[0] / cl[3], cl[1] / cl[3], cl[2] / cl[3], cl[3]);
         }
     }
     if (!L.rhw) {

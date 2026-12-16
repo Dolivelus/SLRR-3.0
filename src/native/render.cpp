@@ -1,6 +1,8 @@
 // The renderer's level of detail (engine renderer object, 0x50A000-0x51FFFF).
 #include "../x86verify.h"
 #include <initializer_list>
+#include <cstdio>
+#include <cstdlib>
 
 namespace slrr {
 
@@ -144,6 +146,25 @@ void renderListFlush(M& m) {
 // stores the pair at +0x300/+0x304 and sets flag 2 in +0x310.
 void rendererSetTarget(M& m) {
     const uint32_t r = m.ecx, a = m.r32(m.esp + 4), b = m.r32(m.esp + 8);
+    static const int traceN = std::getenv("SLRR_PALETTE_TRACE") ? std::atoi(std::getenv("SLRR_PALETTE_TRACE")) : 0;
+    static int traced = 0;
+    if (traced < traceN && a) {
+        // the skinning palette the humans are drawn with: 64-byte matrices, b of them
+        ++traced;
+        std::fprintf(stderr, "[palette] %u matrices at %08x, called at %08x, last blocks:", b, a, m.site);
+        for (uint32_t k = 1, last = 0; k <= 63; ++k) {
+            const uint32_t pc = (uint32_t)m.ring[(m.ringi - k) & 63];
+            if (pc >= 0x4bb4b0 && pc < 0x4bb5f0) continue;   // the lights' loop
+            if (pc != last) std::fprintf(stderr, " %08x", pc);
+            last = pc;
+        }
+        std::fprintf(stderr, "\n");
+        for (uint32_t k = 0; k < b && k < 4; ++k) {
+            std::fprintf(stderr, "    m%u", k);
+            for (int i = 0; i < 16; ++i) std::fprintf(stderr, " %.3g", m.rf(a + 64 * k + 4 * i));
+            std::fprintf(stderr, "\n");
+        }
+    }
     m.w32(r + 0x300, a);
     m.eax = m.r32(r + 0x310) | 2;
     m.edx = b;

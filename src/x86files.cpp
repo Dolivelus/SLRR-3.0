@@ -193,6 +193,62 @@ void makeDirs(const std::string& path) {   // every folder on the way to path (n
 // (Delo: "alpha on the minimap"). The host decodes the .ptx and serves it in the format asked for
 // (a PNG for .png, an uncompressed DDS for .dds), made once into a cache folder.
 bool resolve(const std::string& win, std::string& out, bool wantNew = false, bool forWrite = false);
+// A bone file (.bon: 9 text lines a bone, the first its name; .skl, the same for a render object's
+// skeleton) whose lines end in LF alone. The mesh loader (0x501DC0) and the skeleton loader
+// (0x531E90) cut each name line by two characters, the CR and the LF, so with LF
+// endings it cuts the name's last letter: "bone00" and "bone01" both become "bone0", "Bip01 Spine"
+// becomes "Bip01 Spin", no bone of the mesh finds its node, and every bone matrix is the root's or
+// the identity. That was the shocks standing in the middle of the car, the driver drawn at the map's
+// origin and the walkers sliding with still legs (Delo, #2 #6 #7). Every .bon in this install has LF
+// endings (and every .skl). The host serves such a file with CRLF, from a copy made once in the
+// cache folder.
+static std::string cacheDir() {
+#if defined(_WIN32)
+    const char* t = std::getenv("TEMP");
+    const std::string dir = std::string(t ? t : ".") + "\\slrr3-textures";
+    mkdir(dir.c_str());
+    return dir + "\\";
+#else
+    const char* t = std::getenv("TMPDIR");
+    const std::string dir = std::string(t ? t : "/tmp") + "/slrr3-textures";
+    mkdir(dir.c_str(), 0755);
+    return dir + "/";
+#endif
+}
+static void crlfStandIn(const std::string& win, std::string& path) {
+    const size_t dot = win.find_last_of('.');
+    if (dot == std::string::npos) return;
+    std::string ext = win.substr(dot);
+    for (char& c : ext) c = (char)std::tolower((unsigned char)c);
+    if (ext != ".bon" && ext != ".skl") return;
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return;
+    std::vector<char> d;
+    char buf[4096];
+    size_t n;
+    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) d.insert(d.end(), buf, buf + n);
+    std::fclose(f);
+    bool bare = false;
+    for (size_t i = 0; i < d.size() && !bare; ++i) bare = d[i] == '\n' && (i == 0 || d[i - 1] != '\r');
+    if (!bare) return;
+    std::string name = win;
+    for (char& c : name) if (c == '\\' || c == '/' || c == ':') c = '_';
+    const std::string cache = cacheDir() + std::to_string(d.size()) + "_" + name;
+    struct stat st;
+    if (stat(cache.c_str(), &st) != 0) {
+        std::string out;
+        out.reserve(d.size() + d.size() / 8);
+        for (size_t i = 0; i < d.size(); ++i) { if (d[i] == '\n' && (i == 0 || d[i - 1] != '\r')) out += '\r'; out += d[i]; }
+        FILE* w = std::fopen(cache.c_str(), "wb");
+        if (!w) return;
+        const bool ok = std::fwrite(out.data(), 1, out.size(), w) == out.size();
+        std::fclose(w);
+        if (!ok) return;
+        static int told = 0;
+        if (told++ < 3) std::fprintf(stderr, "[x86] %s has LF line ends: served with CRLF, as the loader reads it (and every other such file)\n", win.c_str());
+    }
+    path = cache;
+}
 static bool ptxStandIn(const std::string& win, std::string& out) {
     const size_t dot = win.find_last_of('.');
     if (dot == std::string::npos) return false;
@@ -368,6 +424,7 @@ bool fileImport(M& m, const char* name) {
             std::string dummy;
             return fail(sl != std::string::npos && !resolve(parent.substr(0, sl), dummy) ? 3 : 2);
         }
+        if (!write && !creates) crlfStandIn(win, path);
         if (!write && !creates)
             if (FILE* pf = unpark(path)) {   // opened before and kept: from the start again
                 std::clearerr(pf); std::fseek(pf, 0, SEEK_SET);

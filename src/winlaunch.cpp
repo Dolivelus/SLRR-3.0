@@ -36,7 +36,8 @@ void slrrWinSelfStart(int& argc, char**& argv) {
             std::setvbuf(stderr, nullptr, _IONBF, 0);
         }
     }
-    if (!std::getenv("SLRR_CITY")) _putenv("SLRR_CITY=1");
+    // (the host's city props, SLRR_CITY=1, stay off here as on Android: with them a house front in
+    // Valo City shows a dithered pattern, PC only, under investigation; PLAY-city.bat still has them)
     args = {mod, root, "--engine"};
     for (auto& a : args) av.push_back(&a[0]);
     av.push_back(nullptr);

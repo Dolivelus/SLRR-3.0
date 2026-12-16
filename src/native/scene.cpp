@@ -581,6 +581,42 @@ void meshPrepare(M& m) {
     m.esp = esp0 - 0x110;                // sub esp, 0x108; push ebx, ebp
     if (!m.r32(0x65c65c)) vcall(m, m.r32(t + 0xc), 8, &M::eax, {esp0 - 0x84});
     uint32_t a = m.r32(t + 0xc);
+    {
+        static const int traceN = std::getenv("SLRR_PALETTE_TRACE") ? std::atoi(std::getenv("SLRR_PALETTE_TRACE")) : 0;
+        static int traced = 0;
+        if (traced < traceN && m.r32(a + 0xd0) > 1) {
+            ++traced;
+            const uint32_t pal = m.r32(a + 0xd4), n = m.r32(a + 0xd0);
+            std::fprintf(stderr, "[meshpal] owner %08x vt %08x refresh %08x skin %08x bones %u palette %08x world %g %g %g:", a, m.r32(a), m.r32(m.r32(a) + 8), m.r32(a + 0x9c), n, pal,
+                         m.rf(a + 0x30 + 48), m.rf(a + 0x30 + 52), m.rf(a + 0x30 + 56));
+            for (uint32_t k = 0; k < n && k < 6; ++k) std::fprintf(stderr, " [%g %g %g]", m.rf(pal + 64 * k + 48), m.rf(pal + 64 * k + 52), m.rf(pal + 64 * k + 56));
+            // what 0x528FE0 fills the palette from: the payload's bone nodes (list at +0x12C, ids +0x34),
+            // the ids the mesh wants (+0x10C), how many the group asks (+0x104)
+            const uint32_t h = m.r32(a + 0xac), grp = m.r32(m.r32(a + 0x94) + 0xe4);
+            std::fprintf(stderr, " | handle %08x group wants %u, ver %u", h, m.r32(grp + 0x104), m.r32(a + 0x124));
+            if (h) {
+                const uint32_t saveEsp = m.esp, sEax = m.eax, sEcx = m.ecx, sEdx = m.edx;
+                call(m, 0x419860, h, {0x80000000u, 0x3f800000u, 0, 0x41200000u});
+                const uint32_t pl = m.eax;
+                m.esp = saveEsp; m.eax = sEax; m.ecx = sEcx; m.edx = sEdx;
+                std::fprintf(stderr, " payload %08x", pl);
+                if (pl) {
+                    std::fprintf(stderr, " ver %u +100.4 %u list:", m.r32(pl + 0x18c), m.r32(m.r32(pl + 100) + 4));
+                    int c = 0;
+                    for (uint32_t nd = m.r32(pl + 0x12c); nd && m.r32(nd + 4) && c < 12; nd = m.r32(nd + 4), ++c) {
+                        char nm[40] = {0};
+                        for (int q = 0; q < 39; ++q) { nm[q] = (char)m.r8(nd + 0x14 + q); if (!nm[q]) break; }
+                        std::fprintf(stderr, " %d '%s'", (int)m.r32(nd + 0x34), nm);
+                    }
+                    std::fprintf(stderr, " (+108 %u, flags bc %08x)", m.r32(pl + 0x108), m.r32(pl + 0xbc));
+                    const uint32_t ids = m.r32(pl + 0x10c);
+                    std::fprintf(stderr, " wants ids:");
+                    for (uint32_t k = 0; ids && k < n && k < 6; ++k) std::fprintf(stderr, " %d", (int)m.r32(ids + 4 * k));
+                }
+            }
+            std::fprintf(stderr, "\n");
+        }
+    }
     m.eax = a;
     const uint32_t grp = m.r32(m.r32(a + 0x94) + 0xe4);
     if (!(m.r32(grp + 0x10c) && m.r32(a + 0x9c)) && (m.r32(a + 0xb0) || m.r32(a + 0xb4))) { m.esp = esp0 + 4; return; }
