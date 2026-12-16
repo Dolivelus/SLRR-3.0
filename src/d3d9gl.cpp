@@ -680,6 +680,31 @@ void gpuCopy(x86::M& m, const uint32_t* a, bool point) {
                 what = "blit (destination now a GL texture)";
             }
         }
+    } else if (src.ok && src.gpu && !dst.ok && !dst.gpu) {
+        // out of GL into a plain surface the engine holds in memory (the paint mode's way back:
+        // its render-target copy into a lockable surface, then a lock and a copy into the skin)
+        x86::ComInfo* di = x86::comInfo(a[2]);
+        uint32_t pitch = 0;
+        if (di && !di->parent && di->data && (di->format == FMT_A8R8G8B8 || di->format == FMT_X8R8G8B8) && dr > dl && db > dt && sr - sl == dr - dl && sb - st == db - dt) {
+            x86::comLevelBytes(*di, 0, &pitch);
+            static GLuint rfb = 0;
+            if (!rfb) glGenFramebuffers(1, &rfb);
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, rfb);
+            glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, src.target, src.tex, src.level);
+            std::vector<uint8_t> px((size_t)(dr - dl) * (db - dt) * 4);
+            glPixelStorei(GL_PACK_ALIGNMENT, 1);
+            glReadPixels(sl, st, sr - sl, sb - st, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+            gTargetDirty = true;
+            uint8_t* store = x86::space().base + di->data;
+            for (int y = 0; y < db - dt; ++y)
+                for (int x = 0; x < dr - dl; ++x) {
+                    const uint8_t* q = &px[((size_t)y * (dr - dl) + x) * 4];
+                    uint8_t* o = store + (size_t)(dt + y) * pitch + (size_t)(dl + x) * 4;
+                    o[0] = q[2]; o[1] = q[1]; o[2] = q[0]; o[3] = q[3];
+                }
+            what = "read back into a surface in memory";
+        } else what = "not copied in GL (a surface GL does not have)";
     } else if (src.gpu || dst.gpu) what = "not copied in GL (a surface GL does not have)";
     // D3D9GL_RTDUMP=dir: both surfaces after the copy, as PNGs (the first 60 copies)
     static const char* dumpDir = std::getenv("D3D9GL_RTDUMP");
