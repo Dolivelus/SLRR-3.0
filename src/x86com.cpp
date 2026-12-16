@@ -27,6 +27,7 @@
 #include <vector>
 
 namespace slrr {
+namespace x86 { std::atomic<bool> gComTraceArmed{false}; }
 namespace x86 {
 
 namespace {
@@ -799,6 +800,11 @@ void dispatch(M& m, int ti) {
                 }
             }
         }
+        // X86_COM_TRACE_ARM=1: the trace starts at the first StretchRect (the paint mode's first copy)
+        static const bool arm = std::getenv("X86_COM_TRACE_ARM") != nullptr;
+        if (arm && !gComTraceArmed && !std::strcmp(me.name, "StretchRect")) gComTraceArmed = true;
+        if (arm && !gComTraceArmed) traced[ti] = traced[ti] == 1 ? 2 : traced[ti];
+        else if (traced[ti] == 2) traced[ti] = 1;
         struct After { M& m; bool on; const char* i; const char* n; uint32_t self; uint32_t* a; int na;
             ~After() { if (!on) return; std::fprintf(stderr, "[com] %s::%s %08x (", i, n, self);
                 for (int k = 0; k < na && k < 8; ++k) std::fprintf(stderr, k ? " %x" : "%x", a[k]);
@@ -806,7 +812,7 @@ void dispatch(M& m, int ti) {
         static std::vector<signed char> may;   // per thunk: -1 not known yet
         if ((size_t)ti >= may.size()) may.resize(gThunks.size() > (size_t)ti ? gThunks.size() : (size_t)ti + 1, -1);
         if (may[ti] < 0) may[ti] = maySpecial(ifc, me) ? 1 : 0;
-        if (trace) std::fprintf(stderr, "[com] %s::%s\n", ifc.name, me.name);
+        if (trace && (!arm || gComTraceArmed)) std::fprintf(stderr, "[com] %s::%s\n", ifc.name, me.name);
         m.eax = 0;
         if (kind & 2) m.eax = ++ci.refs;
         else if (kind & 4) {
