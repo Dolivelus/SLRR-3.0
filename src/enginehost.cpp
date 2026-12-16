@@ -897,6 +897,12 @@ void onPresent(uint64_t frame, void*) {
         std::fprintf(stderr, "[perf] %.0f fps | per frame: engine code %.1f ms, D3D-on-GL %.1f ms (textures %.1f, %.0f draws), waiting for the loader thread %.1f ms%s, present %.1f ms, cap %.1f ms | %s\n",
                      n / span, (gPerf.engineMs - gl - waitIn) / n, gl / n, (st.uploadMs - gPerf.upMs0) / n, (double)(st.draws - gPerf.draws0) / n, waitAll / n, files, gPerf.drawMs / n, (gPerf.paceMs - gPerf.resumeWait) / n,
                      what);
+        {   // the engine's resource budget (ResourceEngine_GCSweep 0x537ED0 frees down when one is over)
+            const uint8_t* B = x86::space().base;
+            auto rd = [&](uint32_t a) { uint32_t v; std::memcpy(&v, B + a, 4); return v; };
+            std::fprintf(stderr, "[res] textures %u of %u MB, vertices %u of %u MB, instances %u of %u\n",
+                         rd(0x65c234) >> 20, rd(0x618d54) >> 20, rd(0x65bd44) >> 20, rd(0x618d4c) >> 20, rd(0x765f60), rd(0x618d5c));
+        }
 #if defined(__ANDROID__)
         {   // memory: what ends a run on a phone without a word (the system kills the biggest app)
             long pages = 0, res = 0;
@@ -1199,6 +1205,27 @@ int runEngine(const std::string& root, const EngineOptions& o) {
     // its WinMain (resources, game, device, the main loop)
     static x86::M m;
     x86::initMachine(m, 0x0fe00000u);
+    // The resource budget. The original read it from Config (mem_texture_max 80 MB ...); the GI exe
+    // took those stores out (0x427FC7...) and left 1000 MB for textures and vertices, freeing down
+    // to nothing, so a long drive keeps every map piece and car it ever met (Delo: the streaming
+    // "needs to be cleaned more often"; 1.5 GB resident on a phone after an hour). The host sets a
+    // budget the sweep keeps to: max and min in MB for textures and vertices (SLRR_RES_BUDGET=
+    // "tmax tmin vmax vmin"; "off" leaves the exe's).
+    {
+#if defined(__ANDROID__)
+        uint32_t tmax = 320, tmin = 192, vmax = 192, vmin = 96;
+#else
+        uint32_t tmax = 768, tmin = 448, vmax = 384, vmin = 192;
+#endif
+        const char* e = std::getenv("SLRR_RES_BUDGET");
+        if (!(e && !std::strcmp(e, "off"))) {
+            if (e) std::sscanf(e, "%u %u %u %u", &tmax, &tmin, &vmax, &vmin);
+            uint8_t* B = x86::space().base;
+            auto wr = [&](uint32_t a, uint32_t v) { std::memcpy(B + a, &v, 4); };
+            wr(0x618d54, tmax << 20); wr(0x618d58, tmin << 20); wr(0x618d4c, vmax << 20); wr(0x618d50, vmin << 20);
+            std::fprintf(stderr, "[res] budget: textures %u MB (freed down to %u), vertices %u MB (down to %u)\n", tmax, tmin, vmax, vmin);
+        }
+    }
     x86::cpuSetMain();
     x86::cpuAcquire();
     for (uint32_t f : kStaticInit) x86::call(m, f, 0, {}, true);
