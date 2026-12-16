@@ -52,6 +52,7 @@ namespace {
 android_app* g_app = nullptr;
 bool g_windowReady = false;
 int  g_vw = 0, g_vh = 0;
+ARect g_rect = {0, 0, 0, 0};   // the window's content area (APP_CMD_CONTENT_RECT_CHANGED), logged with the touches
 
 // The touch layout, in fractions of the screen. Landscape, thumbs at the
 // edges, nothing in the middle where the car is.
@@ -423,6 +424,16 @@ int32_t onInput(android_app*, AInputEvent* ev) {
     for (size_t i = 0; i < e.n; i++) {
         e.x[i] = AMotionEvent_getX(ev, i); e.y[i] = AMotionEvent_getY(ev, i); e.id[i] = AMotionEvent_getPointerId(ev, i);
     }
+    {
+        // (where a finger lands, as Android gives it: in the window and on the screen; the catalog's
+        // hit boxes were reported off to the side, #9)
+        static int told = 0;
+        if ((e.action & AMOTION_EVENT_ACTION_MASK) == AMOTION_EVENT_ACTION_DOWN && told < 8 && e.n) {
+            ++told;
+            std::fprintf(stderr, "[touch] down at %.0f %.0f in the window (%.0f %.0f on the screen), window %dx%d, content %d %d %d %d\n", e.x[0], e.y[0],
+                         AMotionEvent_getRawX(ev, 0), AMotionEvent_getRawY(ev, 0), g_vw, g_vh, g_rect.left, g_rect.top, g_rect.right, g_rect.bottom);
+        }
+    }
     post(e);
     return 1;
 }
@@ -434,9 +445,17 @@ void onCmd(android_app* app, int32_t cmd) {
                 g_vw = ANativeWindow_getWidth(app->window);
                 g_vh = ANativeWindow_getHeight(app->window);
                 LOGI("window %dx%d", g_vw, g_vh);
+                std::fprintf(stderr, "[touch] window %dx%d\n", g_vw, g_vh);
                 if (!g_gameStarted) { slrr::slrrSetNativeWindow(app->window); g_windowReady = true; }
                 else { Ev e; e.type = Ev::CMD; e.cmd = cmd; e.win = app->window; post(e); }
             }
+            break;
+        case APP_CMD_CONTENT_RECT_CHANGED:
+            g_rect = app->contentRect;
+            std::fprintf(stderr, "[touch] content rect %d %d %d %d\n", g_rect.left, g_rect.top, g_rect.right, g_rect.bottom);
+            break;
+        case APP_CMD_WINDOW_RESIZED:
+            if (app->window) std::fprintf(stderr, "[touch] window resized: %dx%d (was %dx%d)\n", ANativeWindow_getWidth(app->window), ANativeWindow_getHeight(app->window), g_vw, g_vh);
             break;
         case APP_CMD_TERM_WINDOW:
             if (!g_gameStarted) { slrr::slrrSetNativeWindow(nullptr); g_windowReady = false; break; }
@@ -709,6 +728,12 @@ void android_main(android_app* app) {
         const std::string sc = std::string(app->activity->internalDataPath) + "/shaders";
         mkdir(sc.c_str(), 0700);
         setenv("SLRR_SHADER_CACHE", sc.c_str(), 0);
+        // the host's made files (x86files.cpp: textures from a .ptx where the .png/.dds is missing,
+        // bone files given CRLF): there is no /tmp on Android, so without this none were made -
+        // the minimap's grey squares and the T-posed driver stayed on the phone
+        const std::string tmp = std::string(app->activity->internalDataPath) + "/tmp";
+        mkdir(tmp.c_str(), 0700);
+        setenv("TMPDIR", tmp.c_str(), 1);
     }
 
     if (argline.empty() && access((root + "/Slrr_GI.exe").c_str(), R_OK) == 0) {

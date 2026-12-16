@@ -172,6 +172,7 @@ struct Host : x86::InputProvider {
         }
         for (const auto& c : opt.clicks) {
             const int64_t sf = (int64_t)scriptFrame;
+            if (c.dur < 0) { if (sf == c.frame) { px = c.x * bw; py = c.y * bh; } continue; }   // a move: no button
             if (c.dur > 0) {
                 // a drag: the pointer at the start, the button down two frames later, then moved
                 // to the end over dur frames, and up

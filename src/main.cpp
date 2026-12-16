@@ -16410,6 +16410,10 @@ int main(int argc, char** argv) {
             else if (!std::strcmp(av[k], "key") && k + 2 < argc) { eo.keys.push_back({atoi(av[k + 1]), (int)std::strtol(av[k + 2], nullptr, 0)}); k += 2; }
             else if (!std::strcmp(av[k], "hold") && k + 3 < argc) { eo.keys.push_back({atoi(av[k + 1]), (int)std::strtol(av[k + 2], nullptr, 0), atoi(av[k + 3])}); k += 3; }
             else if (!std::strcmp(av[k], "click") && k + 3 < argc) { eo.clicks.push_back({atoi(av[k + 1]), (float)atof(av[k + 2]), (float)atof(av[k + 3])}); k += 3; }
+            else if (!std::strcmp(av[k], "move") && k + 3 < argc) {   // move <frame> <x> <y>: the pointer only, no button
+                EngineOptions::Click c{atoi(av[k + 1]), (float)atof(av[k + 2]), (float)atof(av[k + 3])};
+                c.dur = -1; eo.clicks.push_back(c); k += 3;
+            }
             else if (!std::strcmp(av[k], "drag") && k + 6 < argc) {   // drag <frame> <x0> <y0> <x1> <y1> <frames>
                 EngineOptions::Click c{atoi(av[k + 1]), (float)atof(av[k + 2]), (float)atof(av[k + 3])};
                 c.x1 = (float)atof(av[k + 4]); c.y1 = (float)atof(av[k + 5]); c.dur = atoi(av[k + 6]);

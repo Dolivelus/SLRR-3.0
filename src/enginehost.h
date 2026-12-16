@@ -29,7 +29,7 @@ struct EngineOptions {
     // which the engine was not loading, so a script does not depend on how
     // long a load takes.
     struct Key { int frame, dik, len = 6; };   // held for len script frames
-    struct Click { int frame; float x, y; float x1 = 0, y1 = 0; int dur = 0; };   // dur > 0: a drag to (x1, y1) over dur frames, the button held
+    struct Click { int frame; float x, y; float x1 = 0, y1 = 0; int dur = 0; };   // dur < 0: a move only; dur > 0: a drag to (x1, y1) over dur frames, the button held
     std::vector<Key> keys;
     std::vector<Click> clicks;
 };
