@@ -1369,3 +1369,20 @@ help, see below). docs/steering.md has the whole of it.
   hardware cursor, `def` constants in shaders.
 - Android: frame rate and memory of the engine route on a real phone.
 - Force feedback: felt on the wheel while driving (updates no longer refused; untested on a wheel).
+
+## 2026-12-16 — No car in the garage, the catalog car, the car dealer
+
+The career autosave added to `GameLogic.changeActiveSection` (bug #13) ran after
+the new scene's `enter`. `GameLogic.save` does `carlot.lockPlayerCar()` (the car
+into the car lot: `setParent(carlot.map)`, moved to its slot) and
+`releasePlayerCar()` (back out, `setParent(player)`, a queued `start`), so the
+car the garage had just placed left the scene: the garage showed none (camera
+on an empty lift), a car bought in the catalog did not appear, and the car
+dealer was entered without the car. The game itself only autosaves where the
+car is in no scene (garage → car lot / main menu), and City re-parents the car
+after its own autosaves. Now the career is saved only after entering the map
+selector, the car lot or the main menu; options still at every change.
+Saving between `exit` and `enter` instead crashed in `Vehicle.save` on loading a
+career (main menu → garage). Checked with the user's Delo career (tpl-rich):
+their Einvagen shows in the garage, a SunStrip chassis bought in the catalog
+shows, the car dealer loads with the car (S541, S542).

@@ -783,10 +783,14 @@ public class GameLogic extends GameType implements Runnable
 		{
 			actualState.enter( oldState );
 
-			//SLRR 3.0: the options and the career saved at every change of scene (menu, garage, map
-			//selector, city...), not only when the game ends the intended way
+			//SLRR 3.0: the options saved at every change of scene, not only when the game ends the
+			//intended way; the career when the player's car is in no scene of its own: save() puts the
+			//car in the car lot and takes it back out parented to the player, which took it out of the
+			//garage or the city just entered (no car in the garage, a car bought in the catalog did
+			//not appear). The game's own autosaves come after these same scenes.
 			saveOptions();
-			autoSaveQuiet();
+			if( actualState instanceof TrackSelect || actualState instanceof CarLot || actualState instanceof MainMenu )
+				autoSaveQuiet();
 		}
 		else
 		{

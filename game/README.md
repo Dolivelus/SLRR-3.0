@@ -7,7 +7,7 @@ docs/progress.md, "The script compiler").
 
 | file | from | change |
 |---|---|---|
-| `sl/Scripts/game/GameLogic.class` | the install's own `sl/Scripts/game/src/GameLogic.java`, which compiles to the shipped class byte for byte when compiled against the full install | options and career saved at every change of scene (`changeActiveSection`); `saveOptions()` |
+| `sl/Scripts/game/GameLogic.class` | the install's own `sl/Scripts/game/src/GameLogic.java`, which compiles to the shipped class byte for byte when compiled against the full install | options saved at every change of scene (`changeActiveSection`), the career after entering the map selector, the car lot or the main menu (not the garage or the city: `save()` moves the player's car out of the scene); `saveOptions()` |
 | `sl/Scripts/game/OptionsDialog.class` | the install's own `src/OptionsDialog.java` (byte for byte, as above) | options saved when the dialog closes |
 | `sl/Scripts/game/Valocity.class` | `sources/sl/Scripts/game/src/Valocity.java` of open-SL (SLRR 2.2.1 MWM), which compiles to the shipped class byte for byte | street racers streamed around the player instead of all built on entering the city |
 
