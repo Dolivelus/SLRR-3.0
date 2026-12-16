@@ -95,7 +95,12 @@ if [ ! -f "$KS" ]; then
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=SLRR Debug, O=slrr-vm, C=US" >/dev/null 2>&1
 fi
-"$APKSIGNER" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
+# A release key: KEYSTORE=the .jks, KEYSTORE_PASS_FILE=a file holding its password (kept out of the
+# repository, beside the key), KEY_ALIAS=its alias. Without them, the debug key made above.
+KS_PASS=android; KS_ALIAS="${KEY_ALIAS:-}"
+[ -n "${KEYSTORE_PASS_FILE:-}" ] && KS_PASS="$(tr -d '\r\n' < "$KEYSTORE_PASS_FILE")"
+ALIAS_ARGS=(); [ -n "$KS_ALIAS" ] && ALIAS_ARGS=(--ks-key-alias "$KS_ALIAS")
+"$APKSIGNER" sign --ks "$KS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" "${ALIAS_ARGS[@]}" \
              --out "$OUT/slrr.apk" "$OUT/aligned.apk"
 rm -f "$OUT/unsigned.apk" "$OUT/aligned.apk"
 "$APKSIGNER" verify --print-certs "$OUT/slrr.apk" | head -2
