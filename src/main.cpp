@@ -45,7 +45,8 @@
 #include <new>
 #ifdef _WIN32
 #include <stdlib.h>
-extern "C" __declspec(dllimport) unsigned int __stdcall SetErrorMode(unsigned int);   // (windows.h clashes with names here)
+extern "C" __declspec(dllimport) unsigned int __stdcall SetErrorMode(unsigned int);
+void slrrWinSelfStart(int& argc, char**& argv);   // (windows.h clashes with names here)
 #endif
 #include <algorithm>
 #include <climits>
@@ -16367,6 +16368,9 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
     SetErrorMode(0x0001 | 0x0002 | 0x8000);   // SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX
     std::signal(SIGABRT, [](int) { std::fprintf(stderr, "\n[engine] terminated: abort\n"); std::fflush(stderr); std::_Exit(3); });   // no abort box
+#endif
+#ifdef _WIN32
+    slrrWinSelfStart(argc, argv);   // double-clicked: play, with a log of its own (src/winlaunch.cpp)
 #endif
     int stackTop = 0;
     gcThreadBegin(&stackTop);            // the collector scans this thread's stack from here

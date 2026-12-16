@@ -90,11 +90,14 @@ struct JoyProvider {
     virtual long effectSet(int e, const JoyEffect& p, uint32_t diep) = 0;
     virtual long effectStart(int e, uint32_t iterations, uint32_t flags) = 0;
     virtual long effectStop(int e) = 0;
+    // the game is ending: every force to nothing, the devices given back (the host's own exit)
+    virtual void shutdown() {}
     virtual long effectStatus(int e, uint32_t* status) = 0;
     virtual long effectLoad(int e, bool load) = 0;
     virtual void effectRelease(int e) = 0;
 };
 void setJoyProvider(JoyProvider* p);
+void joyShutdown();   // the game is ending (JoyProvider::shutdown)
 JoyProvider* makeDinputJoyProvider(void* nativeWindow);   // nullptr where there is no DirectInput
 
 bool comThunk(M& m, uint32_t target);           // M::icall: a COM method

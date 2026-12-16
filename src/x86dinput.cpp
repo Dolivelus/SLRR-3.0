@@ -112,6 +112,20 @@ struct DinputJoy : JoyProvider {
         di->EnumDevices(DI8DEVCLASS_GAMECTRL, onDevice, this, DIEDFL_ATTACHEDONLY);
         for (const Dev& d : devs) std::fprintf(stderr, "[input] controller: %s\n", d.name.c_str());
     }
+    // The game is ending: the force thread stopped, every force to nothing, the devices given back
+    // (so a wheel does not keep the last force or stiffness after the game is gone).
+    void shutdown() override {
+        ffbRun = false;
+        if (ffbThread.joinable()) ffbThread.join();
+        std::lock_guard<std::mutex> lk(mu);
+        if (host.constant) { host.constant->Stop(); host.constant->Unload(); }
+        if (host.damper) { host.damper->Stop(); host.damper->Unload(); }
+        for (Eff& f : effs) if (f.fx) { f.fx->Stop(); f.fx->Unload(); }
+        for (Dev& dv : devs) if (IDirectInputDevice8A* d = dv.dev) {
+            d->SendForceFeedbackCommand(DISFFC_RESET);
+            d->Unacquire();
+        }
+    }
     ~DinputJoy() override {
         ffbRun = false;
         if (ffbThread.joinable()) ffbThread.join();

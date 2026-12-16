@@ -490,11 +490,38 @@ void hostProfDump() {}
 #endif
 void loadTotalsDump();
 } // namespace
+// The game is ending: give the display and the wheel back before the process goes. Ending with the
+// GL context alive in a full-screen window left Delo's desktop darker (HDR) until the graphics driver
+// was reset, after Exit game as after a crash (crashReport does the same). The wheel's forces go to
+// nothing. The context is deleted where it is current (the GL thread), with a time limit: a GL
+// thread that does not answer must not keep the game from ending.
+void releaseForExit() {
+    static std::atomic<bool> once{false};
+    if (once.exchange(true)) return;
+    x86::joyShutdown();
+#if defined(_WIN32)
+    if (gHostGl && gHostGl->ok()) {
+        if (!d3d9gl::threaded()) gHostGl->releaseForExit();
+        else {
+            auto done = std::make_shared<std::atomic<bool>>(false);
+            std::thread([done] { d3d9gl::runOnGl([] { gHostGl->releaseForExit(); }, true); *done = true; }).detach();
+            for (int i = 0; i < 200 && !*done; ++i) Sleep(10);
+            if (!*done) std::fprintf(stderr, "[engine] the GL thread did not let go of the context in 2 s\n");
+        }
+    }
+    if (gHost && gHost->windowed) {
+        if (HWND w = (HWND)(uintptr_t)gHost->win.nativeWindow()) ShowWindowAsync(w, SW_HIDE);
+    }
+    ChangeDisplaySettingsA(nullptr, 0);
+    std::fprintf(stderr, "[engine] display and controllers given back\n");
+#endif
+}
 // Profiles and statistics, written when the process ends however it ends
 // (frame limit, window closed, the engine's ExitProcess).
 void engineExitDump() {
     static std::atomic<bool> done{false};
     if (!done) { x86::callSitesDump(); x86::verifyTotals(); }
+    releaseForExit();
     if (done.exchange(true)) return;
     gProf.dump();
     hostProfDump();

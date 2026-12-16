@@ -868,6 +868,7 @@ ComInfo* comInfo(uint32_t obj) {
 void setComObserver(ComObserver f) { gObserver = f; }
 void setInputProvider(InputProvider* p) { gInput = p; }
 void setJoyProvider(JoyProvider* p) { gJoy = p; }
+void joyShutdown() { if (gJoy) gJoy->shutdown(); }
 uint32_t comLevelBytes(const ComInfo& ci, uint32_t level, uint32_t* pitch) { uint32_t p; const uint32_t n = levelBytes(ci, level, p); if (pitch) *pitch = p; return n; }
 const uint8_t* comLevelHost(uint32_t tex, uint32_t sub, uint32_t* pitch) {
     std::lock_guard<ComMutex> lk(gMu);

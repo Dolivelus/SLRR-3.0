@@ -293,6 +293,8 @@ LRESULT CALLBACK wndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
             return 0;
         case WM_KEYDOWN: case WM_SYSKEYDOWN:
         case WM_KEYUP:   case WM_SYSKEYUP: {
+            // Alt+F4 closes the game (the keys are the game's otherwise, so Windows never saw it)
+            if (m == WM_SYSKEYDOWN && w == VK_F4 && (l & (1 << 29))) { PostMessageA(h, WM_CLOSE, 0, 0); return 0; }
             // Bits 16-23 are the scan code; bit 24 marks the extended set,
             // which is what makes the arrow keys 0xC8/0xD0/0xCB/0xCD rather
             // than the numeric keypad's codes.

@@ -143,6 +143,10 @@ public:
     // The context current on the calling thread / on none (moving GL to a render thread)
     bool makeCurrent();
     void doneCurrent();
+    // The game is ending: the context let go of and deleted on the thread it is current on, and
+    // nothing else (the process ends next). A full-screen window ending with its context still
+    // alive left Delo's desktop darker (HDR) until the graphics driver was reset.
+    void releaseForExit();
 
     // The rasteriser's own entry points, on the card (see RasterBackend).
     // Items are drawn in the order given, as the software path draws them.

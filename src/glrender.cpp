@@ -572,6 +572,14 @@ bool GlRenderer::setSwapInterval(int n) {
 }
 bool GlRenderer::makeCurrent() { return ctx_ && wglMakeCurrent((HDC)dpy_, (HGLRC)ctx_) == TRUE; }
 void GlRenderer::doneCurrent() { wglMakeCurrent(nullptr, nullptr); }
+void GlRenderer::releaseForExit() {
+    if (ctx_) glFinish();
+    wglMakeCurrent(nullptr, nullptr);
+    if (ctx_) wglDeleteContext((HGLRC)ctx_);
+    if (dpy_ && surf_) ReleaseDC((HWND)surf_, (HDC)dpy_);
+    ctx_ = dpy_ = nullptr;
+    ok_ = false;
+}
 
 void GlRenderer::shutdown() {
     if (ctx_) {
@@ -798,6 +806,14 @@ bool GlRenderer::makeCurrent() {
     return eglMakeCurrent((EGLDisplay)dpy_, sf, sf, (EGLContext)ctx_) == EGL_TRUE;
 }
 void GlRenderer::doneCurrent() { if (dpy_) eglMakeCurrent((EGLDisplay)dpy_, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); }
+void GlRenderer::releaseForExit() {
+    if (!dpy_) return;
+    eglMakeCurrent((EGLDisplay)dpy_, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    if (surf_) eglDestroySurface((EGLDisplay)dpy_, (EGLSurface)surf_);
+    if (ctx_) eglDestroyContext((EGLDisplay)dpy_, (EGLContext)ctx_);
+    surf_ = ctx_ = nullptr;
+    ok_ = false;
+}
 
 #endif  // _WIN32 vs EGL
 
@@ -1733,6 +1749,7 @@ bool GlRenderer::present() { return false; }
 bool GlRenderer::setSwapInterval(int) { return false; }
 bool GlRenderer::makeCurrent() { return false; }
 void GlRenderer::doneCurrent() {}
+void GlRenderer::releaseForExit() {}
 void GlRenderer::rbDraw(const Mat4&, const DrawItem*, size_t) {}
 void GlRenderer::rbClear(uint8_t, uint8_t, uint8_t) {}
 void GlRenderer::rbClearDepth() {}

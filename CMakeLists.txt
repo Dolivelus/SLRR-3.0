@@ -17,6 +17,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(SLRR_SOURCES
   src/main.cpp
+  src/winlaunch.cpp
   src/tufa.cpp
   src/vm.cpp
   src/pacejka.cpp
@@ -76,6 +77,11 @@ endif()
 
 find_package(Threads REQUIRED)
 target_link_libraries(slrr_vm PRIVATE Threads::Threads)
+# Windows: a GUI program, so playing opens no console window (Delo). Its output goes where it is
+# redirected, or to a log file it opens itself when started on its own (main.cpp).
+if(WIN32)
+  target_link_options(slrr_vm PRIVATE -mwindows)
+endif()
 
 # zlib is the only hard dependency, and it is four calls, all of them PNG. On
 # Linux and in the NDK it is already there. On Windows it is not, and making
