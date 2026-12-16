@@ -1683,6 +1683,8 @@ void traceDraw(x86::M& m, const char* what, uint32_t type, uint32_t prims, uint3
     if (onlyNoZ && S.rs[RS_ZENABLE]) return;
     static const bool onlyVs = std::getenv("D3D9GL_TRACE_VS") != nullptr;   // only draws through a vertex shader (the humans)
     if (onlyVs && !S.vs) return;
+    static const bool onlyRtTex = std::getenv("D3D9GL_TRACE_RTTEX") != nullptr;   // only draws into a texture (the paint mode's)
+    if (onlyRtTex) { const uint32_t rt = resolveSurf(S.rt); if (!rt || gSurfKind[rt] == 1) return; }
     static int skip = std::getenv("D3D9GL_TRACE_SKIP") ? std::atoi(std::getenv("D3D9GL_TRACE_SKIP")) : 0;
     if (skip > 0) { --skip; return; }
     gTraceLeft--;
