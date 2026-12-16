@@ -27,6 +27,7 @@ double cpuWaitedMs();   // how long this thread has waited for the CPU in all
 void cpuSetMain();      // this thread runs the frame (longer time slices)
 void cpuSetLoading(bool on);   // the engine is loading: workers get longer slices
 M* cpuOwner();                 // the engine thread running now (when the one-CPU lock is on)
+extern void (*gThreadStartHook)(M*);   // called on each engine thread the engine starts, on that thread (the profiler)
 
 
 // The engine's address space: 4 GB reserved, the exe's sections mapped at

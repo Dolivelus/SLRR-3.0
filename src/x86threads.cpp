@@ -78,6 +78,7 @@ void cpuAcquire() {
 }
 M* volatile gCpuOwner = nullptr;
 M* cpuOwner() { return gCpuOwner; }
+void (*gThreadStartHook)(M*) = nullptr;
 void cpuRelease() {
     if (detOn()) return;
     if (!cpuOn() || !tCpuHeld || --tCpuHeld) return;
@@ -388,6 +389,7 @@ void threadBody(ThreadStart st) {
     const uint32_t stack = space().alloc(1u << 20, 4096);
     { std::lock_guard<std::mutex> lk(gMu); gThreadStacks.push_back({stack, stack + (1u << 20)}); }
     initMachine(m, stack + (1u << 20) - 64);
+    if (gThreadStartHook) gThreadStartHook(&m);
     cpuAcquire();
     Fn f = lookup(st.fn);
     if (f) {

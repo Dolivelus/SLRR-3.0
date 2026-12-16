@@ -320,9 +320,25 @@ void hostProfStart(const char* p) { HostProf::instance().start(p); }
 void hostProfDump() { HostProf::instance().dump(); }
 #elif defined(_WIN32)
 // Windows: a thread that stops the main thread 1000 times a second and
-// reads where it is (SuspendThread + GetThreadContext).
+// reads where it is (SuspendThread + GetThreadContext). The engine's other
+// threads (the loader) are sampled too, whichever of them holds the one CPU
+// at the time: those go to FILE.workers.
+std::mutex gProfThrMu;
+std::map<x86::M*, HANDLE> gProfThreads;
+// (from the start, so a profile begun later still knows the threads started before it)
+const bool gProfThrHook = [] {
+    if (!std::getenv("SLRR_HOSTPROF")) return false;
+    x86::gThreadStartHook = [](x86::M* m) {
+        HANDLE h = nullptr;
+        DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &h,
+                        THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, 0);
+        std::lock_guard<std::mutex> lk(gProfThrMu);
+        gProfThreads[m] = h;
+    };
+    return true;
+}();
 struct HostProf {
-    std::vector<uint64_t> pcs;
+    std::vector<uint64_t> pcs, wpcs;
     std::mutex mu;
     std::string path;
     HANDLE target = nullptr;
@@ -335,6 +351,7 @@ struct HostProf {
         DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &target,
                         THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, 0);
         pcs.reserve(1 << 20);
+        wpcs.reserve(1 << 20);
         stacks = std::getenv("SLRR_HOSTPROF_STACKS") != nullptr;
         th = std::thread([this] {
             const uint64_t lo = (uint64_t)GetModuleHandleA(nullptr);
@@ -351,6 +368,18 @@ struct HostProf {
                     if (stacks) stackCount[frames]++;
                 }
                 ResumeThread(target);
+                // the worker holding the CPU, if one does
+                HANDLE w = nullptr;
+                if (x86::M* o = x86::cpuOwner()) {
+                    std::lock_guard<std::mutex> lk(gProfThrMu);
+                    auto it = gProfThreads.find(o);
+                    if (it != gProfThreads.end()) w = it->second;
+                }
+                if (w && SuspendThread(w) != (DWORD)-1) {
+                    CONTEXT wc{}; wc.ContextFlags = CONTEXT_CONTROL;
+                    if (GetThreadContext(w, &wc)) { std::lock_guard<std::mutex> lk(mu); wpcs.push_back(wc.Rip); }
+                    ResumeThread(w);
+                }
             }
         });
     }
@@ -379,9 +408,15 @@ struct HostProf {
         if (!target) return;
         stop = true; th.join();
         const uint64_t base = (uint64_t)GetModuleHandleA(nullptr);
+        write(path, pcs, base, true);
+        if (!wpcs.empty()) write(path + ".workers", wpcs, base, false);
+        std::fprintf(stderr, "[hostprof] %zu samples of the main thread written to %s, %zu of the others (holding the CPU) to %s.workers\n",
+                     pcs.size(), path.c_str(), wpcs.size(), path.c_str());
+    }
+    void write(const std::string& out, const std::vector<uint64_t>& list, uint64_t base, bool withStacks) {
         std::map<uint64_t, uint64_t> c;
         std::map<std::string, uint64_t> mods;
-        for (uint64_t pc : pcs) {
+        for (uint64_t pc : list) {
             HMODULE hm = nullptr;
             if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)pc, &hm) && (uint64_t)hm == base)
                 c[pc - base]++;
@@ -392,17 +427,16 @@ struct HostProf {
                 mods[std::string(b ? b + 1 : name) + "!?"]++;
             }
         }
-        if (FILE* f = std::fopen(path.c_str(), "w")) {
+        if (FILE* f = std::fopen(out.c_str(), "w")) {
             for (auto& kv : c) std::fprintf(f, "%llx %llu\n", (unsigned long long)kv.first, (unsigned long long)kv.second);
             for (auto& kv : mods) std::fprintf(f, "%s %llu\n", kv.first.c_str(), (unsigned long long)kv.second);
-            for (auto& kv : stackCount) {
+            if (withStacks) for (auto& kv : stackCount) {
                 std::fprintf(f, "S %llu ", (unsigned long long)kv.second);
                 for (size_t i = 0; i < kv.first.size(); ++i) std::fprintf(f, "%s%llx", i ? "," : "", (unsigned long long)kv.first[i]);
                 std::fprintf(f, "\n");
             }
             std::fclose(f);
         }
-        std::fprintf(stderr, "[hostprof] %zu samples written to %s\n", pcs.size(), path.c_str());
     }
 };
 void hostProfStart(const char* p) { HostProf::instance().start(p); }
