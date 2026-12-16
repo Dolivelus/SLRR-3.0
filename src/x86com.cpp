@@ -432,6 +432,10 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             m.w32(d + 24, (ci.width >> lv) ? ci.width >> lv : 1); m.w32(d + 28, (ci.height >> lv) ? ci.height >> lv : 1);
             m.eax = 0; return true;
         }
+        // A default-pool texture that is not dynamic (a render target) cannot be locked in
+        // Direct3D 9: the call fails, and D3DX copies into it with StretchRect instead. Its
+        // pixels are GL's, so a lock here would write memory nobody reads back.
+        if ((mn == "LockRect") && ci.pool == 0 && !(ci.usage & 0x200)) { m.eax = 0x8876086cu; return true; }   // D3DERR_INVALIDCALL
         if (mn == "LockRect") {
             // (level, out, rect, flags) / (face, level, out, rect, flags)
             const uint32_t face = cube ? a[0] : 0, lv = cube ? a[1] : a[0], out = cube ? a[2] : a[1], rect = cube ? a[3] : a[2];
@@ -469,6 +473,7 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         if (mn == "LockRect") {
             // a texture's level: the texture's own memory for that level
             auto pt = ci.parent ? gObjs.find(ci.parent) : gObjs.end();
+            if (pt != gObjs.end() && pt->second.pool == 0 && !(pt->second.usage & 0x200)) { m.eax = 0x8876086cu; return true; }   // (as above)
             if (pt != gObjs.end()) {
                 ComInfo& ti = pt->second;
                 uint32_t pitch; const uint32_t n = levelBytes(ti, ci.sub & 31, pitch);
