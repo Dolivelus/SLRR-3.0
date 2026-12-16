@@ -65,9 +65,16 @@ cp "$OUT/cmake-$ABI/libslrr_vm.so" "$OUT/stage/lib/$ABI/"
 done
 
 echo "== 4/5  packaging"
+# the launcher icon (android/res/mipmap-*/ic_launcher.png, tools/make_icons.py), when there is one
+RES_ARGS=()
+if [ -d "$HERE/res" ]; then
+    rm -rf "$OUT/res.flat" && mkdir -p "$OUT/res.flat"
+    "$AAPT2" compile --dir "$HERE/res" -o "$OUT/res.flat/res.zip"
+    RES_ARGS=(-R "$OUT/res.flat/res.zip" --auto-add-overlay)
+fi
 "$AAPT2" link -o "$OUT/unsigned.apk" \
     --manifest "$HERE/AndroidManifest.xml" \
-    -I "$ANDROID_JAR" \
+    -I "$ANDROID_JAR" "${RES_ARGS[@]}" \
     --min-sdk-version "$MINSDK" --target-sdk-version "$TARGETSDK"
 # -0 so the library is STORED, not deflated: with extractNativeLibs="false"
 # Android maps it straight out of the APK, which needs it uncompressed and

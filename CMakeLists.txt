@@ -72,6 +72,11 @@ set(SLRR_SOURCES
 if(ANDROID)
   add_library(slrr_vm SHARED ${SLRR_SOURCES})
 else()
+  # Windows: the icon (assets/icon/slrr3.ico, tools/make_icons.py), when there is one
+  if(WIN32 AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/assets/icon/slrr3.ico)
+    enable_language(RC)
+    list(APPEND SLRR_SOURCES src/slrr3.rc)
+  endif()
   add_executable(slrr_vm ${SLRR_SOURCES})
 endif()
 
