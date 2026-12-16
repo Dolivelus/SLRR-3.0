@@ -7,6 +7,8 @@ docs/progress.md, "The script compiler").
 
 | file | from | change |
 |---|---|---|
+| `sl/Scripts/game/GameLogic.class` | the install's own `sl/Scripts/game/src/GameLogic.java`, which compiles to the shipped class byte for byte when compiled against the full install | options and career saved at every change of scene (`changeActiveSection`); `saveOptions()` |
+| `sl/Scripts/game/OptionsDialog.class` | the install's own `src/OptionsDialog.java` (byte for byte, as above) | options saved when the dialog closes |
 | `sl/Scripts/game/Valocity.class` | `sources/sl/Scripts/game/src/Valocity.java` of open-SL (SLRR 2.2.1 MWM), which compiles to the shipped class byte for byte | street racers streamed around the player instead of all built on entering the city |
 
 ## Valocity: street racers
@@ -36,3 +38,25 @@ Measured (deterministic drive, the player's save, frame time of the engine code)
 
 `System.log` lines (`[street] in/out`) show in the host's log with
 `SLRR_SCRIPT_LOG=1`; the release build of the original exe drops them.
+
+## Saving: options and the career between scenes
+
+The game wrote `save/game/options` only from the Config object's finalizer, when
+it ended through EXIT GAME; closing the window, Alt+F4 or a crash lost every
+change made since the game started. And the career was saved only before
+Track Select and when leaving the career.
+
+`GameLogic.saveOptions()` writes the options now: `Config.saveConfig` writes
+only Config's statics, so it is called on a Config made with
+`loadConfigEnabled` at 0 (its constructor would otherwise read the old file
+back over them; it then sets the default volumes, which are put back first).
+`changeActiveSection` calls it and `autoSaveQuiet()` (the career, when one is
+in progress) after every scene is entered, and before the game exits;
+`OptionsDialog.hide` calls it when the options close. A scripted drive with the
+player's save gives the same final frame with and without; the options file
+written is byte for byte the one read.
+
+Compiling: these classes only come out identical when compiled against the
+whole install (resource ids are the packs' indexes, classes resolve against
+every pack). `tools/slrr_vm_compile` on the PC (a static Linux build of the
+host's compiler, run in the device's Linux VM) does that.
