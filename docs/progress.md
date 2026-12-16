@@ -1421,3 +1421,33 @@ through the same render targets. (Test note: in a scripted run only recorded fra
 paint needs `SLRR_DRAW_ALL=1`, or the stroke's draw is skipped.) New diagnostics:
 `D3D9GL_RTDRAWLOG` (a draw into a texture, its GL state and the pixel it left),
 `D3D9GL_TRACE_RTTEX`, `X86_COM_TRACE_ARM` (the COM trace from the first StretchRect).
+
+## 2026-12-16 — Decals: open (where the search stands)
+
+Symptom (PC, Delo career copy, a Holley set from the catalog): the decal shows under the
+cursor and the sticker count goes down on a click, but once the cursor leaves the part
+nothing is left. What is known:
+- `Painter.doPaint` (0x482960) picks the part and queues `bigdecal ...` to the vehicle;
+  GameRef_voidEvent_parse (0x458c00) passes `decal ...` to the vehicle and every part;
+  0x46dac0 builds the projection and queues a job with FUN_004fd820 on the GfxEngine
+  ([0x6187b0]+0x7c). The render function (0x50ed20) runs the jobs: 0x4fd990 (preview,
+  per frame) and 0x4fda60 (permanent, then the job is deleted), through vtbl +0x20 / +0x1c
+  of the mesh's painter object.
+- On entering a part the engine makes one 256x256 render-target texture per car texture
+  (CreateTexture usage 1, pool 0) and StretchRects each part texture into it; while the
+  cursor is on the car the car is drawn with these copies; on leaving, each copy is
+  StretchRected back into its part texture.
+- In none of the runs did a draw go into those copies (D3D9GL_RTLOG=2: every
+  SetRenderTarget was the 1024x1024 shadow target 0x10372ae0; no LockRect, no
+  GetRenderTargetData, no warning). Dumped at the copy back (D3D9GL_RTDUMP) they hold the
+  original paint: the stamp never reaches them, and the copy back restores the car
+  without it.
+- The renderer's texture-paint methods are vtbl entries of 0x5f1550: +0x178 0x4bd910,
+  +0x17c 0x4bd9b0 (current target -> texture, StretchRect without rectangles),
+  +0x180 0x4bda50 (a texture as a screen quad), +0x184 0x4be050 (a 4-tap filter with a
+  pixel shader: the host ignores pixel shaders), +0x190 0x4be2b0 (fill: whole-part paint,
+  works), +0x194 0x4be540, +0x198 0x4be780 / +0x19c 0x4be7b0 (set / restore the target).
+  Next: which painter vtbl +0x1c the permanent job calls, and why it does not reach
+  +0x198 on the copy (a condition in the translated path, or the stamp drawn another way).
+- Scripted tests need `SLRR_DRAW_ALL=1` (otherwise unrecorded frames do not draw), and a
+  `move` onto the part before the click (the hover is what starts the stamp).
