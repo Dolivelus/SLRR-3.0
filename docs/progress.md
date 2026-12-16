@@ -1291,6 +1291,33 @@ help, see below). docs/steering.md has the whole of it.
   from DirectInput's convention (moves +0.035 / -0.015), so it plays turned
   over; the force thread reads the wheel ~380 times a second.
 
+## Pre-release fixes from Delo's list (2026-12-16)
+
+- **Exit gives the display back.** Exit game (and every other way out) left the
+  desktop darker until the graphics driver was reset (HDR, full screen): the
+  process ended with the GL context alive. `releaseForExit` (enginehost.cpp,
+  called from `engineExitDump`) now deletes the context on the GL thread (2 s
+  limit), hides the window and resets the display mode; the wheel's forces are
+  stopped and reset (`JoyProvider::shutdown`).
+- **No console window.** The Windows exe is a GUI program (`-mwindows`).
+  Started with no arguments it plays the game in its own folder (or ..\SLRR),
+  with SLRR_CITY on, and writes its own log (`slrr3.log` beside it, or
+  `logs\engine.log` in the project) when nothing redirects its output
+  (`src/winlaunch.cpp`). The runner's redirected runs are unchanged.
+- **Alt+F4** closes the game (WM_SYSKEYDOWN went to the game; Windows never
+  saw it).
+- **Options and career saved.** The options were written only by Config's
+  finalizer at EXIT GAME; the career only before Track Select. Game scripts now
+  save both at every scene change and the options when the dialog closes
+  (`game/README.md`).
+- **GPS grey squares.** The install's frontend.rpk asks for Player_icon.png,
+  Police_icon.png, Status_back.png, GPS_Dialog.png, GPS_FrameRaceSetup.png,
+  symbol_damage.png and OpeningPic.dds, and ships only their .ptx; the engine
+  bound its 4x4 half-grey default texture (0x4B978A, material setup 0x4C02C0).
+  A missing .png/.dds with a .ptx beside it is now served from a stand-in
+  decoded from the .ptx (`%TEMP%\slrr3-textures`). The GPS shows the car and
+  police icons; the status bar has its texture.
+
 ## Open
 
 - **Frame rate**: the `[perf]` line in the log (every 5 s) splits each
