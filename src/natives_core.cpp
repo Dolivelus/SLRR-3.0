@@ -361,6 +361,16 @@ static std::map<uint32_t, uint32_t>& rawStore() {
     return m;
 }
 
+// The word a script last wrote through RawEdit (or the .data seed), for host
+// checks such as --tyremod. Returns false if the address was never touched.
+bool rawEditPeek(uint32_t addr, uint32_t* word) {
+    auto& m = rawStore();
+    auto it = m.find(addr);
+    if (it == m.end()) return false;
+    *word = it->second;
+    return true;
+}
+
 static void rawSync(uint32_t addr, float v) {
     for (auto& s : rawSlots())
         if (s.addr == addr) { *s.live = v; return; }

@@ -199,6 +199,14 @@ if os.path.exists(_ip):
 UNHANDLED = set()
 
 TRACES = set()
+# Instructions translated as nothing: fixes to the original's behaviour, listed with
+# their reason in tools/lift_nops.txt (read here, like lift_patches.txt); --nop adds more.
+NOPS = set()
+_np = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lift_nops.txt')
+if os.path.exists(_np):
+    for _l in open(_np):
+        _l = _l.split('#')[0].split()
+        if _l: NOPS.add(int(_l[0], 16))
 
 # Dead flags: x86 code sets the flags on nearly every arithmetic instruction
 # and reads them rarely. An instruction's flags are dead when, before
@@ -347,6 +355,7 @@ def gen(i, f, known, hooks, stops):
     def setf(kind, A, B, R, sz=32):
         return 'm.setf(x86::%s, %s, %s, %s, %d);' % (kind, A, B, R, sz)
     sz = o[0].size * 8 if o else 32
+    if a in NOPS: return ';  // --nop (tools/lift_nops.txt)'
     if m == 'nop' or m == 'fwait' or m == 'wait' or m == 'fnclex' or m == 'cld' and False: return ';'
     if m == 'cld': return 'm.df = false;'
     if m == 'std': return 'm.df = true;'
@@ -603,6 +612,7 @@ def main():
     ap.add_argument('--native', default='', help='A=name,...: native rewrites (calls go to h_name, f_A is still translated)')
     ap.add_argument('--stop', default='')
     ap.add_argument('--trace', default='', help='instruction addresses that count their executions (x86::traceHit)')
+    ap.add_argument('--nop', default='', help='instruction addresses translated as nothing (fixes, see tools/lift_nops.txt)')
     ap.add_argument('--vt', default='')
     ap.add_argument('--stoprange', default='')
     ap.add_argument('--split', type=int, default=1)
@@ -621,6 +631,7 @@ def main():
             k, v = h.split('=')
             NATIVES[int(k, 16)] = v
     TRACES.update(int(x, 16) for x in a.trace.split(',') if x)
+    NOPS.update(int(x, 16) for x in a.nop.split(',') if x)
     ranges = []
     for r in a.stoprange.split(','):
         if r:

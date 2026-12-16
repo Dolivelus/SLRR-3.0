@@ -216,6 +216,66 @@ static int smoke(VM& vm) {
 
 // Vertical slice: let the shipped scripts configure a wheel, then evaluate the
 // engine's own tyre model from whatever they wrote.
+// --tyremod: run the installed Tyre.class's own SetupTyre for every compound
+// through the WheelRef natives and print what reaches the wheel, so the
+// physics mod's fit (mods/physics/tools/check_tyremod.py) is checked against
+// what the compiled script really writes, not against its own arithmetic.
+// One line per compound: compound, then every value the engine reads.
+namespace slrr { bool rawEditPeek(uint32_t addr, uint32_t* word); }
+static int tyremodDemo(VM& vm) {
+    const char* TYRE = "java.game.parts.rgearpart.reciprocatingrgearpart.Tyre";
+    Class* tc = vm.find(TYRE);
+    Class* wr = vm.find("java.game.parts.WheelRef");
+    Class* chc = vm.find("java.game.parts.bodypart.Chassis");
+    if (!tc || !wr || !chc) { std::printf("Tyre, WheelRef or Chassis missing\n"); return 1; }
+    vm.runStaticInit(tc);
+    vm.runStaticInit(chc);
+    Obj* chassis = vm.alloc(chc);
+    Obj* ref = vm.alloc(wr);
+    auto state = std::make_shared<WheelState>();
+    ref->attach(state);
+    vm.registerNative("java.game.parts.Part.getCarRef()Ljava.game.parts.Part;",
+        [chassis](VM&, Value, std::vector<Value>&) { return Value::ofObj(chassis); });
+    vm.registerNative("java.game.parts.bodypart.Chassis.getWheel(I)Ljava.game.parts.WheelRef;",
+        [ref](VM&, Value, std::vector<Value>&) { return Value::ofObj(ref); });
+    vm.registerNative("java.game.parts.Part.getWheelID()I",
+        [](VM&, Value, std::vector<Value>&) { return Value::ofInt(0); });
+    vm.registerNative("java.game.parts.Part.setMaxWear(F)V",
+        [](VM&, Value, std::vector<Value>&) { return Value::nil(); });
+    // 205/55 R16 on a 7" rim, 2.2 bar optimum, then run at 2.2 and 1.8 bar
+    Method* setup = vm.resolve(tc, "SetupTyre", "(FFFFIF)V");
+    Method* infl  = vm.resolve(tc, "SetInflation", "(FI)V");
+    if (!setup || !infl) { std::printf("SetupTyre/SetInflation not found\n"); return 1; }
+    const float pressures[2] = {2.2f, 1.8f};
+    std::printf("# compound bar  P0..P16 (P2 after the engine's 0.8)\n");
+    for (int rt = 0; rt < 4; rt++)
+        for (float bar : pressures) {
+            *state = WheelState();
+            Obj* o = vm.alloc(tc);
+            vm.runFieldInit(tc, o);
+            std::vector<Value> a = {Value::ofFlt(205.f), Value::ofFlt(55.f), Value::ofFlt(16.f),
+                                    Value::ofFlt(7.f), Value::ofInt(rt), Value::ofFlt(2.2f)};
+            vm.invoke(setup, Value::ofObj(o), a);
+            std::vector<Value> b = {Value::ofFlt(bar), Value::ofInt(1)};
+            vm.invoke(infl, Value::ofObj(o), b);
+            applyEngineScaling(state.get());
+            std::printf("%d %.2f", rt, bar);
+            for (int i = 0; i < 17; i++) std::printf(" %.9g", state->pac[i]);
+            std::printf("\n");
+        }
+    // the force-feedback aligning block (0x60E0B0), as script left it
+    std::printf("ffb");
+    for (int i = 0; i < 11; i++) {
+        uint32_t w;
+        float f = 0.f;
+        if (rawEditPeek(0x60E0B0 + 4 * i, &w)) std::memcpy(&f, &w, 4);
+        else { std::printf(" -"); continue; }
+        std::printf(" %.9g", f);
+    }
+    std::printf("\n");
+    return 0;
+}
+
 static int wheelDemo(VM& vm) {
     const char* WHEEL = "java.game.parts.rgearpart.reciprocatingrgearpart.Wheel";
     Class* wc = vm.find(WHEEL);
@@ -16499,6 +16559,7 @@ int main(int argc, char** argv) {
         if (!std::strcmp(argv[i], "--validate")) return validate(vm);
         if (!std::strcmp(argv[i], "--smoke"))    return smoke(vm);
         if (!std::strcmp(argv[i], "--wheel"))    return wheelDemo(vm);
+        if (!std::strcmp(argv[i], "--tyremod"))  return tyremodDemo(vm);
         if (!std::strcmp(argv[i], "--pac94"))    return pac94Demo(vm);
         if (!std::strcmp(argv[i], "--sys"))      return sysDemo(vm, argv[1]);
         if (!std::strcmp(argv[i], "--tyrec"))    return tyrecDemo(vm);
