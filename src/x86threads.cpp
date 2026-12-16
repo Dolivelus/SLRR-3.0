@@ -106,15 +106,20 @@ void cpuResume(int d) {
 // lets a waiting worker in; workers (the loader) give way after 1 ms while
 // the game plays, so frames stay smooth, and after 8 ms while the engine is
 // loading, when the loader's work is what everyone waits for.
-std::atomic<bool> gCpuLoading{false};
+std::atomic<bool> gCpuLoading{false}, gCpuLoadScreen{false};
 void cpuSetLoading(bool on) { gCpuLoading = on; }
+void cpuSetLoadScreen(bool on) { gCpuLoadScreen = on; }
 // while a native rewrite is checked against its translation (x86verify) the
 // thread keeps the CPU: another thread running between the two runs would
 // see, or change, state the check is about to undo
 
 void cpuMaybeYield() {
     if (detOn() || !cpuOn() || !tCpuHeld || !gCpuWanted || tNoYield) return;
-    const auto slice = tCpuMain ? std::chrono::microseconds(4000) : std::chrono::microseconds(gCpuLoading ? 8000 : 1000);
+    // Behind a loading screen the main thread's frame is wasted work and the loader's is what the
+    // player waits for: there the main thread lets a waiting worker in after 0.1 ms (the city came
+    // in 4.8 s instead of 16.8 s; SLRR_MAIN_SLICE_LOAD_US sets it)
+    static const long mainLoadUs = std::getenv("SLRR_MAIN_SLICE_LOAD_US") ? std::atol(std::getenv("SLRR_MAIN_SLICE_LOAD_US")) : 100;
+    const auto slice = tCpuMain ? std::chrono::microseconds(gCpuLoadScreen ? mainLoadUs : 4000) : std::chrono::microseconds(gCpuLoading ? 8000 : 1000);
     if (std::chrono::steady_clock::now() - tCpuSince < slice) return;
     cpuResume(cpuSuspend());
 }
