@@ -806,8 +806,18 @@ void dispatch(M& m, int ti) {
             }
         }
         // X86_COM_TRACE_ARM=1: the trace starts at the first StretchRect (the paint mode's first copy)
-        static const bool arm = std::getenv("X86_COM_TRACE_ARM") != nullptr;
-        if (arm && !gComTraceArmed && !std::strcmp(me.name, "StretchRect")) gComTraceArmed = true;
+        // (X86_COM_TRACE_ARM=Method: from the first call of that method instead)
+        static const char* armOn = std::getenv("X86_COM_TRACE_ARM");
+        static const bool arm = armOn != nullptr;
+        static const std::string armName = armOn && std::strlen(armOn) > 1 ? armOn : "StretchRect";
+        static int armSeen = 0;
+        if (arm && !gComTraceArmed && armName == me.name) {
+            // SetRenderTarget: the first one into a texture level (the engine sets the back buffer every frame)
+            ComInfo* sc = armName == "SetRenderTarget" && a[1] ? findLocked(a[1]) : nullptr;
+            ComInfo* tc = sc && sc->parent ? findLocked(sc->parent) : nullptr;
+            if (armName != "SetRenderTarget" || (tc && tc->width == 256)) gComTraceArmed = true;
+            (void)armSeen;
+        }
         if (arm && !gComTraceArmed) traced[ti] = traced[ti] == 1 ? 2 : traced[ti];
         else if (traced[ti] == 2) traced[ti] = 1;
         struct After { M& m; bool on; const char* i; const char* n; uint32_t self; uint32_t* a; int na;
