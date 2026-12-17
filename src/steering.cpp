@@ -59,6 +59,7 @@ struct Settings {
     float lockRange = 8.f;        // degrees past the lock at full force
     float damping = 0.3f;
     int invert = -1;              // ffb_invert: -1 auto (measured when driving starts), 0, 1
+    float padAlign = 1.f;         // keyboard/controller: self-aligning help, times the in-game steering help
 };
 
 Settings load() {
@@ -81,6 +82,7 @@ Settings load() {
         else if (k == "soft_lock") s.softLock = x;
         else if (k == "soft_lock_range") s.lockRange = x;
         else if (k == "damping") s.damping = x;
+        else if (k == "pad_align") s.padAlign = std::max(0.f, std::min(3.f, x));
         else if (k == "ffb_invert") s.invert = v == "auto" ? -1 : x != 0.f ? 1 : 0;
         else std::fprintf(stderr, "[steer] steering.cfg: unknown setting \"%s\"\n", k.c_str());
     }
@@ -116,6 +118,9 @@ struct State {
     uint32_t toldType = 0;
     float centre = 0.f, strength = 0.f, scale = 1.f;
     int trailVote = 0;           // which way the tyres' side force pulls the wheel, learned
+    float padS = 0.f;            // keyboard/controller: the steering after the self-aligning help
+    Clock::time_point padAt{};
+    bool toldPad = false;
     Clock::time_point forceAt{};
     bool toldBound = false, toldShort = false;
     Clock::time_point toldAt{};
@@ -277,6 +282,35 @@ void patchHit(M& m, uint32_t at) {
             std::fprintf(stderr, "[steer] learning: the car's input %+.3f, the wheel %s%+.3f, votes %d, agreement %.2f\n",
                          raw, s.haveN ? "" : "(not read) ", s.n, s.votes, s.agree);
         }
+    }
+    // Keyboard or controller (no wheel found): what a wheel user feels as the tyres' and caster's
+    // pull, done to the steering itself. The front wheels drift toward where they would have no
+    // slip (the FFB's centre) the more the player lets go of the steering; scaled by the in-game
+    // steering help (its own slider; car+0x70 bit 0x200 is the help switched off) and
+    // steering.cfg pad_align. The engine's steering help then works on the result as before.
+    if (!bound(s)) {
+        const auto now = Clock::now();
+        const float dt = std::min(0.05f, std::chrono::duration<float>(now - s.padAt).count());
+        s.padAt = now;
+        const float help = (m.r32(car + 0x70) & 0x200u) ? 0.f : m.rf(type + 0xa20);
+        const float v = tyre::frontSpeed(car);
+        const bool fresh = now - s.forceAt < std::chrono::milliseconds(300);
+        float target = raw;
+        if (fresh && help > 0.f && cfg().padAlign > 0.f && v > 1.f) {
+            const float hands = std::min(1.f, std::fabs(raw) / 0.35f);    // how firmly it is held
+            const float w = std::min(1.f, cfg().padAlign * help * (1.f - 0.75f * hands) * std::min(1.f, v / 8.f));
+            target = raw + w * (std::max(-1.f, std::min(1.f, s.centre)) - raw);
+            if (!s.toldPad) {
+                s.toldPad = true;
+                std::fprintf(stderr, "[steer] keyboard/controller: self-aligning help on (steering help %.2f x pad_align %.2f)\n",
+                             help, cfg().padAlign);
+            }
+        }
+        s.padS += (target - s.padS) * std::min(1.f, dt / 0.06f);   // the wheels turn, they do not jump
+        if (target == raw && std::fabs(s.padS - raw) < 1e-3f) s.padS = raw;
+        const float S = std::max(-1.f, std::min(1.f, s.padS));
+        std::memcpy(&m.ecx, &S, 4);
+        return;
     }
     if (!ratioOn(s)) {
         if (cfg().wheelDegrees > 0 && bound(s) && !s.toldShort) {

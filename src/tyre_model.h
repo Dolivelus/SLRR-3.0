@@ -21,5 +21,8 @@ bool isSetting(const std::string& key);
 struct Axis { float trail = 0.f, jack = 0.f, scrub = 0.f; bool on = false; };
 Axis ffbAxis(uint32_t car, float steer);
 
+// The car's front wheels' rolling speed, m/s (0 when the tyre model has not seen it).
+float frontSpeed(uint32_t car);
+
 }  // namespace tyre
 }  // namespace slrr
