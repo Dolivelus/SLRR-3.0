@@ -1985,6 +1985,25 @@ void drawUP(const uint32_t* a, bool indexed, const uint8_t* verts, const uint8_t
     if (!prepare(L, P)) return;
     const uint32_t nidx = vertsFor(type, prims);
     const uint32_t nverts = indexed ? a[1] + a[2] : nidx;
+    // The paint mode's whole-part colour (0x4BE2B0) is a pre-transformed quad from (0,0) to
+    // (w-1,h-1) over the part's 256x256 render-target copy: by the fill rule the last column and
+    // row keep the old colour, a line of it along two edges of the skin (and in Copy part
+    // paint). Such a quad over a texture target is drawn to (w,h).
+    std::vector<uint8_t> grown;
+    if (!indexed && type == 5 && nverts == 4 && S.fvf == 4 && stride >= 16 && gTargetW > 0 && S.rt && gSurfKind[resolveSurf(S.rt)] != 1) {
+        float v[4][2]; bool full = true;
+        for (int i = 0; i < 4; ++i) std::memcpy(v[i], verts + i * stride, 8);
+        for (int i = 0; i < 4 && full; ++i)
+            full = (v[i][0] == 0.f || v[i][0] == (float)(gTargetW - 1)) && (v[i][1] == 0.f || v[i][1] == (float)(gTargetH - 1));
+        if (full) {
+            grown.assign(verts, verts + 4 * stride);
+            for (int i = 0; i < 4; ++i) {
+                if (v[i][0] != 0.f) { const float w = (float)gTargetW; std::memcpy(&grown[i * stride], &w, 4); }
+                if (v[i][1] != 0.f) { const float h = (float)gTargetH; std::memcpy(&grown[i * stride + 4], &h, 4); }
+            }
+            verts = grown.data();
+        }
+    }
     glBindBuffer(GL_ARRAY_BUFFER, gUpBuf);
     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)nverts * stride, verts, GL_STREAM_DRAW);
     attribs(*L, stride, 0);
