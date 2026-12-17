@@ -86,7 +86,9 @@ bool isSetting(const std::string& key) { Cfg c; return apply(c, key, "0"); }
 void h_engineTorque(x86::M& m) {
     const engine::Cfg& c = engine::cfg();
     const uint32_t car = m.ebx, type = m.r32(m.esp + 8);
-    const bool ours = (c.throttleMap || c.brake || c.heat || c.log) && car > 0x10000u && type > 0x10000u &&
+    // From other callers ebx is not a car: only read through pointers that land in the heap.
+    const auto inHeap = [](uint32_t a, uint32_t n) { return a >= 0x10000000u && a + n <= x86::space().heapNext; };
+    const bool ours = (c.throttleMap || c.brake || c.heat || c.log) && inHeap(car, 0x2000) && inHeap(type, 0x100) &&
                       m.r32(car + 0x1FBC) == type;
     const float rpm = m.rf(m.esp + 4);
     const uint32_t ebp = m.ebp;
@@ -97,7 +99,8 @@ void h_engineTorque(x86::M& m) {
     const float th = m.rf(car + 0x1DB4);
     const int n = (int)m.r32(type);
     const uint32_t tab = m.r32(type + 4);
-    const float topRpm = (n > 1 && tab > 0x10000u) ? m.rf(tab + 8u * (uint32_t)(n - 1)) : 8000.f;
+    const auto inHeap = [](uint32_t a, uint32_t len) { return a >= 0x10000000u && a + len <= x86::space().heapNext; };
+    const float topRpm = (n > 1 && n < 400 && inHeap(tab, 8u * (uint32_t)n)) ? m.rf(tab + 8u * (uint32_t)(n - 1)) : 8000.f;
     const float x = std::max(0.f, std::min(1.f, rpm / std::max(1000.f, topRpm)));
     float factor = 1.f;
 

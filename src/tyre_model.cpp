@@ -473,7 +473,7 @@ void h_tyreForce(x86::M& m) {
     // through a register that is not a pointer.
     const uint32_t w = m.ecx - 0x1E8u, car = m.ebx;
     bool wheel = false;
-    if (m.ecx != 0x60E0B0u && m.esi == w && car > 0x10000u) {
+    if (m.ecx != 0x60E0B0u && m.esi == w && car >= 0x10000000u && car + 0x2000u <= x86::space().heapNext) {
         const int32_t off = (int32_t)(w - m.r32(car + 0x13E4u));
         wheel = off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16;
     }
