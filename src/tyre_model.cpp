@@ -100,6 +100,13 @@ Cfg load() {
         std::string k, v;
         if (ss >> k >> v) apply(c, k, v);
     }
+    // SLRR_TYRE_OFF=key,key...: switch single parts off for a run (e.g. tyre_relaxation,tyre_camber)
+    if (const char* e = std::getenv("SLRR_TYRE_OFF")) {
+        std::stringstream ss(e);
+        std::string k;
+        while (std::getline(ss, k, ','))
+            if (!k.empty()) { apply(c, k, k.rfind("motion_ratio", 0) == 0 ? "1" : "0"); std::fprintf(stderr, "[tyre] SLRR_TYRE_OFF: %s off\n", k.c_str()); }
+    }
     if (const char* e = std::getenv("SLRR_TYRE"); e && *e == '0') {
         Cfg off; off.log = c.log; c = off;
         std::fprintf(stderr, "[tyre] SLRR_TYRE=0: all off\n");
