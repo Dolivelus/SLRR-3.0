@@ -1,6 +1,6 @@
 # Credits
 
-**SLRR 3.0** is by Tony ("Delo").
+**SLRR 3.0** is by Sokuros.
 
 ## The game and its mods
 

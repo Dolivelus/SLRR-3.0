@@ -1,5 +1,7 @@
 # Documentation
 
+<p align="center"><img src="../assets/icon/slrr3-512.png" alt="SLRR 3.0" width="256"></p>
+
 ## Start here
 
 - [RELEASE.md](RELEASE.md): the alpha: what it is, how to install and use it, why

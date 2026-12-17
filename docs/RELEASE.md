@@ -1,5 +1,7 @@
 # SLRR 3.0 — alpha 0.23
 
+<p align="center"><img src="https://raw.githubusercontent.com/Dolivelus/SLRR-3.0/main/assets/icon/slrr3-512.png" alt="SLRR 3.0" width="256"></p>
+
 ## What it is
 
 SLRR 3.0 runs **your own copy** of *Street Legal Racing: Redline* on a new

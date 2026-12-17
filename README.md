@@ -1,5 +1,7 @@
 # SLRR 3.0
 
+<p align="center"><img src="assets/icon/slrr3-512.png" alt="SLRR 3.0" width="256"></p>
+
 A complete rework of **Street Legal Racing: Redline**: the 32-bit game ported to
 64-bit, and the platform underneath it (graphics, sound, input, files)
 rebuilt so it runs on current Windows, and on Linux and Android.
@@ -73,8 +75,8 @@ docs/             documentation
 ## Credits
 
 Street Legal Racing: Redline is by Invictus Games / Activision Value. The
-mod data is by Miran Wichur and the SLRR community. SLRR 3.0 is by Tony
-("Delo"), with much learned from Elias ("malongo")'s
+mod data is by Miran Wichur and the SLRR community. SLRR 3.0 is by
+Sokuros, with much learned from Elias ("malongo")'s
 [OpenSLRR](https://github.com/EliasFD3S/openslrr) and the others in
 [CREDITS.md](CREDITS.md). No original game files are included: you need your
 own install.
