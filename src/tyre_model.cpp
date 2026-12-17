@@ -126,8 +126,16 @@ struct Wheel {
     float fz = 0.f, fy = 0.f, fx = 0.f, mu = 1.f;   // last step: load, force split (signed), mu used
     float camberIn = 0.f;      // static camber, deg, positive = top toward the car's centre
     float kt = 0.f, pressure = 0.f, caster = -1.f;
+    float speed = 0.f;         // |spin * radius|, m/s
     float key4 = -1.f, keyIc = 0.f, keyRoll = 0.f; // what the rings were matched against
 };
+
+// per car, for tyre_log: how hard each car (the player and the AI) uses its tyres
+struct CarStat {
+    double t = 0, sumV = 0, sumUse = 0; float maxV = 0, maxUse = 0; uint64_t n = 0, slide = 0, lockspin = 0;
+};
+std::unordered_map<uint32_t, CarStat> gCars;
+double gStatT = 0;
 
 std::mutex gMu;                                    // the FFB thread reads front wheels
 std::unordered_map<uint32_t, Wheel> gWheels;       // by wheel address
@@ -208,6 +216,7 @@ void wheelForce(x86::M& m) {
         gSpring[m.r32(w + 0x30)] = w;
         readRings(m, w, s, stiff);
         s.fz = fz;
+        s.speed = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
 
         // sidewall flex: the lateral part of the slip follows the true one over the relaxation
         // length, so the force builds as the tyre rolls (and does not appear in one step)
@@ -251,6 +260,28 @@ void wheelForce(x86::M& m) {
     s.fy = c.relaxAxis ? F * cs : F * sn;
     s.fx = c.relaxAxis ? F * sn : F * cs;
 
+    if (c.log && s.idx >= 0) {
+        CarStat& cs = gCars[car];
+        const float v = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
+        const float use = fz > 200.f ? F / fz : 0.f;
+        cs.t += dt * 0.25; ++cs.n; cs.sumV += v; cs.maxV = std::max(cs.maxV, v);
+        cs.sumUse += use; cs.maxUse = std::max(cs.maxUse, use);
+        if (S > 0.25f && latFrac > 0.3f) ++cs.slide;          // sliding sideways
+        if (S > 0.25f && latFrac <= 0.3f) ++cs.lockspin;      // spinning up or locking
+        gStatT += dt * 0.25 / std::max<size_t>(1, gCars.size());
+        if (gStatT > 15.0) {
+            gStatT = 0;
+            for (auto& kv : gCars) {
+                const CarStat& x = kv.second;
+                if (x.n < 400) continue;
+                std::fprintf(stderr, "[tyre] car %08x over %.0f s: speed avg %.1f max %.1f m/s, grip use avg %.2f max %.2f, "
+                                     "sliding %.1f%%, wheelspin/locking %.1f%% of wheel-steps\n",
+                             kv.first, x.t, x.sumV / x.n, x.maxV, x.sumUse / x.n, x.maxUse,
+                             100.0 * x.slide / x.n, 100.0 * x.lockspin / x.n);
+            }
+            gCars.clear();
+        }
+    }
     if (c.log && s.idx >= 0) {
         static double since = 0.0;
         static uint32_t told = 0;
@@ -335,6 +366,14 @@ void springSolve(x86::M& m) {
 bool isSetting(const std::string& key) {
     Cfg c;
     return apply(c, key, "0");
+}
+
+float frontSpeed(uint32_t car) {
+    std::lock_guard<std::mutex> lk(gMu);
+    float v = 0.f; int n = 0;
+    for (auto& kv : gWheels)
+        if (kv.second.car == car && kv.second.front) { v += kv.second.speed; ++n; }
+    return n ? v / n : 0.f;
 }
 
 Axis ffbAxis(uint32_t car, float steer) {
