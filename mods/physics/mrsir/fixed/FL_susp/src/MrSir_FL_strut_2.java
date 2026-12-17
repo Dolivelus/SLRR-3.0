@@ -69,6 +69,7 @@ the_car.setSlotPos(101+i, new Vector3(-0.124, 0, 0), null);
 the_car.setSlotPos(111+i, new Vector3(-0.113, 0, 0), null);
 setRollCenter(whl);
 setSuspensionGeometry(whl);
+pmMailbox();
 
 }}
 }
@@ -102,6 +103,20 @@ saveGame.write( spacer );
 }
 if (save_ver >= 3)
 saveGame.write( caster_angle );
+}
+
+// SLRR 3.0 physics: caster for the SLRR 3.0 engine host, in a 16-entry ring at 0x62A900
+// (memory the game never uses; a game without the host writes there and nothing reads it)
+public void pmMailbox(){
+int i = RawEdit.getI( 0x62A908 );
+i = i - (i/16)*16;
+if (i < 0)
+i = 0;
+int a = 0x62A910 + i*16;
+RawEdit.setF( a+4, side*camber*DEG2RAD );
+RawEdit.setF( a+8, caster_angle );
+RawEdit.setF( a, side*VICx );
+RawEdit.setI( 0x62A908, i+1 );
 }
 
 public float getCasterDeg(){

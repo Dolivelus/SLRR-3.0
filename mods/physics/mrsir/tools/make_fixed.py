@@ -60,6 +60,15 @@ def fix(src, front):
             'm.gadget.osd.findGadget( this, 3 ).setValue( spacer );\r\nm.gadget.osd.findGadget( this, 4 ).setValue( caster_angle );')
     s = rep(s, 'spacer = ((Slider)m.gadget).value;\r\n}',
             'spacer = ((Slider)m.gadget).value;\r\n}else if( m.cmd == 4 ){\r\ncaster_angle = ((Slider)m.gadget).value;\r\n}')
+    # tell the engine host the caster, keyed by what it can see of this wheel: the instant
+    # centre's x (side*VICx) and the camber roll (side*camber in rad)
+    s = rep(s, 'setSuspensionGeometry(whl);', 'setSuspensionGeometry(whl);\r\npmMailbox();')
+    s = rep(s, 'public int isTuneable(){',
+            '// SLRR 3.0 physics: caster for the SLRR 3.0 engine host, in a 16-entry ring at 0x62A900\r\n'
+            '// (memory the game never uses; a game without the host writes there and nothing reads it)\r\n'
+            'public void pmMailbox(){\r\nint i = RawEdit.getI( 0x62A908 );\r\ni = i - (i/16)*16;\r\nif (i < 0)\r\ni = 0;\r\n'
+            'int a = 0x62A910 + i*16;\r\nRawEdit.setF( a+4, side*camber*DEG2RAD );\r\nRawEdit.setF( a+8, caster_angle );\r\n'
+            'RawEdit.setF( a, side*VICx );\r\nRawEdit.setI( 0x62A908, i+1 );\r\n}\r\n\r\npublic int isTuneable(){')
     # accessor for the engine side
     s = rep(s, 'public int isTuneable(){', 'public float getCasterDeg(){\r\nreturn caster_angle;\r\n}\r\n\r\npublic int isTuneable(){')
     return s

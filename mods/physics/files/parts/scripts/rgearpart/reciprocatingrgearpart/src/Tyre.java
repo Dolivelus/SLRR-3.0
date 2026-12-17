@@ -189,6 +189,7 @@ import java.game.parts.rgearpart.*;
 					
 					w.setMaxLoad( loadcap );
 					w.setStiffness( stiffness );//stiffness
+					pmMailbox( stiffness, Calc.getStiffnessRate()*9810.0 );//SLRR 3.0: vertical tyre stiffness for the engine host
 					w.setFriction( insider_friction );
 					w.setSliction( insider_sliction );
 					w.setRadius( (Calc.getTyreHeight()+wheel_radius)/1000.0 );
@@ -322,7 +323,24 @@ import java.game.parts.rgearpart.*;
 		// The force-feedback aligning curve, a global 11-float block at 0x60E0B0
 		// (claude/force-feedback.md). Fitted to the measured aligning moment of
 		// SAE 870421; written whenever a tyre is set up, which is idempotent.
-		public void pmApplyFfbCurve()
+		// SLRR 3.0 physics: tells the SLRR 3.0 engine host this tyre's pressure and vertical
+	// stiffness (N/m, from TyreCalculations at the current pressure), keyed by the stiffness it
+	// just set, in a 16-entry ring at 0x62A800 (memory the game never uses). A game without
+	// the host writes there and nothing reads it.
+	public void pmMailbox( float key, float kt )
+	{
+		int i = RawEdit.getI( 0x62A80C );
+		i = i - (i/16)*16;
+		if (i < 0)
+			i = 0;
+		int a = 0x62A810 + i*16;
+		RawEdit.setF( a+4, inflation );
+		RawEdit.setF( a+8, kt );
+		RawEdit.setF( a, key );
+		RawEdit.setI( 0x62A80C, i+1 );
+	}
+
+	public void pmApplyFfbCurve()
 		{
 			RawEdit.setF( 0x60E0B0, 2.084809013717 );
 			RawEdit.setF( 0x60E0B4, 0.00000003713 );

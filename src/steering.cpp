@@ -27,6 +27,7 @@
 //    strength clamped to +-1 (the physics mod shapes it like a measured aligning moment; stock it is
 //    1 whenever the car rolls). The engine's spring is left at nothing; its damper steadies the wheel.
 #include "steering.h"
+#include "tyre_model.h"
 #include "x86host.h"
 #include "x86rt.h"
 #include <algorithm>
@@ -114,6 +115,7 @@ struct State {
     float roadLock = 0.65f, wheelLock = 2.4f;   // the player's car: [type+0xA0C], [type+0xA10]
     uint32_t toldType = 0;
     float centre = 0.f, strength = 0.f, scale = 1.f;
+    int trailVote = 0;           // which way the tyres' side force pulls the wheel, learned
     Clock::time_point forceAt{};
     bool toldBound = false, toldShort = false;
     Clock::time_point toldAt{};
@@ -193,6 +195,16 @@ Output output() {
     const float alpha = (S - s.centre) * s.roadLock;              // the front tyres' slip, rad
     // the tyres' part, scaled by the in-game "FFB strength"; the lock's is not
     float t = -c.gain * s.scale * g * alpha / (c.fullSlip * kPi / 180.f);   // in S: positive turns S up
+    // the steering axis (tyre_model.cpp, physics.cfg ffb_steering_axis): caster trail times the
+    // tyres' side force, kingpin jacking toward the centre, scrub radius times the drive/brake
+    // difference. Which way the side force pulls is learned from the tyre term while cornering.
+    if (const tyre::Axis ax = tyre::ffbAxis(s.player, S * s.roadLock); ax.on) {
+        if (std::fabs(t) > 0.1f && std::fabs(ax.trail) > 0.05f)
+            s.trailVote = std::max(-50, std::min(50, s.trailVote + ((t > 0) == (ax.trail > 0) ? 1 : -1)));
+        const float trailSign = s.trailVote >= 0 ? 1.f : -1.f;
+        t += c.gain * s.scale * (trailSign * ax.trail - (S > 0 ? 1.f : S < 0 ? -1.f : 0.f) * ax.jack
+                                 + trailSign * ax.scrub);
+    }
     if (ratioOn(s) && c.softLock > 0 && std::fabs(S) > 1.f) {
         const float over = (std::fabs(S) - 1.f) * s.wheelLock;    // steering wheel angle past the lock
         t -= (S > 0 ? 1.f : -1.f) * c.softLock * over / (c.lockRange * kPi / 180.f);

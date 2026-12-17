@@ -1,0 +1,373 @@
+// SLRR 3.0 - tyre deformation and suspension in the engine (docs/tyre-model.md).
+//
+// Three hooks, each a pass-through to the translation when its parts are off:
+//
+//  - Chassis_pacejkaForceClamp 0x43BA80 (thiscall, ecx = wheel+0x1E8, (slip, Fz) -> st0), only
+//    when called from the wheel step (return address 0x45635C). The caller's frame (0x454500)
+//    holds the combined slip S [ebp-0x14], its direction th [ebp-0x10], the instance [ebp+8],
+//    dt [ebp+0xC] and the wheel's stiffness before the step's load scaling [ebp-0xEC]; after the
+//    call the step splits the force by th, and stores S and th at wheel+0x154 / +0x150 (where
+//    the FFB reads them). Here: sidewall flex (a distance lag on the lateral slip) and camber.
+//  - the wheel spring's solve 0x491100 (thiscall, ecx = the constraint, wheel+0x30): the
+//    constraint's rate +0x44, bound/rebound damping +0x48/+0x4C, rest/max/min length
+//    +0x34/+0x38/+0x3C, last length +0xD8 and closing speed +0xE0. Here: motion ratio, the
+//    tyre's vertical spring in series, progressive bump rubbers, a two-stage damper. Each is
+//    a change of the coefficients for this step only (written before, put back after).
+//  - FFB: steering.cpp asks ffbAxisTorque() for caster trail, kingpin jacking and scrub.
+//
+// Scripts tell the host what it cannot see in two rings in memory the game never uses
+// (0x62A800, checked: zero and referenced nowhere in Slrr_GI.exe):
+//   0x62A80C index, 0x62A810 + 16*i: {tyre stiffness (key: wheel slot 4), pressure bar,
+//            vertical stiffness N/m, 0}     (physics mod Tyre.pmMailbox)
+//   0x62A908 index, 0x62A910 + 16*i: {side*VICx (key: wheel+0x27C), camber roll rad (key),
+//            caster deg, 0}                  (physics mod MrSir struts)
+#include "tyre_model.h"
+#include "x86rt.h"
+#include "x86host.h"
+#include "x86verify.h"
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <mutex>
+#include <sstream>
+#include <unordered_map>
+
+namespace slrr {
+namespace tyre {
+namespace {
+
+constexpr float kPi = 3.14159265f;
+constexpr float kDeg = kPi / 180.f;
+
+struct Cfg {
+    // tyre
+    bool relax = false;      float sigma = 0.45f, relaxV0 = 1.5f; int relaxAxis = 0;
+    bool camber = false;     float camberGain = 0.045f, camberOpt = 2.5f, rollDeg = 4.f;
+    bool tyreSpring = false; float ktDefault = 220000.f;
+    // suspension
+    float mrFront = 1.f, mrRear = 1.f;
+    bool bumpStops = false;  float bumpLen = 0.03f, bumpRate = 4.f;
+    bool knee = false;       float kneeV = 0.13f, hsBound = 0.45f, hsRebound = 0.6f;
+    // steering axis
+    bool ffbAxis = false;    float casterDefault = 4.f, kpi = 12.f, scrub = 0.02f, ffbAxisGain = 1.f;
+    bool log = false;
+};
+
+bool flag(const std::string& v) { return v == "1" || v == "on" || v == "yes" || v == "true"; }
+float num(const std::string& v) { return (float)std::atof(v.c_str()); }
+
+bool apply(Cfg& c, const std::string& k, const std::string& v) {
+    if (k == "tyre_relaxation") c.relax = flag(v);
+    else if (k == "tyre_relaxation_length") c.sigma = std::max(0.05f, std::min(2.f, num(v)));
+    else if (k == "tyre_relaxation_axis") c.relaxAxis = (int)num(v) ? 1 : 0;
+    else if (k == "tyre_camber") c.camber = flag(v);
+    else if (k == "tyre_camber_gain") c.camberGain = std::max(0.f, std::min(0.2f, num(v)));
+    else if (k == "tyre_camber_optimum") c.camberOpt = std::max(0.5f, std::min(8.f, num(v)));
+    else if (k == "body_roll_deg") c.rollDeg = std::max(0.f, std::min(10.f, num(v)));
+    else if (k == "tyre_spring") c.tyreSpring = flag(v);
+    else if (k == "tyre_spring_default") c.ktDefault = std::max(50000.f, std::min(1e6f, num(v)));
+    else if (k == "motion_ratio_front") c.mrFront = std::max(0.3f, std::min(1.5f, num(v)));
+    else if (k == "motion_ratio_rear") c.mrRear = std::max(0.3f, std::min(1.5f, num(v)));
+    else if (k == "bump_stops") c.bumpStops = flag(v);
+    else if (k == "bump_stop_length") c.bumpLen = std::max(0.005f, std::min(0.1f, num(v)));
+    else if (k == "bump_stop_rate") c.bumpRate = std::max(0.5f, std::min(20.f, num(v)));
+    else if (k == "damper_knee") c.knee = flag(v);
+    else if (k == "damper_knee_speed") c.kneeV = std::max(0.02f, std::min(1.f, num(v)));
+    else if (k == "damper_high_speed_bound") c.hsBound = std::max(0.05f, std::min(1.5f, num(v)));
+    else if (k == "damper_high_speed_rebound") c.hsRebound = std::max(0.05f, std::min(1.5f, num(v)));
+    else if (k == "ffb_steering_axis") c.ffbAxis = flag(v);
+    else if (k == "caster_default") c.casterDefault = std::max(0.f, std::min(12.f, num(v)));
+    else if (k == "kingpin_inclination") c.kpi = std::max(0.f, std::min(20.f, num(v)));
+    else if (k == "scrub_radius") c.scrub = std::max(-0.1f, std::min(0.1f, num(v)));
+    else if (k == "ffb_steering_axis_gain") c.ffbAxisGain = std::max(0.f, std::min(3.f, num(v)));
+    else if (k == "tyre_log") c.log = flag(v);
+    else return false;
+    return true;
+}
+
+Cfg load() {
+    Cfg c;
+    std::ifstream f(x86::gameRoot() + "/physics.cfg");
+    std::string line;
+    while (std::getline(f, line)) {
+        line = line.substr(0, line.find('#'));
+        std::istringstream ss(line);
+        std::string k, v;
+        if (ss >> k >> v) apply(c, k, v);
+    }
+    if (const char* e = std::getenv("SLRR_TYRE"); e && *e == '0') {
+        Cfg off; off.log = c.log; c = off;
+        std::fprintf(stderr, "[tyre] SLRR_TYRE=0: all off\n");
+    }
+    std::fprintf(stderr, "[tyre] sidewall flex %s (%.2f m), camber %s, tyre spring %s, bump rubbers %s, "
+                         "two-stage dampers %s, motion ratio %.2f/%.2f, steering-axis FFB %s\n",
+                 c.relax ? "on" : "off", c.sigma, c.camber ? "on" : "off", c.tyreSpring ? "on" : "off",
+                 c.bumpStops ? "on" : "off", c.knee ? "on" : "off", c.mrFront, c.mrRear, c.ffbAxis ? "on" : "off");
+    return c;
+}
+
+const Cfg& cfg() {
+    static const Cfg c = load();
+    return c;
+}
+
+// --- per wheel ---------------------------------------------------------------------------
+struct Wheel {
+    uint32_t car = 0;
+    int idx = -1;
+    float side = 0.f;          // +1 left, -1 right (Suspension SD_LEFT/SD_RIGHT), 0 unknown
+    bool front = false;
+    float syEff = 0.f; bool have = false;
+    float fz = 0.f, fy = 0.f, fx = 0.f, mu = 1.f;   // last step: load, force split (signed), mu used
+    float camberIn = 0.f;      // static camber, deg, positive = top toward the car's centre
+    float kt = 0.f, pressure = 0.f, caster = -1.f;
+    float key4 = -1.f, keyIc = 0.f, keyRoll = 0.f; // what the rings were matched against
+};
+
+std::mutex gMu;                                    // the FFB thread reads front wheels
+std::unordered_map<uint32_t, Wheel> gWheels;       // by wheel address
+std::unordered_map<uint32_t, uint32_t> gSpring;    // constraint -> wheel
+
+constexpr uint32_t kWheelCall = 0x45635Cu;
+constexpr uint32_t kRingTyre = 0x62A810u, kRingSusp = 0x62A910u;
+
+bool near(float a, float b, float tol) { return std::fabs(a - b) <= tol * std::max(1.f, std::fabs(b)); }
+
+void readRings(x86::M& m, uint32_t w, Wheel& s, float stiff) {
+    // tyre: keyed by the stiffness the script set (slot 4)
+    if (stiff != s.key4) {
+        s.key4 = stiff; s.kt = 0.f; s.pressure = 0.f;
+        for (int i = 0; i < 16; ++i) {
+            const uint32_t a = kRingTyre + 16u * i;
+            const float key = m.rf(a);
+            if (key > 0.f && near(key, stiff, 1e-5f)) { s.pressure = m.rf(a + 4); s.kt = m.rf(a + 8); break; }
+        }
+    }
+    // suspension: keyed by the instant centre's x and the camber roll
+    const float ic = m.rf(w + 0x27C);
+    const float roll = std::atan2(m.rf(w + 0x90 + 0x10), m.rf(w + 0x90 + 0x14));
+    if (ic != s.keyIc || std::fabs(roll - s.keyRoll) > 1e-5f) {
+        s.keyIc = ic; s.keyRoll = roll; s.caster = -1.f;
+        for (int i = 0; i < 16; ++i) {
+            const uint32_t a = kRingSusp + 16u * i;
+            if (m.rf(a) == ic && std::fabs(m.rf(a + 4) - roll) < 2e-4f) { s.caster = m.rf(a + 8); break; }
+        }
+    }
+    // side: the instant centre's x is side*VICx when a suspension part set one; else the slot
+    if (std::fabs(ic) > 1e-3f && std::fabs(ic) < 9000.f) s.side = ic > 0 ? 1.f : -1.f;
+    else s.side = (s.idx & 1) ? -1.f : 1.f;
+    s.camberIn = s.side != 0.f ? -roll * s.side / kDeg : 0.f;   // game camber -2 = top in by 2
+}
+
+// camber's effect on the grip this wheel can use: the tyre's lean toward the corner's centre
+// (static camber, less the body's roll) against the optimum. A wheel on the inside of the turn
+// leans the wrong way.
+float camberMu(const Cfg& c, const Wheel& s, float partnerFz, float latFrac) {
+    const float sum = s.fz + partnerFz;
+    if (sum < 1.f) return 1.f;
+    const float transfer = (s.fz - partnerFz) / sum;          // >0: this is the loaded, outer wheel
+    const float roll = c.rollDeg * std::fabs(transfer) * 2.f;  // deg, ~rollDeg at half the load moved
+    const float lean = (transfer >= 0 ? s.camberIn : -s.camberIn) - roll;
+    const float u = lean / c.camberOpt;
+    const float lat = std::max(0.8f, 1.f + c.camberGain * u * (2.f - u));   // peak at the optimum
+    const float lon = 1.f - 0.004f * s.camberIn * s.camberIn;               // narrower patch
+    return latFrac * lat + (1.f - latFrac) * std::max(0.9f, lon);
+}
+
+void wheelForce(x86::M& m) {
+    const Cfg& c = cfg();
+    const uint32_t w = m.ecx - 0x1E8u;
+    const uint32_t ebp = m.ebp;
+    const uint32_t car = m.r32(ebp + 8);
+    float dt = m.rf(ebp + 0xC);
+    if (!(dt > 0.f && dt < 0.1f)) dt = 0.001f;
+    float S = m.rf(ebp - 0x14), th = m.rf(ebp - 0x10);
+    const float fz = m.rf(m.esp + 8);
+    const float stiff = m.rf(ebp - 0xEC);
+
+    float latFrac = 1.f, partnerFz = 0.f;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        Wheel& s = gWheels[w];
+        if (s.car != car) { s = Wheel(); s.car = car; }
+        if (s.idx < 0 && car) {
+            const int32_t off = (int32_t)(w - (car + 0x13E4u));
+            if (off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16) s.idx = off / 0x2B4;
+            s.front = s.idx >= 0 && s.idx < 2;
+        }
+        gSpring[m.r32(w + 0x30)] = w;
+        readRings(m, w, s, stiff);
+        s.fz = fz;
+
+        // sidewall flex: the lateral part of the slip follows the true one over the relaxation
+        // length, so the force builds as the tyre rolls (and does not appear in one step)
+        const float sn = std::sin(th), cs = std::cos(th);
+        float lat = c.relaxAxis ? S * cs : S * sn, lon = c.relaxAxis ? S * sn : S * cs;
+        if (c.relax) {
+            const float v = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
+            float sigma = c.sigma * (0.6f + 0.4f * std::min(2.f, fz / 4000.f));
+            if (s.pressure > 0.5f) sigma *= std::sqrt(2.2f / s.pressure);   // soft tyres respond later
+            const float k = std::min(1.f, dt * (v + c.relaxV0) / sigma);
+            if (!s.have) { s.syEff = lat; s.have = true; }
+            s.syEff += k * (lat - s.syEff);
+            lat = s.syEff;
+            const float S2 = std::sqrt(lat * lat + lon * lon);
+            if (S2 > 1e-6f) {
+                const float th2 = c.relaxAxis ? std::atan2(lon, lat) : std::atan2(lat, lon);
+                S = S2; th = th2;
+                m.wf(ebp - 0x14, S);
+                m.wf(ebp - 0x10, th);
+                m.wf(m.esp + 4, S);
+            }
+        }
+        latFrac = S > 1e-6f ? (lat * lat) / (S * S) : 0.f;
+        for (auto& kv : gWheels)   // the other wheel on this axle (same car, idx ^ 1)
+            if (kv.second.car == car && s.idx >= 0 && kv.second.idx == (s.idx ^ 1)) { partnerFz = kv.second.fz; break; }
+    }
+
+    x86::translated(0x43BA80u)(m);
+    float F = (float)m.st[m.top];
+
+    std::lock_guard<std::mutex> lk(gMu);
+    Wheel& s = gWheels[w];
+    s.mu = 1.f;
+    if (c.camber) {
+        s.mu = camberMu(c, s, partnerFz, latFrac);
+        F *= s.mu;
+        m.st[m.top] = F;
+    }
+    // the step splits F by th: remember the parts for the steering axis
+    const float sn = std::sin(th), cs = std::cos(th);
+    s.fy = c.relaxAxis ? F * cs : F * sn;
+    s.fx = c.relaxAxis ? F * sn : F * cs;
+
+    if (c.log && s.idx >= 0) {
+        static double since = 0.0;
+        static uint32_t told = 0;
+        since += dt * 0.25;   // four wheels a step
+        if (since > 2.0 || told < 8) {
+            if (since > 2.0) since = 0.0;
+            ++told;
+            std::fprintf(stderr, "[tyre] car %08x wheel %d %s%s: Fz %.0f S %.4f th %+.3f F %.0f (lat %.0f lon %.0f) mu %.3f "
+                                 "spin*r %.2f camber %+.2f caster %.1f kt %.0f p %.2f\n",
+                         car, s.idx, s.front ? "front" : "rear", s.side > 0 ? " left" : s.side < 0 ? " right" : "",
+                         fz, S, th, F, s.fy, s.fx, s.mu, m.rf(w + 0xC0) * m.rf(w + 0x60), s.camberIn, s.caster, s.kt, s.pressure);
+        }
+    }
+}
+
+void springSolve(x86::M& m) {
+    const Cfg& c = cfg();
+    const uint32_t k = m.ecx;
+    Wheel s;
+    bool known = false;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gSpring.find(k);
+        if (it != gSpring.end()) {
+            auto jt = gWheels.find(it->second);
+            if (jt != gWheels.end()) { s = jt->second; known = true; }
+        }
+    }
+    const bool any = known && (c.tyreSpring || c.bumpStops || c.knee || c.mrFront != 1.f || c.mrRear != 1.f);
+    if (!any) { x86::translated(0x491100u)(m); return; }
+
+    const float k0 = m.rf(k + 0x44), cb0 = m.rf(k + 0x48), cr0 = m.rf(k + 0x4C);
+    const float rest = m.rf(k + 0x34), minL = m.rf(k + 0x3C);
+    const float L = m.rf(k + 0xD8), v = m.rf(k + 0xE0);
+
+    const float mr = s.front ? c.mrFront : c.mrRear;
+    float ks = k0 * mr * mr, cb = cb0 * mr * mr, cr = cr0 * mr * mr;
+    if (c.tyreSpring) {
+        const float kt = s.kt > 1000.f ? s.kt : c.ktDefault;
+        ks = ks * kt / (ks + kt);
+    }
+    float keff = ks;
+    const float comp = rest - L;                       // >0: compressed past rest
+    if (c.bumpStops && comp > 1e-3f) {
+        const float gap = L - minL;                    // room left before the hard stop
+        if (gap < c.bumpLen) {
+            const float x = std::min(1.f, (c.bumpLen - std::max(0.f, gap)) / c.bumpLen);
+            const float f = c.bumpRate * ks * c.bumpLen * x * x * (1.f + 2.f * x);   // rubber: soft first, then hard
+            keff += f / comp;
+        }
+    }
+    if (c.knee) {
+        const float a = std::fabs(v);
+        if (a > c.kneeV) {
+            const float hs = v > 0 ? c.hsRebound : c.hsBound;   // v > 0: opening (rebound, +0x4C)
+            const float scale = (c.kneeV + hs * (a - c.kneeV)) / a;
+            cb *= v < 0 ? scale : 1.f;
+            cr *= v > 0 ? scale : 1.f;
+        }
+    }
+    m.wf(k + 0x44, keff);
+    m.wf(k + 0x48, cb);
+    m.wf(k + 0x4C, cr);
+    x86::translated(0x491100u)(m);
+    m.wf(k + 0x44, k0);
+    m.wf(k + 0x48, cb0);
+    m.wf(k + 0x4C, cr0);
+
+    if (c.log) {
+        static double since = 0.0;
+        since += 0.00025;
+        if (since > 2.0) {
+            since = 0.0;
+            std::fprintf(stderr, "[tyre] spring wheel %d %s: L %.3f rest %.3f min %.3f v %+.3f k %.0f -> %.0f, c %.0f/%.0f -> %.0f/%.0f\n",
+                         s.idx, s.front ? "front" : "rear", L, rest, minL, v, k0, keff, cb0, cr0, cb, cr);
+        }
+    }
+}
+
+}  // namespace
+
+bool isSetting(const std::string& key) {
+    Cfg c;
+    return apply(c, key, "0");
+}
+
+Axis ffbAxis(uint32_t car, float steer) {
+    const Cfg& c = cfg();
+    Axis o;
+    if (!c.ffbAxis || !car) return o;
+    std::lock_guard<std::mutex> lk(gMu);
+    float fy = 0.f, fz = 0.f, fxl = 0.f, fxr = 0.f, caster = 0.f;
+    int n = 0;
+    for (auto& kv : gWheels) {
+        const Wheel& s = kv.second;
+        if (s.car != car || !s.front) continue;
+        ++n;
+        fy += s.fy; fz += s.fz;
+        (s.side >= 0 ? fxl : fxr) += s.fx;
+        caster += s.caster >= 0.f ? s.caster : c.casterDefault;
+    }
+    if (n == 0 || fz < 100.f) return o;
+    caster /= n;
+    const float trail = 0.3f * std::tan(caster * kDeg);       // mechanical trail of a 0.3 m wheel
+    const float ref = fz * 0.05f;
+    o.on = true;
+    o.trail = c.ffbAxisGain * fy * trail / ref;
+    o.jack = c.ffbAxisGain * fz * 0.04f * std::sin(c.kpi * kDeg) * std::fabs(std::sin(steer)) / ref;
+    o.scrub = c.ffbAxisGain * (fxl - fxr) * c.scrub / ref;
+    return o;
+}
+
+}  // namespace tyre
+
+void h_tyreForce(x86::M& m) {
+    if (m.r32(m.esp) != tyre::kWheelCall) { x86::translated(0x43BA80u)(m); return; }
+    const tyre::Cfg& c = tyre::cfg();
+    const bool any = c.relax || c.camber || c.ffbAxis || c.tyreSpring || c.bumpStops || c.knee ||
+                     c.mrFront != 1.f || c.mrRear != 1.f || c.log;
+    if (!any) { x86::translated(0x43BA80u)(m); return; }
+    tyre::wheelForce(m);
+}
+
+void h_wheelSpring(x86::M& m) { tyre::springSolve(m); }
+
+}  // namespace slrr
