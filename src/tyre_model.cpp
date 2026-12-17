@@ -376,6 +376,14 @@ void h_tyreForce(x86::M& m) {
     const tyre::Cfg& c = tyre::cfg();
     const bool any = c.relax || c.camber || c.ffbAxis || c.tyreSpring || c.bumpStops || c.knee ||
                      c.mrFront != 1.f || c.mrRear != 1.f || c.log;
+    if (c.log && m.ecx != 0x60E0B0u) {
+        static int told = 0;
+        if (told < 12) {
+            ++told;
+            std::fprintf(stderr, "[tyre] evaluator: ecx %08x ebp %08x [ebp+8] %08x [ebp+0xC] %08x [ebp+0x10] %08x esi %08x ebx %08x edi %08x -> %s\n",
+                         m.ecx, m.ebp, car, m.r32(m.ebp + 0xC), m.r32(m.ebp + 0x10), m.esi, m.ebx, m.edi, wheel ? "wheel" : "not a wheel");
+        }
+    }
     if (!wheel || !any) { x86::translated(0x43BA80u)(m); return; }
     tyre::wheelForce(m);
 }
