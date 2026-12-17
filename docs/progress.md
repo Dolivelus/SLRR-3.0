@@ -1491,3 +1491,22 @@ nothing is left. What is known:
   extension). frontend.rpk is served from a cached copy with the name put right (S608).
 - The brush (spray) paints in the scripted test on the doors (S602) since the decal fixes:
   it goes through the same stamp.
+
+## 2026-12-17 — Paint resolution 1024
+
+A part's paint is a texture of its own, saved with the career as a 256x256 JPEG beside the car
+(`PlayerCar0.1`, `.2`, ...) and loaded back at that size. The engine takes the paint size from
+that texture everywhere — the whole-part fill, the decal projection, the work copy, the JPEG it
+saves — so the resolution is the skin's own. Checked by hand first (the template's skins made
+1024: fills full size, decals in the same places and sharper, saved back at 1024), then in the
+host: a skin read from the save folder, square, a power of two and smaller than
+`SLRR_PAINT_RES` (default 1024; 512, 2048, or 0 for off) is served scaled up (bilinear) as a PNG
+from a copy in the cache folder (x86files `skinStandIn`). Once the game saves, the skins are
+1024 JPEGs of its own. The first garage after it costs about a second (14 skins made once).
+
+Not changed: a part never painted before starts from its data texture's size until the career
+is saved and loaded again. The MWM / Steam 2.3.1 scripts (Paint Booth Enhancement) set no
+resolution; it is the engine's.
+
+`X86_COM_TRACE_STACK=N` was added on the way (code addresses on the stack of a traced call); the
+translated code keeps none there, so it shows nothing yet.
