@@ -110,11 +110,14 @@ bool dsMethod(M& m, uint32_t buf, bool listener, const char* mn, const uint32_t*
         if (a[1]) m.w32(a[1], b.bytes ? (play + lead) % b.bytes : 0);
     }
     else if (is("SetCurrentPosition")) b.frame = b.block ? (double)(a[0] / b.block) : 0;
-    else if (is("SetVolume")) b.volume = (int32_t)a[0];
+    // out of range is refused, as DirectSound does (DSERR_INVALIDPARAM) and the setting kept: the
+    // music player sets its buffer's volume from a stray value (0x646F6D20, text) every time,
+    // which DirectSound turned down; taken as given it drove the music 64 dB over full scale
+    else if (is("SetVolume")) { const int32_t v = (int32_t)a[0]; if (v > 0 || v < -10000) { m.eax = 0x80070057u; return true; } b.volume = v; }
     else if (is("GetVolume")) { if (a[0]) m.w32(a[0], (uint32_t)b.volume); }
-    else if (is("SetPan")) b.pan = (int32_t)a[0];
+    else if (is("SetPan")) { const int32_t v = (int32_t)a[0]; if (v > 10000 || v < -10000) { m.eax = 0x80070057u; return true; } b.pan = v; }
     else if (is("GetPan")) { if (a[0]) m.w32(a[0], (uint32_t)b.pan); }
-    else if (is("SetFrequency")) b.freq = a[0] ? a[0] : b.rate;
+    else if (is("SetFrequency")) { if (a[0] && (a[0] < 100 || a[0] > 200000)) { m.eax = 0x80070057u; return true; } b.freq = a[0] ? a[0] : b.rate; }
     else if (is("GetFrequency")) { if (a[0]) m.w32(a[0], b.freq); }
     else if (is("GetCaps")) { if (a[0]) { m.w32(a[0] + 4, 0xe0 | (b.is3d ? 0x10 : 0)); m.w32(a[0] + 8, b.bytes); } }
     // DirectSound3D buffer
