@@ -22,6 +22,10 @@ engine's own translated code. None of them are rewritten or emulated.
 
 ## Running it
 
+Players: [docs/RELEASE.md](docs/RELEASE.md) is the install guide for the
+alpha (what it is, how to install it, why it is built this way).
+
+
 You need an SLRR install (this was built against the Miran Wichur mod, build
 606, with `Slrr_GI.exe`). Put `slrr_vm.exe` anywhere and point it at the game
 folder:
@@ -70,4 +74,7 @@ docs/             documentation
 
 Street Legal Racing: Redline is by Invictus Games / Activision Value. The
 mod data is by Miran Wichur and the SLRR community. SLRR 3.0 is by Tony
-("Delo"). No original game files are included: you need your own install.
+("Delo"), with much learned from Elias ("malongo")'s
+[OpenSLRR](https://github.com/EliasFD3S/openslrr) and the others in
+[CREDITS.md](CREDITS.md). No original game files are included: you need your
+own install.

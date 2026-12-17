@@ -1510,3 +1510,30 @@ resolution; it is the engine's.
 
 `X86_COM_TRACE_STACK=N` was added on the way (code addresses on the stack of a traced call); the
 translated code keeps none there, so it shows nothing yet.
+
+## 2026-12-17 — Sound: 64 voices, music, OGG/MP3/WAV
+
+- **4 sounds at once.** The engine plays at most (free 3D hardware buffers, if it uses 3D
+  hardware) + (free mixing hardware buffers, if it uses that), and 4 when both are 0
+  (`Sfx_HwVoiceBudget` 0x559DD0, from DSCAPS at 0x77C980). Every card since Vista reports 0,
+  and the host's GetCaps did too. It now reports `SLRR_SOUND_VOICES` (default 64, the size of
+  the engine's voice table) mixing buffers and no 3D hardware, so positional sound stays the
+  engine's own. Measured at the car dealer: 7 at once with 64, capped at 4 with 4.
+- **The mixer** interpolates between frames (it took the nearest: pitched engine samples were
+  gritty).
+- **Music never played.** The player (0x559ED0) streams a `.wav` with mmio and a `.mp3`
+  through a decoder of its own, both refilled by a 50 ms `timeSetEvent` callback (fptc,
+  0x55AD10). mmioOpenA said no and the timer was never called. Now: mmio (open, descend,
+  ascend, read, seek, get/advance/set info) on the host's files, and each timer a host
+  thread that calls the callback holding the CPU. Checked with a dump of the mix: the menu
+  plays the test song from 2 s until the scene changes.
+- **The music volume**: the player sets its buffer's volume from a stray value (0x646F6D20)
+  that DirectSound refuses (above 0); taken as given it was far over full scale. Volume, pan
+  and frequency out of range are refused now, as DirectSound does.
+- **Formats**: a sound file the engine opens that is OGG or MP3, or a WAV it cannot read
+  (24/32-bit, float, extensible, more channels), is served as 16-bit PCM WAV from the cache
+  (`audioToWav16`); a missing `.wav` is taken from an `.ogg`/`.mp3` of that name; a music
+  folder lists `.ogg`/`.mp3` as `name.ogg.wav`. Checked: menu click sound as OGG, MP3 and
+  32-bit float WAV; menu music as OGG, MP3 and 24-bit WAV, each at its level.
+- `--engine` options from an `@file`: `wav`, `fps`, `frames`, `record`, `every` read their
+  value from argv instead of the options (a crash at start).
