@@ -293,6 +293,84 @@ static void packTypoStandIn(const std::string& win, std::string& path) {
     memo = cache;
     path = cache;
 }
+// The paint resolution. A part's paint is a texture of its own, saved with the career as a
+// 256x256 JPEG beside the car (PlayerCar0.1, .2, ...) and loaded back at that size, so every
+// stroke, fill and decal is drawn at 256x256. The engine takes the size from the texture itself
+// everywhere (the fill quad, the decal projection, the work copy, the JPEG it saves), so a
+// bigger skin is all it needs: a skin read from the save folder smaller than SLRR_PAINT_RES
+// (default 1024; 0 leaves them as they are) is served scaled up, as a PNG, from a copy made once
+// in the cache folder. What is painted on it stays at that size and is saved at it.
+static int paintRes() {
+    static const int r = [] {
+        const char* e = std::getenv("SLRR_PAINT_RES");
+        int v = e ? std::atoi(e) : 1024;
+        if (v != 0 && v != 512 && v != 1024 && v != 2048) v = 1024;
+        return v;
+    }();
+    return r;
+}
+static void skinStandIn(const std::string& win, std::string& path) {
+    const int res = paintRes();
+    if (!res) return;
+    std::string low = win;
+    for (char& c : low) { c = (char)std::tolower((unsigned char)c); if (c == '/') c = '\\'; }
+    if (low.compare(0, 5, "save\\") && low.find("\\save\\") == std::string::npos) return;
+    struct stat st;
+    if (stat(path.c_str(), &st) != 0 || st.st_size < 4 || st.st_size > (16 << 20)) return;
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return;
+    unsigned char sig[2] = {0, 0};
+    const bool jpeg = std::fread(sig, 1, 2, f) == 2 && sig[0] == 0xFF && sig[1] == 0xD8;
+    if (!jpeg) { std::fclose(f); return; }
+    std::string name = win;
+    for (char& c : name) if (c == '\\' || c == '/' || c == ':') c = '_';
+    const std::string cache = cacheDir() + "paint" + std::to_string(res) + "_" + std::to_string((long long)st.st_size) + "_"
+                            + std::to_string((long long)st.st_mtime) + "_" + name;
+    static std::mutex mu;   // (two loaders on the same skin make it once)
+    std::lock_guard<std::mutex> lk(mu);
+    struct stat cs;
+    if (stat(cache.c_str(), &cs) == 0) { std::fclose(f); path = cache; return; }
+    std::vector<uint8_t> d((size_t)st.st_size);
+    std::fseek(f, 0, SEEK_SET);
+    const bool got = std::fread(d.data(), 1, d.size(), f) == d.size();
+    std::fclose(f);
+    if (!got) return;
+    Image src;
+    if (!decodeJpeg(d.data(), d.size(), src, nullptr) || !src.ok()) return;
+    const uint32_t w = src.width, h = src.height;
+    // a part's skin: square, a power of two, smaller than asked
+    if (w != h || (w & (w - 1)) || w < 16 || w >= (uint32_t)res) return;
+    Image big;
+    big.width = big.height = (uint32_t)res;
+    big.rgba.resize((size_t)res * res * 4);
+    const double k = (double)w / res;
+    for (int y = 0; y < res; ++y) {
+        const double sy = (y + 0.5) * k - 0.5;
+        const int y0 = sy < 0 ? 0 : (int)sy, y1 = y0 + 1 < (int)h ? y0 + 1 : (int)h - 1;
+        const double fy = sy < 0 ? 0 : sy - y0;
+        for (int x = 0; x < res; ++x) {
+            const double sx = (x + 0.5) * k - 0.5;
+            const int x0 = sx < 0 ? 0 : (int)sx, x1 = x0 + 1 < (int)w ? x0 + 1 : (int)w - 1;
+            const double fx = sx < 0 ? 0 : sx - x0;
+            const uint8_t* a = &src.rgba[((size_t)y0 * w + x0) * 4];
+            const uint8_t* b = &src.rgba[((size_t)y0 * w + x1) * 4];
+            const uint8_t* c = &src.rgba[((size_t)y1 * w + x0) * 4];
+            const uint8_t* e = &src.rgba[((size_t)y1 * w + x1) * 4];
+            uint8_t* o = &big.rgba[((size_t)y * res + x) * 4];
+            for (int ch = 0; ch < 4; ++ch) {
+                const double v = (a[ch] * (1 - fx) + b[ch] * fx) * (1 - fy) + (c[ch] * (1 - fx) + e[ch] * fx) * fy;
+                o[ch] = (uint8_t)(v + 0.5);
+            }
+        }
+    }
+    const std::string tmp = cache + ".part";
+    if (!writePng(tmp, big)) { std::remove(tmp.c_str()); return; }
+    std::remove(cache.c_str());
+    if (std::rename(tmp.c_str(), cache.c_str()) != 0) { std::remove(tmp.c_str()); return; }
+    static std::atomic<int> told{0};
+    if (told++ < 3) std::fprintf(stderr, "[x86] %s: a %ux%u paint skin, served at %dx%d (SLRR_PAINT_RES)\n", win.c_str(), w, h, res, res);
+    path = cache;
+}
 static bool ptxStandIn(const std::string& win, std::string& out) {
     const size_t dot = win.find_last_of('.');
     if (dot == std::string::npos) return false;
@@ -472,6 +550,7 @@ bool fileImport(M& m, const char* name) {
         }
         if (!write && !creates) crlfStandIn(win, path);
         if (!write && !creates) packTypoStandIn(win, path);
+        if (!write && !creates) skinStandIn(win, path);
         if (!write && !creates)
             if (FILE* pf = unpark(path)) {   // opened before and kept: from the start again
                 std::clearerr(pf); std::fseek(pf, 0, SEEK_SET);
