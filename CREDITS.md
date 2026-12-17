@@ -21,7 +21,7 @@
     translated code.
 - **ImageCode** (formerly RAXAT): the game's Java sources,
   [imagecode-git/slrr-javas](https://github.com/imagecode-git/slrr-javas), and
-  much of the Steam 2.3.1 scripts (with EvilMcSheep).
+  changes in the Steam 2.3.1 scripts (with EvilMcSheep).
 - **open-SL**: the game's own Java sources (MWM 2.2.1 and vanilla 2.2.1);
   the street racer change starts from its `Valocity.java`.
 - **[nedobylskiy/SLRR_rev](https://github.com/nedobylskiy/SLRR_rev)**: another
