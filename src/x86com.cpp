@@ -535,7 +535,27 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             dsDuplicate(b, a[0]);
             m.eax = 0; return true;
         }
-        if (mn == "GetCaps") { std::memset(m.p(a[0]), 0, 96); m.w32(a[0], 96); m.eax = 0; return true; }
+        if (mn == "GetCaps") {
+            // DSCAPS. The engine plays at most (free 3D static buffers if it uses 3D hardware) + (free
+            // mixing static buffers if it uses mixing hardware) sounds at once, and 4 when both are
+            // 0, as they are on every sound card since Windows Vista (no hardware buffers). So it was 4:
+            // an engine's samples, the exhaust, a skid and the rest fought over 4 voices. The host's
+            // mixer has no such limit: it now reports SLRR_SOUND_VOICES (default 64, the engine's own
+            // table of voices) mixing buffers and still no 3D hardware, so the engine keeps doing
+            // positional sound itself as before (config Sound_Mix_HW / Sound_3D_HW 0/1 still win).
+            static const uint32_t voices = [] {
+                const char* e = std::getenv("SLRR_SOUND_VOICES");
+                int v = e ? std::atoi(e) : 64;
+                return (uint32_t)(v < 4 ? 4 : v > 64 ? 64 : v);
+            }();
+            std::memset(m.p(a[0]), 0, 96);
+            m.w32(a[0], 96);
+            m.w32(a[0] + 4, 0x0F1Fu);          // primary and secondary mono/stereo 8/16-bit, continuous rate
+            m.w32(a[0] + 8, 100); m.w32(a[0] + 12, 200000);   // secondary sample rates
+            m.w32(a[0] + 16, 1);               // primary buffers
+            for (uint32_t o = 0x14; o <= 0x28; o += 4) m.w32(a[0] + o, voices);   // hardware mixing: max and free, all/static/streaming
+            m.eax = 0; return true;
+        }
     }
     if (in == "IDirectSoundBuffer" || in == "IDirectSoundBuffer8" || in == "IDirectSound3DBuffer") {
         const uint32_t buf = in == "IDirectSound3DBuffer" ? ci.parent : self;
@@ -825,10 +845,16 @@ void dispatch(M& m, int ti) {
         }
         if (arm && !gComTraceArmed) traced[ti] = traced[ti] == 1 ? 2 : traced[ti];
         else if (traced[ti] == 2) traced[ti] = 1;
-        struct After { M& m; bool on; const char* i; const char* n; uint32_t self; uint32_t* a; int na;
+        struct After { M& m; bool on; const char* i; const char* n; uint32_t self; uint32_t* a; int na; uint32_t sp;
             ~After() { if (!on) return; std::fprintf(stderr, "[com] %s::%s %08x (", i, n, self);
                 for (int k = 0; k < na && k < 8; ++k) std::fprintf(stderr, k ? " %x" : "%x", a[k]);
-                std::fprintf(stderr, ") -> %x\n", m.eax); } } after{m, traced[ti] == 1, ifc.name, me.name, self, a, me.nargs};
+                std::fprintf(stderr, ") -> %x\n", m.eax);
+                // X86_COM_TRACE_STACK=N: and the code addresses among the first N stack words (who called)
+                static const int depth = std::getenv("X86_COM_TRACE_STACK") ? std::atoi(std::getenv("X86_COM_TRACE_STACK")) : 0;
+                if (depth > 0) { std::fprintf(stderr, "[com]   stack:");
+                    for (int k = 0; k < depth; ++k) { const uint32_t v = m.r32(sp + 4u * (uint32_t)k);
+                        if (v >= 0x401000u && v < 0x5f0000u) std::fprintf(stderr, " %x@%d", v, k); }
+                    std::fprintf(stderr, "\n"); } } } after{m, traced[ti] == 1, ifc.name, me.name, self, a, me.nargs, m.esp};
         static std::vector<signed char> may;   // per thunk: -1 not known yet
         if ((size_t)ti >= may.size()) may.resize(gThunks.size() > (size_t)ti ? gThunks.size() : (size_t)ti + 1, -1);
         if (may[ti] < 0) may[ti] = maySpecial(ifc, me) ? 1 : 0;

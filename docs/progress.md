@@ -1473,3 +1473,67 @@ nothing is left. What is known:
   +0x198 on the copy (a condition in the translated path, or the stamp drawn another way).
 - Scripted tests need `SLRR_DRAW_ALL=1` (otherwise unrecorded frames do not draw), and a
   `move` onto the part before the click (the hover is what starts the stamp).
+
+## 2026-12-17 — Paint mode: three more
+
+- **A line of the old colour along two edges** (seen in Copy part paint): the whole-part
+  fill (0x4BE2B0) is a pre-transformed quad from (0,0) to (w-1,h-1); by the fill rule the
+  last column and row are not covered. Such a quad over a texture target is now drawn to
+  (w,h) (d3d9gl drawUP).
+- **The paint buttons stayed over the mechanic's** after Copy part paint: MWM's
+  `Painter.changeMode` shows `paintGroup` on entering MODE_COPY and hides only `copyGroup`
+  on leaving it. `tools/patch_painter.py` inserts the missing `osd.hideGroup(paintGroup)`
+  into the shipped class (7 tree nodes, the jumps across them moved);
+  `game/sl/Scripts/game/Painter.class` is the result. Checked: Copy -> Install/Remove parts
+  leaves only the mechanic's buttons (S605).
+- **A grey square for "Paint whole parts"**: frontend.rpk names the icon
+  `paint_spraypart_icon.pyx` (shipped typo; the file is .ptx and the loader goes by the
+  extension). frontend.rpk is served from a cached copy with the name put right (S608).
+- The brush (spray) paints in the scripted test on the doors (S602) since the decal fixes:
+  it goes through the same stamp.
+
+## 2026-12-17 — Paint resolution 1024
+
+A part's paint is a texture of its own, saved with the career as a 256x256 JPEG beside the car
+(`PlayerCar0.1`, `.2`, ...) and loaded back at that size. The engine takes the paint size from
+that texture everywhere — the whole-part fill, the decal projection, the work copy, the JPEG it
+saves — so the resolution is the skin's own. Checked by hand first (the template's skins made
+1024: fills full size, decals in the same places and sharper, saved back at 1024), then in the
+host: a skin read from the save folder, square, a power of two and smaller than
+`SLRR_PAINT_RES` (default 1024; 512, 2048, or 0 for off) is served scaled up (bilinear) as a PNG
+from a copy in the cache folder (x86files `skinStandIn`). Once the game saves, the skins are
+1024 JPEGs of its own. The first garage after it costs about a second (14 skins made once).
+
+Not changed: a part never painted before starts from its data texture's size until the career
+is saved and loaded again. The MWM / Steam 2.3.1 scripts (Paint Booth Enhancement) set no
+resolution; it is the engine's.
+
+`X86_COM_TRACE_STACK=N` was added on the way (code addresses on the stack of a traced call); the
+translated code keeps none there, so it shows nothing yet.
+
+## 2026-12-17 — Sound: 64 voices, music, OGG/MP3/WAV
+
+- **4 sounds at once.** The engine plays at most (free 3D hardware buffers, if it uses 3D
+  hardware) + (free mixing hardware buffers, if it uses that), and 4 when both are 0
+  (`Sfx_HwVoiceBudget` 0x559DD0, from DSCAPS at 0x77C980). Every card since Vista reports 0,
+  and the host's GetCaps did too. It now reports `SLRR_SOUND_VOICES` (default 64, the size of
+  the engine's voice table) mixing buffers and no 3D hardware, so positional sound stays the
+  engine's own. Measured at the car dealer: 7 at once with 64, capped at 4 with 4.
+- **The mixer** interpolates between frames (it took the nearest: pitched engine samples were
+  gritty).
+- **Music never played.** The player (0x559ED0) streams a `.wav` with mmio and a `.mp3`
+  through a decoder of its own, both refilled by a 50 ms `timeSetEvent` callback (fptc,
+  0x55AD10). mmioOpenA said no and the timer was never called. Now: mmio (open, descend,
+  ascend, read, seek, get/advance/set info) on the host's files, and each timer a host
+  thread that calls the callback holding the CPU. Checked with a dump of the mix: the menu
+  plays the test song from 2 s until the scene changes.
+- **The music volume**: the player sets its buffer's volume from a stray value (0x646F6D20)
+  that DirectSound refuses (above 0); taken as given it was far over full scale. Volume, pan
+  and frequency out of range are refused now, as DirectSound does.
+- **Formats**: a sound file the engine opens that is OGG or MP3, or a WAV it cannot read
+  (24/32-bit, float, extensible, more channels), is served as 16-bit PCM WAV from the cache
+  (`audioToWav16`); a missing `.wav` is taken from an `.ogg`/`.mp3` of that name; a music
+  folder lists `.ogg`/`.mp3` as `name.ogg.wav`. Checked: menu click sound as OGG, MP3 and
+  32-bit float WAV; menu music as OGG, MP3 and 24-bit WAV, each at its level.
+- `--engine` options from an `@file`: `wav`, `fps`, `frames`, `record`, `every` read their
+  value from argv instead of the options (a crash at start).

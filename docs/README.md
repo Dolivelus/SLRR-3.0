@@ -1,7 +1,11 @@
 # Documentation
 
+<p align="center"><img src="../assets/icon/slrr3-512.png" alt="SLRR 3.0" width="256"></p>
+
 ## Start here
 
+- [RELEASE.md](RELEASE.md): the alpha: what it is, how to install and use it, why
+- [../CREDITS.md](../CREDITS.md): who and what it is built on
 - [progress.md](progress.md): what works, what was fixed, what is open
 - [running.md](running.md): command line, the game's settings, debug switches, the log
 - [building.md](building.md): building on Linux, Windows and Android

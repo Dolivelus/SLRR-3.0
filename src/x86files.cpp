@@ -4,6 +4,7 @@
 // the Windows file system does.
 #include "x86host.h"
 #include "texture.h"
+#include "audio.h"
 #include "x86verify.h"
 #include "compat_dirent.h"
 #include <atomic>
@@ -251,6 +252,189 @@ static void crlfStandIn(const std::string& win, std::string& path) {
     }
     path = cache;
 }
+// frontend.rpk names the paint mode's "paint whole parts" icon paint_spraypart_icon.pyx, a
+// typo in the shipped data (the file is .ptx, and the texture loader goes by the extension): the
+// button showed a grey square. The pack is served from a copy with the name put right (same
+// length, nothing else moves).
+static void packTypoStandIn(const std::string& win, std::string& path) {
+    std::string low = win;
+    for (char& c : low) c = (char)std::tolower((unsigned char)c);
+    const std::string tail = "frontend.rpk";
+    if (low.size() < tail.size() || low.compare(low.size() - tail.size(), tail.size(), tail)) return;
+    static std::mutex mu;
+    static std::map<std::string, std::string> seen;   // (read once: the pack is opened often)
+    std::lock_guard<std::mutex> lk(mu);
+    { auto it = seen.find(path); if (it != seen.end()) { if (!it->second.empty()) path = it->second; return; } }
+    std::string& memo = seen[path];
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return;
+    std::vector<char> d;
+    char buf[65536];
+    size_t n;
+    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) d.insert(d.end(), buf, buf + n);
+    std::fclose(f);
+    static const char bad[] = "paint_spraypart_icon.pyx";
+    const size_t bl = sizeof bad - 1;
+    bool any = false;
+    for (size_t i = 0; i + bl <= d.size(); ++i)
+        if (!std::memcmp(&d[i], bad, bl)) { d[i + bl - 2] = 't'; any = true; }
+    if (!any) return;
+    std::string name = win;
+    for (char& c : name) if (c == '\\' || c == '/' || c == ':') c = '_';
+    const std::string cache = cacheDir() + std::to_string(d.size()) + "_typo_" + name;
+    struct stat st;
+    if (stat(cache.c_str(), &st) != 0) {
+        FILE* w = std::fopen(cache.c_str(), "wb");
+        if (!w) return;
+        const bool ok = std::fwrite(d.data(), 1, d.size(), w) == d.size();
+        std::fclose(w);
+        if (!ok) { std::remove(cache.c_str()); return; }
+        std::fprintf(stderr, "[x86] %s: the paint mode's whole-part icon named .pyx, served as .ptx\n", win.c_str());
+    }
+    memo = cache;
+    path = cache;
+}
+// The paint resolution. A part's paint is a texture of its own, saved with the career as a
+// 256x256 JPEG beside the car (PlayerCar0.1, .2, ...) and loaded back at that size, so every
+// stroke, fill and decal is drawn at 256x256. The engine takes the size from the texture itself
+// everywhere (the fill quad, the decal projection, the work copy, the JPEG it saves), so a
+// bigger skin is all it needs: a skin read from the save folder smaller than SLRR_PAINT_RES
+// (default 1024; 0 leaves them as they are) is served scaled up, as a PNG, from a copy made once
+// in the cache folder. What is painted on it stays at that size and is saved at it.
+static int paintRes() {
+    static const int r = [] {
+        const char* e = std::getenv("SLRR_PAINT_RES");
+        int v = e ? std::atoi(e) : 1024;
+        if (v != 0 && v != 512 && v != 1024 && v != 2048) v = 1024;
+        return v;
+    }();
+    return r;
+}
+static void skinStandIn(const std::string& win, std::string& path) {
+    const int res = paintRes();
+    if (!res) return;
+    std::string low = win;
+    for (char& c : low) { c = (char)std::tolower((unsigned char)c); if (c == '/') c = '\\'; }
+    if (low.compare(0, 5, "save\\") && low.find("\\save\\") == std::string::npos) return;
+    struct stat st;
+    if (stat(path.c_str(), &st) != 0 || st.st_size < 4 || st.st_size > (16 << 20)) return;
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return;
+    unsigned char sig[2] = {0, 0};
+    const bool jpeg = std::fread(sig, 1, 2, f) == 2 && sig[0] == 0xFF && sig[1] == 0xD8;
+    if (!jpeg) { std::fclose(f); return; }
+    std::string name = win;
+    for (char& c : name) if (c == '\\' || c == '/' || c == ':') c = '_';
+    const std::string cache = cacheDir() + "paint" + std::to_string(res) + "_" + std::to_string((long long)st.st_size) + "_"
+                            + std::to_string((long long)st.st_mtime) + "_" + name;
+    static std::mutex mu;   // (two loaders on the same skin make it once)
+    std::lock_guard<std::mutex> lk(mu);
+    struct stat cs;
+    if (stat(cache.c_str(), &cs) == 0) { std::fclose(f); path = cache; return; }
+    std::vector<uint8_t> d((size_t)st.st_size);
+    std::fseek(f, 0, SEEK_SET);
+    const bool got = std::fread(d.data(), 1, d.size(), f) == d.size();
+    std::fclose(f);
+    if (!got) return;
+    Image src;
+    if (!decodeJpeg(d.data(), d.size(), src, nullptr) || !src.ok()) return;
+    const uint32_t w = src.width, h = src.height;
+    // a part's skin: square, a power of two, smaller than asked
+    if (w != h || (w & (w - 1)) || w < 16 || w >= (uint32_t)res) return;
+    Image big;
+    big.width = big.height = (uint32_t)res;
+    big.rgba.resize((size_t)res * res * 4);
+    const double k = (double)w / res;
+    for (int y = 0; y < res; ++y) {
+        const double sy = (y + 0.5) * k - 0.5;
+        const int y0 = sy < 0 ? 0 : (int)sy, y1 = y0 + 1 < (int)h ? y0 + 1 : (int)h - 1;
+        const double fy = sy < 0 ? 0 : sy - y0;
+        for (int x = 0; x < res; ++x) {
+            const double sx = (x + 0.5) * k - 0.5;
+            const int x0 = sx < 0 ? 0 : (int)sx, x1 = x0 + 1 < (int)w ? x0 + 1 : (int)w - 1;
+            const double fx = sx < 0 ? 0 : sx - x0;
+            const uint8_t* a = &src.rgba[((size_t)y0 * w + x0) * 4];
+            const uint8_t* b = &src.rgba[((size_t)y0 * w + x1) * 4];
+            const uint8_t* c = &src.rgba[((size_t)y1 * w + x0) * 4];
+            const uint8_t* e = &src.rgba[((size_t)y1 * w + x1) * 4];
+            uint8_t* o = &big.rgba[((size_t)y * res + x) * 4];
+            for (int ch = 0; ch < 4; ++ch) {
+                const double v = (a[ch] * (1 - fx) + b[ch] * fx) * (1 - fy) + (c[ch] * (1 - fx) + e[ch] * fx) * fy;
+                o[ch] = (uint8_t)(v + 0.5);
+            }
+        }
+    }
+    const std::string tmp = cache + ".part";
+    if (!writePng(tmp, big)) { std::remove(tmp.c_str()); return; }
+    std::remove(cache.c_str());
+    if (std::rename(tmp.c_str(), cache.c_str()) != 0) { std::remove(tmp.c_str()); return; }
+    static std::atomic<int> told{0};
+    if (told++ < 3) std::fprintf(stderr, "[x86] %s: a %ux%u paint skin, served at %dx%d (SLRR_PAINT_RES)\n", win.c_str(), w, h, res, res);
+    path = cache;
+}
+// Sound in OGG, MP3 and WAV. The engine reads 8- and 16-bit PCM WAV only: its effects through its
+// own RIFF reader, its music with mmio (".wav"; ".mp3" through a decoder of its own; anything else
+// was DirectShow's). A sound file the engine opens that is OGG or MP3 (whatever its name), or a WAV
+// in another format (24/32-bit, float, extensible, more channels), is served as 16-bit PCM WAV
+// decoded once into the cache folder (audioToWav16). A ".wav" that is not there is taken from an
+// ".ogg" or ".mp3" of the same name, so a mod's rpk can keep naming .wav; and a music folder lists
+// its .ogg and .mp3 files with ".wav" added, so the engine's music player takes them as WAV.
+static bool soundName(const std::string& win) {
+    std::string low = win;
+    for (char& c : low) c = (char)std::tolower((unsigned char)c);
+    const size_t n = low.size();
+    return n > 4 && (!low.compare(n - 4, 4, ".wav") || !low.compare(n - 4, 4, ".ogg") || !low.compare(n - 4, 4, ".mp3"));
+}
+static bool soundSibling(const std::string& win, std::string& path) {
+    std::string low = win;
+    for (char& c : low) c = (char)std::tolower((unsigned char)c);
+    if (low.size() < 5 || low.compare(low.size() - 4, 4, ".wav")) return false;
+    const std::string base = win.substr(0, win.size() - 4);
+    std::string lb = low.substr(0, low.size() - 4);
+    // "song.ogg.wav", the name a music folder lists an OGG under
+    if (lb.size() > 4 && (!lb.compare(lb.size() - 4, 4, ".ogg") || !lb.compare(lb.size() - 4, 4, ".mp3")) && resolve(base, path)) return true;
+    for (const char* e : {".ogg", ".mp3", ".OGG", ".MP3"}) if (resolve(base + e, path)) return true;
+    return false;
+}
+static void soundStandIn(const std::string& win, std::string& path) {
+    if (!soundName(win)) return;
+    struct stat st;
+    if (stat(path.c_str(), &st) != 0 || st.st_size < 12) return;
+    uint8_t head[16] = {0};
+    {
+        FILE* f = std::fopen(path.c_str(), "rb");
+        if (!f) return;
+        const size_t got = std::fread(head, 1, sizeof head, f);
+        std::fclose(f);
+        const int kind = audioKind(head, got);
+        if (!kind) return;
+        if (kind == 1) {
+            // a WAV: only one the engine cannot read is converted (checked from its fmt chunk below)
+        }
+    }
+    std::string name = win;
+    for (char& c : name) if (c == '\\' || c == '/' || c == ':') c = '_';
+    const std::string cache = cacheDir() + "snd_" + std::to_string((long long)st.st_size) + "_" + std::to_string((long long)st.st_mtime) + "_" + name + ".wav";
+    static std::mutex mu;
+    static std::map<std::string, bool> plain;   // WAVs found readable as they are
+    std::lock_guard<std::mutex> lk(mu);
+    if (plain.count(cache)) return;
+    struct stat cs;
+    if (stat(cache.c_str(), &cs) == 0) { path = cache; return; }
+    std::string what;
+    const std::string tmp = cache + ".part";
+    if (!audioToWav16(path, tmp, &what)) {
+        std::remove(tmp.c_str());
+        if (what != "WAV the engine reads as it is") std::fprintf(stderr, "[x86] %s: %s, left as it is\n", win.c_str(), what.c_str());
+        plain[cache] = true;
+        return;
+    }
+    std::remove(cache.c_str());
+    if (std::rename(tmp.c_str(), cache.c_str()) != 0) { std::remove(tmp.c_str()); return; }
+    static int told = 0;
+    if (told++ < 20) std::fprintf(stderr, "[x86] %s: %s, served as 16-bit WAV\n", win.c_str(), what.c_str());
+    path = cache;
+}
 static bool ptxStandIn(const std::string& win, std::string& out) {
     const size_t dot = win.find_last_of('.');
     if (dot == std::string::npos) return false;
@@ -388,6 +572,15 @@ void fileStatsDump() {
 }
 
 // Returns true if `name` was a file call it answered.
+bool hostReadPath(const std::string& win, std::string& path) {
+    if (!resolve(win, path) && !ptxStandIn(win, path) && !soundSibling(win, path)) return false;
+    crlfStandIn(win, path);
+    packTypoStandIn(win, path);
+    skinStandIn(win, path);
+    soundStandIn(win, path);
+    return true;
+}
+
 bool fileImport(M& m, const char* name) {
     std::unique_ptr<FileStatScope> fstat;
     // A side-by-side check (x86verify) runs the call twice and puts memory back, but not a file:
@@ -421,7 +614,7 @@ bool fileImport(M& m, const char* name) {
             gLastError = err; return done(0xffffffffu, 7);
         };
         const bool creates = disp == 1 || disp == 2 || disp == 4;   // CREATE_NEW, CREATE_ALWAYS, OPEN_ALWAYS
-        if (!resolve(win, path, creates, write) && !(!write && !creates && ptxStandIn(win, path))) {
+        if (!resolve(win, path, creates, write) && !(!write && !creates && (ptxStandIn(win, path) || soundSibling(win, path)))) {
             std::string parent = win;
             for (char& c : parent) if (c == '/') c = '\\';
             const size_t sl = parent.find_last_of('\\');
@@ -429,6 +622,9 @@ bool fileImport(M& m, const char* name) {
             return fail(sl != std::string::npos && !resolve(parent.substr(0, sl), dummy) ? 3 : 2);
         }
         if (!write && !creates) crlfStandIn(win, path);
+        if (!write && !creates) packTypoStandIn(win, path);
+        if (!write && !creates) skinStandIn(win, path);
+        if (!write && !creates) soundStandIn(win, path);
         if (!write && !creates)
             if (FILE* pf = unpark(path)) {   // opened before and kept: from the start again
                 std::clearerr(pf); std::fseek(pf, 0, SEEK_SET);
@@ -556,10 +752,17 @@ bool fileImport(M& m, const char* name) {
             if (!l) continue;
             for (const char* dot : {".", ".."})
                 if (wildMatch(mask.c_str(), dot) && seen.insert(dot).second) { f.names.push_back(dot); f.dirs.push_back(true); }
+            // a music folder's .ogg and .mp3 listed as WAV ("song.ogg.wav": see soundStandIn)
+            const bool music = lowered(dir).find("music") != std::string::npos;
             for (const DirEnt& e : l->ents) {
-                if (!wildMatch(mask.c_str(), e.name.c_str())) continue;
-                if (!seen.insert(lowered(e.name)).second) continue;
-                f.names.push_back(e.name); f.dirs.push_back(e.dir);
+                std::string nm = e.name;
+                if (music && !e.dir && nm.size() > 4) {
+                    const std::string ext = lowered(nm.substr(nm.size() - 4));
+                    if (ext == ".ogg" || ext == ".mp3") nm += ".wav";
+                }
+                if (!wildMatch(mask.c_str(), nm.c_str())) continue;
+                if (!seen.insert(lowered(nm)).second) continue;
+                f.names.push_back(nm); f.dirs.push_back(e.dir);
             }
         }
         if (f.names.empty()) return done(0xffffffffu, 2);

@@ -9,6 +9,7 @@ docs/progress.md, "The script compiler").
 |---|---|---|
 | `sl/Scripts/game/GameLogic.class` | the install's own `sl/Scripts/game/src/GameLogic.java`, which compiles to the shipped class byte for byte when compiled against the full install | options saved at every change of scene (`changeActiveSection`), the career after entering the map selector, the car lot or the main menu (not the garage or the city: `save()` moves the player's car out of the scene); `saveOptions()` |
 | `sl/Scripts/game/OptionsDialog.class` | the install's own `src/OptionsDialog.java` (byte for byte, as above) | options saved when the dialog closes |
+| `sl/Scripts/game/Painter.class` | the shipped class, patched by `tools/patch_painter.py` (no source is compiled: the 7 nodes of `osd.hideGroup(copyGroup)` in `changeMode` are copied with `paintGroup` and the jumps over them moved) | leaving Copy part paint hides the paint buttons too (they stayed over the mechanic's) |
 | `sl/Scripts/game/Valocity.class` | `sources/sl/Scripts/game/src/Valocity.java` of open-SL (SLRR 2.2.1 MWM), which compiles to the shipped class byte for byte | street racers streamed around the player instead of all built on entering the city |
 
 ## Valocity: street racers

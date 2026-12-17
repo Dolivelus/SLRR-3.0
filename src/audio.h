@@ -97,4 +97,12 @@ void audioMusicNext();
 void audioMusicPrev();
 void audioMusicTick();
 
+// A sound file the engine can read: OGG Vorbis, MP3 and every WAV (PCM 8/16/24/32-bit, float,
+// WAVE_FORMAT_EXTENSIBLE, any channel count) decoded to 16-bit PCM WAV, mono or stereo, at its own
+// rate, written to `out`. Returns false when `in` needs nothing (8- or 16-bit PCM, 1 or 2
+// channels) or cannot be read; `what` says which it was.
+bool audioToWav16(const std::string& in, const std::string& out, std::string* what);
+// what a file's first bytes are: 0 none of these, 1 WAV, 2 OGG, 3 MP3
+int audioKind(const uint8_t* head, size_t n);
+
 } // namespace slrr

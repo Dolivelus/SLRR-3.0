@@ -16462,11 +16462,11 @@ int main(int argc, char** argv) {
             else if (!std::strcmp(av[k], "nodraw")) eo.nodraw = true;
             else if (!std::strcmp(av[k], "stretch")) eo.stretch = true;
             else if (!std::strcmp(av[k], "headless")) eo.headless = true;
-            else if (!std::strcmp(av[k], "wav") && k + 1 < argc) eo.wavPath = argv[++k];
-            else if (!std::strcmp(av[k], "fps") && k + 1 < argc) eo.fps = atoi(argv[++k]);
-            else if (!std::strcmp(av[k], "frames") && k + 1 < argc) eo.frames = atoi(argv[++k]);
-            else if (!std::strcmp(av[k], "record") && k + 1 < argc) { eo.recordDir = argv[++k]; if (eo.recordEvery <= 0) eo.recordEvery = 60; }
-            else if (!std::strcmp(av[k], "every") && k + 1 < argc) eo.recordEvery = atoi(argv[++k]);
+            else if (!std::strcmp(av[k], "wav") && k + 1 < argc) eo.wavPath = av[++k];
+            else if (!std::strcmp(av[k], "fps") && k + 1 < argc) eo.fps = atoi(av[++k]);
+            else if (!std::strcmp(av[k], "frames") && k + 1 < argc) eo.frames = atoi(av[++k]);
+            else if (!std::strcmp(av[k], "record") && k + 1 < argc) { eo.recordDir = av[++k]; if (eo.recordEvery <= 0) eo.recordEvery = 60; }
+            else if (!std::strcmp(av[k], "every") && k + 1 < argc) eo.recordEvery = atoi(av[++k]);
             else if (!std::strcmp(av[k], "key") && k + 2 < argc) { eo.keys.push_back({atoi(av[k + 1]), (int)std::strtol(av[k + 2], nullptr, 0)}); k += 2; }
             else if (!std::strcmp(av[k], "hold") && k + 3 < argc) { eo.keys.push_back({atoi(av[k + 1]), (int)std::strtol(av[k + 2], nullptr, 0), atoi(av[k + 3])}); k += 3; }
             else if (!std::strcmp(av[k], "click") && k + 3 < argc) { eo.clicks.push_back({atoi(av[k + 1]), (float)atof(av[k + 2]), (float)atof(av[k + 3])}); k += 3; }
