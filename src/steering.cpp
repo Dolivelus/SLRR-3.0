@@ -28,6 +28,7 @@
 //    1 whenever the car rolls). The engine's spring is left at nothing; its damper steadies the wheel.
 #include "steering.h"
 #include "tyre_model.h"
+#include "hshifter.h"
 #include "x86host.h"
 #include "x86rt.h"
 #include <algorithm>
@@ -262,6 +263,7 @@ void patchHit(M& m, uint32_t at) {
     if (!car || car != s.player) return;
     const uint32_t type = m.r32(car + 0x1fbc);
     if (!type) return;
+    slrr::hshift::step(m, car, type);   // an H-pattern shifter's gear (hshifter.cpp)
     const float Y = m.rf(type + 0xa0c), X = m.rf(type + 0xa10);
     if (Y > 0.05f && Y < 1.6f && X > 0.3f && X < 20.f) {
         s.roadLock = Y; s.wheelLock = X;
