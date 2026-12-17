@@ -198,6 +198,12 @@ void wheelForce(x86::M& m) {
             const int32_t off = (int32_t)(w - (car + 0x13E4u));
             if (off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16) s.idx = off / 0x2B4;
             s.front = s.idx >= 0 && s.idx < 2;
+            if (c.log && s.idx < 0) {
+                static int told = 0;
+                if (told++ < 6)
+                    std::fprintf(stderr, "[tyre] wheel %08x of car %08x: not in its wheel array (offset %d); [car+0x1F40] %u\n",
+                                 w, car, off, m.r32(car + 0x1F40));
+            }
         }
         gSpring[m.r32(w + 0x30)] = w;
         readRings(m, w, s, stiff);
@@ -360,6 +366,14 @@ Axis ffbAxis(uint32_t car, float steer) {
 }  // namespace tyre
 
 void h_tyreForce(x86::M& m) {
+    if (tyre::cfg().log) {   // where the evaluator is called from, the first time each
+        static uint32_t seen[8] = {};
+        const uint32_t ra = m.r32(m.esp);
+        for (uint32_t& x : seen) {
+            if (x == ra) break;
+            if (!x) { x = ra; std::fprintf(stderr, "[tyre] evaluator called from %08x (ecx %08x, ebp %08x)\n", ra, m.ecx, m.ebp); break; }
+        }
+    }
     if (m.r32(m.esp) != tyre::kWheelCall) { x86::translated(0x43BA80u)(m); return; }
     const tyre::Cfg& c = tyre::cfg();
     const bool any = c.relax || c.camber || c.ffbAxis || c.tyreSpring || c.bumpStops || c.knee ||
