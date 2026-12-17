@@ -28,7 +28,7 @@ namespace {
 struct Cfg {
     bool throttleMap = false; float throttleLow = 4.f;      // exponent at 0 rpm (1 = linear)
     bool brake = false;       float brakeConst = 0.5f, brakePump = 1.f;
-    bool heat = false;        float heatGain = 0.5f;
+    bool heat = false;        float heatGain = 1.5f;
     bool log = false;
 };
 
@@ -142,6 +142,17 @@ void h_engineTorque(x86::M& m) {
         }
     }
 
+    if (c.log) {   // Chassis.pmFuel's results, as cars are assembled (0x62AA0C index, 0x62AA10 + 32 i)
+        static uint32_t seen = 0;
+        const uint32_t idx = m.r32(0x62AA0Cu);
+        while (seen != idx && idx - seen < 64) {
+            const uint32_t a = 0x62AA10u + 32u * (seen & 7u);
+            std::fprintf(stderr, "[fuel] lambda %.2f, CR %.2f (knock %.2f), heat x%.2f: %.1f Nm, %.1f hp (the game's: %.1f Nm, %.1f hp)\n",
+                         m.rf(a), m.rf(a + 4), m.rf(a + 8), m.rf(a + 12), m.rf(a + 16), m.rf(a + 20), m.rf(a + 24), m.rf(a + 28));
+            ++seen;
+        }
+        if (idx - seen >= 64) seen = idx;
+    }
     if (c.log) {
         static double since = 0;
         const float dt = m.rf(ebp + 0xC);

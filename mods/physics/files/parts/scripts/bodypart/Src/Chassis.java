@@ -1578,7 +1578,21 @@ public class Chassis extends BodyPart
 			pm_knock = 0.0;
 		if (pm_heat > 2.9)
 			pm_heat = 2.9;
-		System.log("[fuel] "+f+": ratio "+dyno.mixture_ratio+" lambda "+pm_lambda+", CR "+dyno.Compression+" (knock "+pm_knock+"), heat x"+pm_heat+": "+dyno.maxTorque+" Nm, "+dyno.maxHP+" hp (game: "+stockNm+" Nm, "+stockHP+" hp)");
+		// for the engine host's log (engine_log): 0x62AA10 + 32*i, i at 0x62AA0C
+		int	i = RawEdit.getI( 0x62AA0C );
+		i = i - (i/8)*8;
+		if (i < 0)
+			i = 0;
+		int	a = 0x62AA10 + i*32;
+		RawEdit.setF( a, pm_lambda );
+		RawEdit.setF( a+4, dyno.Compression );
+		RawEdit.setF( a+8, pm_knock );
+		RawEdit.setF( a+12, pm_heat );
+		RawEdit.setF( a+16, dyno.maxTorque );
+		RawEdit.setF( a+20, dyno.maxHP );
+		RawEdit.setF( a+24, stockNm );
+		RawEdit.setF( a+28, stockHP );
+		RawEdit.setI( 0x62AA0C, i+1 );
 	}
 
 	// The engine host reads pm_heat from the starter torque's fraction (starter_torque is the
