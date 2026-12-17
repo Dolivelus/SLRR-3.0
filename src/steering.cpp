@@ -297,8 +297,11 @@ void patchHit(M& m, uint32_t at) {
         const bool fresh = now - s.forceAt < std::chrono::milliseconds(300);
         float target = raw;
         if (fresh && help > 0.f && cfg().padAlign > 0.f && v > 1.f) {
-            const float hands = std::min(1.f, std::fabs(raw) / 0.35f);    // how firmly it is held
-            const float w = std::min(1.f, cfg().padAlign * help * (1.f - 0.75f * hands) * std::min(1.f, v / 8.f));
+            // how firmly it is held: a key held down or a stick at full lock is the player's
+            // steering, untouched (overdrive the fronts and they push wide); only as it is let
+            // go do the wheels follow the tyres
+            const float hands = std::min(1.f, std::fabs(raw) / 0.6f);
+            const float w = std::min(1.f, cfg().padAlign * help * (1.f - hands) * std::min(1.f, v / 8.f));
             target = raw + w * (std::max(-1.f, std::min(1.f, s.centre)) - raw);
             if (!s.toldPad) {
                 s.toldPad = true;

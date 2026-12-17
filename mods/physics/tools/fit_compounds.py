@@ -145,6 +145,14 @@ def main():
     for idx, (name, src, why) in enumerate(COMPOUNDS):
         a = mean_set(src) if isinstance(src, list) else load(os.path.join(TYRES, src))
         p = fit(a)
+        # Shape past the peak. The source sets are fitted (and checked below) over 0..15 deg,
+        # where their low C (1.2-1.3: street, sport, drag) is right, but past it they hold
+        # their peak out to 25-35 deg: a front sliding at full lock still turned the car
+        # (Delo, 2026-12-17). C = 1.6 keeps the peak mu and the cornering stiffness and puts
+        # the peak at about 5-9 deg with 75-90 % left at 25 deg (street at 7 kN still peaks
+        # late: its stiffness falls with load in the data).
+        p['C_fit'] = p['C']
+        p['C'] = max(p['C'], 1.6)
         # whole-curve check: 1..7 kN, 0..15 deg
         worst = 0.0
         for Fz in FZ:
