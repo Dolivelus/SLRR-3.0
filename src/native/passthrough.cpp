@@ -5,9 +5,13 @@
 // with names starting "pass"; the progress page does not count them.
 #include "calls.h"
 #include <cstdio>
+#include <atomic>
 #include <cstdlib>
+#include <cstring>
 
 namespace slrr {
+extern std::atomic<uint64_t> gFrameCount;                                  // enginehost.cpp
+void engineErrorLoop(x86::M& m, const char* text, uint64_t times);
 namespace {
 void passEnqueueLodLoad(x86::M& m) { x86::translated(0x537240)(m); }    // ResourceEngine_EnqueueLodLoad
 void passTouchResNode(x86::M& m) { x86::translated(0x537d10)(m); }      // ResourceEngine_TouchResNode
@@ -97,7 +101,20 @@ void passErrorLog(x86::M& m) {
     m.esp = text - 16;
     native::ccall(m, 0x553d70, {text, format, sp + 8});   // the engine's vsprintf
     m.w8(text + 0x3f00u, 0);
-    native::ccall(m, 0x558510, {0x2710u, text});
+    // the same error again and again: 100 of them are written down, the rest counted; and when no
+    // frame is shown either, it is a loop without end
+    static char last[200];
+    static uint64_t times = 0, sinceFrame = 0, frame = 0;
+    char now[sizeof last];
+    size_t k = 0;
+    for (; k + 1 < sizeof now; ++k) { now[k] = (char)m.r8(text + (uint32_t)k); if (!now[k]) break; }
+    now[k] = 0;
+    const uint64_t f = gFrameCount.load(std::memory_order_relaxed);
+    if (std::strcmp(now, last)) { std::strcpy(last, now); times = 0; sinceFrame = 0; }
+    if (f != frame) { frame = f; sinceFrame = 0; }
+    ++times; ++sinceFrame;
+    if (sinceFrame == 5000) engineErrorLoop(m, now, times);
+    if (times <= 100) native::ccall(m, 0x558510, {0x2710u, text});
     m.esp = sp + 4;
 }
 } // namespace

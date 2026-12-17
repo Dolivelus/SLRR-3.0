@@ -54,6 +54,7 @@ namespace slrr {
 void applyPendingDetail(x86::M& m);   // native/passthrough.cpp
 namespace x86 { void semStatsDump(); void fileStatsDump(); void fileCounters(uint64_t&, uint64_t&, uint64_t&); void fileTimes(double&, uint64_t&); double listingMs(); }
 void engineExitDump();
+std::atomic<uint64_t> gFrameCount{0};   // frames presented (passErrorLog tells an endless loop by it)
 
 namespace {
 
@@ -621,6 +622,7 @@ bool engineLoading() {
 const Perf::clk::time_point gProcStart = Perf::clk::now();
 struct LoadTotals { double stalls = 0, busy = 0; int nStalls = 0; bool first = true; uint64_t o = 0, r = 0, b = 0, scans = 0; double fms = 0, lms = 0; } gLoad;
 void loadTimeline(uint64_t frame, Perf::clk::time_point now, bool loading) {
+    gFrameCount.fetch_add(1, std::memory_order_relaxed);
     static Perf::clk::time_point prev = gProcStart, busyFrom;
     static bool busy = false;
     static uint64_t busyFrame = 0;
@@ -938,7 +940,8 @@ void onPresent(uint64_t frame, void*) {
             auto rd = [&](uint32_t a) { uint32_t v; std::memcpy(&v, B + a, 4); return v; };
             std::fprintf(stderr, "[res] textures %u of %u MB, vertices %u of %u MB, instances %u of %u\n",
                          rd(0x65c234) >> 20, rd(0x618d54) >> 20, rd(0x65bd44) >> 20, rd(0x618d4c) >> 20, rd(0x765f60), rd(0x618d5c));
-        }
+            std::fflush(stderr);
+    }
 #if defined(__ANDROID__)
         {   // memory: what ends a run on a phone without a word (the system kills the biggest app)
             long pages = 0, res = 0;
@@ -1039,6 +1042,10 @@ void printMachine(int fd) {
 // the unstripped build. The frames are a scan of the stack for addresses in
 // this executable's code - not exact, but the right functions are in it.
 #if defined(_WIN32)
+// room for the crash report on this thread when what ended was its stack
+} // namespace
+void keepStackForCrash() { ULONG n = 256 * 1024; SetThreadStackGuarantee(&n); }
+namespace {
 LONG WINAPI crashReport(EXCEPTION_POINTERS* ep) {
     const HMODULE mod = GetModuleHandleA(nullptr);
     const uintptr_t base = (uintptr_t)mod;
@@ -1050,7 +1057,10 @@ LONG WINAPI crashReport(EXCEPTION_POINTERS* ep) {
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && ep->ExceptionRecord->NumberParameters >= 2)
         std::fprintf(stderr, " %s %p", ep->ExceptionRecord->ExceptionInformation[0] ? "writing" : "reading",
                      (void*)ep->ExceptionRecord->ExceptionInformation[1]);
+    std::fprintf(stderr, "\n");
+    std::fflush(stderr);   // (what follows can fault itself)
     printMachine(-1);
+    std::fflush(stderr);
     // Give the display back first: a full-screen GL window dying with HDR on
     // can leave the desktop's brightness wrong until the driver is reset.
     if (HWND w = FindWindowA("SlrrVmWindow", nullptr)) {
@@ -1085,6 +1095,7 @@ LONG WINAPI verifyCrash(EXCEPTION_POINTERS* ep) {
     return EXCEPTION_CONTINUE_SEARCH;
 }
 void installCrashReport() {
+    keepStackForCrash();
     SetUnhandledExceptionFilter(crashReport);
 #ifdef X86_WLOG
     AddVectoredExceptionHandler(1, verifyCrash);
@@ -1177,6 +1188,26 @@ void pinToFastCores(const char*, int) {}
 #endif
 
 } // namespace
+
+// One script error, over and over with no frame shown in between: the interpreter is in a loop it
+// will not leave (its value stack went out of step, 2026-12-17), and the game stands still behind a
+// full-screen window while error.log grows. Say where it is and end.
+void engineErrorLoop(x86::M& m, const char* text, uint64_t times) {
+    std::fprintf(stderr, "\n[engine] STOPPED: the same script error %llu times without a frame: %.300s\n", (unsigned long long)times, text);
+    std::fflush(stderr);
+    printMachine(-1);
+    std::fprintf(stderr, "[engine] called from:");
+    for (uint32_t a = m.esp, n = 0; n < 60 && a < m.esp + 0x6000; a += 4) {
+        const uint32_t v = m.r32(a);
+        if (v >= 0x401000u && v < 0x5f0000u && x86::space().base[v - 5] == 0xe8) { std::fprintf(stderr, " %08x", v); ++n; }
+    }
+    std::fprintf(stderr, "\n");
+    std::fflush(stdout); std::fflush(stderr);
+#if defined(_WIN32)
+    if (HWND w = FindWindowA("SlrrVmWindow", nullptr)) { ShowWindow(w, SW_HIDE); ChangeDisplaySettingsA(nullptr, 0); }
+#endif
+    std::_Exit(3);
+}
 
 bool engineAvailable() { return true; }
 
