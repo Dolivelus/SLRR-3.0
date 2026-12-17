@@ -319,7 +319,7 @@ void springSolve(x86::M& m) {
     m.wf(k + 0x48, cb0);
     m.wf(k + 0x4C, cr0);
 
-    if (c.log) {
+    if (c.log && L < rest - 1e-3f) {   // a wheel on the ground
         static double since = 0.0;
         since += 0.00025;
         if (since > 2.0) {
