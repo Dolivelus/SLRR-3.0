@@ -825,10 +825,16 @@ void dispatch(M& m, int ti) {
         }
         if (arm && !gComTraceArmed) traced[ti] = traced[ti] == 1 ? 2 : traced[ti];
         else if (traced[ti] == 2) traced[ti] = 1;
-        struct After { M& m; bool on; const char* i; const char* n; uint32_t self; uint32_t* a; int na;
+        struct After { M& m; bool on; const char* i; const char* n; uint32_t self; uint32_t* a; int na; uint32_t sp;
             ~After() { if (!on) return; std::fprintf(stderr, "[com] %s::%s %08x (", i, n, self);
                 for (int k = 0; k < na && k < 8; ++k) std::fprintf(stderr, k ? " %x" : "%x", a[k]);
-                std::fprintf(stderr, ") -> %x\n", m.eax); } } after{m, traced[ti] == 1, ifc.name, me.name, self, a, me.nargs};
+                std::fprintf(stderr, ") -> %x\n", m.eax);
+                // X86_COM_TRACE_STACK=N: and the code addresses among the first N stack words (who called)
+                static const int depth = std::getenv("X86_COM_TRACE_STACK") ? std::atoi(std::getenv("X86_COM_TRACE_STACK")) : 0;
+                if (depth > 0) { std::fprintf(stderr, "[com]   stack:");
+                    for (int k = 0; k < depth; ++k) { const uint32_t v = m.r32(sp + 4u * (uint32_t)k);
+                        if (v >= 0x401000u && v < 0x5f0000u) std::fprintf(stderr, " %x@%d", v, k); }
+                    std::fprintf(stderr, "\n"); } } } after{m, traced[ti] == 1, ifc.name, me.name, self, a, me.nargs, m.esp};
         static std::vector<signed char> may;   // per thunk: -1 not known yet
         if ((size_t)ti >= may.size()) may.resize(gThunks.size() > (size_t)ti ? gThunks.size() : (size_t)ti + 1, -1);
         if (may[ti] < 0) may[ti] = maySpecial(ifc, me) ? 1 : 0;
