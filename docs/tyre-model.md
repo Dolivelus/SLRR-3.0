@@ -84,6 +84,27 @@ the engine's own slip (S > 0.25, mostly sideways), opponents random:
 | all on, sidewall flex off | 29.7 m/s | 2.1% | 2.5-2.7% |
 | all on, camber off | 29.2 m/s | 5.2% | 13% |
 
-Sidewall flex is what makes cars slide (a camber change did not move it). Off in SLRRM's
-physics.cfg until understood. Suspect: the step stores S/th at wheel+0x150/+0x154 and may use
-them as state on the next step, so the lag compounds. The rest leaves the AI as it was.
+Sidewall flex was what made cars slide (a camber change did not move it).
+
+### The fix (same day)
+
+Two errors, both in how the lag went back into the step:
+- the step's slip is `S = |(sin th, cos th * k)|` with `k = [ebp-4]` (the longitudinal state),
+  and it splits the force as `Fy = F sin th / S`, `Fx = F cos th k / S`. The lag treated
+  `S sin th` as the lateral slip and rebuilt th from it, which bent the longitudinal force too.
+  Now the lag acts on `sin th`, and `k' = cos th k / cos th'` keeps the longitudinal part;
+- th, S and k in the step's frame are also the engine's slip state (0x43BBD0 integrates th from
+  wheel+0x150 each step; the step stores them after the split). They are now put back at the
+  second 0x43BBD0 call, between the split and the store (`43bbd0=slipState`), so the lag only
+  shapes this step's force.
+
+After it (sliding now counted as the true lateral share, so not comparable with the table):
+
+| run | AI speed avg | AI sliding | player sliding |
+|---|---|---|---|
+| model off | 23.5 m/s | 11.2% | 0.5% |
+| all on, race A | 22.8 m/s | 19.9% | - |
+| all on, race B | 30.1 m/s | 8.1% | 16.5% |
+
+The AI is back at its pace and finishes in the usual time; sidewall flex is on again in SLRRM.
+The scripted player (keyboard, full lock held) slides more with it; to be judged by driving.

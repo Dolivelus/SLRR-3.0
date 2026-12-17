@@ -147,6 +147,8 @@ double gStatT = 0;
 std::mutex gMu;                                    // the FFB thread reads front wheels
 std::unordered_map<uint32_t, Wheel> gWheels;       // by wheel address
 std::unordered_map<uint32_t, uint32_t> gSpring;    // constraint -> wheel
+std::unordered_map<uint32_t, float> gDamperV;      // constraint -> damper speed behind the tyre
+float gDt = 0.001f;                                // the last wheel step's dt
 
 // The slip and its direction in the step's frame are also the engine's slip STATE: 0x43BBD0
 // integrates the direction from wheel+0x150 each step (a low-speed transient below ~1 m/s), and
@@ -244,14 +246,28 @@ void wheelForce(x86::M& m) {
         // and it splits the force the same way: Fy = F sin th / S, Fx = F cos th k / S.
         const float kx = m.rf(ebp - 4);
         float lat = std::sin(th), lon = std::cos(th) * kx;
-        if (c.relax) {
-            const float v = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
+        // the other wheel on this axle (same car, idx ^ 1), and the car's speed over the
+        // ground: its slowest wheel (a spinning wheel overstates it, a locked one says 0)
+        float ground = s.speed;
+        for (auto& kv : gWheels) {
+            const Wheel& o = kv.second;
+            if (o.car != car || o.idx < 0) continue;
+            if (s.idx >= 0 && o.idx == (s.idx ^ 1)) partnerFz = o.fz;
+            ground = std::min(ground, o.speed);
+        }
+        gDt = dt;
+        if (c.relax && ground > 2.f) {
+            // rolling: the lag is a distance (sigma) over the ground speed. Below ~2 m/s the
+            // engine's own low-speed slip state (0x43BBD0) carries the tyre, and a lag there
+            // only fights it (revving on the spot with lock on); full from 6 m/s.
+            const float v = ground;
+            const float fade = std::min(1.f, (ground - 2.f) / 4.f);
             float sigma = c.sigma * (0.6f + 0.4f * std::min(2.f, fz / 4000.f));
             if (s.pressure > 0.5f) sigma *= std::sqrt(2.2f / s.pressure);   // soft tyres respond later
-            const float g = std::min(1.f, dt * (v + c.relaxV0) / sigma);
+            const float g = std::min(1.f, dt * v / sigma);
             if (!s.have) { s.syEff = lat; s.have = true; }
             s.syEff += g * (lat - s.syEff);
-            const float lat2 = std::max(-0.999f, std::min(0.999f, s.syEff));
+            const float lat2 = std::max(-0.999f, std::min(0.999f, lat + fade * (s.syEff - lat)));
             // the same form with the lagged lateral part: sin th' = lat2, cos th' k' = lon
             const float c2 = std::copysign(std::sqrt(1.f - lat2 * lat2), std::cos(th));
             const float S2 = std::sqrt(lat2 * lat2 + lon * lon);
@@ -264,10 +280,10 @@ void wheelForce(x86::M& m) {
                 m.wf(ebp - 4, lon / c2);
                 m.wf(m.esp + 4, S);
             }
+        } else {
+            s.syEff = lat; s.have = true;     // stopped: start from the engine's slip next time
         }
         latFrac = S > 1e-6f ? (lat * lat) / (S * S) : 0.f;
-        for (auto& kv : gWheels)   // the other wheel on this axle (same car, idx ^ 1)
-            if (kv.second.car == car && s.idx >= 0 && kv.second.idx == (s.idx ^ 1)) { partnerFz = kv.second.fz; break; }
     }
 
     x86::translated(0x43BA80u)(m);
@@ -361,13 +377,31 @@ void springSolve(x86::M& m) {
             keff += f / comp;
         }
     }
+    // The wheel has no mass of its own, so the damper acts straight on the ground and passes
+    // every bump's speed to the body. With the tyre as a spring in series (k_t), the damper
+    // sees the speed behind the tyre: low-passed over tau = 2c/k_t (the solve's force is
+    // 2 c v), so a sharp edge reaches the body as the tyre squashes, not in one step.
+    float vd = v;
+    if (c.tyreSpring) {
+        const float kt = s.kt > 1000.f ? s.kt : c.ktDefault;
+        const float cnow = v < 0 ? cb : cr;
+        const float tau = std::max(1e-4f, 2.f * cnow / kt);
+        std::lock_guard<std::mutex> lk(gMu);
+        float& f = gDamperV[k];
+        f += (v - f) * std::min(1.f, gDt / tau);
+        vd = f;
+        if (std::fabs(v) > 0.02f) {
+            const float scale = std::max(0.f, std::min(1.5f, vd / v));
+            cb *= scale; cr *= scale;
+        }
+    }
     if (c.knee) {
-        const float a = std::fabs(v);
+        const float a = std::fabs(vd);
         if (a > c.kneeV) {
-            const float hs = v > 0 ? c.hsRebound : c.hsBound;   // v > 0: opening (rebound, +0x4C)
+            const float hs = vd > 0 ? c.hsRebound : c.hsBound;   // > 0: opening (rebound, +0x4C)
             const float scale = (c.kneeV + hs * (a - c.kneeV)) / a;
-            cb *= v < 0 ? scale : 1.f;
-            cr *= v > 0 ? scale : 1.f;
+            cb *= vd < 0 ? scale : 1.f;
+            cr *= vd > 0 ? scale : 1.f;
         }
     }
     m.wf(k + 0x44, keff);

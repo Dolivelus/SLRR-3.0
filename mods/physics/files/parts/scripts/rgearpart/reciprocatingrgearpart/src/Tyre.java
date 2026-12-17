@@ -275,7 +275,7 @@ import java.game.parts.rgearpart.*;
 		{
 			if (RT == tcSTREET) // street (hard): measured passenger radial, SAE 870421
 			{
-				pm_C = 1.3;
+				pm_C = 1.6;
 				pm_P1 = -0.0000221;
 				pm_fric = 1.26375;
 				pm_stiff = 212.7998987496;
@@ -286,7 +286,7 @@ import java.game.parts.rgearpart.*;
 			}
 			else if (RT == tcSPORT) // sport (medium): D1GP drift cars: road-legal performance tyres (mean of four)
 			{
-				pm_C = 1.3;
+				pm_C = 1.6;
 				pm_P1 = -0.000035;
 				pm_fric = 1.65625;
 				pm_stiff = 39.6071476203;
@@ -297,7 +297,7 @@ import java.game.parts.rgearpart.*;
 			}
 			else if (RT == tcSUPERSPORT) // supersport (soft): touring-car tyre, Alfa Romeo 155
 			{
-				pm_C = 1.55;
+				pm_C = 1.6;
 				pm_P1 = -0.00004;
 				pm_fric = 2.125;
 				pm_stiff = 84.3087453812;
@@ -308,7 +308,7 @@ import java.game.parts.rgearpart.*;
 			}
 			else if (RT == tcDRAGRADIAL) // drag radial: drag radial, Fiat Punto GT dragster rear
 			{
-				pm_C = 1.2;
+				pm_C = 1.6;
 				pm_P1 = -0.000035;
 				pm_fric = 1.4375;
 				pm_stiff = 18.5998352959;
