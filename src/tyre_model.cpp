@@ -370,7 +370,9 @@ void h_tyreForce(x86::M& m) {
     // callers apart, so ask whether ecx is slot 0 of a wheel in the car of the caller's frame.
     const uint32_t w = m.ecx - 0x1E8u, car = m.ecx == 0x60E0B0u ? 0u : m.r32(m.ebp + 8);
     const int32_t off = (int32_t)(w - (car + 0x13E4u));
-    const bool wheel = car && m.r32(car + 0x1FBC) && off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16;
+    // (arithmetic first: from other callers [ebp+8] is not a car, and reading through it can
+    // land on memory that is not there)
+    const bool wheel = car && off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16 && m.r32(car + 0x1FBC);
     const tyre::Cfg& c = tyre::cfg();
     const bool any = c.relax || c.camber || c.ffbAxis || c.tyreSpring || c.bumpStops || c.knee ||
                      c.mrFront != 1.f || c.mrRear != 1.f || c.log;
