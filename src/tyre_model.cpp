@@ -3,7 +3,8 @@
 // Three hooks, each a pass-through to the translation when its parts are off:
 //
 //  - Chassis_pacejkaForceClamp 0x43BA80 (thiscall, ecx = wheel+0x1E8, (slip, Fz) -> st0), only
-//    when called from the wheel step (return address 0x45635C). The caller's frame (0x454500)
+//    when called from the wheel step (0x456357; told by ecx being a wheel of the caller frame's
+//    car, since the lifted call leaves no return address). The caller's frame (0x454500)
 //    holds the combined slip S [ebp-0x14], its direction th [ebp-0x10], the instance [ebp+8],
 //    dt [ebp+0xC] and the wheel's stiffness before the step's load scaling [ebp-0xEC]; after the
 //    call the step splits the force by th, and stores S and th at wheel+0x154 / +0x150 (where
@@ -132,7 +133,6 @@ std::mutex gMu;                                    // the FFB thread reads front
 std::unordered_map<uint32_t, Wheel> gWheels;       // by wheel address
 std::unordered_map<uint32_t, uint32_t> gSpring;    // constraint -> wheel
 
-constexpr uint32_t kWheelCall = 0x45635Cu;
 constexpr uint32_t kRingTyre = 0x62A810u, kRingSusp = 0x62A910u;
 
 bool near(float a, float b, float tol) { return std::fabs(a - b) <= tol * std::max(1.f, std::fabs(b)); }
@@ -366,19 +366,15 @@ Axis ffbAxis(uint32_t car, float steer) {
 }  // namespace tyre
 
 void h_tyreForce(x86::M& m) {
-    if (tyre::cfg().log) {   // where the evaluator is called from, the first time each
-        static uint32_t seen[8] = {};
-        const uint32_t ra = m.r32(m.esp);
-        for (uint32_t& x : seen) {
-            if (x == ra) break;
-            if (!x) { x = ra; std::fprintf(stderr, "[tyre] evaluator called from %08x (ecx %08x, ebp %08x)\n", ra, m.ecx, m.ebp); break; }
-        }
-    }
-    if (m.r32(m.esp) != tyre::kWheelCall) { x86::translated(0x43BA80u)(m); return; }
+    // Only the wheel step's call (0x456357): the lifted code leaves no return address to tell
+    // callers apart, so ask whether ecx is slot 0 of a wheel in the car of the caller's frame.
+    const uint32_t w = m.ecx - 0x1E8u, car = m.ecx == 0x60E0B0u ? 0u : m.r32(m.ebp + 8);
+    const int32_t off = (int32_t)(w - (car + 0x13E4u));
+    const bool wheel = car && m.r32(car + 0x1FBC) && off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16;
     const tyre::Cfg& c = tyre::cfg();
     const bool any = c.relax || c.camber || c.ffbAxis || c.tyreSpring || c.bumpStops || c.knee ||
                      c.mrFront != 1.f || c.mrRear != 1.f || c.log;
-    if (!any) { x86::translated(0x43BA80u)(m); return; }
+    if (!wheel || !any) { x86::translated(0x43BA80u)(m); return; }
     tyre::wheelForce(m);
 }
 
