@@ -58,3 +58,32 @@ the front shows the shock (2340/4095, the mod's rebound); the rear of that car s
 so it most likely has no rear shocks fitted. To check in the garage.
 
 Not yet felt on a wheel: everything here is a first value.
+
+## Keyboard and controller (2026-12-17)
+
+The model's tyre and suspension parts act on every car whatever drives it. Only the
+steering-axis terms need a wheel (they are FFB). For keyboard/controller the host does the same
+thing to the steering itself (steering.cpp, at the car's input 0x44E75B, only while no wheel is
+bound): the front wheels drift toward the FFB's no-slip centre the more the input is let go
+(weight `pad_align x steering help x (1 - 0.75 min(1, |input|/0.35)) x min(1, v/8 m/s)`,
+followed over 60 ms). The in-game steering help slider scales it (car+0x70 bit 0x200 = help off
+-> none); steering.cfg `pad_align` (default 1, 0 off). The engine's own steering help then acts
+on the result as before.
+
+## The AI (2026-12-17)
+
+The AI drives the same cars through the same wheel step, so every tyre/suspension part applies
+to it; the FFB and the pad help do not (player car only). Measured with `tyre_log`'s per-car
+summaries over SLRRM quick races (`checks/aiq*.sh`, md_qr.args, 1000 Hz), sliding counted on
+the engine's own slip (S > 0.25, mostly sideways), opponents random:
+
+| run | AI speed avg | AI sliding | player sliding |
+|---|---|---|---|
+| model off (2 races) | 25-30 m/s | 4.0-4.3% | 1.6% |
+| all on (4 races) | 8-10 m/s | 28-37% | 12-43% |
+| all on, sidewall flex off | 29.7 m/s | 2.1% | 2.5-2.7% |
+| all on, camber off | 29.2 m/s | 5.2% | 13% |
+
+Sidewall flex is what makes cars slide (a camber change did not move it). Off in SLRRM's
+physics.cfg until understood. Suspect: the step stores S/th at wheel+0x150/+0x154 and may use
+them as state on the next step, so the lag compounds. The rest leaves the AI as it was.
