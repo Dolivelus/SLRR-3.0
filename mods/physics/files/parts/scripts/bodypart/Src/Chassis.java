@@ -647,6 +647,7 @@ public class Chassis extends BodyPart
 			int desired_steps = dyno.maxRPM/RPMstep;
 			dyno.maxRPM = desired_steps*RPMstep;
 			dyno.calcDyno ( desired_steps );
+			pmFuel( dyno, desired_steps );	// SLRR 3.0 physics: fuel, mixture and knock
 //			dyno.LogVars();
 
 			engine_torque = dyno.torque;
@@ -662,6 +663,7 @@ public class Chassis extends BodyPart
 			
 			maxHP = dyno.maxHP;
 			dynodata = dyno;
+			pmTellHeat();	// SLRR 3.0 physics
 		} else
 		{
 			engine_torque = 0.0f;
@@ -1483,5 +1485,114 @@ public class Chassis extends BodyPart
 				return -999999;
 		}
 		return (v5 - 1.0) / (v6 - 1.0);//can return + or - inf or NAN
+	}
+
+	// ---- SLRR 3.0 physics: fuel, mixture and knock (mods/physics, docs/fuel-model.md) ----
+	//
+	// The game took a fuel's power from a heat value per kg of MIXTURE that rose with the fuel's
+	// price (87 octane to Shell URT 110: +22 %), and the air:fuel ratio only touched it by a few
+	// per cent. Real pump and race gasolines carry the same energy per kg of air; octane only
+	// lets an engine run more compression before it knocks. So here: the same energy for every
+	// gasoline (E85 a little more, from its charge cooling, and it needs half as much fuel flow
+	// again), power against the mixture (best power at lambda 0.87, falling rich and faster
+	// lean), and knock past the compression the fuel's octane allows (power lost, heat made).
+	// The tuning slider's "optimal" ratio stays where it was and now means best power.
+	// pm_heat (1 = normal) is the extra heat lean or knocking running makes; the SLRR 3.0 engine
+	// host adds it to the engine's temperature (pmTellHeat).
+
+	float	pm_heat = 1.0;
+	float	pm_knock = 0.0;		// compression points past the fuel's limit
+	float	pm_lambda = 0.87;
+
+	public void pmFuel( DynoData dyno, int steps )
+	{
+		String	f = dyno.fuelType;
+		float	opt = 0.0;		// the game's optimal ratio for this fuel (its slider)
+		float	octane = 87.0;
+		float	energy = 1.0;		// per kg of air, against gasoline
+		float	stoich = 14.7;
+		float	cool = 0.0;		// compression the charge cooling buys
+		if (f == "87 octane unleaded pump gas")				{ opt = 12.0; octane = 87.0; }
+		else if (f == "89 octane unleaded pump gas")			{ opt = 12.5; octane = 89.0; }
+		else if (f == "94 octane unleaded premium gas")			{ opt = 13.0; octane = 94.0; }
+		else if (f == "VP100 Leaded Race Gas (100 Octane)")		{ opt = 12.7; octane = 100.0; }
+		else if (f == "VP C16 Leaded Race Gas (116 Octane)")		{ opt = 11.3; octane = 116.0; }
+		else if (f == "BP E85 Ethanol Fuel (105 Octane)")		{ opt = 13.5; octane = 105.0; energy = 1.06; stoich = 9.8; cool = 0.8; }
+		else if (f == "ENEOS Ultimate Unleaded (103 Octane)")		{ opt = 14.75; octane = 103.0; }
+		else if (f == "SUNOCO 260 GT Race Fuel (100 Octane)")		{ opt = 14.75; octane = 100.0; energy = 1.01; }
+		else if (f == "ESSO Supreme Plus Unleaded (97 Octane)")		{ opt = 14.75; octane = 97.0; }
+		else if (f == "Shell V-Power Racing (100 Octane)")		{ opt = 14.75; octane = 100.0; }
+		else if (f == "Shell URT-105 Racing Fuel(105 Octane)")		{ opt = 14.75; octane = 105.0; energy = 1.01; }
+		else if (f == "Shell URT Advanced 110UL Racing Fuel(110 Octane)")	{ opt = 14.75; octane = 110.0; energy = 1.02; }
+		if (opt <= 0.0)
+			return;		// a fuel this does not know: the game's own numbers
+		float	stockNm = dyno.maxTorque;
+		float	stockHP = dyno.maxHP;
+
+		// mixture: the slider's optimum is best power, lambda 0.87
+		float	lb = 0.87;
+		float	lambda = lb*clampTo(dyno.mixture_ratio, 8.0, 20.0)/opt;
+		float	d;
+		float	p;
+		float	burn = 1.0;
+		pm_heat = 1.0;
+		if (lambda >= lb)
+		{
+			d = lambda - lb;
+			p = 1.0 - 2.2*d*d;		// lean: -4 % at lambda 1.0, -12 % at 1.1, -22 % at 1.2
+			burn = 1.0 + 1.2*d;		// and it burns slower
+			pm_heat = 1.0 + 1.5*d;		// and hotter
+		}
+		else
+		{
+			d = lb - lambda;
+			p = 1.0 - 1.6*d*d;		// rich: -2 % at lambda 0.75, -12 % at 0.6
+			burn = 1.0 + 0.4*d;
+			pm_heat = 1.0 - 0.8*d;		// extra fuel cools
+		}
+		if (p < 0.3)
+			p = 0.3;
+		if (pm_heat < 0.75)
+			pm_heat = 0.75;
+		pm_lambda = lambda;
+
+		dyno.mixture_H = 1581775.0*energy*p;	// 1020500 x 1.55: 87 octane at its optimum, as before
+		dyno.time_burn = dyno.time_burn*burn;
+		if (dyno.max_fuel_consumption > 0.0)
+			dyno.max_fuel_consumption = dyno.max_fuel_consumption*stoich/14.7;	// E85: 1.5x the fuel
+		dyno.calcDyno( steps );
+
+		// knock: compression past what the octane allows (boost not counted yet)
+		float	limit = 9.5 + (octane - 87.0)*0.17 + cool;	// 87: 9.5, 100: 11.7, 110: 13.4, 116: 14.4
+		pm_knock = dyno.Compression - limit;
+		if (pm_knock > 0.0)
+		{
+			float	k = 1.0 - 0.05*pm_knock - 0.03*pm_knock*pm_knock;	// retarded spark
+			if (k < 0.4)
+				k = 0.4;
+			dyno.mixture_H = dyno.mixture_H*k;
+			pm_heat = pm_heat + 0.25*pm_knock + 0.1*pm_knock*pm_knock;
+			dyno.calcDyno( steps );
+		}
+		else
+			pm_knock = 0.0;
+		if (pm_heat > 2.9)
+			pm_heat = 2.9;
+		System.log("[fuel] "+f+": ratio "+dyno.mixture_ratio+" lambda "+pm_lambda+", CR "+dyno.Compression+" (knock "+pm_knock+"), heat x"+pm_heat+": "+dyno.maxTorque+" Nm, "+dyno.maxHP+" hp (game: "+stockNm+" Nm, "+stockHP+" hp)");
+	}
+
+	// The engine host reads pm_heat from the starter torque's fraction (starter_torque is the
+	// one engine number that is copied per car and only used while cranking): whole part
+	// kept, fraction = 0.0005 + code/1000, code = (pm_heat - 0.7) x 450. A game without the
+	// host sees a starter a thousandth of a newton-metre stronger.
+	public void pmTellHeat()
+	{
+		int	whole = starter_torque;
+		int	code = (pm_heat - 0.7)*450.0 + 0.5;
+		if (code < 0)
+			code = 0;
+		if (code > 999)
+			code = 999;
+		starter_torque = whole + 0.0005 + code*0.001;
 	}
 }

@@ -26,6 +26,7 @@ MOD = os.path.dirname(HERE)
 REL_JAVA = 'parts/scripts/rgearpart/reciprocatingrgearpart/src/Tyre.java'
 REL_SHOCK = 'parts/scripts/rgearpart/src/ShockAbsorber.java'
 REL_SPRING = 'parts/scripts/rgearpart/src/Spring.java'
+REL_CHASSIS = 'parts/scripts/bodypart/Src/Chassis.java'
 MRSIR = 'parts/MrSir_Running_Gear/scripts'
 
 
@@ -38,6 +39,7 @@ def patched_sources():
     out = [(REL_JAVA, os.path.join(MOD, 'files', REL_JAVA), None),
            (REL_SHOCK, os.path.join(MOD, 'files', REL_SHOCK), None),
            (REL_SPRING, os.path.join(MOD, 'files', REL_SPRING), None),
+           (REL_CHASSIS, os.path.join(MOD, 'files', REL_CHASSIS), None),
            (MRSIR + '/shocks/src/MrSir_ShockAbsorber.java', None, None)]
     orig = os.path.join(MOD, 'mrsir', 'orig')
     for d in sorted(x for x in os.listdir(orig) if os.path.isdir(os.path.join(orig, x, 'src'))):

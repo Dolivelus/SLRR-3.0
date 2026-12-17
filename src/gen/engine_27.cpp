@@ -52,7 +52,6 @@ void f_42c7c0(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_42d2b0(x86::M& m);
 void f_43b520(x86::M& m);
-void f_43be70(x86::M& m);
 void f_43ee70(x86::M& m);
 void f_43f280(x86::M& m);
 void f_43f2b0(x86::M& m);
@@ -1231,7 +1230,7 @@ L_43b52b: X86_PCL(0x43b52bu);
 L_43b533: X86_PCL(0x43b533u);
     esp += 4u; { X86_SO; return; }  // 43b533 ret 
 }
-void f_43be70(x86::M& m) {  // IDA: Chassis_hdr_lerp_xy_table0
+void t_43be70(x86::M& m) {  // IDA: Chassis_hdr_lerp_xy_table0
     X86_LOCALS;
     X86_PCL(0x43be70u);
 L_43be70: X86_PCL(0x43be70u);

@@ -2085,3 +2085,4 @@
 43ba80=tyreForce
 491100=wheelSpring
 43bbd0=slipState
+43be70=engineTorque
