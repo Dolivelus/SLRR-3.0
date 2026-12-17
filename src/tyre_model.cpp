@@ -194,6 +194,7 @@ void wheelForce(x86::M& m) {
     float dt = m.rf(ebp + 0xC);
     if (!(dt > 0.f && dt < 0.1f)) dt = 0.001f;
     float S = m.rf(ebp - 0x14), th = m.rf(ebp - 0x10);
+    const float rawS = S, rawLat = S > 1e-6f ? std::sin(th) * std::sin(th) : 0.f;   // the engine's, for tyre_log
     const float fz = m.rf(m.esp + 8);
     const float stiff = m.rf(ebp - 0xEC);
 
@@ -266,8 +267,9 @@ void wheelForce(x86::M& m) {
         const float use = fz > 200.f ? F / fz : 0.f;
         cs.t += dt * 0.25; ++cs.n; cs.sumV += v; cs.maxV = std::max(cs.maxV, v);
         cs.sumUse += use; cs.maxUse = std::max(cs.maxUse, use);
-        if (S > 0.25f && latFrac > 0.3f) ++cs.slide;          // sliding sideways
-        if (S > 0.25f && latFrac <= 0.3f) ++cs.lockspin;      // spinning up or locking
+        // counted on the engine's own slip (before the sidewall lag), so on/off compare alike
+        if (rawS > 0.25f && rawLat > 0.3f) ++cs.slide;          // sliding sideways
+        if (rawS > 0.25f && rawLat <= 0.3f) ++cs.lockspin;      // spinning up or locking
         gStatT += dt * 0.25 / std::max<size_t>(1, gCars.size());
         if (gStatT > 15.0) {
             gStatT = 0;
