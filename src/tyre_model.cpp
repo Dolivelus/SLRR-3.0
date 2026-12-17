@@ -154,7 +154,7 @@ std::unordered_map<uint32_t, uint32_t> gSpring;    // constraint -> wheel
 // them in place compounded step after step (cars slid ~10x as much). So the lagged values are
 // only there for the evaluation and the split; the second 0x43BBD0 call (after the split,
 // before the store) puts the engine's own back.
-struct Pending { uint32_t wheel = 0, ebp = 0; float S = 0.f, th = 0.f; bool on = false; };
+struct Pending { uint32_t wheel = 0, ebp = 0; float S = 0.f, th = 0.f, k = 0.f; bool on = false; };
 thread_local Pending tPending;
 
 constexpr uint32_t kRingTyre = 0x62A810u, kRingSusp = 0x62A910u;
@@ -213,7 +213,7 @@ void wheelForce(x86::M& m) {
     float dt = m.rf(ebp + 0xC);
     if (!(dt > 0.f && dt < 0.1f)) dt = 0.001f;
     float S = m.rf(ebp - 0x14), th = m.rf(ebp - 0x10);
-    const float rawS = S, rawLat = S > 1e-6f ? std::sin(th) * std::sin(th) : 0.f;   // the engine's, for tyre_log
+    const float rawS = S, rawLat = S > 1e-6f ? std::sin(th) * std::sin(th) / (S * S) : 0.f;   // the engine's, for tyre_log
     const float fz = m.rf(m.esp + 8);
     const float stiff = m.rf(ebp - 0xEC);
 
@@ -239,24 +239,29 @@ void wheelForce(x86::M& m) {
         s.speed = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
 
         // sidewall flex: the lateral part of the slip follows the true one over the relaxation
-        // length, so the force builds as the tyre rolls (and does not appear in one step)
-        const float sn = std::sin(th), cs = std::cos(th);
-        float lat = c.relaxAxis ? S * cs : S * sn, lon = c.relaxAxis ? S * sn : S * cs;
+        // length, so the force builds as the tyre rolls (and does not appear in one step).
+        // The step's slip is S = |(sin th, cos th * k)|, k = [ebp-4] (the longitudinal state),
+        // and it splits the force the same way: Fy = F sin th / S, Fx = F cos th k / S.
+        const float kx = m.rf(ebp - 4);
+        float lat = std::sin(th), lon = std::cos(th) * kx;
         if (c.relax) {
             const float v = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
             float sigma = c.sigma * (0.6f + 0.4f * std::min(2.f, fz / 4000.f));
             if (s.pressure > 0.5f) sigma *= std::sqrt(2.2f / s.pressure);   // soft tyres respond later
-            const float k = std::min(1.f, dt * (v + c.relaxV0) / sigma);
+            const float g = std::min(1.f, dt * (v + c.relaxV0) / sigma);
             if (!s.have) { s.syEff = lat; s.have = true; }
-            s.syEff += k * (lat - s.syEff);
-            lat = s.syEff;
-            const float S2 = std::sqrt(lat * lat + lon * lon);
-            if (S2 > 1e-6f) {
-                const float th2 = c.relaxAxis ? std::atan2(lon, lat) : std::atan2(lat, lon);
-                tPending = {w, ebp, S, th, true};
-                S = S2; th = th2;
+            s.syEff += g * (lat - s.syEff);
+            const float lat2 = std::max(-0.999f, std::min(0.999f, s.syEff));
+            // the same form with the lagged lateral part: sin th' = lat2, cos th' k' = lon
+            const float c2 = std::copysign(std::sqrt(1.f - lat2 * lat2), std::cos(th));
+            const float S2 = std::sqrt(lat2 * lat2 + lon * lon);
+            if (S2 > 1e-6f && std::fabs(c2) > 1e-3f) {
+                tPending = {w, ebp, S, th, kx, true};
+                lat = lat2;
+                S = S2; th = std::atan2(lat2, c2);
                 m.wf(ebp - 0x14, S);
                 m.wf(ebp - 0x10, th);
+                m.wf(ebp - 4, lon / c2);
                 m.wf(m.esp + 4, S);
             }
         }
@@ -276,10 +281,11 @@ void wheelForce(x86::M& m) {
         F *= s.mu;
         m.st[m.top] = F;
     }
-    // the step splits F by th: remember the parts for the steering axis
-    const float sn = std::sin(th), cs = std::cos(th);
-    s.fy = c.relaxAxis ? F * cs : F * sn;
-    s.fx = c.relaxAxis ? F * sn : F * cs;
+    // the step splits F by th (Fy = F sin th / S, Fx = F cos th k / S): keep the parts for the FFB
+    if (S > 1e-6f) {
+        s.fy = F * std::sin(th) / S;
+        s.fx = F * std::cos(th) * m.rf(ebp - 4) / S;
+    }
 
     if (c.log && s.idx >= 0) {
         CarStat& cs = gCars[car];
@@ -460,6 +466,7 @@ void h_slipState(x86::M& m) {
     if (p.on && m.ebp == p.ebp && m.esi == p.wheel) {
         m.wf(p.ebp - 0x14, p.S);
         m.wf(p.ebp - 0x10, p.th);
+        m.wf(p.ebp - 4, p.k);
         p.on = false;
     }
     x86::translated(0x43BBD0u)(m);
