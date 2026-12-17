@@ -251,6 +251,48 @@ static void crlfStandIn(const std::string& win, std::string& path) {
     }
     path = cache;
 }
+// frontend.rpk names the paint mode's "paint whole parts" icon paint_spraypart_icon.pyx, a
+// typo in the shipped data (the file is .ptx, and the texture loader goes by the extension): the
+// button showed a grey square. The pack is served from a copy with the name put right (same
+// length, nothing else moves).
+static void packTypoStandIn(const std::string& win, std::string& path) {
+    std::string low = win;
+    for (char& c : low) c = (char)std::tolower((unsigned char)c);
+    const std::string tail = "frontend.rpk";
+    if (low.size() < tail.size() || low.compare(low.size() - tail.size(), tail.size(), tail)) return;
+    static std::mutex mu;
+    static std::map<std::string, std::string> seen;   // (read once: the pack is opened often)
+    std::lock_guard<std::mutex> lk(mu);
+    { auto it = seen.find(path); if (it != seen.end()) { if (!it->second.empty()) path = it->second; return; } }
+    std::string& memo = seen[path];
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return;
+    std::vector<char> d;
+    char buf[65536];
+    size_t n;
+    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) d.insert(d.end(), buf, buf + n);
+    std::fclose(f);
+    static const char bad[] = "paint_spraypart_icon.pyx";
+    const size_t bl = sizeof bad - 1;
+    bool any = false;
+    for (size_t i = 0; i + bl <= d.size(); ++i)
+        if (!std::memcmp(&d[i], bad, bl)) { d[i + bl - 2] = 't'; any = true; }
+    if (!any) return;
+    std::string name = win;
+    for (char& c : name) if (c == '\\' || c == '/' || c == ':') c = '_';
+    const std::string cache = cacheDir() + std::to_string(d.size()) + "_typo_" + name;
+    struct stat st;
+    if (stat(cache.c_str(), &st) != 0) {
+        FILE* w = std::fopen(cache.c_str(), "wb");
+        if (!w) return;
+        const bool ok = std::fwrite(d.data(), 1, d.size(), w) == d.size();
+        std::fclose(w);
+        if (!ok) { std::remove(cache.c_str()); return; }
+        std::fprintf(stderr, "[x86] %s: the paint mode's whole-part icon named .pyx, served as .ptx\n", win.c_str());
+    }
+    memo = cache;
+    path = cache;
+}
 static bool ptxStandIn(const std::string& win, std::string& out) {
     const size_t dot = win.find_last_of('.');
     if (dot == std::string::npos) return false;
@@ -421,16 +463,7 @@ bool fileImport(M& m, const char* name) {
             gLastError = err; return done(0xffffffffu, 7);
         };
         const bool creates = disp == 1 || disp == 2 || disp == 4;   // CREATE_NEW, CREATE_ALWAYS, OPEN_ALWAYS
-        // (frontend.rpk names the paint mode's "paint whole parts" icon
-        // paint_spraypart_icon.pyx: a typo in the shipped data, the file is .ptx; the button
-        // showed a grey square)
-        auto typoStandIn = [&](std::string& out) {
-            if (win.size() < 4) return false;
-            std::string ext = win.substr(win.size() - 4);
-            for (char& c : ext) c = (char)std::tolower((unsigned char)c);
-            return ext == ".pyx" && resolve(win.substr(0, win.size() - 4) + ".ptx", out, false, false);
-        };
-        if (!resolve(win, path, creates, write) && !(!write && !creates && (ptxStandIn(win, path) || typoStandIn(path)))) {
+        if (!resolve(win, path, creates, write) && !(!write && !creates && ptxStandIn(win, path))) {
             std::string parent = win;
             for (char& c : parent) if (c == '/') c = '\\';
             const size_t sl = parent.find_last_of('\\');
@@ -438,6 +471,7 @@ bool fileImport(M& m, const char* name) {
             return fail(sl != std::string::npos && !resolve(parent.substr(0, sl), dummy) ? 3 : 2);
         }
         if (!write && !creates) crlfStandIn(win, path);
+        if (!write && !creates) packTypoStandIn(win, path);
         if (!write && !creates)
             if (FILE* pf = unpark(path)) {   // opened before and kept: from the start again
                 std::clearerr(pf); std::fseek(pf, 0, SEEK_SET);
