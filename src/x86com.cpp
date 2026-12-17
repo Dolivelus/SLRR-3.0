@@ -535,7 +535,27 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             dsDuplicate(b, a[0]);
             m.eax = 0; return true;
         }
-        if (mn == "GetCaps") { std::memset(m.p(a[0]), 0, 96); m.w32(a[0], 96); m.eax = 0; return true; }
+        if (mn == "GetCaps") {
+            // DSCAPS. The engine plays at most (free 3D static buffers if it uses 3D hardware) + (free
+            // mixing static buffers if it uses mixing hardware) sounds at once, and 4 when both are
+            // 0, as they are on every sound card since Windows Vista (no hardware buffers). So it was 4:
+            // an engine's samples, the exhaust, a skid and the rest fought over 4 voices. The host's
+            // mixer has no such limit: it now reports SLRR_SOUND_VOICES (default 64, the engine's own
+            // table of voices) mixing buffers and still no 3D hardware, so the engine keeps doing
+            // positional sound itself as before (config Sound_Mix_HW / Sound_3D_HW 0/1 still win).
+            static const uint32_t voices = [] {
+                const char* e = std::getenv("SLRR_SOUND_VOICES");
+                int v = e ? std::atoi(e) : 64;
+                return (uint32_t)(v < 4 ? 4 : v > 64 ? 64 : v);
+            }();
+            std::memset(m.p(a[0]), 0, 96);
+            m.w32(a[0], 96);
+            m.w32(a[0] + 4, 0x0F1Fu);          // primary and secondary mono/stereo 8/16-bit, continuous rate
+            m.w32(a[0] + 8, 100); m.w32(a[0] + 12, 200000);   // secondary sample rates
+            m.w32(a[0] + 16, 1);               // primary buffers
+            for (uint32_t o = 0x14; o <= 0x28; o += 4) m.w32(a[0] + o, voices);   // hardware mixing: max and free, all/static/streaming
+            m.eax = 0; return true;
+        }
     }
     if (in == "IDirectSoundBuffer" || in == "IDirectSoundBuffer8" || in == "IDirectSound3DBuffer") {
         const uint32_t buf = in == "IDirectSound3DBuffer" ? ci.parent : self;

@@ -4,6 +4,7 @@
 // the Windows file system does.
 #include "x86host.h"
 #include "texture.h"
+#include "audio.h"
 #include "x86verify.h"
 #include "compat_dirent.h"
 #include <atomic>
@@ -371,6 +372,69 @@ static void skinStandIn(const std::string& win, std::string& path) {
     if (told++ < 3) std::fprintf(stderr, "[x86] %s: a %ux%u paint skin, served at %dx%d (SLRR_PAINT_RES)\n", win.c_str(), w, h, res, res);
     path = cache;
 }
+// Sound in OGG, MP3 and WAV. The engine reads 8- and 16-bit PCM WAV only: its effects through its
+// own RIFF reader, its music with mmio (".wav"; ".mp3" through a decoder of its own; anything else
+// was DirectShow's). A sound file the engine opens that is OGG or MP3 (whatever its name), or a WAV
+// in another format (24/32-bit, float, extensible, more channels), is served as 16-bit PCM WAV
+// decoded once into the cache folder (audioToWav16). A ".wav" that is not there is taken from an
+// ".ogg" or ".mp3" of the same name, so a mod's rpk can keep naming .wav; and a music folder lists
+// its .ogg and .mp3 files with ".wav" added, so the engine's music player takes them as WAV.
+static bool soundName(const std::string& win) {
+    std::string low = win;
+    for (char& c : low) c = (char)std::tolower((unsigned char)c);
+    const size_t n = low.size();
+    return n > 4 && (!low.compare(n - 4, 4, ".wav") || !low.compare(n - 4, 4, ".ogg") || !low.compare(n - 4, 4, ".mp3"));
+}
+static bool soundSibling(const std::string& win, std::string& path) {
+    std::string low = win;
+    for (char& c : low) c = (char)std::tolower((unsigned char)c);
+    if (low.size() < 5 || low.compare(low.size() - 4, 4, ".wav")) return false;
+    const std::string base = win.substr(0, win.size() - 4);
+    std::string lb = low.substr(0, low.size() - 4);
+    // "song.ogg.wav", the name a music folder lists an OGG under
+    if (lb.size() > 4 && (!lb.compare(lb.size() - 4, 4, ".ogg") || !lb.compare(lb.size() - 4, 4, ".mp3")) && resolve(base, path)) return true;
+    for (const char* e : {".ogg", ".mp3", ".OGG", ".MP3"}) if (resolve(base + e, path)) return true;
+    return false;
+}
+static void soundStandIn(const std::string& win, std::string& path) {
+    if (!soundName(win)) return;
+    struct stat st;
+    if (stat(path.c_str(), &st) != 0 || st.st_size < 12) return;
+    uint8_t head[16] = {0};
+    {
+        FILE* f = std::fopen(path.c_str(), "rb");
+        if (!f) return;
+        const size_t got = std::fread(head, 1, sizeof head, f);
+        std::fclose(f);
+        const int kind = audioKind(head, got);
+        if (!kind) return;
+        if (kind == 1) {
+            // a WAV: only one the engine cannot read is converted (checked from its fmt chunk below)
+        }
+    }
+    std::string name = win;
+    for (char& c : name) if (c == '\\' || c == '/' || c == ':') c = '_';
+    const std::string cache = cacheDir() + "snd_" + std::to_string((long long)st.st_size) + "_" + std::to_string((long long)st.st_mtime) + "_" + name + ".wav";
+    static std::mutex mu;
+    static std::map<std::string, bool> plain;   // WAVs found readable as they are
+    std::lock_guard<std::mutex> lk(mu);
+    if (plain.count(cache)) return;
+    struct stat cs;
+    if (stat(cache.c_str(), &cs) == 0) { path = cache; return; }
+    std::string what;
+    const std::string tmp = cache + ".part";
+    if (!audioToWav16(path, tmp, &what)) {
+        std::remove(tmp.c_str());
+        if (what != "WAV the engine reads as it is") std::fprintf(stderr, "[x86] %s: %s, left as it is\n", win.c_str(), what.c_str());
+        plain[cache] = true;
+        return;
+    }
+    std::remove(cache.c_str());
+    if (std::rename(tmp.c_str(), cache.c_str()) != 0) { std::remove(tmp.c_str()); return; }
+    static int told = 0;
+    if (told++ < 20) std::fprintf(stderr, "[x86] %s: %s, served as 16-bit WAV\n", win.c_str(), what.c_str());
+    path = cache;
+}
 static bool ptxStandIn(const std::string& win, std::string& out) {
     const size_t dot = win.find_last_of('.');
     if (dot == std::string::npos) return false;
@@ -508,6 +572,15 @@ void fileStatsDump() {
 }
 
 // Returns true if `name` was a file call it answered.
+bool hostReadPath(const std::string& win, std::string& path) {
+    if (!resolve(win, path) && !ptxStandIn(win, path) && !soundSibling(win, path)) return false;
+    crlfStandIn(win, path);
+    packTypoStandIn(win, path);
+    skinStandIn(win, path);
+    soundStandIn(win, path);
+    return true;
+}
+
 bool fileImport(M& m, const char* name) {
     std::unique_ptr<FileStatScope> fstat;
     // A side-by-side check (x86verify) runs the call twice and puts memory back, but not a file:
@@ -541,7 +614,7 @@ bool fileImport(M& m, const char* name) {
             gLastError = err; return done(0xffffffffu, 7);
         };
         const bool creates = disp == 1 || disp == 2 || disp == 4;   // CREATE_NEW, CREATE_ALWAYS, OPEN_ALWAYS
-        if (!resolve(win, path, creates, write) && !(!write && !creates && ptxStandIn(win, path))) {
+        if (!resolve(win, path, creates, write) && !(!write && !creates && (ptxStandIn(win, path) || soundSibling(win, path)))) {
             std::string parent = win;
             for (char& c : parent) if (c == '/') c = '\\';
             const size_t sl = parent.find_last_of('\\');
@@ -551,6 +624,7 @@ bool fileImport(M& m, const char* name) {
         if (!write && !creates) crlfStandIn(win, path);
         if (!write && !creates) packTypoStandIn(win, path);
         if (!write && !creates) skinStandIn(win, path);
+        if (!write && !creates) soundStandIn(win, path);
         if (!write && !creates)
             if (FILE* pf = unpark(path)) {   // opened before and kept: from the start again
                 std::clearerr(pf); std::fseek(pf, 0, SEEK_SET);
@@ -678,10 +752,17 @@ bool fileImport(M& m, const char* name) {
             if (!l) continue;
             for (const char* dot : {".", ".."})
                 if (wildMatch(mask.c_str(), dot) && seen.insert(dot).second) { f.names.push_back(dot); f.dirs.push_back(true); }
+            // a music folder's .ogg and .mp3 listed as WAV ("song.ogg.wav": see soundStandIn)
+            const bool music = lowered(dir).find("music") != std::string::npos;
             for (const DirEnt& e : l->ents) {
-                if (!wildMatch(mask.c_str(), e.name.c_str())) continue;
-                if (!seen.insert(lowered(e.name)).second) continue;
-                f.names.push_back(e.name); f.dirs.push_back(e.dir);
+                std::string nm = e.name;
+                if (music && !e.dir && nm.size() > 4) {
+                    const std::string ext = lowered(nm.substr(nm.size() - 4));
+                    if (ext == ".ogg" || ext == ".mp3") nm += ".wav";
+                }
+                if (!wildMatch(mask.c_str(), nm.c_str())) continue;
+                if (!seen.insert(lowered(nm)).second) continue;
+                f.names.push_back(nm); f.dirs.push_back(e.dir);
             }
         }
         if (f.names.empty()) return done(0xffffffffu, 2);

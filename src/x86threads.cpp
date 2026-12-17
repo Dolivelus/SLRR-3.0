@@ -415,9 +415,76 @@ void threadBody(ThreadStart st) {
 }
 } // namespace
 
+// timeSetEvent: the engine's music player refills its sound buffer from a 50 ms periodic timer
+// (fptc, 0x55AD10). It was answered and never called, so a song could not have played past its
+// first second. Each timer is a host thread that calls the engine's callback (stdcall, five
+// arguments) every `delay` ms, holding the CPU like any engine thread while it runs.
+namespace {
+struct Timer { uint32_t id, delay, cb, user, flags; std::atomic<bool> alive{true}; };
+std::mutex gTimerMu;
+std::map<uint32_t, std::shared_ptr<Timer>> gTimers;
+uint32_t gNextTimer = 0x7100;
+void timerBody(std::shared_ptr<Timer> t) {
+    tTid = gNextTid++;
+    M m;
+    const uint32_t size = 256u << 10;
+    const uint32_t stack = space().alloc(size, 4096);
+    { std::lock_guard<std::mutex> lk(gMu); gThreadStacks.push_back({stack, stack + size}); }
+    initMachine(m, stack + size - 64);
+    if (gThreadStartHook) gThreadStartHook(&m);
+    const Fn f = lookup(t->cb);
+    if (!f) { std::fprintf(stderr, "[x86] timer callback %08x was not translated\n", t->cb); return; }
+    auto next = std::chrono::steady_clock::now();
+    while (t->alive) {
+        next += std::chrono::milliseconds(t->delay ? t->delay : 1);
+        std::this_thread::sleep_until(next);
+        const auto now = std::chrono::steady_clock::now();
+        if (now - next > std::chrono::milliseconds(500)) next = now;   // (after a long stall: not every missed tick at once)
+        if (!t->alive) break;
+        cpuAcquire();
+        if (t->alive) {
+            m.esp = stack + size - 64;
+            m.push(0); m.push(0); m.push(t->user); m.push(0); m.push(t->id);   // (id, msg, user, dw1, dw2)
+            m.push(0);
+            f(m);
+        }
+        while (tCpuHeld) cpuRelease();
+        if (!(t->flags & 1)) break;   // TIME_ONESHOT
+    }
+}
+} // namespace
+
 bool threadImport(M& m, const char* name) {
     auto arg = [&](int i) { return m.r32(m.esp + 4 + 4 * i); };
     auto done = [&](uint32_t ret, int nargs) { m.eax = ret; m.esp += 4 + 4 * nargs; return true; };
+    if (!std::strcmp(name, "timeSetEvent")) {
+        if (detOn()) return done(0, 5);   // (a scripted, repeatable run: no timers)
+        auto t = std::make_shared<Timer>();
+        { std::lock_guard<std::mutex> lk(gTimerMu); t->id = ++gNextTimer; gTimers[t->id] = t; }
+        t->delay = arg(0); t->cb = arg(2); t->user = arg(3); t->flags = arg(4);
+#if defined(__ANDROID__)
+        {
+            pthread_attr_t a; pthread_attr_init(&a);
+            pthread_attr_setstacksize(&a, 4u << 20);
+            pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED);
+            pthread_t th;
+            auto* box = new std::shared_ptr<Timer>(t);
+            pthread_create(&th, &a, [](void* p) -> void* { std::unique_ptr<std::shared_ptr<Timer>> b((std::shared_ptr<Timer>*)p); timerBody(*b); return nullptr; }, box);
+            pthread_attr_destroy(&a);
+        }
+#else
+        std::thread(timerBody, t).detach();
+#endif
+        return done(t->id, 5);
+    }
+    if (!std::strcmp(name, "timeKillEvent")) {
+        std::lock_guard<std::mutex> lk(gTimerMu);
+        auto it = gTimers.find(arg(0));
+        if (it == gTimers.end()) return done(97, 1);   // MMSYSERR_INVALPARAM
+        it->second->alive = false;
+        gTimers.erase(it);
+        return done(0, 1);
+    }
     // Waits, locks, events and handles live outside engine memory: under a check (x86verify) a
     // semaphore taken in both runs was taken twice, and the game hung. The check gives up in the
     // translation's run; in the rewrite's run the call is not made (a difference anyway).

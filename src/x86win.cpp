@@ -10,6 +10,7 @@
 #include <cstring>
 #include <ctime>
 #include <deque>
+#include <map>
 #include <mutex>
 #include <set>
 #include <string>
@@ -111,8 +112,6 @@ bool winImport(M& m, const char* name) {
     if (!std::strcmp(name, "timeGetTime") || !std::strcmp(name, "GetTickCount")) return done((uint32_t)(usNow() / 1000), 0);
     if (!std::strcmp(name, "QueryPerformanceCounter")) { const uint64_t t = usNow(); m.w32(arg(0), (uint32_t)t); m.w32(arg(0) + 4, (uint32_t)(t >> 32)); return done(1, 1); }
     if (!std::strcmp(name, "QueryPerformanceFrequency")) { m.w32(arg(0), 1000000); m.w32(arg(0) + 4, 0); return done(1, 1); }
-    if (!std::strcmp(name, "timeSetEvent")) { std::fprintf(stderr, "[engine] timeSetEvent delay %u res %u cb %08x user %08x flags %x\n", arg(0), arg(1), arg(2), arg(3), arg(4)); return done(1, 5); }
-    if (!std::strcmp(name, "timeKillEvent")) return done(0, 1);
     // ---- window ----
     if (!std::strcmp(name, "RegisterClassA")) { gWndProc = m.r32(arg(0) + 4); return done(0xc001, 1); }
     if (!std::strcmp(name, "CreateWindowExA")) {
@@ -215,7 +214,106 @@ bool winImport(M& m, const char* name) {
     if (!std::strcmp(name, "RegSetValueExA")) return done(0, 6);
     if (!std::strcmp(name, "RegCloseKey") || !std::strcmp(name, "RegFlushKey")) return done(0, 1);
     // ---- multimedia files (sound is the host's) ----
-    if (!std::strcmp(name, "mmioOpenA")) return done(0, 3);
+    // The engine's music player reads a ".wav" song with mmio (open, descend to "fmt " and "data",
+    // then buffered reads with mmioGetInfo / mmioAdvance / mmioSetInfo from a 50 ms timer). These
+    // were not there (mmioOpenA said no), so no music ever played. Read-only, on the host's files
+    // (hostReadPath: an OGG or MP3 song arrives as 16-bit WAV).
+    if (!std::strncmp(name, "mmio", 4)) {
+        struct Mmio { FILE* f = nullptr; uint32_t buf = 0; };
+        static std::mutex mu;
+        static std::map<uint32_t, Mmio> files;
+        static uint32_t next = 0x6d000000u;
+        constexpr uint32_t kBuf = 16384;
+        std::lock_guard<std::mutex> lk(mu);
+        auto fileOf = [&](uint32_t h) -> Mmio* { auto it = files.find(h); return it == files.end() ? nullptr : &it->second; };
+        auto fill = [&](Mmio& io, uint32_t info, long pos) {
+            std::fseek(io.f, pos, SEEK_SET);
+            const size_t n = std::fread(m.p(io.buf), 1, kBuf, io.f);
+            m.w32(info + 20, kBuf); m.w32(info + 24, io.buf); m.w32(info + 28, io.buf);
+            m.w32(info + 32, io.buf + (uint32_t)n); m.w32(info + 36, io.buf);
+            m.w32(info + 40, (uint32_t)pos); m.w32(info + 44, (uint32_t)(pos + (long)n));
+        };
+        if (!std::strcmp(name, "mmioOpenA")) {
+            std::string win;
+            for (uint32_t a = arg(0); a && m.r8(a); ++a) win += (char)m.r8(a);
+            std::string path;
+            if (win.empty() || (arg(2) & 3) || !hostReadPath(win, path)) {
+                if (std::getenv("X86_FILE_TRACE")) std::fprintf(stderr, "[x86] mmioOpen %s: no\n", win.c_str());
+                return done(0, 3);
+            }
+            FILE* f = std::fopen(path.c_str(), "rb");
+            if (!f) return done(0, 3);
+            const uint32_t h = next += 4;
+            files[h] = Mmio{f, space().heapAlloc(kBuf)};
+            return done(h, 3);
+        }
+        Mmio* io = fileOf(arg(0));
+        if (!std::strcmp(name, "mmioClose")) {
+            if (io) { std::fclose(io->f); space().heapFree(io->buf); files.erase(arg(0)); }
+            return done(0, 2);
+        }
+        if (!io) return done(!std::strcmp(name, "mmioRead") || !std::strcmp(name, "mmioSeek") ? 0xffffffffu : 258u,
+                              !std::strcmp(name, "mmioDescend") ? 4 : 3);   // MMIOERR_CANNOTREAD-ish
+        if (!std::strcmp(name, "mmioRead")) {
+            const uint32_t n = arg(2);
+            const size_t got = n ? std::fread(m.p(arg(1)), 1, n, io->f) : 0;
+            return done((uint32_t)got, 3);
+        }
+        if (!std::strcmp(name, "mmioSeek")) {
+            const int org = (int)arg(2);
+            if (std::fseek(io->f, (long)(int32_t)arg(1), org == 1 ? SEEK_CUR : org == 2 ? SEEK_END : SEEK_SET)) return done(0xffffffffu, 3);
+            return done((uint32_t)std::ftell(io->f), 3);
+        }
+        if (!std::strcmp(name, "mmioDescend")) {
+            // MMCKINFO: ckid, cksize, fccType, dwDataOffset, dwFlags
+            const uint32_t ck = arg(1), parent = arg(2), fl = arg(3);
+            const long end = parent ? (long)(m.r32(parent + 12) + m.r32(parent + 4)) : 0x7fffffffL;
+            const uint32_t want = m.r32(ck), wantType = m.r32(ck + 8);
+            for (;;) {
+                const long at = std::ftell(io->f);
+                uint32_t hd[2];
+                if (at + 8 > end || std::fread(hd, 1, 8, io->f) != 8) return done(265, 4);   // MMIOERR_CHUNKNOTFOUND
+                const bool group = hd[0] == 0x46464952u || hd[0] == 0x5453494cu;   // RIFF, LIST
+                uint32_t type = 0;
+                if (group && std::fread(&type, 1, 4, io->f) != 4) return done(265, 4);
+                const bool hit = (fl & 0x20) ? hd[0] == 0x46464952u && type == wantType
+                               : (fl & 0x40) ? hd[0] == 0x5453494cu && type == wantType
+                               : (fl & 0x10) ? hd[0] == want
+                               : true;
+                if (hit) {
+                    m.w32(ck, hd[0]); m.w32(ck + 4, hd[1]); m.w32(ck + 8, type);
+                    m.w32(ck + 12, (uint32_t)(at + 8)); m.w32(ck + 16, 0);
+                    return done(0, 4);
+                }
+                std::fseek(io->f, at + 8 + (long)hd[1] + (long)(hd[1] & 1), SEEK_SET);
+            }
+        }
+        if (!std::strcmp(name, "mmioAscend")) {
+            const uint32_t ck = arg(1);
+            const uint32_t size = m.r32(ck + 4);
+            std::fseek(io->f, (long)m.r32(ck + 12) + (long)size + (long)(size & 1), SEEK_SET);
+            return done(0, 3);
+        }
+        // buffered reading: the caller reads its buffer between pchNext and pchEndRead
+        if (!std::strcmp(name, "mmioGetInfo")) {
+            const uint32_t info = arg(1);
+            std::memset(m.p(info), 0, 72);
+            m.w32(info + 68, arg(0));
+            fill(*io, info, std::ftell(io->f));
+            return done(0, 3);
+        }
+        if (!std::strcmp(name, "mmioAdvance")) {
+            const uint32_t info = arg(1);
+            if (!info) return done(258, 3);
+            fill(*io, info, (long)m.r32(info + 40) + (long)(m.r32(info + 28) - m.r32(info + 24)));
+            return done(0, 3);
+        }
+        if (!std::strcmp(name, "mmioSetInfo")) {
+            const uint32_t info = arg(1);
+            if (info) std::fseek(io->f, (long)m.r32(info + 40) + (long)(m.r32(info + 28) - m.r32(info + 24)), SEEK_SET);
+            return done(0, 3);
+        }
+    }
     if (!std::strcmp(name, "mciSendCommandA")) {
         std::fprintf(stderr, "[engine] mciSendCommand dev %u msg %04x flags %08x param %08x\n", arg(0), arg(1), arg(2), arg(3));
         return done(1, 4);

@@ -374,6 +374,126 @@ void writeWavHeader(FILE* f, uint32_t frames) {
 
 } // namespace
 
+// ------------------------------------------------- any of them, as WAV16
+int audioKind(const uint8_t* h, size_t n) {
+    if (n >= 12 && !std::memcmp(h, "RIFF", 4) && !std::memcmp(h + 8, "WAVE", 4)) return 1;
+    if (n >= 4 && !std::memcmp(h, "OggS", 4)) return 2;
+    if (n >= 3 && !std::memcmp(h, "ID3", 3)) return 3;
+    if (n >= 2 && h[0] == 0xFF && (h[1] & 0xE0) == 0xE0 && (h[1] & 0x06)) return 3;   // an MPEG audio frame
+    return 0;
+}
+namespace {
+bool writeWav16(const std::string& out, const std::vector<int16_t>& pcm, int rate, int ch) {
+    FILE* f = std::fopen(out.c_str(), "wb");
+    if (!f) return false;
+    const uint32_t data = (uint32_t)(pcm.size() * 2);
+    uint8_t h[44] = {'R','I','F','F',0,0,0,0,'W','A','V','E','f','m','t',' ',16,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,16,0,'d','a','t','a'};
+    auto put32 = [&](int o, uint32_t v) { h[o] = (uint8_t)v; h[o + 1] = (uint8_t)(v >> 8); h[o + 2] = (uint8_t)(v >> 16); h[o + 3] = (uint8_t)(v >> 24); };
+    put32(4, 36 + data);
+    h[22] = (uint8_t)ch;
+    put32(24, (uint32_t)rate);
+    put32(28, (uint32_t)rate * ch * 2);
+    h[32] = (uint8_t)(ch * 2);
+    put32(40, data);
+    bool ok = std::fwrite(h, 1, 44, f) == 44 && std::fwrite(pcm.data(), 2, pcm.size(), f) == pcm.size();
+    ok = std::fclose(f) == 0 && ok;
+    if (!ok) std::remove(out.c_str());
+    return ok;
+}
+// interleaved samples of `inCh` channels to mono or stereo
+void toStereo(const std::vector<float>& in, int inCh, std::vector<int16_t>& out, int& outCh) {
+    outCh = inCh >= 2 ? 2 : 1;
+    const size_t frames = inCh > 0 ? in.size() / (size_t)inCh : 0;
+    out.resize(frames * (size_t)outCh);
+    for (size_t i = 0; i < frames; ++i) {
+        float l = in[i * inCh], r = inCh >= 2 ? in[i * inCh + 1] : l;
+        if (inCh > 2) {   // the rest folded in (centre and surrounds at -3 dB)
+            for (int k = 2; k < inCh; ++k) { const float v = in[i * inCh + k] * 0.7071f; l += v; r += v; }
+            l *= 0.5f; r *= 0.5f;
+        }
+        auto q = [](float v) { v = v > 1.f ? 1.f : v < -1.f ? -1.f : v; return (int16_t)std::lrintf(v * 32767.f); };
+        out[i * outCh] = q(l);
+        if (outCh == 2) out[i * outCh + 1] = q(r);
+    }
+}
+} // namespace
+bool audioToWav16(const std::string& in, const std::string& out, std::string* what) {
+    auto say = [&](const char* w) { if (what) *what = w; return false; };
+    FILE* f = std::fopen(in.c_str(), "rb");
+    if (!f) return say("cannot be opened");
+    std::vector<uint8_t> b;
+    std::fseek(f, 0, SEEK_END);
+    const long n = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    if (n > 0 && n < (512L << 20)) { b.resize((size_t)n); if (std::fread(b.data(), 1, b.size(), f) != b.size()) b.clear(); }
+    std::fclose(f);
+    if (b.empty()) return say("empty or too big");
+    const int kind = audioKind(b.data(), b.size());
+    std::vector<int16_t> pcm;
+    int rate = 0, ch = 0;
+    if (kind == 2) {
+        short* s = nullptr; int c = 0;
+        const int frames = stb_vorbis_decode_memory(b.data(), (int)b.size(), &c, &rate, &s);
+        if (frames <= 0 || !s || c < 1) { std::free(s); return say("OGG that does not decode"); }
+        std::vector<float> fl((size_t)frames * c);
+        for (size_t i = 0; i < fl.size(); ++i) fl[i] = s[i] / 32768.f;
+        std::free(s);
+        toStereo(fl, c, pcm, ch);
+        if (what) *what = "OGG";
+    } else if (kind == 3) {
+        mp3dec_t dec;
+        mp3dec_file_info_t info;
+        std::memset(&info, 0, sizeof info);
+        if (mp3dec_load_buf(&dec, b.data(), b.size(), &info, nullptr, nullptr) || !info.buffer || !info.samples || info.channels < 1) {
+            std::free(info.buffer); return say("MP3 that does not decode");
+        }
+        rate = info.hz;
+        std::vector<float> fl(info.samples);
+        for (size_t i = 0; i < fl.size(); ++i) fl[i] = info.buffer[i] / 32768.f;
+        std::free(info.buffer);
+        toStereo(fl, info.channels, pcm, ch);
+        if (what) *what = "MP3";
+    } else if (kind == 1) {
+        auto u16 = [&](size_t o) { return (uint32_t)(b[o] | (b[o + 1] << 8)); };
+        auto u32 = [&](size_t o) { return (uint32_t)(b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | ((uint32_t)b[o + 3] << 24)); };
+        uint32_t fmt = 0, tag = 0, c = 0, bits = 0, block = 0; rate = 0;
+        size_t dataOff = 0, dataLen = 0;
+        for (size_t o = 12; o + 8 <= b.size(); ) {
+            const uint32_t len = u32(o + 4);
+            if (!std::memcmp(&b[o], "fmt ", 4) && o + 24 <= b.size()) {
+                fmt = tag = u16(o + 8); c = u16(o + 10); rate = (int)u32(o + 12); block = u16(o + 20); bits = u16(o + 22);
+                if (fmt == 0xFFFE && len >= 40 && o + 34 <= b.size()) fmt = u16(o + 32);   // EXTENSIBLE: the sub-format's tag
+            } else if (!std::memcmp(&b[o], "data", 4)) {
+                dataOff = o + 8;
+                dataLen = std::min((size_t)len, b.size() - dataOff);
+                break;
+            }
+            o += 8 + (size_t)len + (len & 1);
+        }
+        if (!dataLen || !c || !rate || !block) return say("WAV without a format or data");
+        if (tag == 1 && (bits == 8 || bits == 16) && c <= 2) return say("WAV the engine reads as it is");
+        if (!(fmt == 1 && (bits == 8 || bits == 16 || bits == 24 || bits == 32)) && !(fmt == 3 && (bits == 32 || bits == 64)))
+            return say("WAV in a format other than PCM or float (ADPCM and the like)");
+        const size_t frames = dataLen / block, bps = bits / 8;
+        std::vector<float> fl(frames * c);
+        for (size_t i = 0; i < frames; ++i)
+            for (uint32_t k = 0; k < c; ++k) {
+                const uint8_t* q = &b[dataOff + i * block + k * bps];
+                float v;
+                if (fmt == 3) { if (bits == 32) { float x; std::memcpy(&x, q, 4); v = x; } else { double x; std::memcpy(&x, q, 8); v = (float)x; } }
+                else if (bits == 8) v = (q[0] - 128) / 128.f;
+                else if (bits == 16) v = (int16_t)(q[0] | (q[1] << 8)) / 32768.f;
+                else if (bits == 24) v = (float)((int32_t)((uint32_t)q[0] << 8 | (uint32_t)q[1] << 16 | (uint32_t)q[2] << 24) >> 8) / 8388608.f;
+                else { int32_t x; std::memcpy(&x, q, 4); v = (float)(x / 2147483648.0); }
+                fl[i * c + k] = v;
+            }
+        toStereo(fl, (int)c, pcm, ch);
+        if (what) *what = "WAV";
+    } else return say("not WAV, OGG or MP3");
+    if (pcm.empty() || rate < 1000) return say("no sound in it");
+    return writeWav16(out, pcm, rate, ch);
+}
+
 void audioSetExternalSource(void (*mix)(float* out, int frames)) { gExternal = mix; }
 void audioSetPaused(bool paused) { gPaused = paused; }
 void audioSetRoot(const std::string& root) { std::lock_guard<std::mutex> lk(st().mu); st().root = root; }

@@ -10,6 +10,8 @@
 #include "x86dsound.h"
 #include "x86host.h"
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <mutex>
@@ -139,6 +141,7 @@ void dsMix(float* out, int frames, int outRate) {
     const float rx = gLTop[1] * gLFront[2] - gLTop[2] * gLFront[1];
     const float ry = gLTop[2] * gLFront[0] - gLTop[0] * gLFront[2];
     const float rz = gLTop[0] * gLFront[1] - gLTop[1] * gLFront[0];
+    int playing = 0;
     for (auto& kv : gBufs) {
         Buf& b = kv.second;
         if (!b.playing || b.primary || !b.mem || !b.block || b.bytes < b.block) continue;
@@ -160,25 +163,44 @@ void dsMix(float* out, int frames, int outRate) {
         }
         const double step = (double)b.freq / (double)outRate;
         const uint8_t* src = b.mem->data();
+        // one frame of the buffer as left and right
+        auto at = [&](uint32_t f, float& l, float& r) {
+            const uint8_t* q = src + (size_t)f * b.block;
+            if (b.bits == 16) {
+                int16_t s0; std::memcpy(&s0, q, 2);
+                l = s0 / 32768.f;
+                if (b.channels >= 2) { int16_t s1; std::memcpy(&s1, q + 2, 2); r = s1 / 32768.f; } else r = l;
+            } else {
+                l = (q[0] - 128) / 128.f;
+                r = b.channels >= 2 ? (q[1] - 128) / 128.f : l;
+            }
+        };
+        ++playing;
         for (int i = 0; i < frames; ++i) {
             if (b.frame >= nfr) {
                 if (b.looping) b.frame = std::fmod(b.frame, (double)nfr);
                 else { b.playing = false; b.frame = 0; break; }
             }
+            // between two frames, linearly (it took the nearer one: a pitched-up engine or a sound
+            // at 22 kHz played at 44.1 came out gritty, with images of every partial above it)
             const uint32_t f0 = (uint32_t)b.frame;
-            float l, r;
-            if (b.bits == 16) {
-                int16_t s0; std::memcpy(&s0, src + (size_t)f0 * b.block, 2);
-                l = s0 / 32768.f;
-                if (b.channels >= 2) { int16_t s1; std::memcpy(&s1, src + (size_t)f0 * b.block + 2, 2); r = s1 / 32768.f; } else r = l;
-            } else {
-                l = (src[(size_t)f0 * b.block] - 128) / 128.f;
-                r = b.channels >= 2 ? (src[(size_t)f0 * b.block + 1] - 128) / 128.f : l;
-            }
+            const uint32_t f1 = f0 + 1 < nfr ? f0 + 1 : (b.looping ? 0 : f0);
+            const float t = (float)(b.frame - f0);
+            float l0, r0, l1, r1;
+            at(f0, l0, r0); at(f1, l1, r1);
+            const float l = l0 + (l1 - l0) * t, r = r0 + (r1 - r0) * t;
             out[2 * i] += l * g * gl;
             out[2 * i + 1] += r * g * gr;
             b.frame += step;
         }
+    }
+    // SLRR_SOUND_STATS: the most sounds playing at once, every 5 s of sound
+    static const bool stats = std::getenv("SLRR_SOUND_STATS") != nullptr;
+    if (stats) {
+        static int peak = 0; static long long mixed = 0;
+        if (playing > peak) peak = playing;
+        mixed += frames;
+        if (mixed >= 5LL * outRate) { std::fprintf(stderr, "[sound] at most %d sounds at once\n", peak); peak = 0; mixed = 0; }
     }
 }
 
