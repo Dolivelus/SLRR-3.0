@@ -421,7 +421,16 @@ bool fileImport(M& m, const char* name) {
             gLastError = err; return done(0xffffffffu, 7);
         };
         const bool creates = disp == 1 || disp == 2 || disp == 4;   // CREATE_NEW, CREATE_ALWAYS, OPEN_ALWAYS
-        if (!resolve(win, path, creates, write) && !(!write && !creates && ptxStandIn(win, path))) {
+        // (frontend.rpk names the paint mode's "paint whole parts" icon
+        // paint_spraypart_icon.pyx: a typo in the shipped data, the file is .ptx; the button
+        // showed a grey square)
+        auto typoStandIn = [&](std::string& out) {
+            if (win.size() < 4) return false;
+            std::string ext = win.substr(win.size() - 4);
+            for (char& c : ext) c = (char)std::tolower((unsigned char)c);
+            return ext == ".pyx" && resolve(win.substr(0, win.size() - 4) + ".ptx", out, false, false);
+        };
+        if (!resolve(win, path, creates, write) && !(!write && !creates && (ptxStandIn(win, path) || typoStandIn(path)))) {
             std::string parent = win;
             for (char& c : parent) if (c == '/') c = '\\';
             const size_t sl = parent.find_last_of('\\');
