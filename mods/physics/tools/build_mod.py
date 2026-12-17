@@ -9,10 +9,11 @@ install the mod targets (MethanolFuel / Miran Wichur build 606). Steps:
 
  1. check pmSetCompound() and pmApplyFfbCurve() in files/.../Tyre.java are
     what fit_compounds.py and fit_ffb.py generate;
- 2. check the shipped Tyre.java compiles to the shipped Tyre.class byte for
-    byte (so the compiler is right for this install, and the only difference
-    in ours is the patch);
- 3. compile the patched Tyre.java in a copy of the scripts;
+ 2. check each replaced class's source (shipped, or rebuilt in mrsir/orig)
+    compiles to the shipped class byte for byte, so the compiler is right for
+    this install and the only difference in ours is the patch;
+ 3. compile the patched sources in a copy of the scripts: Tyre, ShockAbsorber
+    (and MrSir's shock against it), MrSir's eight suspension parts;
  4. run --tyremod on both and check_tyremod.py (mod within 5% of the real
     tyres, FFB curve within 25% of the measured aligning moment);
  5. write manifest.txt (original and new SHA-256 per file) and assemble
@@ -23,8 +24,30 @@ import hashlib, os, shutil, subprocess, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.dirname(HERE)
 REL_JAVA = 'parts/scripts/rgearpart/reciprocatingrgearpart/src/Tyre.java'
-REL_CLASS = 'parts/scripts/rgearpart/reciprocatingrgearpart/Tyre.class'
-FILES = [REL_CLASS, REL_JAVA]
+REL_SHOCK = 'parts/scripts/rgearpart/src/ShockAbsorber.java'
+MRSIR = 'parts/MrSir_Running_Gear/scripts'
+
+
+def patched_sources():
+    """(game-relative .java, mod source or None, reference source), in compile order.
+    The reference source must reproduce the shipped class before ours is compiled; MrSir's
+    suspension classes shipped without source, so the rebuilt originals in mrsir/orig stand
+    in. A mod source of None means: recompile the shipped source unchanged (MrSir's shock
+    refers to the base class's backup fields by type, which are now float)."""
+    out = [(REL_JAVA, os.path.join(MOD, 'files', REL_JAVA), None),
+           (REL_SHOCK, os.path.join(MOD, 'files', REL_SHOCK), None),
+           (MRSIR + '/shocks/src/MrSir_ShockAbsorber.java', None, None)]
+    orig = os.path.join(MOD, 'mrsir', 'orig')
+    for d in sorted(x for x in os.listdir(orig) if os.path.isdir(os.path.join(orig, x, 'src'))):
+        for f in sorted(os.listdir(os.path.join(orig, d, 'src'))):
+            out.append(('%s/%s/src/%s' % (MRSIR, d, f), os.path.join(MOD, 'mrsir', 'fixed', d, 'src', f),
+                        os.path.join(orig, d, 'src', f)))
+    return out
+
+
+def class_of(rel_java):
+    d, f = os.path.split(rel_java)
+    return os.path.join(os.path.dirname(d), f[:-5] + '.class').replace(os.sep, '/')
 
 
 def sha(p):
@@ -53,19 +76,31 @@ def main():
     if gen.strip() not in open(src_java).read():
         sys.exit('files/%s: pmApplyFfbCurve() is not what fit_ffb.py --java prints; paste it in.' % REL_JAVA)
 
+    srcs = patched_sources()
     with tempfile.TemporaryDirectory() as tmp:
         work = os.path.join(tmp, 'game')
         shutil.copytree(game, work, ignore=shutil.ignore_patterns('*.dds', '*.scx', '*.ptx', '*.wav', '*.ogg', '*.mp3'))
-        # 2. the compiler reproduces the shipped class
-        shipped_class = open(os.path.join(work, REL_CLASS), 'rb').read()
-        run([vm, work, '--compile', os.path.join(work, REL_JAVA)], cwd=tmp)
-        if open(os.path.join(work, REL_CLASS), 'rb').read() != shipped_class:
-            sys.exit('the shipped Tyre.java does not compile to the shipped Tyre.class here; wrong install?')
+        files, orig = [], {}
+        # 2. the compiler reproduces every shipped class we replace
+        for rel, mine, ref in srcs:
+            cls = class_of(rel)
+            shipped = open(os.path.join(work, cls), 'rb').read()
+            if ref:
+                os.makedirs(os.path.dirname(os.path.join(work, rel)), exist_ok=True)
+                shutil.copy(ref, os.path.join(work, rel))
+            run([vm, work, '--compile', os.path.join(work, rel)], cwd=tmp)
+            if open(os.path.join(work, cls), 'rb').read() != shipped:
+                sys.exit('%s does not compile to the shipped class here; wrong install?' % rel)
+            orig[cls] = sha(os.path.join(game, cls))
+            g = os.path.join(game, rel)
+            orig[rel] = sha(g) if os.path.exists(g) else '-'
+            files += [cls, rel]
         stock = run([vm, work, '--tyremod'], cwd=tmp)
-        orig = {f: sha(os.path.join(game, f)) for f in FILES}
-        # 3. patched
-        shutil.copy(src_java, os.path.join(work, REL_JAVA))
-        run([vm, work, '--compile', os.path.join(work, REL_JAVA)], cwd=tmp)
+        # 3. patched, in order (the shock base before MrSir's shock)
+        for rel, mine, ref in srcs:
+            if mine:
+                shutil.copy(mine, os.path.join(work, rel))
+            run([vm, work, '--compile', os.path.join(work, rel)], cwd=tmp)
         mod = run([vm, work, '--tyremod'], cwd=tmp)
         # 4. check
         open(os.path.join(tmp, 'stock.txt'), 'w').write(stock)
@@ -76,12 +111,13 @@ def main():
         print(r.stdout)
         if r.returncode:
             sys.exit('check_tyremod.py failed')
-        # 5. assemble
+        # 5. assemble (only what changed: MrSir's shock source is recompiled, not edited)
+        files = [f for f in files if orig[f] != sha(os.path.join(work, f))]
         dist = os.path.join(out, 'SLRR3-Physics')
         if os.path.exists(dist):
             shutil.rmtree(dist)
         os.makedirs(dist)
-        for f in FILES:
+        for f in files:
             d = os.path.join(dist, 'files', f)
             os.makedirs(os.path.dirname(d), exist_ok=True)
             shutil.copy(os.path.join(work, f), d)
@@ -89,8 +125,8 @@ def main():
             shutil.copy(os.path.join(MOD, 'patcher', f), dist)
         shutil.copy(os.path.join(MOD, 'README.md'), os.path.join(dist, 'README.md'))
         with open(os.path.join(dist, 'manifest.txt'), 'w', newline='\r\n') as m:
-            m.write('# path | SHA-256 of the original it replaces | SHA-256 of the mod file\n')
-            for f in FILES:
+            m.write('# path | SHA-256 of the original it replaces (- = new file) | SHA-256 of the mod file\n')
+            for f in files:
                 m.write('%s | %s | %s\n' % (f.replace('/', '\\'), orig[f], sha(os.path.join(dist, 'files', f))))
         z = os.path.join(out, 'SLRR3-Physics.zip')
         with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
@@ -98,7 +134,7 @@ def main():
                 for n in names:
                     p = os.path.join(root, n)
                     zf.write(p, os.path.relpath(p, out))
-        print('wrote', dist)
+        print('wrote', dist, '(%d files)' % len(files))
         print('wrote', z)
 
 

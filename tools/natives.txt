@@ -2082,3 +2082,5 @@
 509110=lightTouches
 50eba0=passDrawScene
 4a5190=physWorldStep
+43ba80=tyreForce
+491100=wheelSpring

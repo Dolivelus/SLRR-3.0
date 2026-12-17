@@ -32,7 +32,6 @@ void f_42a690(x86::M& m);
 void f_42a9e0(x86::M& m);
 void f_42ab50(x86::M& m);
 void f_42cdc0(x86::M& m);
-void f_43ba80(x86::M& m);
 void f_442f90(x86::M& m);
 void f_444570(x86::M& m);
 void f_444710(x86::M& m);
@@ -611,7 +610,7 @@ L_42cec0: X86_PCL(0x42cec0u);
     x86::wr32(m, MEM, (uint32_t)(eax + 0xcu), ecx);  // 42cecc mov dword ptr [eax + 0xc], ecx
     esp += 4u; { X86_SO; return; }  // 42cecf ret 
 }
-void f_43ba80(x86::M& m) {  // IDA: Chassis_pacejkaForceClamp
+void t_43ba80(x86::M& m) {  // IDA: Chassis_pacejkaForceClamp
     X86_LOCALS;
     X86_PCL(0x43ba80u);
 L_43ba80: X86_PCL(0x43ba80u);

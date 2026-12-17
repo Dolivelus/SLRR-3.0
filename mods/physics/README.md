@@ -53,6 +53,29 @@ With a real force-feedback wheel, set **emulated FFB strength to 0**: it bends
 the steering value itself toward the same spring centre, so the car steers
 differently from where your wheel is (it is meant for pads and keyboards).
 
+## Suspension
+
+Shock absorbers (every shock in the game, MrSir's included):
+
+- **Rebound is now stronger than bound**, as on a real damper. The game had it at
+  0.45-0.8x bound (oil / gas / gas-oil); it is now 1.3x / 1.75x / 2.3x. Bound damping,
+  the number on the part and the tuning slider, is unchanged. This is the "pogo" after
+  bumps and kerbs: the wheel came back up almost undamped.
+- **Cancelling a shock tuning session no longer zeroes the rebound.** The game backed the
+  values up as whole numbers, so cancel restored rebound as 0 (and every confirm cost game
+  time even with nothing changed). Cars saved with a zero rebound get the factory value back.
+- The rebound slider's range now contains the factory value.
+- Old saves are rescaled to the new rebound scale on load; the saves the mod writes are
+  version 3.
+
+MrSir's struts and trailing arms:
+
+- **Camber, toe and spacer cancel properly.** Same whole-number backup bug: cancel cut
+  camber to whole degrees.
+- **Caster** on the front struts: 0-10 degrees in 0.5 steps, default 5. It is saved with
+  the car (older saves get the default). Today it is stored and shown only; the engine
+  tyre work in progress (trail and camber gain with steering) is what will use it.
+
 ## Install
 
 For **SLRR 3.0** (`slrr_vm --engine`) on the install it was built for

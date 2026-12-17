@@ -93,7 +93,6 @@ void f_48ae40(x86::M& m);
 void f_48aea0(x86::M& m);
 void f_48af20(x86::M& m);
 void f_490dc0(x86::M& m);
-void f_491100(x86::M& m);
 void f_497500(x86::M& m);
 void f_49ab60(x86::M& m);
 void f_49b230(x86::M& m);
@@ -7126,7 +7125,7 @@ L_490fea: X86_PCL(0x490feau);
     { uint32_t a_ = esp, b_ = 0x48u, r_ = (a_ + b_);  esp = r_; }  // 49105f add esp, 0x48
     esp += 28u; { X86_SO; return; }  // 491062 ret 0x18
 }
-void f_491100(x86::M& m) {
+void t_491100(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x491100u);
 L_491100: X86_PCL(0x491100u);

@@ -300,6 +300,7 @@ void h_gh_43b840(x86::M& m);
 void h_gh_43b8d0(x86::M& m);
 void h_gh_43b960(x86::M& m);
 void h_gh_43b9f0(x86::M& m);
+void h_tyreForce(x86::M& m);
 void h_gh_43c520(x86::M& m);
 void h_gh_43c7f0(x86::M& m);
 void h_gh_43caa0(x86::M& m);
@@ -774,6 +775,7 @@ void h_gh_491070(x86::M& m);
 void h_gh_4910a0(x86::M& m);
 void h_gh_4910c0(x86::M& m);
 void h_gh_4910e0(x86::M& m);
+void h_wheelSpring(x86::M& m);
 void h_gh_491f80(x86::M& m);
 void h_gh_4920f0(x86::M& m);
 void h_gh_492110(x86::M& m);
@@ -2365,6 +2367,7 @@ void f_43b840(x86::M& m) { h_gh_43b840(m); }
 void f_43b8d0(x86::M& m) { h_gh_43b8d0(m); }
 void f_43b960(x86::M& m) { h_gh_43b960(m); }
 void f_43b9f0(x86::M& m) { h_gh_43b9f0(m); }
+void f_43ba80(x86::M& m) { h_tyreForce(m); }
 void f_43c520(x86::M& m) { h_gh_43c520(m); }
 void f_43c7f0(x86::M& m) { h_gh_43c7f0(m); }
 void f_43caa0(x86::M& m) { h_gh_43caa0(m); }
@@ -2839,6 +2842,7 @@ void f_491070(x86::M& m) { h_gh_491070(m); }
 void f_4910a0(x86::M& m) { h_gh_4910a0(m); }
 void f_4910c0(x86::M& m) { h_gh_4910c0(m); }
 void f_4910e0(x86::M& m) { h_gh_4910e0(m); }
+void f_491100(x86::M& m) { h_wheelSpring(m); }
 void f_491f80(x86::M& m) { h_gh_491f80(m); }
 void f_4920f0(x86::M& m) { h_gh_4920f0(m); }
 void f_492110(x86::M& m) { h_gh_492110(m); }
