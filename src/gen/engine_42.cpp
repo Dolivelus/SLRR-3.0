@@ -28,7 +28,6 @@ void f_42c000(x86::M& m);
 void f_42cec0(x86::M& m);
 void f_4368f0(x86::M& m);
 void f_4369e0(x86::M& m);
-void f_43bbd0(x86::M& m);
 void f_43ee70(x86::M& m);
 void f_43f280(x86::M& m);
 void f_4451b0(x86::M& m);
@@ -679,7 +678,7 @@ L_42bfec: X86_PCL(0x42bfecu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 42bff0 pop ebx
     esp += 8u; { X86_SO; return; }  // 42bff1 ret 4
 }
-void f_43bbd0(x86::M& m) {  // IDA: Chassis_blendSlipState
+void t_43bbd0(x86::M& m) {  // IDA: Chassis_blendSlipState
     X86_LOCALS;
     X86_PCL(0x43bbd0u);
 L_43bbd0: X86_PCL(0x43bbd0u);

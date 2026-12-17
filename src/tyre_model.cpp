@@ -148,6 +148,15 @@ std::mutex gMu;                                    // the FFB thread reads front
 std::unordered_map<uint32_t, Wheel> gWheels;       // by wheel address
 std::unordered_map<uint32_t, uint32_t> gSpring;    // constraint -> wheel
 
+// The slip and its direction in the step's frame are also the engine's slip STATE: 0x43BBD0
+// integrates the direction from wheel+0x150 each step (a low-speed transient below ~1 m/s), and
+// after the split the step stores [ebp-0x10]/[ebp-0x14] back to wheel+0x150/+0x154. Lagging
+// them in place compounded step after step (cars slid ~10x as much). So the lagged values are
+// only there for the evaluation and the split; the second 0x43BBD0 call (after the split,
+// before the store) puts the engine's own back.
+struct Pending { uint32_t wheel = 0, ebp = 0; float S = 0.f, th = 0.f; bool on = false; };
+thread_local Pending tPending;
+
 constexpr uint32_t kRingTyre = 0x62A810u, kRingSusp = 0x62A910u;
 
 bool near(float a, float b, float tol) { return std::fabs(a - b) <= tol * std::max(1.f, std::fabs(b)); }
@@ -244,6 +253,7 @@ void wheelForce(x86::M& m) {
             const float S2 = std::sqrt(lat * lat + lon * lon);
             if (S2 > 1e-6f) {
                 const float th2 = c.relaxAxis ? std::atan2(lon, lat) : std::atan2(lat, lon);
+                tPending = {w, ebp, S, th, true};
                 S = S2; th = th2;
                 m.wf(ebp - 0x14, S);
                 m.wf(ebp - 0x10, th);
@@ -443,5 +453,16 @@ void h_tyreForce(x86::M& m) {
 }
 
 void h_wheelSpring(x86::M& m) { tyre::springSolve(m); }
+
+// 0x43BBD0, the engine's slip-state integrator: see tPending
+void h_slipState(x86::M& m) {
+    tyre::Pending& p = tyre::tPending;
+    if (p.on && m.ebp == p.ebp && m.esi == p.wheel) {
+        m.wf(p.ebp - 0x14, p.S);
+        m.wf(p.ebp - 0x10, p.th);
+        p.on = false;
+    }
+    x86::translated(0x43BBD0u)(m);
+}
 
 }  // namespace slrr
