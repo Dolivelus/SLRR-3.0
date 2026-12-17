@@ -11,6 +11,7 @@
 
 #include "x86com.h"
 #include "steering.h"
+#include "hshifter.h"
 
 #if defined(_WIN32)
 #define DIRECTINPUT_VERSION 0x0800
@@ -284,6 +285,7 @@ struct DinputJoy : JoyProvider {
         }
         flipAxes(v, buf);
         tell(v, buf, size);
+        slrr::hshift::deviceState(v.name, buf, size);   // an H-pattern shifter (hshifter.cpp)
         // the wheel: the device the game has to itself for force feedback (the PXN V10 calls itself a
         // joystick, not a driving device), or else a driving device
         if (v.exclusive || ((v.type & 0xff) == DI8DEVTYPE_DRIVING && host.dev < 0)) {
