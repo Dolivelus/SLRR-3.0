@@ -108,3 +108,22 @@ After it (sliding now counted as the true lateral share, so not comparable with 
 
 The AI is back at its pace and finishes in the usual time; sidewall flex is on again in SLRRM.
 The scripted player (keyboard, full lock held) slides more with it; to be judged by driving.
+
+## After Delo's first drive (R8 LMS, keyboard), 2026-12-17
+
+Reported: odd behaviour revving on the spot with lock on; grip "on/off" (a sliding front still
+turned the car); suspension reacting too sharply. Changes:
+
+- **Tyre shape past the peak**: the source sets (Racer a-sets) hold their peak to 25-35 deg
+  (C 1.2-1.3). fit_compounds.py now uses C >= 1.6: same peak mu and cornering stiffness, peak
+  at 5-9 deg, 70-80 % of it at 25-40 deg. check_tyremod compares up to the real peak (5.9 %).
+- **Sidewall flex only when rolling**: lag over the car's ground speed (its slowest wheel),
+  faded in from 2 to 6 m/s. It used to run on each wheel's own spin, with a 1.5 m/s floor, so
+  on the spot the fronts lagged ~0.3 s on top of the engine's low-speed slip state.
+- **Damper behind the tyre**: the wheel has no mass of its own, so the shock acted straight on
+  the ground. With the tyre spring in series its speed is low-passed over 2c/k_t (~15 ms).
+- **Keyboard/controller help**: nothing while the input is held past 60 %; it only acts as the
+  steering is let go. (The engine's steering help, its own slider, still turns for you.)
+
+Quick races after it: AI 21-30 m/s and 4-16 % sliding (model off: 24 m/s, 18 %); the scripted
+keyboard player 0.2 % sliding (was 16 %).
