@@ -85,6 +85,10 @@ foreach ($r in $rows) {
             Say "  SKIPPED - not the file this mod was made for (another mod changed it?): $($r.Path)"
             $problems++
         }
+        elseif ($state -eq 'missing' -and ($r.Original -ne '-' -or -not (Test-Path -LiteralPath (Split-Path -Parent (Split-Path -Parent $dst))))) {
+            # e.g. a MrSir_Running_Gear class when that pack is not in this install
+            Say "  not in this install, skipped: $($r.Path)"
+        }
         else {
             if ($state -ne 'missing') {
                 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $bak) | Out-Null
@@ -103,6 +107,10 @@ foreach ($r in $rows) {
         elseif ($state -eq 'other' -and -not $Force) {
             Say "  SKIPPED - changed since the mod was installed, left alone: $($r.Path)"
             $problems++
+        }
+        elseif ($r.Original -eq '-') {
+            # a file the mod added (e.g. a source the game shipped without)
+            if ($state -eq 'mod') { Remove-Item -LiteralPath $dst -Force; Say "  removed             $($r.Path)" }
         }
         elseif (Test-Path -LiteralPath $bak) {
             Copy-Item -LiteralPath $bak -Destination $dst -Force

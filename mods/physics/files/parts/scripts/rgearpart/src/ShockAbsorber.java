@@ -19,7 +19,7 @@ public class ShockAbsorber extends RGearPart
 	float	min_length			= 0.15;//	// m
 	float	rebound_factor_interval		= 0.0; //0.0 old
 	
-	float	rebound_factor_mul 	= 0.6;//new multiplier
+	float	rebound_factor_mul 	= 1.75;//SLRR 3.0 physics: was 0.6, which made rebound 0.45-0.8x bound (real dampers: 1.5-3x)
 	float	damping_mul			= 0.6;
 
 	float	rebound_factor			= 1.0;
@@ -60,8 +60,10 @@ public class ShockAbsorber extends RGearPart
 		if (whats_inside == WI_GAS_OIL)
 			rebound_factor = 1.333*rebound_factor_mul; // added multiplier
 
-		min_rebound_factor = rebound_factor/rebound_factor_mul*(1.0-rebound_factor_interval);//divided rebound_factor by rebound_factor_mul
-		max_rebound_factor = rebound_factor/rebound_factor_mul*(1.0+rebound_factor_interval);//divided rebound_factor by rebound_factor_mul
+		// SLRR 3.0 physics: the range now contains the default (it used to drop the multiplier,
+		// so the factory value sat outside its own slider)
+		min_rebound_factor = rebound_factor*(1.0-rebound_factor_interval);
+		max_rebound_factor = rebound_factor*(1.0+rebound_factor_interval);
 
 		String adj_text = "";
 		String wi_text = "";
@@ -138,6 +140,18 @@ public class ShockAbsorber extends RGearPart
 			damping = saveGame.readFloat();
 			rebound_factor = saveGame.readFloat();
 		}
+		// SLRR 3.0 physics: saves before version 3 hold rebound on the old 0.6 scale, and a
+		// cancelled tuning session used to store 0 (the backup was an int). Rescale, or take
+		// the factory value.
+		if (save_ver < 3)
+		{
+			if (rebound_factor < 0.05)
+				rebound_factor = default_rebound_factor;
+			else
+				rebound_factor = rebound_factor/0.6*rebound_factor_mul;
+		}
+		if (adjustable_rebound_factor)
+			rebound_factor = clampTo(rebound_factor,min_rebound_factor,max_rebound_factor);
 		if (min_damping != max_damping)
 			damping = clampTo(damping,min_damping,max_damping);
 	}
@@ -146,7 +160,7 @@ public class ShockAbsorber extends RGearPart
 	{
 		super.save( saveGame );
 
-		int	save_ver = 2;
+		int	save_ver = 3;
 
 		saveGame.write( save_ver );
 		if (save_ver >= 1)
@@ -176,8 +190,8 @@ public class ShockAbsorber extends RGearPart
 	}
 
 	// backup values //
-	int	old_damping;
-	int	old_rebound_factor;
+	float	old_damping;		// SLRR 3.0 physics: were int (cancel truncated them; rebound became 0)
+	float	old_rebound_factor;
 
 	public void buildTuningMenu( Menu m )
 	{
@@ -186,7 +200,7 @@ public class ShockAbsorber extends RGearPart
 		if (adjustable_damping)
 			m.addItem( "Bound damping",			1, damping, min_damping, max_damping, (max_damping-min_damping)/100+1, null ).printValue("   %1.0f N/m/s");
 		if (adjustable_rebound_factor)
-			m.addItem( "Rebound factor",			2, rebound_factor, min_rebound_factor, max_rebound_factor, max_rebound_factor-min_rebound_factor-1, null ).changeVLabelText( Float.toString(rebound_factor*100.0, "   %1.0f%%"));
+			m.addItem( "Rebound factor",			2, rebound_factor, min_rebound_factor, max_rebound_factor, (max_rebound_factor-min_rebound_factor)/0.05+1, null ).changeVLabelText( Float.toString(rebound_factor*100.0, "   %1.0f%%"));
 
 		m.addItem( "Reset to factory defaults",			0);	//this should always be with cmd=0
 	}
