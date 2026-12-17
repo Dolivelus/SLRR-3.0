@@ -99,7 +99,6 @@ void h_engineTorque(x86::M& m) {
     const float th = m.rf(car + 0x1DB4);
     const int n = (int)m.r32(type);
     const uint32_t tab = m.r32(type + 4);
-    const auto inHeap = [](uint32_t a, uint32_t len) { return a >= 0x10000000u && a + len <= x86::space().heapNext; };
     const float topRpm = (n > 1 && n < 400 && inHeap(tab, 8u * (uint32_t)n)) ? m.rf(tab + 8u * (uint32_t)(n - 1)) : 8000.f;
     const float x = std::max(0.f, std::min(1.f, rpm / std::max(1000.f, topRpm)));
     float factor = 1.f;
