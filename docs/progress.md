@@ -1473,3 +1473,21 @@ nothing is left. What is known:
   +0x198 on the copy (a condition in the translated path, or the stamp drawn another way).
 - Scripted tests need `SLRR_DRAW_ALL=1` (otherwise unrecorded frames do not draw), and a
   `move` onto the part before the click (the hover is what starts the stamp).
+
+## 2026-12-17 — Paint mode: three more
+
+- **A line of the old colour along two edges** (seen in Copy part paint): the whole-part
+  fill (0x4BE2B0) is a pre-transformed quad from (0,0) to (w-1,h-1); by the fill rule the
+  last column and row are not covered. Such a quad over a texture target is now drawn to
+  (w,h) (d3d9gl drawUP).
+- **The paint buttons stayed over the mechanic's** after Copy part paint: MWM's
+  `Painter.changeMode` shows `paintGroup` on entering MODE_COPY and hides only `copyGroup`
+  on leaving it. `tools/patch_painter.py` inserts the missing `osd.hideGroup(paintGroup)`
+  into the shipped class (7 tree nodes, the jumps across them moved);
+  `game/sl/Scripts/game/Painter.class` is the result. Checked: Copy -> Install/Remove parts
+  leaves only the mechanic's buttons (S605).
+- **A grey square for "Paint whole parts"**: frontend.rpk names the icon
+  `paint_spraypart_icon.pyx` (shipped typo; the file is .ptx and the loader goes by the
+  extension). frontend.rpk is served from a cached copy with the name put right (S608).
+- The brush (spray) paints in the scripted test on the doors (S602) since the decal fixes:
+  it goes through the same stamp.
