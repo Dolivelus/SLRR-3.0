@@ -5,7 +5,7 @@
 //  - Chassis_pacejkaForceClamp 0x43BA80 (thiscall, ecx = wheel+0x1E8, (slip, Fz) -> st0), only
 //    when called from the wheel step (0x456357; told by ecx being a wheel of the caller frame's
 //    car, since the lifted call leaves no return address). The caller's frame (0x454500)
-//    holds the combined slip S [ebp-0x14], its direction th [ebp-0x10], the instance [ebp+8],
+//    holds the combined slip S [ebp-0x14], its direction th [ebp-0x10], the car in ebx (its wheels: an array at [car+0x13E4]),
 //    dt [ebp+0xC] and the wheel's stiffness before the step's load scaling [ebp-0xEC]; after the
 //    call the step splits the force by th, and stores S and th at wheel+0x154 / +0x150 (where
 //    the FFB reads them). Here: sidewall flex (a distance lag on the lateral slip) and camber.
@@ -180,9 +180,9 @@ float camberMu(const Cfg& c, const Wheel& s, float partnerFz, float latFrac) {
 
 void wheelForce(x86::M& m) {
     const Cfg& c = cfg();
-    const uint32_t w = m.ecx - 0x1E8u;
+    const uint32_t w = m.ecx - 0x1E8u;   // (the step's esi)
     const uint32_t ebp = m.ebp;
-    const uint32_t car = m.r32(ebp + 8);
+    const uint32_t car = m.ebx;
     float dt = m.rf(ebp + 0xC);
     if (!(dt > 0.f && dt < 0.1f)) dt = 0.001f;
     float S = m.rf(ebp - 0x14), th = m.rf(ebp - 0x10);
@@ -195,7 +195,7 @@ void wheelForce(x86::M& m) {
         Wheel& s = gWheels[w];
         if (s.car != car) { s = Wheel(); s.car = car; }
         if (s.idx < 0 && car) {
-            const int32_t off = (int32_t)(w - (car + 0x13E4u));
+            const int32_t off = (int32_t)(w - m.r32(car + 0x13E4u));
             if (off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16) s.idx = off / 0x2B4;
             s.front = s.idx >= 0 && s.idx < 2;
             if (c.log && s.idx < 0) {
@@ -367,12 +367,15 @@ Axis ffbAxis(uint32_t car, float steer) {
 
 void h_tyreForce(x86::M& m) {
     // Only the wheel step's call (0x456357): the lifted code leaves no return address to tell
-    // callers apart, so ask whether ecx is slot 0 of a wheel in the car of the caller's frame.
-    const uint32_t w = m.ecx - 0x1E8u, car = m.ecx == 0x60E0B0u ? 0u : m.r32(m.ebp + 8);
-    const int32_t off = (int32_t)(w - (car + 0x13E4u));
-    // (arithmetic first: from other callers [ebp+8] is not a car, and reading through it can
-    // land on memory that is not there)
-    const bool wheel = car && off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16 && m.r32(car + 0x1FBC);
+    // callers apart. There esi is the wheel (ecx = esi+0x1E8) and ebx the car, whose wheels are
+    // an array at [car+0x13E4] (stride 0x2B4); checked in that order, so nothing is read
+    // through a register that is not a pointer.
+    const uint32_t w = m.ecx - 0x1E8u, car = m.ebx;
+    bool wheel = false;
+    if (m.ecx != 0x60E0B0u && m.esi == w && car > 0x10000u) {
+        const int32_t off = (int32_t)(w - m.r32(car + 0x13E4u));
+        wheel = off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16;
+    }
     const tyre::Cfg& c = tyre::cfg();
     const bool any = c.relax || c.camber || c.ffbAxis || c.tyreSpring || c.bumpStops || c.knee ||
                      c.mrFront != 1.f || c.mrRear != 1.f || c.log;
@@ -380,8 +383,8 @@ void h_tyreForce(x86::M& m) {
         static int told = 0;
         if (told < 12) {
             ++told;
-            std::fprintf(stderr, "[tyre] evaluator: ecx %08x ebp %08x [ebp+8] %08x [ebp+0xC] %08x [ebp+0x10] %08x esi %08x ebx %08x edi %08x -> %s\n",
-                         m.ecx, m.ebp, car, m.r32(m.ebp + 0xC), m.r32(m.ebp + 0x10), m.esi, m.ebx, m.edi, wheel ? "wheel" : "not a wheel");
+            std::fprintf(stderr, "[tyre] evaluator: wheel %08x car %08x dt %g -> %s\n",
+                         w, car, m.rf(m.ebp + 0xC), wheel ? "wheel" : "not a wheel");
         }
     }
     if (!wheel || !any) { x86::translated(0x43BA80u)(m); return; }
