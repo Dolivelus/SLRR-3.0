@@ -187,8 +187,11 @@ float camberMu(const Cfg& c, const Wheel& s, float partnerFz, float latFrac) {
     const float transfer = (s.fz - partnerFz) / sum;          // >0: this is the loaded, outer wheel
     const float roll = c.rollDeg * std::fabs(transfer) * 2.f;  // deg, ~rollDeg at half the load moved
     const float lean = (transfer >= 0 ? s.camberIn : -s.camberIn) - roll;
+    // up to +gain at the optimum lean, falling off past it; leaning the wrong way loses grip
+    // linearly, about as much per degree as the right way gains (a few % for street cambers)
     const float u = lean / c.camberOpt;
-    const float lat = std::max(0.8f, 1.f + c.camberGain * u * (2.f - u));   // peak at the optimum
+    const float f = u >= 0.f ? u * (2.f - u) : u;
+    const float lat = std::max(0.92f, std::min(1.f + c.camberGain, 1.f + c.camberGain * f));
     const float lon = 1.f - 0.004f * s.camberIn * s.camberIn;               // narrower patch
     return latFrac * lat + (1.f - latFrac) * std::max(0.9f, lon);
 }
