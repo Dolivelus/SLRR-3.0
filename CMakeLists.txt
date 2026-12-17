@@ -244,7 +244,7 @@ if(SLRR_ENGINE AND SLRR_ENGINE_GEN AND (ANDROID OR (SLRR_EGL AND SLRR_GLES) OR (
     endif()
   endif()
   target_sources(slrr_vm PRIVATE src/x86host.cpp src/x86files.cpp src/x86threads.cpp
-                 src/x86win.cpp src/x86com.cpp src/x86dinput.cpp src/steering.cpp src/physics_rate.cpp src/tyre_model.cpp src/x86dsound.cpp src/d3d9gl.cpp src/x86verify.cpp)
+                 src/x86win.cpp src/x86com.cpp src/x86dinput.cpp src/steering.cpp src/physics_rate.cpp src/tyre_model.cpp src/engine_model.cpp src/x86dsound.cpp src/d3d9gl.cpp src/x86verify.cpp)
   # native rewrites of engine functions (src/native/README.md)
   file(GLOB SLRR_NATIVE_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/native/*.cpp
                             ${CMAKE_CURRENT_SOURCE_DIR}/src/native/gh/*.cpp)   # decompiled (tools/ghidra2native.py)

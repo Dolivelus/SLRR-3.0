@@ -302,6 +302,7 @@ void h_gh_43b960(x86::M& m);
 void h_gh_43b9f0(x86::M& m);
 void h_tyreForce(x86::M& m);
 void h_slipState(x86::M& m);
+void h_engineTorque(x86::M& m);
 void h_gh_43c520(x86::M& m);
 void h_gh_43c7f0(x86::M& m);
 void h_gh_43caa0(x86::M& m);
@@ -2370,6 +2371,7 @@ void f_43b960(x86::M& m) { h_gh_43b960(m); }
 void f_43b9f0(x86::M& m) { h_gh_43b9f0(m); }
 void f_43ba80(x86::M& m) { h_tyreForce(m); }
 void f_43bbd0(x86::M& m) { h_slipState(m); }
+void f_43be70(x86::M& m) { h_engineTorque(m); }
 void f_43c520(x86::M& m) { h_gh_43c520(m); }
 void f_43c7f0(x86::M& m) { h_gh_43c7f0(m); }
 void f_43caa0(x86::M& m) { h_gh_43caa0(m); }
