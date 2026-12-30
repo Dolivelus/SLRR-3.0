@@ -183,7 +183,35 @@ struct State {
 const uint32_t kNoDepth = 0xffffffffu;
 State S;
 
+// ---- what changed since a program last looked
+// The engine sets its state before every draw, mostly to the value it already had. A setter moves a
+// group's version only when the value differs; a program remembers the versions it has uploaded,
+// and a draw derives and sends only the groups that moved.
+enum UGroup { UG_XFORM, UG_PROJ, UG_VP, UG_MAT, UG_LIGHT, UG_TEXM, UG_CONST, UG_MISC, UG_COUNT };
+uint64_t gVer[UG_COUNT] = {1, 1, 1, 1, 1, 1, 1, 1};
+uint64_t gPipeVer = 1;   // anything the program key is built from
+void dirty(UGroup g) { ++gVer[g]; }
+void dirtyAll() { for (auto& v : gVer) ++v; ++gPipeVer; }
+// write n bytes into the state: true if they differed
+bool store(void* dst, const void* src, size_t n) {
+    if (!std::memcmp(dst, src, n)) return false;
+    std::memcpy(dst, src, n);
+    return true;
+}
+void renderStateChanged(uint32_t r) {
+    switch (r) {
+    case RS_AMBIENT: dirty(UG_MAT); break;
+    case RS_TEXTUREFACTOR: case RS_FOGCOLOR: case RS_FOGSTART: case RS_FOGEND: case RS_FOGDENSITY: case RS_ALPHAREF: dirty(UG_MISC); break;
+    case RS_LIGHTING: case RS_SPECULARENABLE: case RS_FOGENABLE: case RS_ALPHATESTENABLE: case RS_RANGEFOGENABLE: case RS_COLORVERTEX:
+    case RS_LOCALVIEWER: case RS_NORMALIZENORMALS: case RS_DIFFUSEMATERIALSOURCE: case RS_SPECULARMATERIALSOURCE:
+    case RS_AMBIENTMATERIALSOURCE: case RS_EMISSIVEMATERIALSOURCE: case RS_FOGTABLEMODE: case RS_FOGVERTEXMODE: case RS_ALPHAFUNC:
+    case 151 /* VERTEXBLEND */: case 167 /* INDEXEDVERTEXBLENDENABLE */: ++gPipeVer; break;
+    default: break;   // raster state: applyRaster has its own keys
+    }
+}
+
 void defaults() {
+    dirtyAll();
     for (int i = 0; i < kBlendMats; ++i) S.worldN[i] = ident();
     std::memset(S.rs, 0, sizeof S.rs);
     std::memset(S.vsConst, 0, sizeof S.vsConst);
@@ -285,6 +313,7 @@ void makeBackBuffer(int w, int h) {
     glDisable(GL_SCISSOR_TEST);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     glForget();
+    dirty(UG_VP);
     S.vp = Viewport{0, 0, (uint32_t)w, (uint32_t)h, 0, 1};
     S.scissor[0] = S.scissor[1] = 0; S.scissor[2] = (uint32_t)w; S.scissor[3] = (uint32_t)h;
 }
@@ -1060,15 +1089,23 @@ struct Prog {
     GLint uWV, uProj, uNrm, uVp, uFix, uMatD, uMatA, uMatS, uMatE, uMatP, uAmb, uLD, uLS, uLA, uLP, uLDir, uLAtt, uLSpot, uLType;
     GLint uTexM, uTF, uFogC, uFogP, uARef, uSamp[8], uConst, uC, uWVb = -1;
     bool shader = false;
-    // what each uniform was last set to in this program (GL keeps a program's uniforms)
-    std::unordered_map<GLint, std::vector<float>> last;
+    uint64_t seen[UG_COUNT] = {0};   // the version of each group this program holds
+    // what each uniform was last set to in this program (GL keeps a program's uniforms), by location
+    std::vector<std::vector<float>> last;
 };
+const bool gNoUniCache = std::getenv("D3D9GL_NOUNICACHE") != nullptr;   // (debugging: every uniform every draw)
+// true once per change of a group, per program
+bool stale(Prog& p, UGroup g) {
+    if (p.seen[g] == gVer[g] && !gNoUniCache) return false;
+    p.seen[g] = gVer[g];
+    return true;
+}
 // a uniform set only when its value differs from what the program holds
 bool uniformChanged(Prog& p, GLint loc, const float* v, size_t n) {
     if (loc < 0) return false;
-    static const bool off = std::getenv("D3D9GL_NOUNICACHE") != nullptr;   // (debugging: every uniform every draw)
-    if (off) return true;
-    std::vector<float>& c = p.last[loc];
+    if (gNoUniCache) return true;
+    if ((size_t)loc >= p.last.size()) p.last.resize((size_t)loc + 1);
+    std::vector<float>& c = p.last[(size_t)loc];
     if (c.size() == n && !std::memcmp(c.data(), v, n * sizeof(float))) return false;
     c.assign(v, v + n);
     return true;
@@ -1439,7 +1476,22 @@ void saveProgramBinary(GLuint id, uint64_t h) {
 #endif
 }
 
+Prog& programByKey(const Layout& L, int nst, const bool* stageCube);
+// The same pipeline state, vertex layout and cube stages as the last draw: the same program,
+// without building its key.
 Prog& program(const Layout& L, int nst, const bool* stageCube) {
+    static Prog* last = nullptr;
+    static const Layout* lastL = nullptr;
+    static uint64_t lastVer = 0;
+    static uint32_t lastCube = 0;
+    uint32_t cube = 0;
+    for (int i = 0; i < nst; ++i) cube |= (uint32_t)stageCube[i] << i;
+    if (last && lastL == &L && lastVer == gPipeVer && lastCube == cube) return *last;
+    last = &programByKey(L, nst, stageCube);   // (unordered_map: the address stays)
+    lastL = &L; lastVer = gPipeVer; lastCube = cube;
+    return *last;
+}
+Prog& programByKey(const Layout& L, int nst, const bool* stageCube) {
     static std::string k;   // (reused: no allocation per draw)
     key(k, L, nst, stageCube);
     const std::vector<uint32_t>* vsh = nullptr;
@@ -1597,17 +1649,17 @@ void applyRaster(bool rhw) {
     } else if (gC.scissorOn != 0) { glDisable(GL_SCISSOR_TEST); gC.scissorOn = 0; }
 }
 
-void setUniforms(Prog& p, const Layout& L) {
-    if (p.uC >= 0) u4fv(p, p.uC, 256, &S.vsConst[0][0]);
+void setTransforms(Prog& p) {
     const Mat wv = mul(S.world, S.view);
     uMat4(p, p.uWV, 1, wv.m);
     if (p.uWVb >= 0) {
-        float b[16 * kBlendMats];
-        std::memcpy(b, wv.m, 64);
-        for (int i = 1; i < kBlendMats; ++i) { const Mat t = mul(S.worldN[i], S.view); std::memcpy(b + 16 * i, t.m, 64); }
-        uMat4(p, p.uWVb, kBlendMats, b);
+        float bm[16 * kBlendMats];
+        std::memcpy(bm, wv.m, 64);
+        for (int i = 1; i < kBlendMats; ++i) { const Mat t = mul(S.worldN[i], S.view); std::memcpy(bm + 16 * i, t.m, 64); }
+        uMat4(p, p.uWVb, kBlendMats, bm);
         static int logged = std::getenv("D3D9GL_BLENDLOG") ? 0 : 1000;
         static std::set<std::vector<int>> seenPairs;   // each distinct pair of translations once
+        if (logged < 400) {
         const std::vector<int> pk{(int)(S.world.m[12] * 100), (int)(S.world.m[13] * 100), (int)(S.world.m[14] * 100),
                                   (int)(S.worldN[1].m[12] * 100), (int)(S.worldN[1].m[13] * 100), (int)(S.worldN[1].m[14] * 100)};
         if (logged < 400 && seenPairs.insert(pk).second) {
@@ -1616,40 +1668,58 @@ void setUniforms(Prog& p, const Layout& L) {
                          S.world.m[12], S.world.m[13], S.world.m[14], S.worldN[1].m[12], S.worldN[1].m[13], S.worldN[1].m[14],
                          S.worldN[2].m[12], S.worldN[2].m[13], S.worldN[2].m[14], S.vs, S.fvf, S.decl);
         }
-    }
-    uMat4(p, p.uProj, 1, S.proj.m);
-    float n3[9]; inv3(wv, n3);
-    if (uniformChanged(p, p.uNrm, n3, 9)) glUniformMatrix3fv(p.uNrm, 1, GL_TRUE, n3);   // GLSL matrix = (WV3)^-1: n_eye = (WV3)^-1 * n ... as columns, see top
-    { const float vp[4] = {(float)S.vp.x, (float)S.vp.y, (float)S.vp.w, (float)S.vp.h}; u4fv(p, p.uVp, 1, vp); }
-    { const float fx[4] = {1.f / (float)S.vp.w, 1.f / (float)S.vp.h, 0, 0}; u4fv(p, p.uFix, 1, fx); }
-    if (p.uMatD >= 0) {
-        u4fv(p, p.uMatD, 1, S.mat.diffuse); u4fv(p, p.uMatA, 1, S.mat.ambient);
-        u4fv(p, p.uMatS, 1, S.mat.specular); u4fv(p, p.uMatE, 1, S.mat.emissive); u1f(p, p.uMatP, S.mat.power);
-        float a[4]; argb(S.rs[RS_AMBIENT], a); u4fv(p, p.uAmb, 1, a);
-        float ld[32], ls[32], la[32], lp[32], ldir[32], latt[32], lspot[32], lt[32] = {0};
-        for (int i = 0; i < 8; ++i) {
-            const Light& l = S.lights[i];
-            std::memcpy(ld + 4 * i, l.diffuse, 16); std::memcpy(ls + 4 * i, l.specular, 16); std::memcpy(la + 4 * i, l.ambient, 16);
-            float e[3]; xformPoint(S.view, l.pos, e); lp[4 * i] = e[0]; lp[4 * i + 1] = e[1]; lp[4 * i + 2] = e[2]; lp[4 * i + 3] = 1;
-            xformDir(S.view, l.dir, e);
-            const float len = std::sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
-            for (int k = 0; k < 3; ++k) ldir[4 * i + k] = len > 0 ? e[k] / len : 0;
-            ldir[4 * i + 3] = 0;
-            latt[4 * i] = l.att0; latt[4 * i + 1] = l.att1; latt[4 * i + 2] = l.att2; latt[4 * i + 3] = l.range;
-            lt[4 * i] = l.on ? (float)l.type : 0.f;
-            lspot[4 * i] = std::cos(l.theta * 0.5f); lspot[4 * i + 1] = std::cos(l.phi * 0.5f); lspot[4 * i + 2] = l.falloff; lspot[4 * i + 3] = 0;
         }
-        u4fv(p, p.uLD, 8, ld); u4fv(p, p.uLS, 8, ls); u4fv(p, p.uLA, 8, la); u4fv(p, p.uLP, 8, lp);
-        u4fv(p, p.uLDir, 8, ldir); u4fv(p, p.uLAtt, 8, latt); u4fv(p, p.uLSpot, 8, lspot); u4fv(p, p.uLType, 8, lt);
     }
-    if (p.uTexM >= 0) { float t[128]; for (int i = 0; i < 8; ++i) std::memcpy(t + 16 * i, S.tex[i].m, 64); uMat4(p, p.uTexM, 8, t); }
-    float c[4];
-    argb(S.rs[RS_TEXTUREFACTOR], c); u4fv(p, p.uTF, 1, c);
-    argb(S.rs[RS_FOGCOLOR], c); u4fv(p, p.uFogC, 1, c);
-    { const float fp[4] = {f32(S.rs[RS_FOGSTART]), f32(S.rs[RS_FOGEND]), f32(S.rs[RS_FOGDENSITY]), 0}; u4fv(p, p.uFogP, 1, fp); }
-    u1f(p, p.uARef, (float)(S.rs[RS_ALPHAREF] & 0xff));
-    if (p.uConst >= 0) { float k[32]; for (int i = 0; i < 8; ++i) argb(S.tss[i][TSS_CONSTANT], k + 4 * i); u4fv(p, p.uConst, 8, k); }
-    (void)L;
+    if (p.uNrm >= 0) {
+        float n3[9]; inv3(wv, n3);
+        if (uniformChanged(p, p.uNrm, n3, 9)) glUniformMatrix3fv(p.uNrm, 1, GL_TRUE, n3);   // GLSL matrix = (WV3)^-1: n_eye = (WV3)^-1 * n ... as columns, see top
+    }
+}
+
+void setLights(Prog& p) {
+    float ld[32], ls[32], la[32], lp[32], ldir[32], latt[32], lspot[32], lt[32] = {0};
+    for (int i = 0; i < 8; ++i) {
+        const Light& l = S.lights[i];
+        std::memcpy(ld + 4 * i, l.diffuse, 16); std::memcpy(ls + 4 * i, l.specular, 16); std::memcpy(la + 4 * i, l.ambient, 16);
+        float e[3]; xformPoint(S.view, l.pos, e); lp[4 * i] = e[0]; lp[4 * i + 1] = e[1]; lp[4 * i + 2] = e[2]; lp[4 * i + 3] = 1;
+        xformDir(S.view, l.dir, e);
+        const float len = std::sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+        for (int k = 0; k < 3; ++k) ldir[4 * i + k] = len > 0 ? e[k] / len : 0;
+        ldir[4 * i + 3] = 0;
+        latt[4 * i] = l.att0; latt[4 * i + 1] = l.att1; latt[4 * i + 2] = l.att2; latt[4 * i + 3] = l.range;
+        lt[4 * i] = l.on ? (float)l.type : 0.f;
+        lspot[4 * i] = std::cos(l.theta * 0.5f); lspot[4 * i + 1] = std::cos(l.phi * 0.5f); lspot[4 * i + 2] = l.falloff; lspot[4 * i + 3] = 0;
+    }
+    u4fv(p, p.uLD, 8, ld); u4fv(p, p.uLS, 8, ls); u4fv(p, p.uLA, 8, la); u4fv(p, p.uLP, 8, lp);
+    u4fv(p, p.uLDir, 8, ldir); u4fv(p, p.uLAtt, 8, latt); u4fv(p, p.uLSpot, 8, lspot); u4fv(p, p.uLType, 8, lt);
+}
+
+// Only the groups that moved since this program last drew are derived and sent.
+void setUniforms(Prog& p) {
+    if (stale(p, UG_CONST) && p.uC >= 0) u4fv(p, p.uC, 256, &S.vsConst[0][0]);
+    if (stale(p, UG_XFORM)) setTransforms(p);
+    if (stale(p, UG_PROJ)) uMat4(p, p.uProj, 1, S.proj.m);
+    if (stale(p, UG_VP)) {
+        const float vp[4] = {(float)S.vp.x, (float)S.vp.y, (float)S.vp.w, (float)S.vp.h}; u4fv(p, p.uVp, 1, vp);
+        const float fx[4] = {1.f / (float)S.vp.w, 1.f / (float)S.vp.h, 0, 0}; u4fv(p, p.uFix, 1, fx);
+    }
+    if (p.uMatD >= 0) {
+        if (stale(p, UG_MAT)) {
+            u4fv(p, p.uMatD, 1, S.mat.diffuse); u4fv(p, p.uMatA, 1, S.mat.ambient);
+            u4fv(p, p.uMatS, 1, S.mat.specular); u4fv(p, p.uMatE, 1, S.mat.emissive); u1f(p, p.uMatP, S.mat.power);
+            float a[4]; argb(S.rs[RS_AMBIENT], a); u4fv(p, p.uAmb, 1, a);
+        }
+        if (stale(p, UG_LIGHT)) setLights(p);
+    }
+    if (stale(p, UG_TEXM) && p.uTexM >= 0) { float t[128]; for (int i = 0; i < 8; ++i) std::memcpy(t + 16 * i, S.tex[i].m, 64); uMat4(p, p.uTexM, 8, t); }
+    if (stale(p, UG_MISC)) {
+        float c[4];
+        argb(S.rs[RS_TEXTUREFACTOR], c); u4fv(p, p.uTF, 1, c);
+        argb(S.rs[RS_FOGCOLOR], c); u4fv(p, p.uFogC, 1, c);
+        const float fp[4] = {f32(S.rs[RS_FOGSTART]), f32(S.rs[RS_FOGEND]), f32(S.rs[RS_FOGDENSITY]), 0}; u4fv(p, p.uFogP, 1, fp);
+        u1f(p, p.uARef, (float)(S.rs[RS_ALPHAREF] & 0xff));
+        if (p.uConst >= 0) { float k[32]; for (int i = 0; i < 8; ++i) argb(S.tss[i][TSS_CONSTANT], k + 4 * i); u4fv(p, p.uConst, 8, k); }
+    }
 }
 
 // One stream's attributes from the buffer bound to GL_ARRAY_BUFFER.
@@ -1794,11 +1864,19 @@ bool prepareImpl(const Layout*& Lp, Prog*& P) {
     static const bool noCache = std::getenv("D3D9GL_NOGLCACHE") != nullptr;   // (debugging: every GL state every draw)
     if (noCache) glForget();
     if (S.vs && !gVShaders.count(S.vs)) { warnOnce("draw with an unknown vertex shader"); return false; }
-    if (S.ps) warnOnce("pixel shader set (ignored; fixed-function used)");
+    // (warnOnce builds a string and takes a lock: not something to do on every draw)
+    if (S.ps) { static bool said = false; if (!said) { said = true; warnOnce("pixel shader set (ignored; fixed-function used)"); } }
     bindTarget();
     Lp = &currentLayout();
     const Layout& L = *Lp;
-    if (S.vs) { char b[96]; std::snprintf(b, sizeof b, "vertex shader %08x with fvf %x decl %08x", S.vs, S.fvf, S.decl); warnOnce(b); }
+    if (S.vs) {
+        static int n = 0;
+        static uint32_t lv = 0, lf = 0, ld = 0;
+        if (n == 0 || lv != S.vs || lf != S.fvf || ld != S.decl) {
+            n = 1; lv = S.vs; lf = S.fvf; ld = S.decl;
+            char b[96]; std::snprintf(b, sizeof b, "vertex shader %08x with fvf %x decl %08x", S.vs, S.fvf, S.decl); warnOnce(b);
+        }
+    }
     if (L.attrs.empty()) { warnOnce("draw with no vertex format"); return false; }
     const int nst = activeStages();
     bool cube[8] = {false};
@@ -1823,7 +1901,7 @@ bool prepareImpl(const Layout*& Lp, Prog*& P) {
         applySampler(i, ids[i] ? levels[i] : 1);
     }
     applyRaster(L.rhw);
-    setUniforms(*P, L);
+    setUniforms(*P);
     if (!gC.vao) { glBindVertexArray(gVao); gC.vao = true; }
     return true;
 }
@@ -2528,6 +2606,7 @@ void exec(const Cmd& c, const Frame* f) {
         std::vector<uint32_t>& v = gVShaders[c.self];
         v.resize(c.len[0] / 4);
         if (P0 && !v.empty()) std::memcpy(v.data(), P0, v.size() * 4);
+        ++gPipeVer;
         break;
     }
     case ME_CreateQuery: gQueries[c.self].type = a[0]; break;
@@ -2552,6 +2631,7 @@ void exec(const Cmd& c, const Frame* f) {
             uint32_t w = (uint32_t)gW, h = (uint32_t)gH;
             if (S.rt) if (const SurfInfo* ci = surfInfo(S.rt)) { w = ci->w; h = ci->h; }
             S.vp = Viewport{0, 0, w, h, 0, 1};
+            dirty(UG_VP);
             S.scissor[0] = S.scissor[1] = 0; S.scissor[2] = w; S.scissor[3] = h;
         } else if (a[1]) warnOnce("multiple render targets");
         break;
@@ -2561,39 +2641,49 @@ void exec(const Cmd& c, const Frame* f) {
         gTargetDirty = true;
         break;
     }
-    case ME_SetRenderState: if (a[0] < 256) S.rs[a[0]] = a[1]; break;
+    case ME_SetRenderState: if (a[0] < 256 && S.rs[a[0]] != a[1]) { S.rs[a[0]] = a[1]; renderStateChanged(a[0]); } break;
     case ME_SetTransform: case ME_MultiplyTransform: {
         Mat v; std::memcpy(v.m, P0, 64);
         Mat* t = a[0] == 2 ? &S.view : a[0] == 3 ? &S.proj : a[0] == 256 ? &S.world : (a[0] >= 16 && a[0] < 24) ? &S.tex[a[0] - 16]
                : (a[0] > 256 && a[0] < 256u + kBlendMats) ? &S.worldN[a[0] - 256] : nullptr;
-        if (t) *t = c.op == ME_SetTransform ? v : mul(v, *t);
+        if (t) {
+            const Mat n = c.op == ME_SetTransform ? v : mul(v, *t);
+            if (store(t->m, n.m, 64)) {
+                if (a[0] == 3) dirty(UG_PROJ);
+                else if (a[0] >= 16 && a[0] < 24) dirty(UG_TEXM);
+                else { dirty(UG_XFORM); if (a[0] == 2) dirty(UG_LIGHT); }
+            }
+        }
         static const bool tl = std::getenv("D3D9GL_BLENDLOG") != nullptr;
         static int tn = 0;
         if (tl && a[0] >= 256 && a[0] < 300 && a[0] != 256 && (v.m[12] != 0 || v.m[13] != 0 || v.m[14] != 0) && tn++ < 200) std::fprintf(stderr, "[blend] transform %u (%.3f %.3f %.3f)\n", a[0], v.m[12], v.m[13], v.m[14]);
         break;
     }
     case ME_SetTexture: if (a[0] < 8) S.textures[a[0]] = a[1]; break;
-    case ME_SetMaterial: std::memcpy(&S.mat, P0, 68); break;
+    case ME_SetMaterial: if (store(&S.mat, P0, 68)) dirty(UG_MAT); break;
     case ME_SetLight: {
         Light& l = S.lights[a[0]]; const bool on = l.on;
+        const Light was = l;
         const uint8_t* p = P0;
         std::memcpy(&l.type, p, 4); std::memcpy(l.diffuse, p + 4, 16); std::memcpy(l.specular, p + 20, 16); std::memcpy(l.ambient, p + 36, 16);
         std::memcpy(l.pos, p + 52, 12); std::memcpy(l.dir, p + 64, 12);
         std::memcpy(&l.range, p + 76, 4); std::memcpy(&l.falloff, p + 80, 4); std::memcpy(&l.att0, p + 84, 4); std::memcpy(&l.att1, p + 88, 4);
         std::memcpy(&l.att2, p + 92, 4); std::memcpy(&l.theta, p + 96, 4); std::memcpy(&l.phi, p + 100, 4);
         l.on = on;
+        if (std::memcmp(&was, &l, sizeof l)) dirty(UG_LIGHT);
         break;
     }
-    case ME_LightEnable: if (a[0] < 8) S.lights[a[0]].on = a[1] != 0; break;
-    case ME_SetFVF: S.fvf = a[0]; S.decl = 0; break;
+    case ME_LightEnable: if (a[0] < 8 && S.lights[a[0]].on != (a[1] != 0)) { S.lights[a[0]].on = a[1] != 0; dirty(UG_LIGHT); } break;
+    case ME_SetFVF: S.fvf = a[0]; S.decl = 0; break;   // (program() compares the layout itself)
     case ME_SetVertexDeclaration: S.decl = a[0]; if (a[0]) S.fvf = 0; break;
-    case ME_SetVertexShader: S.vs = a[0]; break;
+    case ME_SetVertexShader: if (S.vs != a[0]) { S.vs = a[0]; ++gPipeVer; } break;
     case ME_SetPixelShader: S.ps = a[0]; break;
     case ME_SetViewport:
         S.vp.x = rd32(P0, 0); S.vp.y = rd32(P0, 1); S.vp.w = rd32(P0, 2); S.vp.h = rd32(P0, 3);
         S.vp.minz = f32(rd32(P0, 4)); S.vp.maxz = f32(rd32(P0, 5));
         if (!S.vp.w) S.vp.w = 1;
         if (!S.vp.h) S.vp.h = 1;
+        dirty(UG_VP);
         break;
     case ME_SetScissorRect: for (int i = 0; i < 4; ++i) S.scissor[i] = rd32(P0, i); break;
     case ME_SetStreamSource:
@@ -2602,17 +2692,26 @@ void exec(const Cmd& c, const Frame* f) {
         break;
     case ME_SetVertexShaderConstantF:
         for (uint32_t k = 0; k < a[2]; ++k)
-            for (int cc = 0; cc < 4; ++cc) S.vsConst[a[0] + k][cc] = f32(rd32(P0, (int)(4 * k + cc)));
+            for (int cc = 0; cc < 4; ++cc) {
+                const float v = f32(rd32(P0, (int)(4 * k + cc)));
+                if (store(&S.vsConst[a[0] + k][cc], &v, 4)) dirty(UG_CONST);
+            }
         break;
     case ME_CreateVertexDeclaration: {
         std::vector<DeclEl> els(a[0]);
         if (a[0]) std::memcpy(els.data(), P0, a[0] * sizeof(DeclEl));
         gDecls[c.self] = els;
+        ++gPipeVer;
         gLayouts.erase((1ull << 32) | c.self);   // (the address may have held another declaration)
         break;
     }
     case ME_SetIndices: S.ib = a[0]; break;
-    case ME_SetTextureStageState: if (a[0] < 8 && a[1] < 33) S.tss[a[0]][a[1]] = a[2]; break;
+    case ME_SetTextureStageState:
+        if (a[0] < 8 && a[1] < 33 && S.tss[a[0]][a[1]] != a[2]) {
+            S.tss[a[0]][a[1]] = a[2];
+            if (a[1] == TSS_CONSTANT) dirty(UG_MISC); else ++gPipeVer;
+        }
+        break;
     case ME_SetSamplerState: if (a[0] < 16 && a[1] < 14) S.ss[a[0]][a[1]] = a[2]; break;
     case ME_Clear: clear(a, P0); break;
     case ME_DrawIndexedPrimitive: case ME_DrawPrimitive: case ME_DrawPrimitiveUP: case ME_DrawIndexedPrimitiveUP: {
