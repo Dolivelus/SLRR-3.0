@@ -500,6 +500,7 @@ bool want(const std::string& root, const std::string& pack) {
         if (it == gPacks.end()) {
             p = std::make_shared<Pack>();
             gPacks.emplace(pack, p);
+            setKeepTextureBlocks(true);
             std::thread([p, pack, root] {
                 std::unique_ptr<Data> d(new Data);
                 d->pack = pack;
@@ -593,15 +594,31 @@ void upload(Pack& p) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
     const double mb = (d.verts.size() * sizeof(Vtx) + d.idx.size() * 4) / 1048576.0;
     p.tex.assign(d.texs.size(), 0);
+    bool s3tc = false;
+    {
+        GLint n = 0;
+        glGetIntegerv(GL_NUM_EXTENSIONS, &n);
+        for (GLint i = 0; i < n; ++i) {
+            const char* e = (const char*)glGetStringi(GL_EXTENSIONS, (GLuint)i);
+            if (e && !std::strcmp(e, "GL_EXT_texture_compression_s3tc")) s3tc = true;
+        }
+    }
+    size_t texBytes = 0;
     for (size_t i = 0; i < d.texs.size(); ++i) {
         const TextureFile& t = *d.texs[i];
         GLuint id = 0;
         glGenTextures(1, &id);
         glBindTexture(GL_TEXTURE_2D, id);
         glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        // The file's own DXT blocks where every level has them and the card takes S3TC: a
+        // quarter to an eighth of the memory. (Textures bakeModulate rewrote have none.)
+        const bool packed = s3tc && t.hasBlocks();
         for (size_t l = 0; l < t.levels.size(); ++l) {
             const Image& im = t.levels[l].image;
-            glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA8, (GLsizei)im.width, (GLsizei)im.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, im.rgba.data());
+            const std::vector<uint8_t>& bl = t.levels[l].blocks;
+            texBytes += packed ? bl.size() : im.rgba.size();
+            if (packed) glCompressedTexImage2D(GL_TEXTURE_2D, (GLint)l, (GLenum)t.blockFormat, (GLsizei)im.width, (GLsizei)im.height, 0, (GLsizei)bl.size(), bl.data());
+            else glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA8, (GLsizei)im.width, (GLsizei)im.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, im.rgba.data());
         }
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)t.levels.size() - 1);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
@@ -612,7 +629,7 @@ void upload(Pack& p) {
     }
     glBindTexture(GL_TEXTURE_2D, 0);
     p.uploaded = true;
-    std::fprintf(stderr, "[city] %s on the card: %.1f MB of meshes, %zu textures\n", d.pack.c_str(), mb, d.texs.size());
+    std::fprintf(stderr, "[city] %s on the card: %.1f MB of meshes, %zu textures in %.1f MB\n", d.pack.c_str(), mb, d.texs.size(), texBytes / 1048576.0);
     // GL has them now
     std::vector<Vtx>().swap(d.verts); std::vector<uint32_t>().swap(d.idx);
     d.texStore.clear(); d.texs.clear();
