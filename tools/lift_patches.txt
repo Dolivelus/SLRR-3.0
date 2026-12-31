@@ -14,3 +14,9 @@
 # (2026-12-31) hands it a non-car there and the read of [car+0x1FBC] crashed. A hit that is not
 # a car counts as no hit (src/native/guards.cpp).
 42dab1  cmp edi, ebx   look-ahead: a hit that is not a car counts as no hit
+#
+# The clutch (src/drivetrain.cpp): the engagement 1 - pedal just stored at [ebp+8], held to what the
+# clutch's torque can pass (the engine locks crank and wheels in one step otherwise).
+45594e  fld dword ptr [ebp - 0x34]   clutch: engagement held to the clutch's torque
+# The differential: the viscous pull's factor (st0) replaced by the diff model's torque limit.
+4555e3  fmulp st(1)   differential: the lock as a torque
