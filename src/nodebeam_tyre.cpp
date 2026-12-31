@@ -112,6 +112,7 @@ std::mutex gMu;
 struct BrainSeen { uint32_t car = 0; int mode = -1; };
 std::unordered_map<uint32_t, BrainSeen> gBrains;
 std::unordered_map<uint32_t, bool> gRacer;     // car -> racing
+std::vector<uint32_t> gSeenCars;               // cars whose wheels were stepped (for the brain scan)
 
 bool inHeap(uint32_t a, uint32_t n) { return a >= 0x10000000u && a + n <= x86::space().heapNext; }
 
@@ -163,6 +164,7 @@ bool forCar(uint32_t car) {
         std::lock_guard<std::mutex> lk(gMu);
         if (seen.size() < 40 && !seen.count(car)) {
             seen[car] = 1;
+            gSeenCars.push_back(car);
             std::fprintf(stderr, "[nodebeam] car %08x first seen (player %08x, racer %d)\n", car, steer::playerCar(),
                          gRacer.count(car) ? (int)gRacer[car] : -1);
         }
@@ -395,6 +397,28 @@ void h_brainStep(x86::M& m) {
         if (told++ < 6)
             std::fprintf(stderr, "[nodebeam] brain step: [esp+4] %08x ecx %08x, mode %d, [+0x22A4] %08x\n", brain, m.ecx,
                          inHeap(brain, 0x2800) ? (int)m.r32(brain + 0x259Cu) : -1, inHeap(brain, 0x2800) ? m.r32(brain + 0x22A4u) : 0u);
+    }
+    // where in a brain its car is: scan once a car is known (two levels: the brain, and what its
+    // pointers point at)
+    if (cfg().log && inHeap(brain, 0x2800)) {
+        static int scans = 0;
+        std::vector<uint32_t> cars;
+        { std::lock_guard<std::mutex> lk(gMu); cars = gSeenCars; }
+        if (!cars.empty() && scans < 3) {
+            ++scans;
+            int hits = 0;
+            for (uint32_t o = 0; o < 0x2800 && hits < 20; o += 4) {
+                const uint32_t d = m.r32(brain + o);
+                for (uint32_t car : cars) if (d == car) { std::fprintf(stderr, "[nodebeam] brain %08x +0x%X = car %08x\n", brain, o, car); ++hits; }
+                if (inHeap(d, 0x200))
+                    for (uint32_t k = 0; k < 0x200; k += 4) {
+                        const uint32_t e = m.r32(d + k);
+                        for (uint32_t car : cars)
+                            if (e == car) { std::fprintf(stderr, "[nodebeam] brain %08x [+0x%X]+0x%X = car %08x\n", brain, o, k, car); ++hits; }
+                    }
+            }
+            if (!hits) std::fprintf(stderr, "[nodebeam] brain %08x: no known car inside\n", brain);
+        }
     }
     if (cfg().on && inHeap(brain, 0x2800)) {
         const int mode = (int)m.r32(brain + 0x259Cu);
