@@ -78,21 +78,20 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "nodebeam_slide_fall") c.slideFall = std::max(0.05f, std::min(2.f, num(v)));
     else if (k == "nodebeam_adapt") c.adapt = flag(v);
     else if (k == "nodebeam_log") c.log = flag(v);
+    else if (k == "tyre_squeal" || k == "tyre_squeal_volume" || k == "tyre_squeal_replace") {}   // src/tyre_squeal.cpp
     else return false;
     return true;
 }
 
 Cfg load() {
     Cfg c;
-    for (const char* path : {"physics.cfg"}) {
-        std::ifstream f(path);
-        std::string line;
-        while (std::getline(f, line)) {
-            if (const size_t h = line.find('#'); h != std::string::npos) line.resize(h);
-            std::istringstream ss(line);
-            std::string k, v;
-            if (ss >> k >> v) apply(c, k, v);
-        }
+    std::ifstream f(x86::gameRoot() + "/physics.cfg");
+    std::string line;
+    while (std::getline(f, line)) {
+        if (const size_t h = line.find('#'); h != std::string::npos) line.resize(h);
+        std::istringstream ss(line);
+        std::string k, v;
+        if (ss >> k >> v) apply(c, k, v);
     }
     if (const char* e = std::getenv("SLRR_NODEBEAM")) c.on = *e != '0';
     std::fprintf(stderr, "[nodebeam] %s: %d nodes, cars %s, tread %.2f m, sidewall %.2g/%.2g N/m2, damping %.4f s%s\n",

@@ -24,6 +24,8 @@
 //            caster deg, 0}                  (physics mod MrSir struts)
 #include "tyre_model.h"
 #include "nodebeam_tyre.h"
+#include "steering.h"
+#include "tyre_squeal.h"
 #include "x86rt.h"
 #include "x86host.h"
 #include "x86verify.h"
@@ -273,6 +275,9 @@ bool nodeBeamForce(x86::M& m, Wheel& s, uint32_t w, uint32_t car, float fz, floa
     x86::translated(0x43BA80u)(m);
     m.st[m.top] = F;
     s.fy = o.fLat; s.fx = o.fLon; s.mu = muScale;
+    if (car == steer::playerCar())
+        squeal::feed(w, o.slideWork / std::max(1e-4f, dt), o.sliding, std::sqrt(in.vLat * in.vLat + in.vLon * in.vLon),
+                     in.vRoll, fz, s.side);
     return true;
 }
 
