@@ -441,21 +441,33 @@ void callSitesDump() {
         std::fclose(f);
     }
 }
+// The recording is kept out of line: inlined, its locals and lock gave every
+// indirect call a large frame and a stack check.
+namespace {
+#ifdef _MSC_VER
+__declspec(noinline)
+#else
+__attribute__((noinline))
+#endif
+void icallRecorded(M& m, uint32_t target) {
+    const uint32_t s = m.site, sp = m.esp;
+    const int top0 = m.top;
+    m.site = 0;
+    m.icallImpl(target);
+    const int popped = (int)(m.esp - sp) - 4;
+    const int pushed = (top0 - m.top) & 7;          // 1: the callee returned a float on the x87 stack
+    std::lock_guard<std::mutex> lk(gSiteMu);
+    if (!gSites) gSites = new std::unordered_map<uint32_t, SiteRec>;
+    SiteRec& r = (*gSites)[s];
+    r.lo = std::min(r.lo, popped); r.hi = std::max(r.hi, popped); r.n++; r.target = target;
+    r.fp = std::max(r.fp, pushed);
+}
+}
 void M::icall(uint32_t target) {
-    if (gSiteOn && site) {
-        const uint32_t s = site, sp = esp;
-        const int top0 = top;
-        site = 0;
-        icallImpl(target);
-        const int popped = (int)(esp - sp) - 4;
-        const int pushed = (top0 - top) & 7;          // 1: the callee returned a float on the x87 stack
-        std::lock_guard<std::mutex> lk(gSiteMu);
-        if (!gSites) gSites = new std::unordered_map<uint32_t, SiteRec>;
-        SiteRec& r = (*gSites)[s];
-        r.lo = std::min(r.lo, popped); r.hi = std::max(r.hi, popped); r.n++; r.target = target;
-        r.fp = std::max(r.fp, pushed);
-        return;
-    }
+    if (gSiteOn && site) return icallRecorded(*this, target);
+    // the common case, a target already in the cache: straight to it
+    const IcallSlot& slot = gIcallCache[(target >> 4) & 4095];
+    if (!gIcallObs && slot.addr == target && slot.fn) return slot.fn(*this);
     icallImpl(target);
 }
 void M::icallImpl(uint32_t target) {
