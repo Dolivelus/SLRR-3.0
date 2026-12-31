@@ -9,3 +9,8 @@
 # logs (2026-12-15) end here reading 0x113: the list's next pointer was 0x10F, a freed node's.
 # A next pointer below 64 KB ends the walk of that list (src/native/guards.cpp).
 51183f  test edi, edi   scene walk: a freed node's next pointer ends the list
+#
+# The look-ahead (0x42D040) taking the hit object's [+0x4C] as a car. The add-on Laguna Seca
+# (2026-12-31) hands it a non-car there and the read of [car+0x1FBC] crashed. A hit that is not
+# a car counts as no hit (src/native/guards.cpp).
+42dab1  cmp edi, ebx   look-ahead: a hit that is not a car counts as no hit

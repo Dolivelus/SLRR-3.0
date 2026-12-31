@@ -8,6 +8,7 @@
 // then reads address 0x14 and the game is gone. It now answers 0, as it does for a part that is
 // not loaded, and says so in the log.
 #include "gh/gh.h"
+#include "x86host.h"
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -126,6 +127,25 @@ void h_gameRefGetInfo(x86::M& m) {
         m.eax = bits(body(esp0, e));
         m.esp = esp0 + 4 + 0u;
     }, "gameRefGetInfo", x86::kStack);
+}
+// The look-ahead at 0x42D040 (cars ahead of a car: 0x42DAAC returns the object hit, and its
+// [+0x4C] is taken as that object's car, then [car+0x1FBC]'s type). A map with its own objects
+// (the add-on Laguna Seca, 2026-12-31: [+0x4C] = 760F0000) hands it something that is not a car,
+// and the read crashed. Such a hit counts as no hit (edi = 0 takes the "nothing ahead" path).
+void guardAheadCar(x86::M& m) {
+    if (m.edi == 0) return;
+    const uint32_t top = x86::space().heapNext;
+    auto ok = [&](uint32_t a) { return a >= 0x10000000u && a < top; };
+    bool good = ok(m.edi);
+    if (good) {
+        const uint32_t car = m.r32(m.edi + 0x4Cu);
+        good = ok(car) && ok(m.r32(car + 0x1FBCu));
+    }
+    if (good) return;
+    static int told = 0;
+    if (told++ < 4) std::fprintf(stderr, "[guard] look-ahead: hit %08x is not a car (its +0x4C %08x), skipped\n",
+                                 m.edi, ok(m.edi) ? m.r32(m.edi + 0x4Cu) : 0u);
+    m.edi = 0;
 }
 } // namespace slrr
 

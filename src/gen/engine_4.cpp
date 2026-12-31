@@ -864,6 +864,7 @@ L_42da8a: X86_PCL(0x42da8au);
     ecx = edi;  // 42daaa mov ecx, edi
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0xcu)); esp -= 4; m.site = 0x42daacu; X86_SO; m.icall(t_); X86_SI; }  // 42daac call dword ptr [eax + 0xc]
     edi = eax;  // 42daaf mov edi, eax
+    X86_SO; x86::patchHit(m, 0x42dab1u); X86_SI;
     { uint32_t a_ = edi, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 42dab1 cmp edi, ebx
     if (F.c_e()) goto L_42db74;  // 42dab3 je 0x42db74
     ecx = x86::rd32(MEM, (uint32_t)(edi + 0x4cu));  // 42dab9 mov ecx, dword ptr [edi + 0x4c]

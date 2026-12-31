@@ -254,11 +254,13 @@ Output output() {
 }  // namespace steer
 
 void guardSceneNext(x86::M& m);   // src/native/guards.cpp
+void guardAheadCar(x86::M& m);    // src/native/guards.cpp
 
 namespace x86 {
 // lift.py --patch (tools/lift_patches.txt)
 void patchHit(M& m, uint32_t at) {
     if (at == 0x51183fu) { slrr::guardSceneNext(m); return; }
+    if (at == 0x42dab1u) { slrr::guardAheadCar(m); return; }
     if (at != 0x44e75bu) return;
     using namespace steer;
     State& s = st();
