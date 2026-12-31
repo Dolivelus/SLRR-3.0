@@ -158,6 +158,15 @@ bool enabled() { return cfg().on; }
 bool forCar(uint32_t car) {
     const Cfg& c = cfg();
     if (!c.on || !car) return false;
+    if (c.log) {
+        static std::unordered_map<uint32_t, int> seen;
+        std::lock_guard<std::mutex> lk(gMu);
+        if (seen.size() < 40 && !seen.count(car)) {
+            seen[car] = 1;
+            std::fprintf(stderr, "[nodebeam] car %08x first seen (player %08x, racer %d)\n", car, steer::playerCar(),
+                         gRacer.count(car) ? (int)gRacer[car] : -1);
+        }
+    }
     if (c.cars == 2) return true;
     if (car == steer::playerCar()) return true;
     if (c.cars == 0) return false;
@@ -381,6 +390,12 @@ bool shape(uint32_t wheel, Shape& o) {
 void h_brainStep(x86::M& m) {
     using namespace nodebeam;
     const uint32_t brain = m.r32(m.esp + 4);
+    if (cfg().log) {
+        static int told = 0;
+        if (told++ < 6)
+            std::fprintf(stderr, "[nodebeam] brain step: [esp+4] %08x ecx %08x, mode %d, [+0x22A4] %08x\n", brain, m.ecx,
+                         inHeap(brain, 0x2800) ? (int)m.r32(brain + 0x259Cu) : -1, inHeap(brain, 0x2800) ? m.r32(brain + 0x22A4u) : 0u);
+    }
     if (cfg().on && inHeap(brain, 0x2800)) {
         const int mode = (int)m.r32(brain + 0x259Cu);
         const uint32_t car = m.r32(brain + 0x22A4u);
