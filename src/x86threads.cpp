@@ -20,7 +20,13 @@
 #include <vector>
 
 namespace slrr {
+namespace gh { extern x86::M* gm; extern uint32_t gEsp0; }   // what the running gh rewrite works on (native/gh/gh.h)
 namespace x86 {
+// a thread's own gm/gEsp0 while another thread has the CPU
+struct GhRegs { M* m = nullptr; uint32_t e = 0; };
+static GhRegs ghTake() { GhRegs r; r.m = gh::gm; r.e = gh::gEsp0; return r; }
+static void ghPut(const GhRegs& r) { gh::gm = r.m; gh::gEsp0 = r.e; }
+static thread_local GhRegs tGh;
 
 volatile int gCpuWanted = 0;
 extern M* volatile gCpuOwner;
@@ -32,15 +38,19 @@ extern M* volatile gCpuOwner;
 // crashes was to pin it to one core). Here every thread that runs engine
 // code holds this ticket lock while it does; it is handed over (in arrival
 // order) wherever a thread blocks or sleeps, and at Win32 calls once a thread
-// has had it for a time slice while another waits. SLRR_ENGINE_SMP=1 turns
-// it off.
+// has had it for a time slice while another waits. (SLRR_ENGINE_SMP=1, which turned it off, is
+// gone: the gh rewrites' machine is a global that this lock's hand-over switches.)
 namespace {
 std::mutex gCpuMu;
 std::condition_variable gCpuCv;
 uint64_t gCpuNext = 0, gCpuServing = 0;
 thread_local int tCpuHeld = 0;
 thread_local std::chrono::steady_clock::time_point tCpuSince;
-bool cpuOn() { static const bool on = !std::getenv("SLRR_ENGINE_SMP"); return on; }
+bool cpuOn() {
+    static const bool told = std::getenv("SLRR_ENGINE_SMP") && std::fprintf(stderr, "[x86] SLRR_ENGINE_SMP is no longer supported: ignored\n");
+    (void)told;
+    return true;
+}
 // SLRR_DETERMINISTIC=1: the same run every time (see "deterministic scheduling" below). The ticket
 // lock and its time slices are not used then: the main thread hands the CPU over itself.
 bool detOn() { static const bool on = std::getenv("SLRR_DETERMINISTIC") && cpuOn(); return on; }
@@ -74,6 +84,7 @@ void cpuAcquire() {
     tCpuSince = std::chrono::steady_clock::now();
     tCpuWaitMs += std::chrono::duration<double, std::milli>(tCpuSince - t0).count();
     gCpuOwner = currentMachine();
+    ghPut(tGh);
     if (!tCpuMain) gWorkerRan.fetch_add(1, std::memory_order_relaxed);
 }
 M* volatile gCpuOwner = nullptr;
@@ -83,6 +94,7 @@ void cpuRelease() {
     if (detOn()) return;
     if (!cpuOn() || !tCpuHeld || --tCpuHeld) return;
     gCpuOwner = nullptr;
+    tGh = ghTake();
     std::lock_guard<std::mutex> lk(gCpuMu);
     ++gCpuServing;
     gCpuCv.notify_all();
@@ -286,8 +298,10 @@ template <class P> bool detSchedule(std::unique_lock<std::mutex>& lk, P pred, bo
             uint32_t pick = 0;
             for (auto& kv : gDet) if (detEligible(kv.first, kv.second)) { pick = kv.first; break; }
             if (!pick) break;
+            const GhRegs mine = ghTake();
             gGrant = pick; gDet[pick].st = D_RUN; gCv.notify_all();
             gCv.wait(lk, [] { return gGrant == 0; });
+            ghPut(mine);
         }
         if (pred()) return true;
         bool sleepers = false;
@@ -298,8 +312,10 @@ template <class P> bool detSchedule(std::unique_lock<std::mutex>& lk, P pred, bo
 }
 // another thread: give the CPU back (its state already set) and wait for its turn
 void detPark(std::unique_lock<std::mutex>& lk) {
+    const GhRegs mine = ghTake();
     gGrant = 0; gCv.notify_all();
     gCv.wait(lk, [] { return gGrant == tTid; });
+    ghPut(mine);
 }
 uint32_t detWait(const std::vector<uint32_t>& hs, bool all, uint32_t ms) {
     {
@@ -389,7 +405,7 @@ namespace {
 void threadBody(ThreadStart st) {
     tTid = st.tid;
     gEngineThreads++;
-    if (detOn()) { std::unique_lock<std::mutex> lk(gMu); gCv.wait(lk, [] { return gGrant == tTid; }); }
+    if (detOn()) { std::unique_lock<std::mutex> lk(gMu); gCv.wait(lk, [] { return gGrant == tTid; }); ghPut(GhRegs{}); }
     M m;
     const uint32_t stack = space().alloc(1u << 20, 4096);
     { std::lock_guard<std::mutex> lk(gMu); gThreadStacks.push_back({stack, stack + (1u << 20)}); }

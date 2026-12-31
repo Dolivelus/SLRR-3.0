@@ -2841,7 +2841,6 @@ bool startThread(std::function<void()> release, std::function<bool()> acquire) {
     // SLRR_GL_THREAD=0: in place; and every run that reads the engine's memory from the draws to
     // debug them
     if (const char* e = std::getenv("SLRR_GL_THREAD")) if (std::atoi(e) == 0) return false;
-    if (std::getenv("SLRR_ENGINE_SMP")) return false;   // (engine threads at once: the recording is one thread's)
     for (const char* dbg : {"D3D9GL_TRACE", "D3D9GL_PICK", "D3D9GL_TRACE_DUMPTEX", "D3D9GL_THREADCHECK"})
         if (std::getenv(dbg)) { std::fprintf(stderr, "[d3d9gl] %s: GL stays on the engine's thread\n", dbg); return false; }
     release();

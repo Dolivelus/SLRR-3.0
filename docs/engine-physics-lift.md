@@ -390,7 +390,7 @@ Added since:
   handed over, in arrival order, where a thread blocks (Wait*, Sleep, a
   contended critical section), while the main thread is in Present and its
   frame pacing, and at Win32 calls after a 2 ms slice when another thread
-  waits. `SLRR_ENGINE_SMP=1` turns it off. Making every arena access an
+  waits. (`SLRR_ENGINE_SMP=1` turned it off; gone since 2026-12-31.) Making every arena access an
   acquire/release (`X86_TSO`) was tried first and did not help; it is off.
 - **Crash reports** now also print the crashed engine thread's registers and
   the last engine blocks it entered: the engine library is built with

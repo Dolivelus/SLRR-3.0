@@ -26,8 +26,11 @@ namespace x86 { extern thread_local uint64_t tGuardLoads; void verifyLoopGuard()
 namespace gh {
 using x86::M;
 
-extern thread_local M* gm;          // the machine the running function works on
-extern thread_local uint32_t gEsp0; // its stack pointer at entry
+// Plain globals, not thread-local: only the thread holding the engine's CPU lock runs engine code
+// (x86threads.cpp), and the lock's hand-over saves and restores them (ghSave/ghRestore). MinGW and
+// Android 8 emulate thread_local with a function call: about 5% of the engine thread, one per entry.
+extern M* gm;             // the machine the running function works on
+extern uint32_t gEsp0;    // its stack pointer at entry
 // where the original makes a call: the stack depth there, arguments pushed
 // (tools/ghidra2native.py takes it from Ghidra's /*@ADDRESS:DEPTH*/ marks)
 struct Site { int32_t depth; };
