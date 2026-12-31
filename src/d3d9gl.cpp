@@ -27,6 +27,7 @@
 #include "x86host.h"
 #include "gl_api.h"
 #include "cityprops.h"
+#include "nodebeam_tyre.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -1055,10 +1056,15 @@ std::string genVSShader(const std::vector<uint32_t>& w, const Layout& L, int nst
 }
 
 // ---------------------------------------------------------------- the generated pipeline
+// the node-beam tyre being drawn (the draw command's payload), or none
+const nodebeam::Visual* gTyre = nullptr;
+// whether this draw bends a tyre: a node-beam wheel's, through the fixed-function path, no blending
+bool tyreBend(const Layout& L);
 struct Prog {
     GLuint id = 0;
     GLint uWV, uProj, uNrm, uVp, uFix, uMatD, uMatA, uMatS, uMatE, uMatP, uAmb, uLD, uLS, uLA, uLP, uLDir, uLAtt, uLSpot, uLType;
     GLint uTexM, uTF, uFogC, uFogP, uARef, uSamp[8], uConst, uC, uWVb = -1;
+    GLint uTy0 = -1, uTyDown = -1, uTyBins = -1;
     bool shader = false;
     // what each uniform was last set to in this program (GL keeps a program's uniforms)
     std::unordered_map<GLint, std::vector<float>> last;
@@ -1115,11 +1121,16 @@ int blendWeights(const Layout& L, bool& indexed) {
     return n;
 }
 
+bool tyreBend(const Layout& L) {
+    if (!gTyre || L.rhw || S.vs) return false;
+    bool ix; return blendWeights(L, ix) < 0;
+}
+
 void key(std::string& k, const Layout& L, int nst, const bool* stageCube) {
     k.clear();
     auto put = [&](uint32_t v) { k.append((const char*)&v, 4); };
     put(L.rhw | L.normal << 1 | L.diffuse << 2 | L.specular << 3 | L.ntex << 4 | (uint32_t)L.weights << 8 | L.diffuseBgra << 12 | L.specularBgra << 13);
-    { bool ix; const int bw = blendWeights(L, ix); put((uint32_t)(bw + 1) | (ix ? 0x100u : 0) | (L.indicesColor ? 0x200u : 0)); }
+    { bool ix; const int bw = blendWeights(L, ix); put((uint32_t)(bw + 1) | (ix ? 0x100u : 0) | (L.indicesColor ? 0x200u : 0) | (tyreBend(L) ? 0x400u : 0)); }
     for (int i = 0; i < L.ntex; ++i) put((uint32_t)L.texSize[i]);
     const bool lit = S.rs[RS_LIGHTING] && !L.rhw;
     put(lit | (S.rs[RS_SPECULARENABLE] ? 2 : 0) | (S.rs[RS_FOGENABLE] ? 4 : 0) | (S.rs[RS_ALPHATESTENABLE] ? 8 : 0) | (S.rs[RS_RANGEFOGENABLE] ? 16 : 0));
@@ -1147,6 +1158,39 @@ const char* kGlslHead = "#version 300 es\nprecision highp float;\n";
 
 const char* kGlslHeadVS() { return kGlslHead; }
 
+// The node-beam tyre's bend (src/nodebeam_tyre.h), in the mesh's own frame: the axle along x, the
+// hub at the origin. uTy0 = (radius, deflection, scale, rim share); uTyDown = the road's direction
+// in the mesh's frame; uTyBins = the carcass's sideways (x) and along-the-tread (y) displacement by
+// the angle from the road (bin 12 at the road). Only the tyre moves: the weight w rises from the rim
+// (rim share x radius) to the tread (0.95 radius). Near the road the tread is held to the road
+// (r - deflection from the hub along the road's direction), the sidewalls bulge, and the carcass
+// moves sideways and along by its displacement there.
+const char* kTyreBendGlsl =
+    "uniform vec4 uTy0; uniform vec4 uTyDown; uniform vec4 uTyBins[24];\n"
+    "vec3 tyreBend(vec3 P) {\n"
+    "  vec3 ax = vec3(1.0, 0.0, 0.0);\n"
+    "  float side = P.x; vec3 rad = vec3(0.0, P.y, P.z); float rho = length(rad);\n"
+    "  if (rho < 1e-4) return P;\n"
+    "  vec3 dn = uTyDown.xyz - ax * dot(uTyDown.xyz, ax); float dl = length(dn);\n"
+    "  if (dl < 1e-4) return P;\n"
+    "  dn /= dl; vec3 tg = cross(ax, dn);\n"
+    "  vec3 u = rad / rho; float c = dot(u, dn), sn = dot(u, tg);\n"
+    "  float beta = atan(sn, c);\n"
+    "  float w = smoothstep(uTy0.x * uTy0.w, uTy0.x * 0.95, rho);\n"
+    "  float def = uTy0.y * uTy0.z;\n"
+    "  float h = uTy0.x - def;\n"
+    "  float flatAmt = c > 0.05 ? max(0.0, rho - h / c) : 0.0;\n"
+    "  float r2 = rho - w * flatAmt;\n"
+    "  float nearRoad = max(0.0, c); nearRoad *= nearRoad; nearRoad *= nearRoad;\n"
+    "  vec3 Q = ax * side + u * r2;\n"
+    "  Q += ax * sign(side) * (1.2 * def * w * (1.0 - w) * nearRoad);\n"
+    "  float fb = (beta / 6.2831853 + 0.5) * 24.0; float fl = floor(fb);\n"
+    "  int i0 = int(mod(fl, 24.0)); int i1 = int(mod(fl + 1.0, 24.0));\n"
+    "  vec2 d = mix(uTyBins[i0].xy, uTyBins[i1].xy, fb - fl) * uTy0.z;\n"
+    "  Q += (ax * d.x + cross(ax, u) * d.y) * w;\n"
+    "  return Q;\n"
+    "}\n";
+
 std::string genVS(const Layout& L, int nst) {
     const bool lit = S.rs[RS_LIGHTING] && !L.rhw;
     std::string s = kGlslHead;
@@ -1164,6 +1208,8 @@ std::string genVS(const Layout& L, int nst) {
          "uniform vec4 uLD[8], uLS[8], uLA[8], uLP[8], uLDir[8], uLAtt[8], uLSpot[8], uLAtt2[8];\n"
          "uniform mat4 uTexM[8]; uniform vec4 uFogP;\n"
          "out vec4 vDiffuse; out vec4 vSpecular; out float vFog; out float vEyeZ;\n";
+    const bool bend = tyreBend(L);
+    if (bend) s += kTyreBendGlsl;
     for (int i = 0; i < nst; ++i) s += "out vec4 vTc" + std::to_string(i) + ";\n";
     s += "void main() {\n";
     if (L.rhw) {
@@ -1187,7 +1233,8 @@ std::string genVS(const Layout& L, int nst) {
                 if (L.normal) s += "  bN += bw[" + std::to_string(i) + "] * (mat3(" + m + ") * aNormal);\n";
             }
             s += "  e4.w = 1.0; vec3 eye = e4.xyz;\n";
-        } else s += "  vec4 e4 = uWV * vec4(aPos.xyz, 1.0); vec3 eye = e4.xyz;\n";
+        } else if (bend) s += "  vec4 e4 = uWV * vec4(tyreBend(aPos.xyz), 1.0); vec3 eye = e4.xyz;\n";
+        else s += "  vec4 e4 = uWV * vec4(aPos.xyz, 1.0); vec3 eye = e4.xyz;\n";
         s += "  vec4 c = uProj * e4;\n"
              "  c.x += uFix.x * c.w; c.y = -c.y + uFix.y * c.w;\n"
              "  gl_Position = vec4(c.x, c.y, 2.0 * c.z - c.w, c.w);\n";
@@ -1482,6 +1529,7 @@ Prog& program(const Layout& L, int nst, const bool* stageCube) {
     p.uMatD = U("uMatD"); p.uMatA = U("uMatA"); p.uMatS = U("uMatS"); p.uMatE = U("uMatE"); p.uMatP = U("uMatP"); p.uAmb = U("uAmb");
     p.uLD = U("uLD"); p.uLS = U("uLS"); p.uLA = U("uLA"); p.uLP = U("uLP"); p.uLDir = U("uLDir"); p.uLAtt = U("uLAtt"); p.uLSpot = U("uLSpot"); p.uLType = U("uLAtt2");
     p.uTexM = U("uTexM"); p.uTF = U("uTF"); p.uFogC = U("uFogC"); p.uFogP = U("uFogP"); p.uARef = U("uARef"); p.uConst = U("uConst"); p.uC = U("uC");
+    p.uTy0 = U("uTy0"); p.uTyDown = U("uTyDown"); p.uTyBins = U("uTyBins");
     glUseProgram(p.id); gC.prog = p.id;
     for (int i = 0; i < 8; ++i) { const std::string n = "uS" + std::to_string(i); p.uSamp[i] = U(n.c_str()); if (p.uSamp[i] >= 0) glUniform1i(p.uSamp[i], i); }
     gStats.programs++;
@@ -1649,6 +1697,25 @@ void setUniforms(Prog& p, const Layout& L) {
     { const float fp[4] = {f32(S.rs[RS_FOGSTART]), f32(S.rs[RS_FOGEND]), f32(S.rs[RS_FOGDENSITY]), 0}; u4fv(p, p.uFogP, 1, fp); }
     u1f(p, p.uARef, (float)(S.rs[RS_ALPHAREF] & 0xff));
     if (p.uConst >= 0) { float k[32]; for (int i = 0; i < 8; ++i) argb(S.tss[i][TSS_CONSTANT], k + 4 * i); u4fv(p, p.uConst, 8, k); }
+    if (p.uTy0 >= 0 && gTyre) {
+        const float t0[4] = {gTyre->r, gTyre->delta, gTyre->scale, gTyre->rim};
+        u4fv(p, p.uTy0, 1, t0);
+        // the road (world -y) in the mesh's frame: d = (0,-1,0) * inverse(world 3x3), row vectors
+        const float* W = S.world.m;
+        const float a00 = W[0], a01 = W[1], a02 = W[2], a10 = W[4], a11 = W[5], a12 = W[6], a20 = W[8], a21 = W[9], a22 = W[10];
+        const float det = a00 * (a11 * a22 - a12 * a21) - a01 * (a10 * a22 - a12 * a20) + a02 * (a10 * a21 - a11 * a20);
+        float dn[4] = {0, -1, 0, 0};
+        if (std::fabs(det) > 1e-9f) {
+            // row 1 of the inverse (adjugate / det), negated
+            dn[0] = (a10 * a22 - a12 * a20) / det;
+            dn[1] = -(a00 * a22 - a02 * a20) / det;
+            dn[2] = (a00 * a12 - a02 * a10) / det;
+        }
+        u4fv(p, p.uTyDown, 1, dn);
+        float b[4 * nodebeam::kVisualBins];
+        for (int i = 0; i < nodebeam::kVisualBins; ++i) { b[4 * i] = gTyre->bins[i][0]; b[4 * i + 1] = gTyre->bins[i][1]; b[4 * i + 2] = 0; b[4 * i + 3] = 0; }
+        u4fv(p, p.uTyBins, nodebeam::kVisualBins, b);
+    }
     (void)L;
 }
 
@@ -2119,7 +2186,7 @@ double gThreadMs = 0;             // the GL thread: time busy
 uint64_t gRecFrames = 0, gFrameSent = 0;
 
 // the recorder's side: what it last gave GL
-struct RecState { uint32_t tex[8] = {0}; uint32_t vb[16] = {0}; uint32_t ib = 0; } R;
+struct RecState { uint32_t tex[8] = {0}; uint32_t vb[16] = {0}; uint32_t ib = 0; uint32_t vbOff0 = 0, vbStride0 = 0; float world[16] = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}; bool worldKnown = true; } R;
 std::unordered_map<uint32_t, uint32_t> gRecTexGen;
 struct RecBuf { uint32_t gen = 0, bytes = 0; };
 std::unordered_map<uint32_t, RecBuf> gRecBuf;
@@ -2139,6 +2206,40 @@ uint32_t blobPut(const uint8_t* src, size_t n) {
     return (uint32_t)o;
 }
 void exec(const Cmd& c, const Frame* f);
+// Whether this indexed draw is a node-beam wheel's: its world translation within 0.35 m of a hub the
+// physics set this step, and the mesh the size of that tyre (its vertices out to about the radius
+// from the origin, the axle along the mesh's x). The first few of each are logged.
+bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
+    const float pos[3] = {R.world[12], R.world[13], R.world[14]};
+    if (!nodebeam::visualNear(pos, 0.35f, vis)) return false;
+    // the mesh: the vertex range [base + minIndex, + numVertices) of stream 0 (position first)
+    static std::map<uint64_t, int> seen;   // (vb, range) -> 1 a tyre, 0 not
+    const uint64_t key = (uint64_t)R.vb[0] << 32 ^ (uint64_t)(a[1] + a[2]) << 12 ^ a[3];
+    auto it = seen.find(key);
+    if (it == seen.end()) {
+        x86::ComInfo* vb = R.vb[0] ? x86::comInfo(R.vb[0]) : nullptr;
+        float lo[3] = {1e9f, 1e9f, 1e9f}, hi[3] = {-1e9f, -1e9f, -1e9f}, rmax = 0;
+        const uint32_t n = std::min<uint32_t>(a[3], 20000), stride = R.vbStride0;
+        bool ok = vb && vb->data && stride >= 12 && n > 0;
+        for (uint32_t i = 0; ok && i < n; ++i) {
+            const uint32_t at = vb->data + R.vbOff0 + stride * (uint32_t)((int32_t)a[1] + (int32_t)(a[2] + i));
+            if (at + 12 > vb->data + vb->bytes) break;
+            const float v[3] = {m.rf(at), m.rf(at + 4), m.rf(at + 8)};
+            for (int k = 0; k < 3; ++k) { lo[k] = std::min(lo[k], v[k]); hi[k] = std::max(hi[k], v[k]); }
+            rmax = std::max(rmax, std::sqrt(v[1] * v[1] + v[2] * v[2]));
+        }
+        // a tyre: thinnest along x, out to 0.85..1.15 of the physics radius in y and z
+        const float ex = hi[0] - lo[0], ey = hi[1] - lo[1], ez = hi[2] - lo[2];
+        const bool tyre = ok && ex < 0.8f * std::min(ey, ez) && rmax > 0.85f * vis.r && rmax < 1.15f * vis.r;
+        it = seen.emplace(key, tyre ? 1 : 0).first;
+        static int told = 0;
+        if (told++ < 24)
+            std::fprintf(stderr, "[nodebeam] draw at (%.2f %.2f %.2f), hub (%.2f %.2f %.2f): mesh %u verts, extent %.3f %.3f %.3f, out to %.3f (tyre r %.3f) -> %s\n",
+                         pos[0], pos[1], pos[2], vis.hub[0], vis.hub[1], vis.hub[2], a[3], ex, ey, ez, rmax, vis.r, tyre ? "bent" : "left alone");
+    }
+    return it->second == 1;
+}
+
 void emit(Cmd& c) {
     if (!gThreaded) { exec(c, nullptr); return; }
     for (int i = 0; i < 2; ++i) if (c.p[i]) { c.off[i] = blobPut(c.p[i], c.len[i]); c.p[i] = nullptr; }
@@ -2385,12 +2486,16 @@ void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
     case ME_SetRenderTarget: if (a[0] == 0) noteSurf(a[1]); c.a[0] = a[0]; c.a[1] = a[1]; emit(c); return;
     case ME_SetDepthStencilSurface: noteSurf(a[0]); c.a[0] = a[0]; emit(c); return;
     case ME_SetTexture: if (a[0] < 8) R.tex[a[0]] = a[1]; c.a[0] = a[0]; c.a[1] = a[1]; emit(c); return;
-    case ME_SetStreamSource: if (a[0] < 16) R.vb[a[0]] = a[1]; c.a[0] = a[0]; c.a[1] = a[1]; c.a[2] = a[2]; c.a[3] = a[3]; emit(c); return;
+    case ME_SetStreamSource: if (a[0] < 16) R.vb[a[0]] = a[1]; if (a[0] == 0) { R.vbOff0 = a[2]; R.vbStride0 = a[3]; } c.a[0] = a[0]; c.a[1] = a[1]; c.a[2] = a[2]; c.a[3] = a[3]; emit(c); return;
     case ME_SetIndices: R.ib = a[0]; c.a[0] = a[0]; emit(c); return;
     case ME_SetRenderState: case ME_LightEnable: case ME_SetFVF: case ME_SetVertexDeclaration: case ME_SetVertexShader:
     case ME_SetPixelShader: case ME_SetTextureStageState: case ME_SetSamplerState:
         c.a[0] = a[0]; c.a[1] = a[1]; c.a[2] = a[2]; emit(c); return;
-    case ME_SetTransform: case ME_MultiplyTransform: c.a[0] = a[0]; c.p[0] = m.p(a[1]); c.len[0] = 64; emit(c); return;
+    case ME_SetTransform: case ME_MultiplyTransform:
+        if (a[0] == 256) {
+            if (me == ME_SetTransform) { std::memcpy(R.world, m.p(a[1]), 64); R.worldKnown = true; } else R.worldKnown = false;
+        }
+        c.a[0] = a[0]; c.p[0] = m.p(a[1]); c.len[0] = 64; emit(c); return;
     case ME_SetMaterial: c.p[0] = m.p(a[0]); c.len[0] = 68; emit(c); return;
     case ME_SetLight: if (a[0] < 8) { c.a[0] = a[0]; c.p[0] = m.p(a[1]); c.len[0] = 104; emit(c); } else warnOnce("light index >= 8"); return;
     case ME_SetViewport: c.p[0] = m.p(a[0]); c.len[0] = 24; emit(c); return;
@@ -2429,6 +2534,9 @@ void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
         for (int i = 0; i < 6; ++i) c.a[i] = a[i];
         x86::ComInfo* ib = R.ib ? x86::comInfo(R.ib) : nullptr;
         c.a[6] = ib != nullptr; c.a[7] = ib && ib->format == FMT_INDEX32;
+        // a node-beam wheel's tyre: drawn at that wheel's hub (src/nodebeam_tyre.h)
+        static nodebeam::Visual vis;
+        if (R.worldKnown && nodebeam::visualsOn() && tyreDraw(m, a, vis)) { c.p[0] = (const uint8_t*)&vis; c.len[0] = sizeof vis; }
         emit(c);
         return;
     }
@@ -2617,7 +2725,11 @@ void exec(const Cmd& c, const Frame* f) {
     case ME_Clear: clear(a, P0); break;
     case ME_DrawIndexedPrimitive: case ME_DrawPrimitive: case ME_DrawPrimitiveUP: case ME_DrawIndexedPrimitiveUP: {
         const auto t0 = std::chrono::steady_clock::now();
-        if (c.op == ME_DrawIndexedPrimitive) drawIndexed(a);
+        if (c.op == ME_DrawIndexedPrimitive) {
+            gTyre = P0 && c.len[0] == sizeof(nodebeam::Visual) ? (const nodebeam::Visual*)P0 : nullptr;
+            drawIndexed(a);
+            gTyre = nullptr;
+        }
         else if (c.op == ME_DrawPrimitive) drawPlain(a);
         else drawUP(a, c.op == ME_DrawIndexedPrimitiveUP, P0, P1);
         gStats.drawMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();

@@ -146,33 +146,38 @@ Per wheel of the player's car:
 | `nodebeam_adapt` | 1 | trim to the car's own slope |
 | `nodebeam_log` | 0 | `[nodebeam]` lines |
 
-## Bending the mesh (in progress)
+## Bending the mesh (written, not yet seen on screen)
 
 What the engine gives, read from Slrr_GI.exe:
 
-- `wheel+0x22C` is the wheel's **car** (WheelRef.getPos 0x441B60 reads `[[wheel+0x22C]+0x13E4]`
-  to get the wheel's index).
-- The car's game object answers query channel 6 (`Engine_queryGameRefChannel` 0x426470, the scene
-  object at `[ref+0xC]`, type at `+0x4C`); its render data `[obj+0xC]` holds a **block per wheel**
-  at `+0x1F44 + 200 * index`: the wheel's visual position (x, y with `-[+4] + [+0x38] + [+0x3C]`, z)
-  — the hub the renderer draws the wheel at.
-- The GL backend (src/d3d9gl.cpp) records every `SetTransform` and draw on the engine thread and
-  replays them on the render thread, generating the fixed-function vertex shader itself (~line
-  1150), so a tyre can be bent in that shader: no change to the game's meshes.
+- `wheel+0x22C` is the wheel's car; `wheel+0x78/+0x7C/+0x80` its mount on the body
+  (WheelRef.setPos 0x441D10, the instant centre at +0x27C is relative to it).
+- The body its spring pulls on is `[[wheel+0x30]+0x7C]` (the wheel step reads it so at 0x455799).
+  A body's state is double-buffered at `+0x64 + 0xD4 [body+0x20C]`: position at +0, rotation rows
+  at +0x40 / +0x50 / +0x60 (Phys_localToWorldPoint 0x4A6F30). So the hub in the world is
+  `R mount + pos`, set each step for every node-beam wheel (`nodebeam::setHub`).
+- The GL backend records every `SetTransform` and draw on the engine thread and replays them on the
+  render thread, generating the fixed-function vertex shader itself, so the tyre is bent there and
+  the game's meshes are not touched.
 
-The plan:
+How (src/d3d9gl.cpp):
 
-1. Physics side, per node-beam wheel each step: the ring resampled into ground-fixed bins (angle
-   from the road, so it does not matter how far the rim has turned): flattening, sideways and
-   along-the-tread displacement; plus the radius and the deflection.
-2. Record side: a draw whose world translation is a node-beam wheel's hub (within a few mm, the
-   same frame) is that wheel's; the shape snapshot goes with the draw command.
-3. Shader: for a vertex at distance rho from the axle and angle beta from the road (the road's
-   direction in the mesh's frame = the world matrix's inverse times down), weight
-   `w = smoothstep(0.62 r, 0.95 r, rho)` (the rim, inside 0.62 r, does not move); flatten
-   `rho' = rho - w max(0, rho - (r - delta) / cos beta)` near the road; the sidewall bulges out
-   by `0.3 delta w (1 - w) 4` on both faces; the tread moves sideways and along by the ring's
-   displacement at beta, times w. `nodebeam_visual_scale` to exaggerate it while checking.
-4. Check it with the F1 camera that sits beside the wheel.
+1. Record: an indexed draw whose world translation is within 0.35 m of a node-beam hub, whose mesh
+   (checked once per vertex range: thinnest along x, out to 0.85-1.15 of the wheel's radius from
+   its origin) is that tyre, carries the wheel's shape with it (`nodebeam::Visual`: radius,
+   deflection, the carcass's displacement in 24 bins of the angle from the road). The first 24
+   such draws are logged (`[nodebeam] draw at ...: ... -> bent / left alone`).
+2. Replay: such a draw gets a vertex shader variant (`tyreBend`), with the road's direction in the
+   mesh's frame (world -y times the inverse of the world matrix). For a vertex at `rho` from the axle
+   and angle `beta` from the road: weight `w = smoothstep(0.62 r, 0.95 r, rho)` (the rim does not
+   move); near the road held to the road, `rho' = rho - w max(0, rho - (r - delta) / cos beta)`;
+   the sidewalls bulge `1.2 delta w (1 - w) cos^4 beta` outward on both faces; the carcass moves
+   sideways and along the tread by its displacement at `beta`, times w.
+3. `nodebeam_visual 0` turns it off; `nodebeam_visual_scale 3` (up to 10) exaggerates it to check
+   with the F1 camera beside the wheel.
+
+## Not done yet
+
+- Seeing the bend on screen (the matching and the mesh check are logged for the first run).
 - The squeal for the AI racers (needs their position for the 3D placement).
 - Mz into the force feedback (the FFB uses the lateral force with the caster trail now).

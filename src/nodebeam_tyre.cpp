@@ -37,6 +37,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <mutex>
 #include <sstream>
@@ -61,6 +62,8 @@ struct Cfg {
     float slideFall = 0.3f;    // past it the friction falls to sliding over this much more slip
     bool adapt = true;         // trim the blocks to the car's own tyre slope
     bool log = false;
+    bool visual = true;        // bend the tyre meshes
+    float visualScale = 1.f;   // exaggerate the bending (to check it)
 };
 
 bool flag(const std::string& v) { return v == "1" || v == "on" || v == "yes" || v == "true"; }
@@ -78,6 +81,8 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "nodebeam_slide_fall") c.slideFall = std::max(0.05f, std::min(2.f, num(v)));
     else if (k == "nodebeam_adapt") c.adapt = flag(v);
     else if (k == "nodebeam_log") c.log = flag(v);
+    else if (k == "nodebeam_visual") c.visual = flag(v);
+    else if (k == "nodebeam_visual_scale") c.visualScale = std::max(0.f, std::min(10.f, num(v)));
     else if (k == "tyre_squeal" || k == "tyre_squeal_volume" || k == "tyre_squeal_replace") {}   // src/tyre_squeal.cpp
     else return false;
     return true;
@@ -130,6 +135,9 @@ struct Ring {
     float muP = 1.f, muS = 0.8f, cGame = 0.f, probeT = 1e9f, probeFz = 0.f;
     float gain = 1.f;
     float sliding = 0, slipV = 0;          // last step: share of the patch sliding, slip speed
+    float r = 0, delta = 0;                // last step: radius, deflection
+    float hub[3] = {0, 0, 0}; uint64_t hubStep = 0;
+    float bins[kVisualBins][2] = {};
     uint64_t steps = 0;
 };
 std::unordered_map<uint32_t, Ring> gRings;
@@ -349,6 +357,22 @@ Out step(const In& in) {
     }
     out.sliding = nin ? (float)nsl / nin : 0.f;
     R.sliding = out.sliding; R.slipV = slipV;
+    // for the renderer: the carcass's displacement by the angle from the road (ground-fixed bins)
+    if (c.visual) {
+        float sum[kVisualBins][2] = {}; int cnt[kVisualBins] = {};
+        for (int j = 0; j < win; ++j) {
+            const int i = idx[j];
+            const float beta = std::remainder(R.phase + 2.f * kPi * i / n, 2.f * kPi);   // 0 at the road
+            int b = (int)std::floor((beta / (2.f * kPi) + 0.5f) * kVisualBins);
+            b = (b % kVisualBins + kVisualBins) % kVisualBins;
+            sum[b][0] += R.yl[i]; sum[b][1] += R.yx[i]; ++cnt[b];
+        }
+        for (int b = 0; b < kVisualBins; ++b) {
+            R.bins[b][0] = cnt[b] ? sum[b][0] / cnt[b] : 0.f;
+            R.bins[b][1] = cnt[b] ? sum[b][1] / cnt[b] : 0.f;
+        }
+        R.r = r; R.delta = delta;
+    }
 
     // trim the blocks so the tyre's slope at small slip is the car's own (only rolling, small slip)
     if (c.adapt && R.cGame > 0.f && in.vRoll > 5.f) {
@@ -385,6 +409,34 @@ bool shape(uint32_t wheel, Shape& o) {
     const Ring& R = it->second;
     o.nodes = R.n; o.phase = R.phase; o.bottom = R.bottom;
     o.radial = R.radial; o.lateral = R.yl; o.circ = R.yx;
+    return true;
+}
+
+bool visualsOn() { return cfg().on && cfg().visual; }
+
+void setHub(uint32_t wheel, const float hub[3]) {
+    std::lock_guard<std::mutex> lk(gMu);
+    Ring& R = gRings[wheel];
+    std::memcpy(R.hub, hub, sizeof R.hub);
+    R.hubStep = R.steps;
+}
+
+bool visualNear(const float pos[3], float tol, Visual& out) {
+    const Cfg& c = cfg();
+    std::lock_guard<std::mutex> lk(gMu);
+    const Ring* best = nullptr;
+    float bestD = tol * tol;
+    for (const auto& kv : gRings) {
+        const Ring& R = kv.second;
+        if (!R.r || R.hubStep + 4 < R.steps || R.hubStep == 0) continue;   // a hub set with this ring's latest steps
+        const float dx = R.hub[0] - pos[0], dy = R.hub[1] - pos[1], dz = R.hub[2] - pos[2];
+        const float d = dx * dx + dy * dy + dz * dz;
+        if (d < bestD) { bestD = d; best = &R; }
+    }
+    if (!best) return false;
+    out.r = best->r; out.delta = best->delta; out.scale = c.visualScale;
+    std::memcpy(out.bins, best->bins, sizeof out.bins);
+    std::memcpy(out.hub, best->hub, sizeof out.hub);
     return true;
 }
 

@@ -65,5 +65,19 @@ struct Shape {
 };
 bool shape(uint32_t wheel, Shape& out);
 
+// For the renderer (src/d3d9gl.cpp): a node-beam wheel's hub in the world, set by the physics each
+// step, and what a tyre drawn there should look like. bins: the carcass's sideways (x) and
+// along-the-tread (y) displacement, m, in 24 bins of the angle from the road (bin 12 = the road,
+// bin 0 = the top). Found for a draw whose world translation is within `tol` of a hub.
+constexpr int kVisualBins = 24;
+struct Visual {
+    float r = 0, delta = 0, scale = 1, rim = 0.62f;
+    float bins[kVisualBins][2] = {};
+    float hub[3] = {0, 0, 0};
+};
+void setHub(uint32_t wheel, const float hub[3]);
+bool visualNear(const float pos[3], float tol, Visual& out);
+bool visualsOn();
+
 }  // namespace nodebeam
 }  // namespace slrr

@@ -275,6 +275,26 @@ bool nodeBeamForce(x86::M& m, Wheel& s, uint32_t w, uint32_t car, float fz, floa
     if (!std::isfinite(in.vLat) || !std::isfinite(in.vLon) || !std::isfinite(in.radius)) return false;
     const nodebeam::Out o = nodebeam::step(in);
     if (!o.ok) return false;
+    // the hub in the world, for the renderer: the wheel's mount (wheel+0x78) on the body its spring
+    // pulls on ([[wheel+0x30]+0x7C], read as the wheel step does at 0x455799); the body's state is
+    // double-buffered at +0x64 + 0xD4 [body+0x20C]: position +0, rotation rows +0x40/+0x50/+0x60
+    // (Phys_localToWorldPoint 0x4A6F30)
+    if (nodebeam::visualsOn()) {
+        const uint32_t top = x86::space().heapNext;
+        const uint32_t con = m.r32(w + 0x30u);
+        const uint32_t body = con >= 0x10000000u && con + 0x100u < top ? m.r32(con + 0x7Cu) : 0u;
+        if (body >= 0x10000000u && body + 0x300u < top) {
+            const uint32_t k = m.r32(body + 0x20Cu);
+            if (k <= 1u) {
+                const uint32_t st = body + 0x64u + 0xD4u * k;
+                const float lx = m.rf(w + 0x78), ly = m.rf(w + 0x7C), lz = m.rf(w + 0x80);
+                float hub[3];
+                for (int i = 0; i < 3; ++i)
+                    hub[i] = m.rf(st + 0x40u + 0x10u * i) * lx + m.rf(st + 0x44u + 0x10u * i) * ly + m.rf(st + 0x48u + 0x10u * i) * lz + m.rf(st + 4u * i);
+                if (std::isfinite(hub[0]) && std::isfinite(hub[1]) && std::isfinite(hub[2])) nodebeam::setHub(w, hub);
+            }
+        }
+    }
     const float F = std::sqrt(o.fLat * o.fLat + o.fLon * o.fLon);
     const float kx = m.rf(ebp - 4);
     tPending = {w, ebp, S, th, kx, true};
