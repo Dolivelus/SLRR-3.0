@@ -56,6 +56,10 @@ struct Cfg {
     float mrFront = 1.f, mrRear = 1.f;
     bool bumpStops = false;  float bumpLen = 0.03f, bumpRate = 4.f;
     bool knee = false;       float kneeV = 0.13f, hsBound = 0.45f, hsRebound = 0.6f;
+    // unsprung mass: the wheel gets a mass of its own between the spring and the tyre
+    bool unsprung = false;   float unsprungKg = 0.f /* 0: from the radius */, tyreDamping = 400.f;
+    // geometry: camber with travel from the instant centre, body roll from the travel itself
+    bool geometry = false;   float bumpSteer = 0.f /* deg per cm of travel, toe-out positive */;
     // steering axis
     bool ffbAxis = false;    float casterDefault = 4.f, kpi = 12.f, scrub = 0.02f, ffbAxisGain = 1.f;
     bool log = false, driftLog = false;
@@ -77,6 +81,11 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "motion_ratio_front") c.mrFront = std::max(0.3f, std::min(1.5f, num(v)));
     else if (k == "motion_ratio_rear") c.mrRear = std::max(0.3f, std::min(1.5f, num(v)));
     else if (k == "bump_stops") c.bumpStops = flag(v);
+    else if (k == "unsprung_mass") c.unsprung = flag(v);
+    else if (k == "suspension_geometry") c.geometry = flag(v);
+    else if (k == "bump_steer") c.bumpSteer = std::max(-1.f, std::min(1.f, num(v)));
+    else if (k == "unsprung_mass_kg") c.unsprungKg = std::max(0.f, std::min(150.f, num(v)));
+    else if (k == "tyre_damping") c.tyreDamping = std::max(0.f, std::min(5000.f, num(v)));
     else if (k == "bump_stop_length") c.bumpLen = std::max(0.005f, std::min(0.1f, num(v)));
     else if (k == "bump_stop_rate") c.bumpRate = std::max(0.5f, std::min(20.f, num(v)));
     else if (k == "damper_knee") c.knee = flag(v);
@@ -136,6 +145,8 @@ struct Wheel {
     float syEff = 0.f; bool have = false;
     float fz = 0.f, fy = 0.f, fx = 0.f, mu = 1.f;   // last step: load, force split (signed), mu used
     float camberIn = 0.f;      // static camber, deg, positive = top toward the car's centre
+    float travel = 0.f, partnerTravel = 0.f; bool haveTravel = false;   // m from the ride height, + = bump
+    float icX = 0.f, mountX = 0.f, partnerMountX = 0.f;                 // m (car frame)
     float kt = 0.f, pressure = 0.f, caster = -1.f;
     float speed = 0.f;         // |spin * radius|, m/s
     float key4 = -1.f, keyIc = 0.f, keyRoll = 0.f; // what the rings were matched against
@@ -159,6 +170,21 @@ std::mutex gMu;                                    // the FFB thread reads front
 std::unordered_map<uint32_t, Wheel> gWheels;       // by wheel address
 std::unordered_map<uint32_t, uint32_t> gSpring;    // constraint -> wheel
 std::unordered_map<uint32_t, float> gDamperV;      // constraint -> damper speed behind the tyre
+// the wheel's own vertical motion (unsprung mass): h = the hub's distance from the spring's top
+// along the spring (the engine's lengths include the radius, so the road is at L and the hub at
+// L - r when the tyre is not squashed), hv its rate (> 0 away from the body); fz the tyre's load
+struct Hub { float h = 0, hv = 0, fz = 0, ps = 0; bool have = false; };
+std::unordered_map<uint32_t, Hub> gHub;            // wheel -> its hub
+// each wheel's suspension travel: compression now, and its slow average (the ride height it sits
+// at), so the geometry acts on the travel from there (bump and roll), not on the static sag
+struct Travel { float comp = 0, ride = 0; bool have = false; };
+std::unordered_map<uint32_t, Travel> gTravel;      // wheel -> travel
+void noteTravel(uint32_t w, float comp, float dt) {
+    Travel& t = gTravel[w];
+    if (!t.have) { t.ride = comp; t.have = true; }
+    t.comp = comp;
+    t.ride += (comp - t.ride) * std::min(1.f, dt / 3.f);
+}
 float gDt = 0.001f;                                // the last wheel step's dt
 
 // The slip and its direction in the step's frame are also the engine's slip STATE: 0x43BBD0
@@ -198,6 +224,10 @@ void readRings(x86::M& m, uint32_t w, Wheel& s, float stiff) {
     if (std::fabs(ic) > 1e-3f && std::fabs(ic) < 9000.f) s.side = ic > 0 ? 1.f : -1.f;
     else s.side = (s.idx & 1) ? -1.f : 1.f;
     s.camberIn = s.side != 0.f ? -roll * s.side / kDeg : 0.f;   // game camber -2 = top in by 2
+    s.icX = ic; s.mountX = m.rf(w + 0x78);
+    if (const auto t = gTravel.find(w); t != gTravel.end() && t->second.have) {
+        s.travel = t->second.comp - t->second.ride; s.haveTravel = true;
+    }
 }
 
 // camber's effect on the grip this wheel can use: the tyre's lean toward the corner's centre
@@ -207,8 +237,17 @@ float camberMu(const Cfg& c, const Wheel& s, float partnerFz, float latFrac) {
     const float sum = s.fz + partnerFz;
     if (sum < 1.f) return 1.f;
     const float transfer = (s.fz - partnerFz) / sum;          // >0: this is the loaded, outer wheel
-    const float roll = c.rollDeg * std::fabs(transfer) * 2.f;  // deg, ~rollDeg at half the load moved
-    const float lean = (transfer >= 0 ? s.camberIn : -s.camberIn) - roll;
+    float roll = c.rollDeg * std::fabs(transfer) * 2.f;        // deg, ~rollDeg at half the load moved
+    float camber = s.camberIn;
+    // suspension_geometry: the wheel swings about its instant centre, so its camber (top in) grows
+    // by travel / |IC x| in bump; the body's roll is the travel difference across the track
+    if (c.geometry && s.haveTravel) {
+        const float swing = std::fabs(s.icX) > 0.15f && std::fabs(s.icX) < 50.f ? std::fabs(s.icX) : 0.f;
+        if (swing > 0.f) camber += s.travel / swing / kDeg;
+        const float track = std::fabs(s.mountX - s.partnerMountX);
+        if (track > 0.8f && track < 2.5f) roll = std::fabs(s.travel - s.partnerTravel) / track / kDeg;
+    }
+    const float lean = (transfer >= 0 ? camber : -camber) - roll;
     // up to +gain at the optimum lean, falling off past it; leaning the wrong way loses grip
     // linearly, about as much per degree as the right way gains (a few % for street cambers)
     const float u = lean / c.camberOpt;
@@ -266,10 +305,19 @@ bool nodeBeamForce(x86::M& m, Wheel& s, uint32_t w, uint32_t car, float fz, floa
     in.wheel = w; in.car = car;
     const float tread = m.rf(ebp - 0x34), ground = m.rf(ebp - 0xC8);
     in.vLat = m.rf(w + 0x140);
+    // bump steer (bump_steer deg per cm, toe-out positive): the wheel's toe changes with its
+    // travel, which reads as extra lateral slip; the side flips it so both toe out together
+    if (cfg().geometry && cfg().bumpSteer != 0.f && s.haveTravel)
+        in.vLat += std::fabs(m.rf(ebp - 0xC8)) * std::tan(cfg().bumpSteer * 100.f * s.travel * kDeg) * (s.side >= 0 ? 1.f : -1.f);
     in.vLon = tread - ground;
     in.vRoll = std::fabs(ground);
     in.tread = tread;
     in.fz = fz; in.radius = m.rf(w + 0x60); in.dt = dt;
+    if (cfg().unsprung) {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gHub.find(w);
+        if (it != gHub.end() && it->second.have) in.fz = it->second.fz;   // the tyre's load (it rides on the hub)
+    }
     in.pressure = s.pressure; in.kt = s.kt; in.muScale = muScale;
     in.width = 2.f * m.rf(w + 0x1D4);   // WheelRef.setWidth keeps half of it (0x4416C0)
     if (!std::isfinite(in.vLat) || !std::isfinite(in.vLon) || !std::isfinite(in.radius)) return false;
@@ -347,7 +395,9 @@ void wheelForce(x86::M& m) {
             s.fz = fz;
             s.speed = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
             for (auto& kv : gWheels)
-                if (kv.second.car == car && s.idx >= 0 && kv.second.idx == (s.idx ^ 1)) partnerFz = kv.second.fz;
+                if (kv.second.car == car && s.idx >= 0 && kv.second.idx == (s.idx ^ 1)) {
+                    partnerFz = kv.second.fz; s.partnerTravel = kv.second.travel; s.partnerMountX = kv.second.mountX;
+                }
             gDt = dt;
             if (c.camber) muScale = camberMu(c, s, partnerFz, rawLat);
             copy = s;
@@ -395,7 +445,7 @@ void wheelForce(x86::M& m) {
         for (auto& kv : gWheels) {
             const Wheel& o = kv.second;
             if (o.car != car || o.idx < 0) continue;
-            if (s.idx >= 0 && o.idx == (s.idx ^ 1)) partnerFz = o.fz;
+            if (s.idx >= 0 && o.idx == (s.idx ^ 1)) { partnerFz = o.fz; s.partnerTravel = o.travel; s.partnerMountX = o.mountX; }
             ground = std::min(ground, o.speed);
         }
         gDt = dt;
@@ -486,6 +536,93 @@ void wheelForce(x86::M& m) {
     }
 }
 
+// The wheel with a mass of its own (unsprung_mass 1; the player's car and the racers, with the
+// node-beam tyre). Along the spring, positive away from the body:
+//   spring/damper (body - hub):  P_s = k_s (rest - r - h) - 2 c hv            (pushes them apart)
+//   tyre (hub - road):           P_t = k_t (h + r - L) + c_t (hv - Ldot), only while squashed
+//   the hub:                     m_u h'' = P_s - P_t + m_u g
+// two substeps a step, semi-implicit. The body gets P_s (through the engine's own solve, with the
+// rate set so its push is P_s and no damping); the tyre's load is P_t. So the wheel can leave the
+// road over a bump while the body barely moves, and the load ripples as it does on a real car.
+void unsprungSolve(x86::M& m, const Wheel& s) {
+    const Cfg& c = cfg();
+    const uint32_t k = m.ecx;
+    const float k0 = m.rf(k + 0x44), cb0 = m.rf(k + 0x48), cr0 = m.rf(k + 0x4C);
+    const float rest = m.rf(k + 0x34), minL = m.rf(k + 0x3C);
+    const float L = m.rf(k + 0xD8), Ldot = m.rf(k + 0xE0);
+    uint32_t w = 0;
+    { std::lock_guard<std::mutex> lk(gMu); auto it = gSpring.find(k); if (it != gSpring.end()) w = it->second; }
+    float r = w ? m.rf(w + 0x60) : 0.3f;
+    if (!(r > 0.1f && r < 0.8f)) r = 0.3f;
+    const float mr = s.front ? c.mrFront : c.mrRear;
+    const float ks = k0 * mr * mr, cbs = cb0 * mr * mr, crs = cr0 * mr * mr;
+    const float kt = s.kt > 1000.f ? s.kt : c.ktDefault;
+    const float mu = c.unsprungKg > 0.f ? c.unsprungKg : 10.f + 80.f * r;    // hub, brake, rim, tyre: ~34 kg at r 0.3
+    float dt = gDt > 0.f && gDt < 0.05f ? gDt : 0.001f;
+
+    Hub hb;
+    { std::lock_guard<std::mutex> lk(gMu); hb = gHub[w]; }
+    if (!hb.have || !std::isfinite(hb.h)) {
+        // start where the springs balance with the tyre at the road
+        hb.h = L - r; hb.hv = Ldot; hb.have = true;
+    }
+    const int n = 2;
+    const float h_dt = dt / n;
+    float Ps = 0, Pt = 0;
+    for (int i = 0; i < n; ++i) {
+        const float comp = (rest - r) - hb.h;                     // spring compression past rest
+        float kEff = ks;
+        if (c.bumpStops && comp > 1e-3f) {
+            const float gap = (hb.h + r) - minL;                   // room before the hard stop
+            if (gap < c.bumpLen) {
+                const float x = std::min(1.f, (c.bumpLen - std::max(0.f, gap)) / c.bumpLen);
+                kEff += c.bumpRate * ks * c.bumpLen * x * x * (1.f + 2.f * x) / comp;
+            }
+        }
+        float cd = hb.hv < 0 ? cbs : crs;                          // closing (bump) / opening (rebound)
+        if (c.knee) {
+            const float a = std::fabs(hb.hv);
+            if (a > c.kneeV) cd *= (c.kneeV + (hb.hv > 0 ? c.hsRebound : c.hsBound) * (a - c.kneeV)) / a;
+        }
+        Ps = comp > 0.f ? kEff * comp : 0.f;                         // the spring only pushes
+        Ps -= 2.f * cd * hb.hv;
+        if (Ps < 0.f) Ps = 0.f;                                      // ... and so does the strut as a whole
+        const float d = hb.h + r - L;                                // tyre squash
+        Pt = d > 0.f ? kt * d + c.tyreDamping * (hb.hv - Ldot) : 0.f;
+        if (Pt < 0.f) Pt = 0.f;
+        const float acc = (Ps - Pt) / mu + 9.81f;
+        hb.hv += acc * h_dt;
+        hb.h += hb.hv * h_dt;
+        // the hub cannot go into the body past the hard stop, nor further than the spring's travel
+        const float hMin = minL - r, hMax = m.rf(k + 0x38) - r;
+        if (hb.h < hMin) { hb.h = hMin; if (hb.hv < 0) hb.hv = 0; }
+        if (hb.h > hMax) { hb.h = hMax; if (hb.hv > 0) hb.hv = 0; }
+    }
+    hb.fz = Pt; hb.ps = Ps;
+    { std::lock_guard<std::mutex> lk(gMu); gHub[w] = hb; noteTravel(w, (rest - r) - hb.h, dt); }
+
+    // the engine's solve pushes (rest - L) k: set k so that is P_s, no damping (it is in P_s)
+    const float gapL = rest - L;
+    const float kSet = gapL > 1e-4f ? Ps / gapL : 0.f;
+    m.wf(k + 0x44, kSet);
+    m.wf(k + 0x48, 0.f);
+    m.wf(k + 0x4C, 0.f);
+    x86::translated(0x491100u)(m);
+    m.wf(k + 0x44, k0);
+    m.wf(k + 0x48, cb0);
+    m.wf(k + 0x4C, cr0);
+
+    if (c.log) {
+        static double since = 0.0;
+        since += dt * 0.25;
+        if (since > 1.0) {
+            since = 0.0;
+            std::fprintf(stderr, "[unsprung] car %08x wheel %d: m %.0f kg, L %.3f hub %.3f (squash %.1f mm) v %+.2f -> body %.0f N, tyre %.0f N\n",
+                         s.car, s.idx, mu, L, hb.h, 1000.f * std::max(0.f, hb.h + r - L), hb.hv, Ps, Pt);
+        }
+    }
+}
+
 void springSolve(x86::M& m) {
     const Cfg& c = cfg();
     const uint32_t k = m.ecx;
@@ -499,13 +636,19 @@ void springSolve(x86::M& m) {
             if (jt != gWheels.end()) { s = jt->second; known = true; }
         }
     }
-    const bool any = known && (c.tyreSpring || c.bumpStops || c.knee || c.mrFront != 1.f || c.mrRear != 1.f);
+    const bool any = known && (c.tyreSpring || c.bumpStops || c.knee || c.mrFront != 1.f || c.mrRear != 1.f || c.unsprung || c.geometry);
     if (!any) { x86::translated(0x491100u)(m); return; }
+    if (c.unsprung && nodebeam::forCar(s.car)) { unsprungSolve(m, s); return; }
 
     const float k0 = m.rf(k + 0x44), cb0 = m.rf(k + 0x48), cr0 = m.rf(k + 0x4C);
     const float rest = m.rf(k + 0x34), minL = m.rf(k + 0x3C);
     const float L = m.rf(k + 0xD8), v = m.rf(k + 0xE0);
 
+    if (c.geometry) {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gSpring.find(k);
+        if (it != gSpring.end()) noteTravel(it->second, rest - L, gDt);
+    }
     const float mr = s.front ? c.mrFront : c.mrRear;
     float ks = k0 * mr * mr, cb = cb0 * mr * mr, cr = cr0 * mr * mr;
     if (c.tyreSpring) {

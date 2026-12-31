@@ -26,11 +26,13 @@ MOD = os.path.dirname(HERE)
 REL_JAVA = 'parts/scripts/rgearpart/reciprocatingrgearpart/src/Tyre.java'
 REL_SHOCK = 'parts/scripts/rgearpart/src/ShockAbsorber.java'
 REL_SPRING = 'parts/scripts/rgearpart/src/Spring.java'
+REL_SWAY = 'parts/scripts/rgearpart/src/Swaybar.java'
+SWAYS = 'parts/swaybars/scripts/sways/src'   # SLRRM's bars (each extends Swaybar)
 REL_CHASSIS = 'parts/scripts/bodypart/Src/Chassis.java'
 MRSIR = 'parts/MrSir_Running_Gear/scripts'
 
 
-def patched_sources():
+def patched_sources(game=None):
     """(game-relative .java, mod source or None, reference source), in compile order.
     The reference source must reproduce the shipped class before ours is compiled; MrSir's
     suspension classes shipped without source, so the rebuilt originals in mrsir/orig stand
@@ -41,6 +43,13 @@ def patched_sources():
            (REL_SPRING, os.path.join(MOD, 'files', REL_SPRING), None),
            (REL_CHASSIS, os.path.join(MOD, 'files', REL_CHASSIS), None),
            (MRSIR + '/shocks/src/MrSir_ShockAbsorber.java', None, None)]
+    # the anti-roll bar base (every bar tunable, with damping), then every bar recompiled against it
+    if game is None or os.path.exists(os.path.join(game, REL_SWAY)):
+        out.append((REL_SWAY, os.path.join(MOD, 'files', REL_SWAY), None))
+        sways = os.path.join(game, SWAYS) if game else None
+        if sways and os.path.isdir(sways):
+            for f in sorted(x for x in os.listdir(sways) if x.endswith('.java')):
+                out.append((SWAYS + '/' + f, None, None))
     orig = os.path.join(MOD, 'mrsir', 'orig')
     for d in sorted(x for x in os.listdir(orig) if os.path.isdir(os.path.join(orig, x, 'src'))):
         for f in sorted(os.listdir(os.path.join(orig, d, 'src'))):
@@ -80,7 +89,7 @@ def main():
     if gen.strip() not in open(src_java).read():
         sys.exit('files/%s: pmApplyFfbCurve() is not what fit_ffb.py --java prints; paste it in.' % REL_JAVA)
 
-    srcs = patched_sources()
+    srcs = patched_sources(game)
     with tempfile.TemporaryDirectory() as tmp:
         work = os.path.join(tmp, 'game')
         shutil.copytree(game, work, ignore=shutil.ignore_patterns('*.dds', '*.scx', '*.ptx', '*.wav', '*.ogg', '*.mp3'))
