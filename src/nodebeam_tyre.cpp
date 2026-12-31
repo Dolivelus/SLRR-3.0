@@ -53,8 +53,8 @@ struct Cfg {
     int nodes = 60;
     int cars = 1;              // 0 player only, 1 player and racers, 2 every car
     float width = 0.20f;       // tread width, m (the cords' tension is p r w)
-    float kappa = 7.6e5f;      // sidewall foundation per metre, N/m^2, at 2.2 bar (lateral)
-    float kappaX = 2.3e6f;     // the same along the tread
+    float kappa = 1.8e6f;      // sidewall foundation per metre, N/m^2, at 2.2 bar (lateral)
+    float kappaX = 4.5e6f;     // the same along the tread
     float tensionX = 3.f;      // the tread band's tension against the cords'
     float tau = 0.0015f;       // block damping, s (k_b * tau)
     float peakSlip = 0.12f;    // the slip (of the speed) up to which the blocks slide at the peak friction

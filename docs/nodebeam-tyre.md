@@ -36,11 +36,11 @@ back before its second 0x43BBD0 call, so its low-speed logic is untouched.
 rim: string on an elastic foundation,
 
     (k_s + 2 k_c) u_i - k_c (u_{i-1} + u_{i+1}) = f_i
-    k_s = kappa ds          sidewall, kappa = 7.6e5 N/m^2 x (0.3 + 0.7 p / 2.2 bar)
+    k_s = kappa ds          sidewall, kappa = 1.8e6 N/m^2 x (0.3 + 0.7 p / 2.2 bar)
     k_c = T / ds            cords,    T = p r w + 1500 N   (w = tread width 0.2 m)
 
-Along the tread the same with 3x the foundation and 3x the tension (the belt). A point load
-bends the carcass over the decay length `sqrt(T / kappa)` (about 13 cm) each side, which is why the
+Along the tread the same with 2.5x the foundation (4.5e6) and 3x the tension (the belt). A point
+load bends the carcass over the decay length `sqrt(T / kappa)` (about 9 cm) each side, which is why the
 whole patch moves together and why the force builds up as the tyre rolls.
 
 **Contact patch.** Deflection `delta = Fz / k_t` (k_t the tyre's vertical stiffness from its
@@ -86,16 +86,20 @@ Offline (Fz 4 kN, 20 m/s, a tyre with mu 1.1/0.85 and C 60 kN):
 
 | lateral slip | Fy | trail |
 |---|---|---|
-| 0.01 | 0.15 Fz | 42 mm |
-| 0.04 | 0.48 Fz | 26 mm |
-| 0.10 | 0.97 Fz | 7 mm |
+| 0.01 | 0.16 Fz | 34 mm |
+| 0.04 | 0.57 Fz | 20 mm |
+| 0.10 | 1.05 Fz | 3 mm |
 | 0.14 | 1.09 Fz (peak) | 0 |
 | 0.30 | 0.99 Fz | 0 |
 | 0.50 | 0.93 Fz | 0 |
 
-Relaxation length 0.16 m. Combined (lateral 0.05 with longitudinal slip 0 / 0.06 / 0.1):
-|F| 0.58 / 0.99 / 1.07 Fz, the lateral force giving way as the longitudinal one grows. A car
-creeping 1 cm/s is held (507 N after 2 mm): it does not slide off a slope.
+Relaxation length 0.10 m. Combined (lateral 0.05 with longitudinal slip 0 / 0.06 / 0.1):
+|F| 0.68 / 1.03 / 1.09 Fz, the lateral force giving way as the longitudinal one grows. A car
+creeping 1 cm/s is held (780 N after 2 mm): it does not slide off a slope.
+
+The sidewall was 7.6e5 at first; in a drive the tyre then reached only 60-70 % of a stiff car
+tyre's slope even with the blocks trimmed to their limit (the carcass was the soft link), so it is
+1.8e6: 100 / 96 / 86 % of a 60 / 90 / 125 kN tyre's slope before the trim.
 
 Cost: 4.2 us a wheel step (one core), so 8 cars at 1000 Hz take about 13 % of a core.
 
@@ -121,7 +125,7 @@ Per wheel of the player's car:
 | `nodebeam_cars` | racers | `player`, `racers` (player + racing AI), `all` |
 | `nodebeam_nodes` | 60 | 24..180 |
 | `nodebeam_width` | 0.20 | tread width, m (cord tension) |
-| `nodebeam_sidewall` / `_long` | 7.6e5 / 2.3e6 | foundation, N/m^2 at 2.2 bar |
+| `nodebeam_sidewall` / `_long` | 1.8e6 / 4.5e6 | foundation, N/m^2 at 2.2 bar |
 | `nodebeam_damping` | 0.0015 | block damping, s |
 | `nodebeam_peak_slip` / `nodebeam_slide_fall` | 0.12 / 0.3 | the friction's shape |
 | `nodebeam_adapt` | 1 | trim to the car's own slope |
