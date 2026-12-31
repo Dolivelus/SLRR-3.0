@@ -1581,3 +1581,21 @@ all of it visits to nodes that hold nothing.
   its own), so equivalence checks need `SLRR_CITY=0`.
 - Speed, two runs each: the drive's first part in the city takes 4-10 % less time (22.8 s -> 20.5 and
   21.8 s). Later parts depend on which cars are out.
+
+## 2026-12-31 — Less work a frame
+
+- **The object budget.** The engine keeps at most 1,000 object instances loaded
+  (`cfg_mem_instance_max`, 0x618D5C); above it the resource sweep (0x537ED0) unloads old ones, up to
+  17 a frame. Valo City at a long view range needs 20,000 to 50,000, so the sweep went through all of
+  them every frame for good, unloading objects that were then loaded again. Now 60,000 (freed down to
+  45,000), 20,000 on Android; `SLRR_OBJECT_BUDGET=N`, 0 for the game's own.
+- **The sweep** runs every 8th frame while every kind of resource is under its budget (it acts on
+  ages of 8 and 32 frames), every frame over it or when forced.
+- **`rendererRelease`**: the children of an object released less than 16 frames ago, and holding no
+  record, are not visited again (99.6 % of the visits found nothing).
+- Measured (three pairs of deterministic runs, the player's options, frames 2500-4600, engine thread
+  samples): 22.1 s -> 20.1 s, 9 %; background loading 25.8 -> 19.7 s. Memory in use at the end 424 ->
+  513 MB, then flat (about 530 MB) over a 12,000-frame drive.
+- The last two alone (budget unchanged): twelve screenshots of a deterministic drive without a
+  differing pixel. With `SLRR_EVERY_FRAME=1 SLRR_OBJECT_BUDGET=0` the engine's memory hashes the
+  same as before the change.
