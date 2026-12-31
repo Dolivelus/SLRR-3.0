@@ -38,6 +38,7 @@ struct In {
     float fz = 0, radius = 0.3f, dt = 0.001f;
     float muPeak = 1, muSlide = 0.8f, cStiff = 0;   // from the car's own tyre: peak and sliding mu, N per unit slip
     float pressure = 0, kt = 0;    // bar, N/m (0: unknown)
+    float width = 0;               // tread width, m (the wheel's own, WheelRef.setWidth; 0: the setting)
     float muScale = 1;             // camber etc.
 };
 // The car's own tyre at the current load, from the game's evaluator (src/tyre_model.cpp asks it
