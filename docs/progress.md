@@ -1560,3 +1560,24 @@ session (the leak's effect), and phones. `tools/tufa_decompile.py` (the decompil
 `&=` and `^=` are selectors 44 and 45 (none of `game/`'s scripts use them). `src/vm.cpp` (the
 host VM, not the engine) still reads compound assignment as 55 - operator, which these two and
 `|=` do not follow.
+
+## 2026-12-31 — Where the engine's time goes now, and thread-local off the engine's path
+
+Profile (`SLRR_HOSTPROF_STACKS=1`, RTX 3060 PC, the player's options in `checks/save-user`, every
+frame drawn, `SLRR_CITY=1`): 33-78 fps, engine code 12-29 ms a frame, the GL thread about 2 ms.
+Shares including callees: presenting the frame (0x4FCA30) 52 %, of it the scene walk 21 %, building
+and submitting draws 16 %; the simulated frame (0x428450) 21 %, of it physics 14 %; animation and
+queued events (0x426FD0) 13 %; the resource manager (0x537B40, part of presenting) 12 %, of it its garbage sweep
+(0x537ED0) 4.6 %; traffic (0x463AC0) 10 %; scripts (0x420FF0) 7 %. `rendererRelease` is 6 %, nearly
+all of it visits to nodes that hold nothing.
+
+- **`__emutls_get_address` was 5 %**: the gh rewrites kept the running machine in two thread_local
+  variables, and MinGW (like Android below 10) makes a function call of each access. Only the
+  thread holding the CPU lock runs engine code, so they are plain globals now, saved and restored
+  where the lock changes hands (x86threads.cpp). `SLRR_ENGINE_SMP` is gone with it.
+- Checked: deterministic drives of 4,800 frames, `SLRR_CITY=0`: the engine's memory hashes the same
+  at every 100th frame, old build and new. With `SLRR_CITY=1` a deterministic run does not repeat
+  itself, the old build either (from the city's loading on: the native city is built on a thread of
+  its own), so equivalence checks need `SLRR_CITY=0`.
+- Speed, two runs each: the drive's first part in the city takes 4-10 % less time (22.8 s -> 20.5 and
+  21.8 s). Later parts depend on which cars are out.
