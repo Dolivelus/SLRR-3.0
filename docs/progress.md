@@ -1537,3 +1537,26 @@ translated code keeps none there, so it shows nothing yet.
   32-bit float WAV; menu music as OGG, MP3 and 24-bit WAV, each at its level.
 - `--engine` options from an `@file`: `wav`, `fps`, `frames`, `record`, `every` read their
   value from argv instead of the options (a crash at start).
+
+## 2026-12-31 — Renderer pass 1, surface leak, city textures: checked on the PC
+
+Four patches from the renderer chat (state tracking in d3d9gl, the icall fast path, one surface
+object per texture level, the city's DXT blocks uploaded as they are) applied together on 0.23 and
+run on the PC (RTX 3060, the runner), against the 0.23 exe on the same drive (`drive_script.args`,
+a new career into Valo City, every frame drawn):
+
+- The drive runs to the end, no crash.
+- GL thread state work per frame: 0.3-0.4 ms -> 0.1 ms; the GL thread busy 0.5-0.9 -> 0.5-0.7 ms.
+  Frames per second the same: on the PC the engine code is the limit (as expected).
+- The city's textures on the card: 180 + 150 textures in 10.6 + 9.0 MB (they were uploaded as
+  RGBA8, about 104 MB).
+- The frame before driving: 2.2 % of pixels differ (by more than 8 of 255); later frames differ
+  because the car is somewhere else.
+- Paint (whole part) and decals (catalog, two doors): the same pictures as 0.23 (decal shot: no
+  pixel more than 3 apart).
+
+Not checked here: headlights at night, mirrors, fog, the HUD after a change of resolution, a long
+session (the leak's effect), and phones. `tools/tufa_decompile.py` (the decompiler) came with it;
+`&=` and `^=` are selectors 44 and 45 (none of `game/`'s scripts use them). `src/vm.cpp` (the
+host VM, not the engine) still reads compound assignment as 55 - operator, which these two and
+`|=` do not follow.
