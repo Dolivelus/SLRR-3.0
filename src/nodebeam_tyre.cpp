@@ -221,7 +221,8 @@ Out step(const In& in) {
     out.patch = 2.f * a;
 
     // carcass
-    const float T = p * 1e5f * r * c.width + 1500.f;                 // cord tension, N
+    const float width = in.width > 0.08f && in.width < 0.6f ? in.width : c.width;
+    const float T = p * 1e5f * r * width + 1500.f;                   // cord tension, N
     const float soft = 0.3f + 0.7f * p / 2.2f;                        // the sidewall stiffens with the pressure
     const float ksL = c.kappa * soft * ds, kcL = T / ds;
     const float ksX = c.kappaX * soft * ds, kcX = c.tensionX * T / ds;

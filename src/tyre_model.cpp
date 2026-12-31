@@ -271,6 +271,7 @@ bool nodeBeamForce(x86::M& m, Wheel& s, uint32_t w, uint32_t car, float fz, floa
     in.tread = tread;
     in.fz = fz; in.radius = m.rf(w + 0x60); in.dt = dt;
     in.pressure = s.pressure; in.kt = s.kt; in.muScale = muScale;
+    in.width = 2.f * m.rf(w + 0x1D4);   // WheelRef.setWidth keeps half of it (0x4416C0)
     if (!std::isfinite(in.vLat) || !std::isfinite(in.vLon) || !std::isfinite(in.radius)) return false;
     const nodebeam::Out o = nodebeam::step(in);
     if (!o.ok) return false;

@@ -103,6 +103,21 @@ tyre's slope even with the blocks trimmed to their limit (the carcass was the so
 
 Cost: 4.2 us a wheel step (one core), so 8 cars at 1000 Hz take about 13 % of a core.
 
+## What scales with what
+
+- **Radius**: the wheel's own (`wheel+0x60`): node spacing, patch length, the ring's turning.
+- **Width**: the wheel's own, `WheelRef.setWidth` (kept halved at `wheel+0x1D4`, 0x4416C0); the
+  cords' tension is `p r w`, so a wider tyre has a stiffer carcass. `nodebeam_width` only when the
+  part gives none.
+- **Pressure** (garage): cord tension, sidewall stiffness (0.3 + 0.7 p/2.2), the vertical stiffness
+  and so the patch length (the Tyre.java mailbox).
+- **Load**: the patch length (`sqrt(2 r Fz / k_t)`), each block's grip, and the car's own curve is
+  re-read at the current load every 50 ms (the game's load sensitivity carries over).
+- **Compound / grip**: the car's own tyre (peak and sliding friction, slope).
+- **Physics rate**: implicit, so any `physics_hz`; dt comes from the step.
+- **Cars**: the cost is per wheel (4.2 us), so it grows with the number of racers; traffic costs
+  nothing extra.
+
 ## Squeal
 
 `src/tyre_squeal.cpp`, `tyre_squeal 1` (on), `tyre_squeal_volume`, `tyre_squeal_replace 1` (the
@@ -131,9 +146,33 @@ Per wheel of the player's car:
 | `nodebeam_adapt` | 1 | trim to the car's own slope |
 | `nodebeam_log` | 0 | `[nodebeam]` lines |
 
-## Not done yet
+## Bending the mesh (in progress)
 
-- Bending the tyre mesh with the ring (`nodebeam::shape` has it: radial flattening, lateral and
-  circumferential displacement per node).
+What the engine gives, read from Slrr_GI.exe:
+
+- `wheel+0x22C` is the wheel's **car** (WheelRef.getPos 0x441B60 reads `[[wheel+0x22C]+0x13E4]`
+  to get the wheel's index).
+- The car's game object answers query channel 6 (`Engine_queryGameRefChannel` 0x426470, the scene
+  object at `[ref+0xC]`, type at `+0x4C`); its render data `[obj+0xC]` holds a **block per wheel**
+  at `+0x1F44 + 200 * index`: the wheel's visual position (x, y with `-[+4] + [+0x38] + [+0x3C]`, z)
+  — the hub the renderer draws the wheel at.
+- The GL backend (src/d3d9gl.cpp) records every `SetTransform` and draw on the engine thread and
+  replays them on the render thread, generating the fixed-function vertex shader itself (~line
+  1150), so a tyre can be bent in that shader: no change to the game's meshes.
+
+The plan:
+
+1. Physics side, per node-beam wheel each step: the ring resampled into ground-fixed bins (angle
+   from the road, so it does not matter how far the rim has turned): flattening, sideways and
+   along-the-tread displacement; plus the radius and the deflection.
+2. Record side: a draw whose world translation is a node-beam wheel's hub (within a few mm, the
+   same frame) is that wheel's; the shape snapshot goes with the draw command.
+3. Shader: for a vertex at distance rho from the axle and angle beta from the road (the road's
+   direction in the mesh's frame = the world matrix's inverse times down), weight
+   `w = smoothstep(0.62 r, 0.95 r, rho)` (the rim, inside 0.62 r, does not move); flatten
+   `rho' = rho - w max(0, rho - (r - delta) / cos beta)` near the road; the sidewall bulges out
+   by `0.3 delta w (1 - w) 4` on both faces; the tread moves sideways and along by the ring's
+   displacement at beta, times w. `nodebeam_visual_scale` to exaggerate it while checking.
+4. Check it with the F1 camera that sits beside the wheel.
 - The squeal for the AI racers (needs their position for the 3D placement).
 - Mz into the force feedback (the FFB uses the lateral force with the caster trail now).
