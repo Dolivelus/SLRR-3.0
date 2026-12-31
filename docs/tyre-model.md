@@ -127,3 +127,17 @@ turned the car); suspension reacting too sharply. Changes:
 
 Quick races after it: AI 21-30 m/s and 4-16 % sliding (model off: 24 m/s, 18 %); the scripted
 keyboard player 0.2 % sliding (was 16 %).
+
+## Drift telemetry
+
+`drift_log 1` in physics.cfg (or `tyre_log 1`) prints a `[drift]` line once a second for every
+car that is sideways: its slip angle at the rear axle (the rear wheels' slip angle, averaged; the
+rears are not steered, so this is the body's slip there), the peak in that second, the speed, and
+what the add-on maps' drift scorer would award (slip >= 0.2 rad and v^2 >= 90, 60*slip*v^2/100
+points a second), plus the running total for the drift. Compare it with the map's on-screen score.
+
+The add-on maps' scorer itself (Edem Hill, Horse Thief Mile, Lienz, Mills Metropark, Nikko, Oran
+Park South, Shinjuku, Track for Drifters, Tsukuba) was patched in SLRRM: the slip is now the angle
+between the car's heading (from the engine's orientation, not a guessed yaw sign) and the way it
+moved, and the points are scaled by the real frame time, so 1000 Hz physics or a different frame
+rate scores the same per second.
