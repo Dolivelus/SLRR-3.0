@@ -27,5 +27,8 @@ Output output();
 // Host force feedback in place of the engine's spring (steering.cfg `ffb`); read once.
 bool hostFfb();
 
+// The player's car (the one the force feedback is asked for), 0 before the first drive.
+uint32_t playerCar();
+
 }  // namespace steer
 }  // namespace slrr

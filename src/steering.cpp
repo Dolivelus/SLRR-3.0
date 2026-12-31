@@ -251,6 +251,8 @@ Output output() {
     return o;
 }
 
+uint32_t playerCar() { return st().player; }
+
 }  // namespace steer
 
 void guardSceneNext(x86::M& m);   // src/native/guards.cpp

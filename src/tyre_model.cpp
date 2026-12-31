@@ -23,6 +23,7 @@
 //   0x62A908 index, 0x62A910 + 16*i: {side*VICx (key: wheel+0x27C), camber roll rad (key),
 //            caster deg, 0}                  (physics mod MrSir struts)
 #include "tyre_model.h"
+#include "nodebeam_tyre.h"
 #include "x86rt.h"
 #include "x86host.h"
 #include "x86verify.h"
@@ -215,6 +216,66 @@ float camberMu(const Cfg& c, const Wheel& s, float partnerFz, float latFrac) {
     return latFrac * lat + (1.f - latFrac) * std::max(0.9f, lon);
 }
 
+// The game's evaluator at another slip, with this call's load and tyre (the call's own arguments
+// put back afterwards): F(S).
+float evalAt(x86::M& m, float S) {
+    const uint32_t esp = m.esp, ecx = m.ecx, eax = m.eax, edx = m.edx;
+    const float s0 = m.rf(esp + 4), fz0 = m.rf(esp + 8);
+    const int top = m.top;
+    m.wf(esp + 4, S);
+    x86::translated(0x43BA80u)(m);
+    const float F = (float)m.st[m.top];
+    m.top = top;
+    m.esp = esp; m.ecx = ecx; m.eax = eax; m.edx = edx;
+    m.wf(esp + 4, s0); m.wf(esp + 8, fz0);
+    return F;
+}
+
+// The node-beam tyre for this wheel (src/nodebeam_tyre.cpp): its force in place of the evaluator's.
+// The step's slip velocities, in the engine's slip frame (0x43BBD0's arguments: [ebp-0x34] the tread,
+// [ebp-0xC8] the ground along the wheel, [wheel+0x140] across it): lat = [w+0x140],
+// lon = tread - ground. Its force goes back through the same split, Fy = F sin th / S and
+// Fx = F cos th k / S, with S = 1, sin th = Fy / F and k = Fx / (F cos th).
+bool nodeBeamForce(x86::M& m, Wheel& s, uint32_t w, uint32_t car, float fz, float dt, float S, float th, float muScale) {
+    const uint32_t ebp = m.ebp;
+    if (nodebeam::needProbe(w, fz, dt) && fz > 100.f) {
+        float peak = 0.f;
+        for (float x : {0.04f, 0.07f, 0.1f, 0.14f, 0.2f, 0.28f}) peak = std::max(peak, evalAt(m, x));
+        const float slide = evalAt(m, 1.f);
+        const float lin = evalAt(m, 0.02f) / 0.02f;
+        nodebeam::calibrate(w, peak / fz, slide / fz, lin);
+    }
+    nodebeam::In in;
+    in.wheel = w; in.car = car;
+    const float tread = m.rf(ebp - 0x34), ground = m.rf(ebp - 0xC8);
+    in.vLat = m.rf(w + 0x140);
+    in.vLon = tread - ground;
+    in.vRoll = std::fabs(ground);
+    in.tread = tread;
+    in.fz = fz; in.radius = m.rf(w + 0x60); in.dt = dt;
+    in.pressure = s.pressure; in.kt = s.kt; in.muScale = muScale;
+    if (!std::isfinite(in.vLat) || !std::isfinite(in.vLon) || !std::isfinite(in.radius)) return false;
+    const nodebeam::Out o = nodebeam::step(in);
+    if (!o.ok) return false;
+    const float F = std::sqrt(o.fLat * o.fLat + o.fLon * o.fLon);
+    const float kx = m.rf(ebp - 4);
+    tPending = {w, ebp, S, th, kx, true};
+    if (F > 1e-3f) {
+        const float sn = std::max(-0.9999f, std::min(0.9999f, o.fLat / F));
+        const float cs = std::sqrt(1.f - sn * sn);
+        m.wf(ebp - 0x14, 1.f);
+        m.wf(ebp - 0x10, std::asin(sn));
+        m.wf(ebp - 4, (o.fLon / F) / cs);
+    } else {
+        m.wf(ebp - 0x14, 1.f); m.wf(ebp - 0x10, 0.f); m.wf(ebp - 4, 0.f);
+    }
+    m.wf(m.esp + 4, 1.f);
+    x86::translated(0x43BA80u)(m);
+    m.st[m.top] = F;
+    s.fy = o.fLat; s.fx = o.fLon; s.mu = muScale;
+    return true;
+}
+
 void wheelForce(x86::M& m) {
     const Cfg& c = cfg();
     const uint32_t w = m.ecx - 0x1E8u;   // (the step's esi)
@@ -228,6 +289,35 @@ void wheelForce(x86::M& m) {
     const float stiff = m.rf(ebp - 0xEC);
 
     float latFrac = 1.f, partnerFz = 0.f;
+    if (nodebeam::enabled() && nodebeam::forCar(car)) {
+        float muScale = 1.f;
+        Wheel copy;
+        {
+            std::lock_guard<std::mutex> lk(gMu);
+            Wheel& s = gWheels[w];
+            if (s.car != car) { s = Wheel(); s.car = car; }
+            if (s.idx < 0 && car) {
+                const int32_t off = (int32_t)(w - m.r32(car + 0x13E4u));
+                if (off >= 0 && off % 0x2B4 == 0 && off / 0x2B4 < 16) s.idx = off / 0x2B4;
+                s.front = s.idx >= 0 && s.idx < 2;
+            }
+            gSpring[m.r32(w + 0x30)] = w;
+            readRings(m, w, s, stiff);
+            s.fz = fz;
+            s.speed = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
+            for (auto& kv : gWheels)
+                if (kv.second.car == car && s.idx >= 0 && kv.second.idx == (s.idx ^ 1)) partnerFz = kv.second.fz;
+            gDt = dt;
+            if (c.camber) muScale = camberMu(c, s, partnerFz, rawLat);
+            copy = s;
+        }
+        if (nodeBeamForce(m, copy, w, car, fz, dt, S, th, muScale)) {
+            std::lock_guard<std::mutex> lk(gMu);
+            Wheel& s = gWheels[w];
+            s.fy = copy.fy; s.fx = copy.fx; s.mu = copy.mu;
+            return;
+        }
+    }
     {
         std::lock_guard<std::mutex> lk(gMu);
         Wheel& s = gWheels[w];
