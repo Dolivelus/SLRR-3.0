@@ -91,7 +91,30 @@ void logStreamWrite(M& m) {
     m.eax = 0; m.esp = esp0 + 8;
 }
 
+// The children of an object under the cut, already released: every 16th frame is enough. The walk
+// hands the same few thousand objects here every frame and 99.6% of the visits below them find
+// nothing to give back; what is left sets detail 0 again. (It does not keep resources in use: those
+// below a released object age out in the sweep, 0x537ED0, visited or not.) An object with a record was collected since, so
+// its children are visited. SLRR_EVERY_FRAME=1: every frame, as the original.
+#ifdef X86_WLOG
+bool everyFrame() { return true; }   // (a build that checks against the translation)
+#else
+bool everyFrame() { static const bool on = std::getenv("SLRR_EVERY_FRAME") != nullptr; return on; }
+#endif
+bool releasedLately(M& m, uint32_t r, uint32_t o) {
+    struct E { uint32_t o, r, frame; };
+    static E seen[16384];
+    E& e = seen[(o >> 4) & 16383];
+    const uint32_t f = m.r32(0x6200a4);
+    if (e.o == o && e.r == r) {
+        if (f - e.frame < 16) return true;
+        e.frame = f;
+    } else e = E{o, r, f - ((o >> 6) & 15)};   // (spread over the frames)
+    return false;
+}
+
 void rendererRelease(M& m) {
+    static int depth = 0;   // (engine code is one thread's at a time, and only the renderer's comes here)
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
     const uint32_t cEbx = m.ebx, cEbp = m.ebp, cEsi = m.esi, cEdi = m.edi;
     m.w32(esp0 - 4, cEbx); m.w32(esp0 - 8, cEbp); m.w32(esp0 - 0xc, cEsi); m.w32(esp0 - 0x10, cEdi);
@@ -141,13 +164,14 @@ void rendererRelease(M& m) {
     if (m.r32(o + 0x4c) != 1) { m.esp = B; vcall(m, o, 0x14, &M::edx, {0x3f800000u}); }
     m.esp = B;
     call(m, 0x5447d0, o, {0xe0000000u, 0, 0x41200000u});
-    if (!(m.eax & 0x80000000u)) {
+    if (!(m.eax & 0x80000000u) && !(depth == 0 && !everyFrame() && !rec && releasedLately(m, r, o))) {
         m.esp = B;
         vcall(m, o, 0xc, &M::eax, {0x3f800000u});
         if (m.eax) {
             const uint32_t head = m.r32(o + 0x20);
             uint32_t c = m.r32(head + 4) ? head : 0;
             m.esi = head;
+            ++depth;
             while (c) {
                 m.edi = c;
                 m.esp = B;
@@ -155,6 +179,7 @@ void rendererRelease(M& m) {
                 c = m.r32(c + 4);
                 if (!c || !m.r32(c + 4)) break;
             }
+            --depth;
         }
     }
     m.ebx = cEbx; m.ebp = cEbp; m.esi = cEsi; m.edi = cEdi;

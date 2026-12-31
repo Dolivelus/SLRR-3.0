@@ -1315,6 +1315,7 @@ void h_gh_510cc0(x86::M& m);
 void h_passSceneWalk(x86::M& m);
 void h_rendererCollect(x86::M& m);
 void h_rendererRelease(x86::M& m);
+void h_passGCSweep(x86::M& m);
 void h_gh_512010(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_gh_513fb0(x86::M& m);
@@ -3608,6 +3609,7 @@ void f_537240(x86::M& m) { h_passEnqueueLodLoad(m); }
 void f_537790(x86::M& m) { h_resourceRequest(m); }
 void f_537b40(x86::M& m) { h_gh_537b40(m); }
 void f_537d10(x86::M& m) { h_passTouchResNode(m); }
+void f_537ed0(x86::M& m) { h_passGCSweep(m); }
 void f_538380(x86::M& m) { h_gh_538380(m); }
 void f_5383f0(x86::M& m) { h_gh_5383f0(m); }
 void f_538440(x86::M& m) { h_gh_538440(m); }

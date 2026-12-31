@@ -44,6 +44,57 @@ void passLoadGameInit(x86::M& m) {
 // car's parts that drop under the new cut are unloaded while its bone binding still holds them,
 // 0x448F20 -> ResourceEngine_TouchResNode on a stale node). So after the first time, a new value
 // waits for the next loading screen (applyPendingDetail, from the host's frame).
+// 0x537ED0 ResourceEngine_GCSweep(force), thiscall: walks every resource in use (a cache miss each:
+// 4.6% of the engine's time in Valo City) to move those not used for 8 frames to a second list, and
+// unloads from that one, those 32 frames old, only while a kind of resource is over its budget. With
+// every kind under its budget, every 8th frame does. Over it, or on its way back down (the gates at
+// +0x106ED8), or forced (a loading screen's flush): every time, as the original.
+bool sweepDue(x86::M& m) {
+#ifdef X86_WLOG
+    return true;
+#else
+    static const bool every = std::getenv("SLRR_EVERY_FRAME") != nullptr;
+    if (every || m.r32(m.esp + 4) || !(m.r32(0x6200a4) & 7)) return true;
+    static const uint32_t kinds[4][3] = {{0x65c234, 0x618d54, 0x106ed8}, {0x65bd44, 0x618d4c, 0x106edc},
+                                         {0x765f60, 0x618d5c, 0x106ee0}, {0x765f3c, 0x618d64, 0x106ee4}};
+    for (const auto& k : kinds) if (m.r32(k[0]) >= m.r32(k[1]) || m.r32(m.ecx + k[2])) return true;
+    return false;
+#endif
+}
+// How many object instances (kind 1) may be loaded before the sweep unloads old ones: 1000 in the
+// original, set by the config (never freed below: low 0). Valo City needs 20,000 to 47,000 at a long
+// view range, so it was over its budget for good: every frame the sweep went through all of them and
+// unloaded up to 17, many of which were then loaded again. SLRR_OBJECT_BUDGET=N sets it (0: as the game does).
+void objectBudget(x86::M& m) {
+    static const uint32_t want = [] { const char* e = std::getenv("SLRR_OBJECT_BUDGET"); 
+#if defined(__ANDROID__)
+        const int def = 20000;   // (about 2 MB a thousand)
+#else
+        const int def = 60000;
+#endif
+        return (uint32_t)(e ? std::atoi(e) : def); }();
+#ifndef X86_WLOG
+    if (want && m.r32(0x618d5c) != 0 && m.r32(0x618d5c) < want) { m.w32(0x618d5c, want); m.w32(0x618d60, want / 4 * 3); }
+#else
+    (void)m;
+#endif
+}
+void passGCSweep(x86::M& m) {
+    objectBudget(m);
+    if (sweepDue(m)) {
+        // SLRR_SWEEP_LOG=1: every 300th frame, what each kind of resource holds against its budget
+        static const bool log = std::getenv("SLRR_SWEEP_LOG") != nullptr;
+        const uint32_t e = m.ecx;
+        x86::translated(0x537ed0)(m);
+        if (log && m.r32(0x6200a4) % 304 == 0)
+            std::fprintf(stderr, "[sweep] frame %u: in use %u, old %u, tried %u | held/high/low: t7 %u/%u/%u g%u, t5 %u/%u/%u g%u, t1 %u/%u/%u g%u, t6 %u/%u/%u g%u\n", m.r32(0x6200a4),
+                         m.r32(0x765f10), m.r32(0x765f14), m.r32(0x765f18),
+                         m.r32(0x65c234), m.r32(0x618d54), m.r32(0x618d58), m.r32(e + 0x106ed8), m.r32(0x65bd44), m.r32(0x618d4c), m.r32(0x618d50), m.r32(e + 0x106edc),
+                         m.r32(0x765f60), m.r32(0x618d5c), m.r32(0x618d60), m.r32(e + 0x106ee0), m.r32(0x765f3c), m.r32(0x618d64), m.r32(0x618d68), m.r32(e + 0x106ee4));
+        return;
+    }
+    m.eax = 0; m.esp += 8;
+}
 float gDetailPending = -1.f;
 bool gConfigApplied = false;
 void passApplyConfigGfx(x86::M& m) {
@@ -115,6 +166,7 @@ void h_passPtrVecGuard(x86::M& m) { x86::nativeEntry(m, 0x41a570, passPtrVecGuar
 void h_passEnqueueLodLoad(x86::M& m) { x86::nativeEntry(m, 0x537240, passEnqueueLodLoad, "passEnqueueLodLoad"); }
 void h_passTouchResNode(x86::M& m) { x86::nativeEntry(m, 0x537d10, passTouchResNode, "passTouchResNode"); }
 void h_passQueueEvent(x86::M& m) { x86::nativeEntry(m, 0x4265c0, passQueueEvent, "passQueueEvent"); }
+void h_passGCSweep(x86::M& m) { x86::nativeEntry(m, 0x537ed0, passGCSweep, "passGCSweep"); }
 void h_passErrorLog(x86::M& m) { x86::nativeEntry(m, 0x5513b0, passErrorLog, "passErrorLog"); }
 void h_passLoadGameInit(x86::M& m) { x86::nativeEntry(m, 0x53a5e0, passLoadGameInit, "passLoadGameInit"); }
 
