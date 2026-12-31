@@ -8,7 +8,7 @@
 // then reads address 0x14 and the game is gone. It now answers 0, as it does for a part that is
 // not loaded, and says so in the log.
 #include "gh/gh.h"
-#include "x86host.h"
+#include "../x86host.h"
 #include <cstdio>
 #include <cstdlib>
 #include <string>
