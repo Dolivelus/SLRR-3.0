@@ -17,7 +17,9 @@
 //    whole half-travel, so on a 900 deg wheel the pull is weak near the centre whatever is asked.
 //
 // What the host does instead, for the player's car:
-//  - Real steering ratio: S = (the wheel's angle) / (the car's cockpit wheel half-angle), so the wheel
+//  - Full lock (steering.cfg full_lock 1, the default): the wheel's whole rotation is the car's lock
+//    to lock, and the cockpit wheel is set to turn as far as the real one (see patchHit).
+//  - Real steering ratio (full_lock 0): S = (the wheel's angle) / (the car's cockpit wheel half-angle), so the wheel
 //    in the cockpit turns as far as the player's and the car reaches its lock where its own steering
 //    wheel would. The wheel's angle is read from the device itself (steering.cfg `wheel_degrees`, the
 //    angle the wheel is set to), so the controls' ramp and the emulated FFB do not stand between.
@@ -61,6 +63,8 @@ struct Settings {
     float damping = 0.3f;
     int invert = -1;              // ffb_invert: -1 auto (measured when driving starts), 0, 1
     float padAlign = 1.f;         // keyboard/controller: self-aligning help, times the in-game steering help
+    bool fullLock = true;         // full_lock: the wheel's whole rotation is the car's lock to lock, and
+                                  // the cockpit wheel turns with it (1); 0: the car's own steering ratio
 };
 
 Settings load() {
@@ -84,6 +88,7 @@ Settings load() {
         else if (k == "soft_lock_range") s.lockRange = x;
         else if (k == "damping") s.damping = x;
         else if (k == "pad_align") s.padAlign = std::max(0.f, std::min(3.f, x));
+        else if (k == "full_lock") s.fullLock = x != 0.f;
         else if (k == "ffb_invert") s.invert = v == "auto" ? -1 : x != 0.f ? 1 : 0;
         else std::fprintf(stderr, "[steer] steering.cfg: unknown setting \"%s\"\n", k.c_str());
     }
@@ -264,14 +269,26 @@ void patchHit(M& m, uint32_t at) {
     const uint32_t type = m.r32(car + 0x1fbc);
     if (!type) return;
     slrr::hshift::step(m, car, type);   // an H-pattern shifter's gear (hshifter.cpp)
-    const float Y = m.rf(type + 0xa0c), X = m.rf(type + 0xa10);
+    const float Y = m.rf(type + 0xa0c);
+    float X = m.rf(type + 0xa10);
     if (Y > 0.05f && Y < 1.6f && X > 0.3f && X < 20.f) {
-        s.roadLock = Y; s.wheelLock = X;
-        if (type != s.toldType) {
+        const bool told = type == s.toldType;
+        if (!told) {
             s.toldType = type;
             std::fprintf(stderr, "[steer] the player's car: road wheels lock %.1f deg, its steering wheel %.0f deg lock to lock\n",
                          Y * 180.f / kPi, 2.f * X * 180.f / kPi);
         }
+        // full_lock: the wheel's whole rotation (wheel_degrees) is this car's lock to lock. The
+        // cockpit wheel turns by type+0xA10 x S (0x44F64A, its only use besides this file), so
+        // setting that to the wheel's half-travel makes it turn exactly as the real one, and S is
+        // then the wheel's own position, end to end.
+        if (cfg().fullLock && cfg().wheelDegrees > 0 && bound(s) && std::fabs(X - halfTravel()) > 1e-4f) {
+            X = halfTravel();
+            m.wf(type + 0xa10, X);
+            std::fprintf(stderr, "[steer] full lock: the wheel's %.0f deg are the car's lock to lock; the cockpit wheel turns the same\n",
+                         cfg().wheelDegrees);
+        }
+        s.roadLock = Y; s.wheelLock = X;
     }
     float raw;
     std::memcpy(&raw, &m.ecx, 4);
