@@ -218,6 +218,21 @@ float camberMu(const Cfg& c, const Wheel& s, float partnerFz, float latFrac) {
     return latFrac * lat + (1.f - latFrac) * std::max(0.9f, lon);
 }
 
+// drift telemetry: one rear wheel's slip angle (rad) and speed this step (see DriftStat)
+void driftSample(uint32_t car, float a, float v, float dt) {
+    DriftStat& d = gDrift[car];
+    d.t += dt * 0.5; ++d.n; d.sumTh += a; d.sumV += v; d.maxTh = std::max(d.maxTh, a);
+    if (a >= 0.2f && v * v >= 90.f) { const double p = dt * 0.5 * 60.0 * a * v * v / 100.0; d.pts += p; d.total += p; }
+    if (d.t >= 1.0) {
+        const double th1 = d.sumTh / d.n, v1 = d.sumV / d.n;
+        if (th1 > 0.1)
+            std::fprintf(stderr, "[drift] car %08x: slip %.1f deg (max %.1f) at %.1f m/s, scorer %.0f pts this second, %.0f in this drift\n",
+                         car, th1 / kDeg, d.maxTh / kDeg, v1, d.pts, d.total);
+        const double total = th1 > 0.1 ? d.total : 0.0;
+        d = DriftStat(); d.total = total;
+    }
+}
+
 // The game's evaluator at another slip, with this call's load and tyre (the call's own arguments
 // put back afterwards): F(S).
 float evalAt(x86::M& m, float S) {
@@ -320,6 +335,10 @@ void wheelForce(x86::M& m) {
             std::lock_guard<std::mutex> lk(gMu);
             Wheel& s = gWheels[w];
             s.fy = copy.fy; s.fx = copy.fx; s.mu = copy.mu;
+            if ((c.log || c.driftLog) && s.idx >= 2 && s.idx < 4) {
+                const float ground = std::fabs(m.rf(ebp - 0xC8)), lat = std::fabs(m.rf(w + 0x140));
+                driftSample(car, ground > 0.5f ? std::atan(lat / ground) : 0.f, std::sqrt(ground * ground + lat * lat), dt);
+            }
             return;
         }
     }
@@ -429,21 +448,8 @@ void wheelForce(x86::M& m) {
             gCars.clear();
         }
     }
-    if ((c.log || c.driftLog) && s.idx >= 2 && s.idx < 4) {
-        DriftStat& d = gDrift[car];
-        const float a = std::fabs(th);
-        const float v = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
-        d.t += dt * 0.5; ++d.n; d.sumTh += a; d.sumV += v; d.maxTh = std::max(d.maxTh, a);
-        if (a >= 0.2f && v * v >= 90.f) { const double p = dt * 0.5 * 60.0 * a * v * v / 100.0; d.pts += p; d.total += p; }
-        if (d.t >= 1.0) {
-            const double th1 = d.sumTh / d.n, v1 = d.sumV / d.n;
-            if (th1 > 0.1)
-                std::fprintf(stderr, "[drift] car %08x: slip %.1f deg (max %.1f) at %.1f m/s, scorer %.0f pts this second, %.0f in this drift\n",
-                             car, th1 / kDeg, d.maxTh / kDeg, v1, d.pts, d.total);
-            const double total = th1 > 0.1 ? d.total : 0.0;
-            d = DriftStat(); d.total = total;
-        }
-    }
+    if ((c.log || c.driftLog) && s.idx >= 2 && s.idx < 4)
+        driftSample(car, std::fabs(th), std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60)), dt);
     if (c.log && s.idx >= 0) {
         static double since = 0.0;
         static uint32_t told = 0;

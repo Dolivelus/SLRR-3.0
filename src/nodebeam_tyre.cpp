@@ -364,9 +364,10 @@ Out step(const In& in) {
 
     if (c.log) {
         static double since = 0;
+        static int first = 0;
         since += dt * 0.25;
-        if (since > 2.0) {
-            since = 0;
+        if (since > 1.0 || (first < 8 && fz > 100.f)) {
+            since = 0; ++first;
             std::fprintf(stderr, "[nodebeam] car %08x wheel %08x: Fz %.0f patch %.0f mm (%d nodes, %d sliding) "
                                  "slip %.2f/%.2f m/s at %.1f -> Fy %.0f Fx %.0f Mz %.0f (trail %.0f mm) mu %.2f/%.2f C %.0f trim %.2f\n",
                          in.car, in.wheel, fz, 2000.f * a, nin, nsl, in.vLat, in.vLon, in.vRoll, FL, FX, MZ,
