@@ -66,3 +66,15 @@ WheelRef setters, on top of claude/fuel-and-engine-model.md and claude/suspensio
    (shunt on throttle changes, driveline wind-up, wheel hop on launch).
 4. **Turbo spool** (boost builds with exhaust flow, not at once), if the dyno's turbo map allows.
 5. Rev limiter type (hard cut / soft), engine stall below idle with the clutch in.
+
+## Status (2026-12-31, written, not yet run)
+
+- Unsprung mass: `unsprung_mass 1` (src/tyre_model.cpp `unsprungSolve`; `unsprung_mass_kg`,
+  `tyre_damping`). Quarter-car check offline: stable at 1 ms, static tyre load = (body + wheel) g.
+- Geometry: `suspension_geometry 1`: camber + travel / |instant centre x|, body roll from the travel
+  across the track (replacing the load-transfer guess); `bump_steer` deg per cm.
+- Anti-roll bars: they work in SLRRM (`add_rollbar`; the stock SLRR script has the command commented
+  out, so its bars do nothing). The physics mod's Swaybar.java makes every bar tunable (50-200 %,
+  61 steps instead of the adjustable ones' 300,000) with its damping (2-30 % of the force).
+- Clutch and differential: docs/drivetrain.md.
+- Not yet: driveline flex, turbo spool, compression and fuel.

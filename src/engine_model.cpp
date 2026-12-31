@@ -18,6 +18,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <mutex>
+#include <unordered_map>
 #include <sstream>
 #include <string>
 
@@ -81,6 +83,20 @@ float heatOf(float st) {
 
 bool isSetting(const std::string& key) { Cfg c; return apply(c, key, "0"); }
 
+namespace {
+struct TorqueSeen { float peak = 0, now = 0; };
+std::mutex gTqMu;
+std::unordered_map<uint32_t, TorqueSeen> gTq;
+}
+void noteTorque(uint32_t car, float full, float now) {
+    std::lock_guard<std::mutex> lk(gTqMu);
+    TorqueSeen& t = gTq[car];
+    if (std::isfinite(full)) t.peak = std::max(t.peak, full);
+    if (std::isfinite(now)) t.now = now;
+}
+float peakTorque(uint32_t car) { std::lock_guard<std::mutex> lk(gTqMu); auto it = gTq.find(car); return it == gTq.end() ? 0.f : it->second.peak; }
+float torqueNow(uint32_t car) { std::lock_guard<std::mutex> lk(gTqMu); auto it = gTq.find(car); return it == gTq.end() ? 0.f : it->second.now; }
+
 }  // namespace engine
 
 void h_engineTorque(x86::M& m) {
@@ -140,6 +156,14 @@ void h_engineTorque(x86::M& m) {
             dT = std::max(-0.05f, std::min(0.05f, (h - 1.f) * c.heatGain * P * dt / C));
             m.wf(car + 0x1E5C, m.rf(car + 0x1E5C) + dT);
         }
+    }
+
+    // for the drivetrain (src/drivetrain.cpp): the engine's peak torque and what it gives now, in the
+    // units the step sums its torque in ([ebp-0x14], crank speed += sum / inertia)
+    {
+        const float mult = m.rf(car + 0x1DD0);
+        const float k = std::isfinite(mult) && mult > 0.f && mult < 100.f ? mult : 1.f;
+        engine::noteTorque(car, 2.f * T * k, 2.f * T * k * std::max(0.f, std::min(1.f, th)));   // the step adds 2 torque throttle
     }
 
     if (c.log) {   // Chassis.pmFuel's results, as cars are assembled (0x62AA0C index, 0x62AA10 + 32 i)

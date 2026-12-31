@@ -2334,6 +2334,7 @@ L_455561: X86_PCL(0x455561u);
     m.ST(0) = m.ST(0); m.fpop();  // 4555db fstp st(0)
     m.fpush((double)x86f(0x3f800000u));  // 4555dd fld dword ptr [0x5f08f0]
 L_4555e3: X86_PCL(0x4555e3u);
+    X86_SO; x86::patchHit(m, 0x4555e3u); X86_SI;
     { double A = m.ST(1), B = m.ST(0); m.ST(1) = A * B; m.fpop(); }  // 4555e3 fmulp st(1)
     { double v_ = m.ST(0); m.fpush(v_); }  // 4555e5 fld st(0)
     { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(ecx + 0xc0u)); m.ST(0) = A + B; }  // 4555e7 fadd dword ptr [ecx + 0xc0]
@@ -2586,6 +2587,7 @@ L_455898: X86_PCL(0x455898u);
     m.fpush((double)x86f(0x3f800000u));  // 45593f fld dword ptr [0x5f08f0]
     { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(ebx + 0x1dbcu)); m.ST(0) = A - B; }  // 455945 fsub dword ptr [ebx + 0x1dbc]
     x86::wrf(m, MEM, (uint32_t)(ebp + 0x8u), m.ST(0)); m.fpop();  // 45594b fstp dword ptr [ebp + 8]
+    X86_SO; x86::patchHit(m, 0x45594eu); X86_SI;
     m.fpush((double)x86::rdf(MEM, (uint32_t)(ebp + 0xffffffccu)));  // 45594e fld dword ptr [ebp - 0x34]
     { double A = m.ST(0), B = m.ST(1); m.ST(0) = A - B; }  // 455951 fsub st(1)
     { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(ebp + 0x8u)); m.ST(0) = A * B; }  // 455953 fmul dword ptr [ebp + 8]
