@@ -55,7 +55,7 @@ struct Cfg {
     bool knee = false;       float kneeV = 0.13f, hsBound = 0.45f, hsRebound = 0.6f;
     // steering axis
     bool ffbAxis = false;    float casterDefault = 4.f, kpi = 12.f, scrub = 0.02f, ffbAxisGain = 1.f;
-    bool log = false;
+    bool log = false, driftLog = false;
 };
 
 bool flag(const std::string& v) { return v == "1" || v == "on" || v == "yes" || v == "true"; }
@@ -86,6 +86,7 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "scrub_radius") c.scrub = std::max(-0.1f, std::min(0.1f, num(v)));
     else if (k == "ffb_steering_axis_gain") c.ffbAxisGain = std::max(0.f, std::min(3.f, num(v)));
     else if (k == "tyre_log") c.log = flag(v);
+    else if (k == "drift_log") c.driftLog = flag(v);
     else return false;
     return true;
 }
@@ -142,6 +143,13 @@ struct CarStat {
     double t = 0, sumV = 0, sumUse = 0; float maxV = 0, maxUse = 0; uint64_t n = 0, slide = 0, lockspin = 0;
 };
 std::unordered_map<uint32_t, CarStat> gCars;
+
+// drift telemetry (tyre_log or drift_log): the car's slip angle at the rear axle (the rear
+// wheels' slip angle th, averaged; the rears are not steered, so this is the body's slip there)
+// and its speed, once a second while a car is sideways, with what the add-on maps' drift
+// scorer (slip >= 0.2 rad, v^2 >= 90, 60*slip*v^2/100 a second) would give it.
+struct DriftStat { double t = 0, sumTh = 0, sumV = 0, pts = 0, total = 0; float maxTh = 0; uint64_t n = 0; };
+std::unordered_map<uint32_t, DriftStat> gDrift;
 double gStatT = 0;
 
 std::mutex gMu;                                    // the FFB thread reads front wheels
@@ -324,6 +332,21 @@ void wheelForce(x86::M& m) {
                              100.0 * x.slide / x.n, 100.0 * x.lockspin / x.n);
             }
             gCars.clear();
+        }
+    }
+    if ((c.log || c.driftLog) && s.idx >= 2 && s.idx < 4) {
+        DriftStat& d = gDrift[car];
+        const float a = std::fabs(th);
+        const float v = std::fabs(m.rf(w + 0xC0) * m.rf(w + 0x60));
+        d.t += dt * 0.5; ++d.n; d.sumTh += a; d.sumV += v; d.maxTh = std::max(d.maxTh, a);
+        if (a >= 0.2f && v * v >= 90.f) { const double p = dt * 0.5 * 60.0 * a * v * v / 100.0; d.pts += p; d.total += p; }
+        if (d.t >= 1.0) {
+            const double th1 = d.sumTh / d.n, v1 = d.sumV / d.n;
+            if (th1 > 0.1)
+                std::fprintf(stderr, "[drift] car %08x: slip %.1f deg (max %.1f) at %.1f m/s, scorer %.0f pts this second, %.0f in this drift\n",
+                             car, th1 / kDeg, d.maxTh / kDeg, v1, d.pts, d.total);
+            const double total = th1 > 0.1 ? d.total : 0.0;
+            d = DriftStat(); d.total = total;
         }
     }
     if (c.log && s.idx >= 0) {
