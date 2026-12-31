@@ -107,7 +107,7 @@ std::mutex gMu;
 // --- which cars --------------------------------------------------------------------------
 // The racing brains (0x42D6A0 is a brain's step, [esp+4] the brain): mode at [brain+0x259C]
 // (1 suspended, 2 AI_race, 3 AI_spline, 4 follow, 6 traffic, 7 go to a point, 8 the grid), its
-// car at [brain+0x22A4]. A car is a racer from its brain's first racing mode until it goes back
+// car at [[brain+0x2310+16*[brain+0x2424]+0xC]+0x124]. A car is a racer from its brain's first racing mode until it goes back
 // to the traffic.
 struct BrainSeen { uint32_t car = 0; int mode = -1; };
 std::unordered_map<uint32_t, BrainSeen> gBrains;
@@ -395,35 +395,18 @@ void h_brainStep(x86::M& m) {
     if (cfg().log) {
         static int told = 0;
         if (told++ < 6)
-            std::fprintf(stderr, "[nodebeam] brain step: [esp+4] %08x ecx %08x, mode %d, [+0x22A4] %08x\n", brain, m.ecx,
-                         inHeap(brain, 0x2800) ? (int)m.r32(brain + 0x259Cu) : -1, inHeap(brain, 0x2800) ? m.r32(brain + 0x22A4u) : 0u);
-    }
-    // where in a brain its car is: scan once a car is known (two levels: the brain, and what its
-    // pointers point at)
-    if (cfg().log && inHeap(brain, 0x2800)) {
-        static int scans = 0;
-        std::vector<uint32_t> cars;
-        { std::lock_guard<std::mutex> lk(gMu); cars = gSeenCars; }
-        if (!cars.empty() && scans < 3) {
-            ++scans;
-            int hits = 0;
-            for (uint32_t o = 0; o < 0x2800 && hits < 20; o += 4) {
-                const uint32_t d = m.r32(brain + o);
-                for (uint32_t car : cars) if (d == car) { std::fprintf(stderr, "[nodebeam] brain %08x +0x%X = car %08x\n", brain, o, car); ++hits; }
-                if (inHeap(d, 0x200))
-                    for (uint32_t k = 0; k < 0x200; k += 4) {
-                        const uint32_t e = m.r32(d + k);
-                        for (uint32_t car : cars)
-                            if (e == car) { std::fprintf(stderr, "[nodebeam] brain %08x [+0x%X]+0x%X = car %08x\n", brain, o, k, car); ++hits; }
-                    }
-            }
-            if (!hits) std::fprintf(stderr, "[nodebeam] brain %08x: no known car inside\n", brain);
-        }
+            std::fprintf(stderr, "[nodebeam] brain step: %08x, mode %d\n", brain, inHeap(brain, 0x2800) ? (int)m.r32(brain + 0x259Cu) : -1);
     }
     if (cfg().on && inHeap(brain, 0x2800)) {
         const int mode = (int)m.r32(brain + 0x259Cu);
-        const uint32_t car = m.r32(brain + 0x22A4u);
-        if (inHeap(car, 0x2000) && inHeap(m.r32(car + 0x1FBCu), 0x100)) {
+        // its car: the controllable it was given ("controllable <id>"), entry [brain+0x2424] of the
+        // brain's object list at +0x2310 (16 bytes each, count +0x230C), object at entry+0xC, the
+        // car at object+0x124 (found by scanning a quick race's brain for its car)
+        uint32_t ix = m.r32(brain + 0x2424u);
+        if (ix >= m.r32(brain + 0x230Cu) || ix > 64) ix = 0;
+        const uint32_t obj = m.r32(brain + 0x2310u + 16u * ix + 0xCu);
+        const uint32_t car = inHeap(obj, 0x200) ? m.r32(obj + 0x124u) : 0u;
+        if (inHeap(car, 0x2000) && inHeap(m.r32(car + 0x1FBCu), 0x100) && inHeap(m.r32(car + 0x13E4u), 0x2B4)) {
             std::lock_guard<std::mutex> lk(gMu);
             BrainSeen& b = gBrains[brain];
             if (b.car != car || b.mode != mode) {
