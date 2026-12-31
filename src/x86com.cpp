@@ -344,6 +344,16 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         if (outp) m.w32(outp, o);
         return o;
     };
+    // A surface asked for again (the engine does every frame) is the same object with one more
+    // reference, as in D3D9. A new one each time was never freed.
+    auto surface = [&](uint32_t outp, uint32_t which) -> uint32_t {
+        static std::unordered_map<uint64_t, uint32_t> made;   // (owner, level or kind) -> object; under gMu
+        uint32_t& o = made[((uint64_t)self << 32) | which];
+        if (!o) o = createLocked("IDirect3DSurface9");
+        else gObjs[o].refs++;
+        if (outp) m.w32(outp, o);
+        return o;
+    };
     if (mn == "GetDevice" && !in.compare(0, 9, "IDirect3D")) {
         // D3DXLoadSurfaceFromSurface (painting the car) asks the surface for its device and calls
         // StretchRect on it: the generated table has no out-parameter for GetDevice, so nothing
@@ -412,7 +422,7 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         if (mn == "GetBackBuffer" || mn == "GetRenderTarget" || mn == "GetDepthStencilSurface" || mn == "GetFrontBufferData") {
             const int outIdx = mn == "GetBackBuffer" ? 3 : mn == "GetRenderTarget" ? 1 : 0;
             if (mn == "GetFrontBufferData") { m.eax = 0; return true; }
-            const uint32_t s = give(a[outIdx], "IDirect3DSurface9");
+            const uint32_t s = surface(a[outIdx], 0x10000u + (uint32_t)outIdx);
             gObjs[s].width = ci.width; gObjs[s].height = ci.height; gObjs[s].format = 22;
             m.eax = 0; return true;
         }
@@ -455,8 +465,8 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
         }
         if (mn == "AddDirtyRect") { ci.gen++; m.eax = 0; return true; }
         if (mn == "GetSurfaceLevel" || mn == "GetCubeMapSurface") {
-            const uint32_t s = give(cube ? a[2] : a[1], "IDirect3DSurface9");
             const uint32_t lv = cube ? a[1] : a[0];
+            const uint32_t s = surface(cube ? a[2] : a[1], (cube ? a[0] * 32 : 0) + lv);
             gObjs[s].width = (ci.width >> lv) ? ci.width >> lv : 1; gObjs[s].height = (ci.height >> lv) ? ci.height >> lv : 1;
             gObjs[s].format = ci.format;
             gObjs[s].parent = self; gObjs[s].sub = (cube ? a[0] * 32 : 0) + lv;
