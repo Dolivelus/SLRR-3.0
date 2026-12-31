@@ -9,6 +9,7 @@
 // (audio.cpp, audioSetExternalSource).
 #include "x86dsound.h"
 #include "x86host.h"
+#include "tyre_squeal.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -33,6 +34,7 @@ struct Buf {
     float pos[3] = {0, 0, 0};
     float minD = 1.f, maxD = 1e9f;
     uint32_t mode = 0;                     // 0 normal, 1 head-relative, 2 3D off
+    int skid = -1;                         // one of the game's skid loops (tyre_squeal), -1 not checked
 };
 std::mutex gMu;
 std::map<uint32_t, Buf> gBufs;
@@ -148,6 +150,14 @@ void dsMix(float* out, int frames, int outRate) {
     for (auto& kv : gBufs) {
         Buf& b = kv.second;
         if (!b.playing || b.primary || !b.mem || !b.block || b.bytes < b.block) continue;
+        // the node-beam tyre's own squeal replaces the game's skid loop (physics.cfg tyre_squeal_replace)
+        if (squeal::replaceEngineSkid()) {
+            if (b.skid < 0) {
+                b.skid = squeal::isEngineSkid(b.mem->data(), b.bytes) ? 1 : 0;
+                if (b.skid) std::fprintf(stderr, "[squeal] buffer %08x is the game's skid sound: left out\n", kv.first);
+            }
+            if (b.skid) continue;
+        }
         const uint32_t nfr = b.bytes / b.block;
         float g = gainOf(b.volume);
         float gl = 1.f, gr = 1.f;
@@ -197,6 +207,7 @@ void dsMix(float* out, int frames, int outRate) {
             b.frame += step;
         }
     }
+    squeal::mix(out, frames, outRate);
     // SLRR_SOUND_STATS: the most sounds playing at once, every 5 s of sound
     static const bool stats = std::getenv("SLRR_SOUND_STATS") != nullptr;
     if (stats) {
