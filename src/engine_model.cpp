@@ -14,6 +14,7 @@
 #include "x86host.h"
 #include "x86verify.h"
 #include "impact_damage.h"
+#include "car_fx.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -315,6 +316,13 @@ void h_engineTorque(x86::M& m) {
     }
     (void)fuelLeft;
 
+    // wear, a blown engine, backfire (src/car_fx.cpp)
+    {
+        float dtE = m.rf(ebp + 0xC);
+        if (!(dtE > 0.f && dtE < 0.1f)) dtE = 0.001f;
+        const float T2 = fx::engine(car, rpm, topRpm, th, m.rf(car + 0x1E5C), dtE, T);
+        if (T2 != T) { T = T2; m.st[m.top] = T; }
+    }
     // for the drivetrain (src/drivetrain.cpp): the engine's peak torque and what it gives now, in the
     // units the step sums its torque in ([ebp-0x14], crank speed += sum / inertia)
     {

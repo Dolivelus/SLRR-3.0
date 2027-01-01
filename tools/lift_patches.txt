@@ -24,3 +24,5 @@
 # Aerodynamics (src/aero.cpp): downforce per axle with ground effect, yaw drag and side force,
 # added at the car step's aero prelude (ebx = the car).
 456a57  mov dword ptr [ebx + 0x20f4], 0   aero: downforce, yaw drag, side force
+# Brakes and surfaces (src/car_fx.cpp): a rolling wheel's resisting torque (ST0), esi the wheel, ebx the car.
+455c47  fst dword ptr [ebp - 8]   car fx: brake fade and heat, loose ground drag

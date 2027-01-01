@@ -17,7 +17,7 @@
 #include "x86verify.h"
 #include "tyre_model.h"
 #include "nodebeam_tyre.h"
-namespace slrr { namespace engine { bool isSetting(const std::string& key); } namespace drivetrain { bool isSetting(const std::string& key); } namespace aero { bool isSetting(const std::string& key); } namespace softbeam { bool isSetting(const std::string& key); } namespace impact { bool isSetting(const std::string& key); void afterStep(x86::M& m, float dt); void beforeStep(x86::M& m); } }
+namespace slrr { namespace engine { bool isSetting(const std::string& key); } namespace drivetrain { bool isSetting(const std::string& key); } namespace aero { bool isSetting(const std::string& key); } namespace softbeam { bool isSetting(const std::string& key); } namespace fx { bool isSetting(const std::string& key); } namespace impact { bool isSetting(const std::string& key); void afterStep(x86::M& m, float dt); void beforeStep(x86::M& m); } }
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -46,7 +46,7 @@ float loadHz() {
         std::string k, v;
         if (!(ss >> k >> v)) continue;
         if (k == "physics_hz") { hz = (float)std::atof(v.c_str()); ++read; }
-        else if (!tyre::isSetting(k) && !engine::isSetting(k) && !nodebeam::isSetting(k) && !drivetrain::isSetting(k) && !aero::isSetting(k) && !impact::isSetting(k) && !softbeam::isSetting(k)) std::fprintf(stderr, "[physics] physics.cfg: unknown setting \"%s\"\n", k.c_str());
+        else if (!tyre::isSetting(k) && !engine::isSetting(k) && !nodebeam::isSetting(k) && !drivetrain::isSetting(k) && !aero::isSetting(k) && !impact::isSetting(k) && !softbeam::isSetting(k) && !fx::isSetting(k)) std::fprintf(stderr, "[physics] physics.cfg: unknown setting \"%s\"\n", k.c_str());
     }
     if (const char* e = std::getenv("SLRR_PHYSICS_HZ")) { hz = (float)std::atof(e); read = 2; }
     hz = std::min(2000.f, std::max(25.f, hz));

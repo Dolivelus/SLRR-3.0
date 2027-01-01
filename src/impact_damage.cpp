@@ -54,6 +54,7 @@
 
 #include "impact_damage.h"
 #include "softbeam.h"
+#include "car_fx.h"
 #include "nodebeam_tyre.h"
 
 namespace slrr {
@@ -495,6 +496,7 @@ void partRepair(x86::M& m) {
             if (cfg().log) std::fprintf(stderr, "[damage] car %08x repaired\n", inst);
             gCars.erase(it);
             softbeam::reset(inst);
+            fx::repaired(inst);
         }
     }
     x86::translated(0x4748f0u)(m);

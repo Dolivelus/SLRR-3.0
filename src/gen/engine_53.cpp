@@ -2787,6 +2787,7 @@ L_455be2: X86_PCL(0x455be2u);
     { double A = m.ST(1), B = m.ST(0); m.ST(1) = A + B; m.fpop(); }  // 455c3f faddp st(1)
     goto L_7c0321;  // 455c41 jmp 0x7c0321
 L_455c47: X86_PCL(0x455c47u);
+    X86_SO; x86::patchHit(m, 0x455c47u); X86_SI;
     x86::wrf(m, MEM, (uint32_t)(ebp + 0xfffffff8u), m.ST(0));  // 455c47 fst dword ptr [ebp - 8]
     m.fcom(m.ST(0), (double)x86f(0x00000000u)); m.fpop();  // 455c4a fcomp dword ptr [0x5e73cc]
     x86::M::setlo16(eax, m.fstsw());  // 455c50 fnstsw ax

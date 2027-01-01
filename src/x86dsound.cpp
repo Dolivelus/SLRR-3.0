@@ -10,6 +10,7 @@
 #include "x86dsound.h"
 #include "x86host.h"
 #include "tyre_squeal.h"
+#include "car_fx.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -208,6 +209,7 @@ void dsMix(float* out, int frames, int outRate) {
         }
     }
     squeal::mix(out, frames, outRate);
+    fx::mix(out, frames, outRate);   // backfire, an engine blowing (src/car_fx.cpp)
     // SLRR_SOUND_STATS: the most sounds playing at once, every 5 s of sound
     static const bool stats = std::getenv("SLRR_SOUND_STATS") != nullptr;
     if (stats) {
