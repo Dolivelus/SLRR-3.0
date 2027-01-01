@@ -685,6 +685,23 @@ void groundRayProbe(x86::M& m, uint32_t k) {
         std::fprintf(stderr, "[ground-ray] wheel %08x from %.2f m up: %s at %.4f m above the game's point (t %.4f), normal (%.3f %.3f %.3f) node %08x; game ground %08x; %.1f us\n",
                      k, up, h.hit ? "hit" : "miss", h.hit ? up - h.t * (up + 0.3f) : 0.f, h.t, h.n[0], h.n[1], h.n[2], h.node, m.r32(k + 0xB8), us);
     }
+    // the conventions: the attach point in the world, and the game's contact in the body's frame
+    const uint32_t body = m.r32(k + 0x7C);
+    if (body >= 0x10000000u && body < x86::space().heapNext) {
+        const uint32_t kk = m.r32(body + 0x20C);
+        if (kk <= 1u) {
+            const uint32_t st = body + 0x64u + 0xD4u * kk;
+            float pos[3], R[3][3], at[3], A[3], d[3], dl[3];
+            for (int i = 0; i < 3; ++i) { pos[i] = m.rf(st + 4u * (uint32_t)i); at[i] = m.rf(k + 0x54 + 4u * (uint32_t)i);
+                for (int j = 0; j < 3; ++j) R[i][j] = m.rf(st + 0x40u + 0x10u * (uint32_t)i + 4u * (uint32_t)j); }
+            for (int i = 0; i < 3; ++i) { A[i] = pos[i] + R[i][0] * at[0] + R[i][1] * at[1] + R[i][2] * at[2]; d[i] = p[i] - A[i]; }
+            for (int j = 0; j < 3; ++j) dl[j] = R[0][j] * d[0] + R[1][j] * d[1] + R[2][j] * d[2];
+            std::fprintf(stderr, "[ground-ray] wheel %08x body %08x pos (%.3f %.3f %.3f) up (%.3f %.3f %.3f) attach world (%.3f %.3f %.3f); point - attach in the body frame (%.3f %.3f %.3f) |%.4f|; L %.4f radius %.4f rest %.4f max %.4f min %.4f; +9C %.4f dir global (%.3f %.3f %.3f)\n",
+                         k, body, pos[0], pos[1], pos[2], R[0][1], R[1][1], R[2][1], A[0], A[1], A[2], dl[0], dl[1], dl[2],
+                         std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), m.rf(k + 0xD8), m.rf(k + 0x50), m.rf(k + 0x34), m.rf(k + 0x38), m.rf(k + 0x3C),
+                         m.rf(k + 0x9C), m.rf(0x6409a0u), m.rf(0x6409a4u), m.rf(0x6409a8u));
+        }
+    }
     ++shown;
 }
 void groundDump(x86::M& m, uint32_t k) {
