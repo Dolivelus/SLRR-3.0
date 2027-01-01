@@ -2835,7 +2835,12 @@ bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
     // a tyre-shaped mesh (below) is bent, so nothing else near a car is touched
     bool found = nodebeam::visualNear(pos, 2.5f, vis);
     if (!found) { units = 1.f; pos[0] = raw[0]; pos[1] = raw[1]; pos[2] = raw[2]; found = nodebeam::visualNear(pos, 0.35f, vis); }
-    if (found) vis.units = units;
+    // the mesh's own units: the world matrix may scale it (a wheel scaled by its car), so the physics'
+    // radius, deflection and bins go through the render's units and then that scale
+    if (found) {
+        const float sc = std::sqrt(R.world[0] * R.world[0] + R.world[1] * R.world[1] + R.world[2] * R.world[2]);
+        vis.units = sc > 1e-4f && std::isfinite(sc) ? units / sc : units;
+    }
     else { pos[0] = raw[0] / 10.f; pos[1] = raw[1] / 10.f; pos[2] = raw[2] / 10.f; }
     if (!found) {
         // diagnostics: over each 20000 draws, the draw that came closest to a hub (the first 30 times)
@@ -2854,7 +2859,7 @@ bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
         return false;
     }
     // the mesh: the vertex range [base + minIndex, + numVertices) of stream 0 (position first)
-    static std::map<uint64_t, float> seen;   // (vb, range) -> a tyre's inner share of its radius (its rim), or -1: not a tyre
+    static std::map<uint64_t, std::pair<float, float>> seen;   // (vb, range) -> a tyre's inner share of its radius (its rim), or -1: not a tyre; its outer radius
     const uint64_t key = (uint64_t)R.vb[0] << 32 ^ (uint64_t)(a[1] + a[2]) << 12 ^ a[3];
     auto it = seen.find(key);
     if (it == seen.end()) {
@@ -2873,17 +2878,25 @@ bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
         // a tyre: thinnest along x, out to 0.85..1.15 of the physics radius in y and z
         const float ex = hi[0] - lo[0], ey = hi[1] - lo[1], ez = hi[2] - lo[2];
         const float rr = vis.r * vis.units;   // the tyre's radius in the mesh's units
-        const bool tyre = ok && ex < 0.8f * std::min(ey, ez) && rmax > 0.85f * rr && rmax < 1.15f * rr;
+        // and a ring, not a disc: a rim's spokes and hub reach in to the axle, a tyre stops at its bead
+        const bool tyre = ok && ex < 0.8f * std::min(ey, ez) && rmax > 0.6f * rr && rmax < 1.4f * rr && rmin > 0.45f * rmax;
         // its inner edge (the bead, where the rim is): what the bending must not pass
         const float rimShare = rmax > 0.f ? std::max(0.35f, std::min(0.92f, rmin / rmax)) : 0.62f;
-        it = seen.emplace(key, tyre ? rimShare : -1.f).first;
+        it = seen.emplace(key, std::make_pair(tyre ? rimShare : -1.f, rmax)).first;
         static int told = 0;
         if (told++ < 24)
             std::fprintf(stderr, "[nodebeam] draw at (%.2f %.2f %.2f), hub (%.2f %.2f %.2f): mesh %u verts, extent %.3f %.3f %.3f, out to %.3f (tyre r %.3f) -> %s\n",
                          pos[0], pos[1], pos[2], vis.hub[0], vis.hub[1], vis.hub[2], a[3], ex, ey, ez, rmax, rr, tyre ? "bent" : "left alone");
+        if (tyre) {
+            static int toldT = 0;
+            if (toldT++ < 12) std::fprintf(stderr, "[nodebeam] a tyre mesh: %u verts, out to %.3f, in to %.3f (rim share %.2f), radius %.3f in its units\n", a[3], rmax, rmin, rimShare, rr);
+        }
     }
-    if (it->second < 0.f) return false;
-    vis.rim = it->second;
+    if (it->second.first < 0.f) return false;
+    vis.rim = it->second.first;
+    // the drawn tyre's own radius (a mesh need not match the physics' wheel size), so the flattening
+    // starts at its tread and the rim share is of it
+    if (vis.units > 0.f) vis.r = it->second.second / vis.units;
     return true;
 }
 
