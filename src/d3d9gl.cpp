@@ -2510,6 +2510,33 @@ void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
         if (a[0] == 256) {
             if (me == ME_SetTransform) { std::memcpy(R.world, m.p(a[1]), 64); R.worldKnown = true; } else R.worldKnown = false;
         }
+        // diagnostics (nodebeam_log): which transforms carry a translation near a node-beam hub
+        if (nodebeam::visualsOn()) {
+            static int told = 0;
+            const float* T = (const float*)m.p(a[1]);
+            if (told < 40 && T) {
+                const float pos[3] = {T[12], T[13], T[14]};
+                float d, hub[3];
+                if (nodebeam::nearestHub(pos, d, hub) && d < 3.f) {
+                    ++told;
+                    std::fprintf(stderr, "[nodebeam] transform %u (%s) at (%.2f %.2f %.2f), %.2f m from hub (%.2f %.2f %.2f)\n", a[0],
+                                 me == ME_SetTransform ? "set" : "multiply", pos[0], pos[1], pos[2], d, hub[0], hub[1], hub[2]);
+                }
+            }
+            if (a[0] == 2 && me == ME_SetTransform && T) {
+                // the camera: the view's inverse translation (rows are the camera's axes)
+                static int toldV = 0;
+                const float cx = -(T[12] * T[0] + T[13] * T[1] + T[14] * T[2]);
+                const float cy = -(T[12] * T[4] + T[13] * T[5] + T[14] * T[6]);
+                const float cz = -(T[12] * T[8] + T[13] * T[9] + T[14] * T[10]);
+                const float cam[3] = {cx, cy, cz};
+                float d, hub[3];
+                if (toldV < 6 && nodebeam::nearestHub(cam, d, hub)) {
+                    ++toldV;
+                    std::fprintf(stderr, "[nodebeam] camera at (%.2f %.2f %.2f), nearest hub %.2f m (%.2f %.2f %.2f)\n", cx, cy, cz, d, hub[0], hub[1], hub[2]);
+                }
+            }
+        }
         c.a[0] = a[0]; c.p[0] = m.p(a[1]); c.len[0] = 64; emit(c); return;
     case ME_SetMaterial: c.p[0] = m.p(a[0]); c.len[0] = 68; emit(c); return;
     case ME_SetLight: if (a[0] < 8) { c.a[0] = a[0]; c.p[0] = m.p(a[1]); c.len[0] = 104; emit(c); } else warnOnce("light index >= 8"); return;
