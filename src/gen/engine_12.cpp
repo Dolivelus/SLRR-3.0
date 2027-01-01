@@ -5858,6 +5858,7 @@ L_45c0fa: X86_PCL(0x45c0fau);
     if (F.c_le()) goto L_4591cc;  // 45c104 jle 0x4591cc
     esi = 0u; F.setf(x86::F_LOGIC, 0u, 0u, 0u, 32);  // 45c10a xor esi, esi
 L_45c10c: X86_PCL(0x45c10cu);
+    X86_SO; x86::patchHit(m, 0x45c10cu); X86_SI;
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 45c10c mov eax, dword ptr [ebp + 8]
     ecx = x86::rd32(MEM, (uint32_t)(eax + 0x13e4u));  // 45c10f mov ecx, dword ptr [eax + 0x13e4]
     edx = x86::rd32(MEM, (uint32_t)(ebp + 0x14u));  // 45c115 mov edx, dword ptr [ebp + 0x14]
