@@ -26,3 +26,5 @@
 456a57  mov dword ptr [ebx + 0x20f4], 0   aero: downforce, yaw drag, side force
 # Brakes and surfaces (src/car_fx.cpp): a rolling wheel's resisting torque (ST0), esi the wheel, ebx the car.
 455c47  fst dword ptr [ebp - 8]   car fx: brake fade and heat, loose ground drag
+# The cockpit steering wheel (src/steering.cpp): ST0 = its angle (type+0xA10 x car+0x1DAC), ebx the car; a wheel user's own wheel instead.
+44f656  mov ecx, dword ptr [esi + 0x1c]   cockpit wheel follows the real one
