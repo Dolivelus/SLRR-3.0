@@ -29,7 +29,7 @@ bool isSetting(const std::string& key);
 bool on();
 bool visualOn();
 // the wheel step: keep a damaged car's pose current
-void notePose(x86::M& m, uint32_t car);
+void notePose(x86::M& m, uint32_t car, uint32_t carType);   // (the car step's this: it counts the wheels, +0x1F40)
 // the alignment a hit left on a wheel (deg): toe (+ out), camber (- = top in)
 void wheelOffsets(uint32_t car, int idx, float& toeDeg, float& camberDeg);
 // the radiator's damage, 0..1

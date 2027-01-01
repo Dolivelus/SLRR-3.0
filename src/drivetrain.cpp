@@ -142,7 +142,8 @@ void diff(x86::M& m) {
         }
         // the driven wheels' inertia at the wheels, shared
         int nd = 0;
-        const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(car + 0x1F40u);
+        const uint32_t ctype = m.r32(m.ebp - 0xC);   // the car step's this: the car's type, which counts its wheels
+        const uint32_t arr = m.r32(car + 0x13E4u), cnt = inHeap(ctype, 0x2000) ? m.r32(ctype + 0x1F40u) : 0u;
         if (inHeap(arr, 0x2B4) && cnt > 0 && cnt <= 16)
             for (uint32_t i = 0; i < cnt; ++i) if (std::fabs(m.rf(arr + 0x2B4u * i + 0xCCu)) > 1e-3f) ++nd;
         const float Iw = m.rf(type + 0xE4) / std::max(1, nd);

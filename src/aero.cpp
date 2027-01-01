@@ -104,7 +104,7 @@ bool isSetting(const std::string& key) { Cfg c; return apply(c, key, "0"); }
 void step(x86::M& m) {
     const Cfg& c = cfg();
     // every car, every step: where it is, for the damage (src/impact_damage.cpp)
-    if (impact::on() && inHeap(m.ebx, 0x2000)) impact::notePose(m, m.ebx);
+    if (impact::on() && inHeap(m.ebx, 0x2000)) impact::notePose(m, m.ebx, m.r32(m.ebp - 0xC));
     if (!c.on) return;
     const uint32_t car = m.ebx, ebp = m.ebp;
     if (!inHeap(car, 0x2000) || !nodebeam::forCar(car)) return;
@@ -127,7 +127,8 @@ void step(x86::M& m) {
     const float rho = 1.2f, q = 0.5f * rho * V2, qf = 0.5f * rho * Vf * std::fabs(Vf);
     const float beta = std::atan2(vl.x, std::max(0.5f, std::fabs(Vf)));
     // the axles: the wheels' mounts (wheel+0x78..0x80) and their travel
-    const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(car + 0x1F40u);
+    const uint32_t ctype = m.r32(ebp - 0xC);   // the car step's this: the car's type, which counts its wheels
+    const uint32_t arr = m.r32(car + 0x13E4u), cnt = inHeap(ctype, 0x2000) ? m.r32(ctype + 0x1F40u) : 0u;
     float zf = -1.3f, zr = 1.3f, yf = 0.f, yr = 0.f, tf = 0.f, tr = 0.f; int nf = 0, nr = 0;
     if (inHeap(arr, 0x2B4) && cnt >= 4 && cnt <= 16) {
         float sf = 0, sr = 0, syf = 0, syr = 0;
