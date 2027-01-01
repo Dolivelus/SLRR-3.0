@@ -16,6 +16,7 @@
     the city fast, the native-function audit, the recovered Pacejka values and
     the dyno model, and the idea of moving far cars less often. By Elias, Ihor
     Volokhovych and antomys, who allow SLRR 3.0 to use their work.
+    The idea of one settings file for the chase camera is Elias's.
   - [slrr-reverse](https://github.com/EliasFD3S/slrr-reverse): engine reverse
     engineering.
   - The IDA database of the engine: its function names are the names in the

@@ -987,7 +987,7 @@ L_424da0: X86_PCL(0x424da0u);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 424dc0 pop ecx
     esp += 4u; { X86_SO; return; }  // 424dc1 ret 
 }
-void f_428450(x86::M& m) {  // IDA: Engine_SimulateFrame
+void t_428450(x86::M& m) {  // IDA: Engine_SimulateFrame
     X86_LOCALS;
     X86_PCL(0x428450u);
 L_428450: X86_PCL(0x428450u);

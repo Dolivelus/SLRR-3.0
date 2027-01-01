@@ -18,6 +18,7 @@
 #include <string>
 
 namespace slrr {
+void cameraScene(uint32_t gfxCamera);   // (camera.cpp)
 void h_gh_543d30(x86::M& m);
 
 namespace x86 { const std::string& gameRoot(); }
@@ -513,6 +514,7 @@ void passSceneWalk(M& m) {
 // 0x50E9E0 GfxCamera_SetupFrame (translated) behind a pass entry: the frame's first one is the
 // world's camera, whose walk leaves the map's placements to the host
 void passSetupFrame(M& m) {
+    { static uint32_t seen = ~0u; if (seen != m.r32(0x6200a4)) { seen = m.r32(0x6200a4); cameraScene(m.ecx); } }   // the frame's first camera is the world's
     if (!cityprops::enabled()) { x86::translated(0x50e9e0)(m); return; }
     static uint32_t lastFrame = ~0u;
     const uint32_t frame = m.r32(0x6200a4);

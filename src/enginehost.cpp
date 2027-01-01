@@ -9,6 +9,7 @@
 #include "window.h"
 #include "x86com.h"
 #include "x86dsound.h"
+#include "camera.h"
 #include "x86host.h"
 #include "x86verify.h"
 #include <algorithm>
@@ -83,6 +84,7 @@ struct Host : x86::InputProvider {
     // mouse: the pointer in back-buffer pixels
     float px = 400, py = 300, lastPx = 400, lastPy = 300;
     float wheel = 0;
+    float lookX = 400, lookY = 300, lookWheel = 0;   // as the camera last saw them
     bool btn[3] = {false, false, false};
     int fsOverride = -1;                 // Alt+Enter: 1 full screen, 0 a window, -1 as the game asks
     bool altEnter = false;
@@ -134,7 +136,7 @@ struct Host : x86::InputProvider {
             const bool ae = (win.heldDik(0x38) || win.heldDik(0xB8)) && win.heldDik(0x1C);
             if (ae && !altEnter) fsOverride = win.fullscreen() ? 0 : 1;
             altEnter = ae;
-            if (!scripted) { for (int b = 0; b < 3; ++b) btn[b] = win.button(b); wheel += win.takeWheel(); }
+            if (!scripted) { for (int b = 0; b < 3; ++b) btn[b] = win.button(b); lookWheel = win.takeWheel(); wheel += lookWheel; }
 #if defined(__ANDROID__)
             // A touch screen as the mouse: a finger puts the pointer where it lands, and the button
             // goes down two frames later, held at least three - the engine reads its cursor from the
@@ -180,14 +182,17 @@ struct Host : x86::InputProvider {
                     const float k = sf < c.frame + 2 ? 0.f : (float)(sf - c.frame - 2) / (float)c.dur;
                     px = (c.x + (c.x1 - c.x) * k) * bw; py = (c.y + (c.y1 - c.y) * k) * bh;
                 }
-                if (sf >= c.frame + 2 && sf < c.frame + 2 + c.dur) btn[0] = true;
-                if (sf == c.frame + 2 + c.dur) btn[0] = false;
+                if (sf >= c.frame + 2 && sf < c.frame + 2 + c.dur) btn[c.button] = true;
+                if (sf == c.frame + 2 + c.dur) btn[c.button] = false;
                 continue;
             }
             if (sf == c.frame) { px = c.x * bw; py = c.y * bh; }
             if (sf >= c.frame + 2 && sf < c.frame + 6) btn[0] = true;
             if (sf == c.frame + 6) btn[0] = false;
         }
+        // the chase camera's hand: the right button held, and the wheel (src/native/camera.cpp)
+        cameraMouse((px - lookX) * 1920 / bw, (py - lookY) * 1920 / bw, lookWheel, btn[1]);   // (as on a 1920 wide picture)
+        lookX = px; lookY = py; lookWheel = 0;
         x86::setEngineCursor((int)px, (int)py);
         x86::setEngineAsyncKey(1, btn[0]); x86::setEngineAsyncKey(2, btn[1]); x86::setEngineAsyncKey(4, btn[2]);
         // the same as window messages, for the engine's window procedure

@@ -1716,3 +1716,23 @@ all of it visits to nodes that hold nothing.
   2048: entering the garage 5.9 -> 1.9 s, each of the two writes on leaving it 1.2 -> 0.4 s.
 - Checked: a new car's parts go 256 -> 2048 on the first stroke; decals on two doors, saved, loaded again: the same.
 - `X86_TEX_STACK=1`: the host's stack at every texture made.
+
+## 2027-01-01 — A chase camera of our own
+
+- **The gap**: the engine's chase camera (0x438B60) is a body pulled after the car by springs. It cannot be turned,
+  swings by itself when the car stands, and goes through buildings.
+- **`src/native/camera.cpp`** sets its place after the frame's simulation (0x428450), for the chase view only; the
+  views in the car, by the track and the script's shots stay the engine's. It stands behind the tail, or part of
+  the way behind where the car is going (a slide shows the car's side), farther and wider with speed, and is a place
+  relative to the car, so nothing lags at high speed.
+- **Around the car**: right mouse button held, the wheel for the distance, or a pad's right stick. It swings back once
+  the car drives.
+- **It fits the car**: distances are in car sizes, the radius of the whole car's body (SunStrip: 2.47 m).
+- **Walls**: the engine's own ray (0x49E3D0) from the car to the eye. Map and fixed bodies (bit 4 of their parameters'
+  flags) bring it nearer, cars and loose things are looked through; with no room behind the car it goes over the roof.
+- **`camera.cfg`** in the game folder, written at the first start and read again when saved. The one-file idea is
+  OpenSLRR's (Elias); the code is ours.
+- Checked with scripted input in the city: round the car, from above, while driving, backing into a garage, F1-F5.
+  Not checked: a real pad, walls on race tracks, trucks. No touch control on phones yet.
+- `SLRR_CAMERA=engine`: the original. `SLRR_CAMERA_LOG=1` (2: every frame). `SLRR_CAMERA_SPIN=45`: turns by itself.
+  The test option `look FRAME X0 Y0 X1 Y1 FRAMES` is a drag with the right button.

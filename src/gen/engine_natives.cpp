@@ -1309,6 +1309,9 @@ void h_gh_50eb10(x86::M& m);
 void h_gh_50eb40(x86::M& m);
 void h_gh_50eb70(x86::M& m);
 void h_passDrawScene(x86::M& m);
+void h_passCameraTick(x86::M& m);
+void h_passSimulate(x86::M& m);
+void h_passPlayerTick(x86::M& m);
 void h_passWriteJpeg(x86::M& m);
 void h_passPaintCopy(x86::M& m);
 void h_passDoPaint(x86::M& m);
@@ -2358,7 +2361,7 @@ void f_4375d0(x86::M& m) { h_gh_4375d0(m); }
 void f_4379d0(x86::M& m) { h_gh_4379d0(m); }
 void f_437da0(x86::M& m) { h_gh_437da0(m); }
 void f_4384a0(x86::M& m) { h_gh_4384a0(m); }
-void f_4386a0(x86::M& m) { h_gh_4386a0(m); }
+void f_4386a0(x86::M& m) { h_passCameraTick(m); }
 void f_43b2c0(x86::M& m) { h_gh_43b2c0(m); }
 void f_43b540(x86::M& m) { h_gh_43b540(m); }
 void f_43b640(x86::M& m) { h_gh_43b640(m); }
@@ -2619,7 +2622,7 @@ void f_477cb0(x86::M& m) { h_gh_477cb0(m); }
 void f_479ba0(x86::M& m) { h_gh_479ba0(m); }
 void f_479e60(x86::M& m) { h_gh_479e60(m); }
 void f_47a5f0(x86::M& m) { h_gh_47a5f0(m); }
-void f_47a780(x86::M& m) { h_gh_47a780(m); }
+void f_47a780(x86::M& m) { h_passPlayerTick(m); }
 void f_47b220(x86::M& m) { h_gh_47b220(m); }
 void f_47b520(x86::M& m) { h_gh_47b520(m); }
 void f_47b550(x86::M& m) { h_gh_47b550(m); }
@@ -3382,6 +3385,7 @@ void f_50eb10(x86::M& m) { h_gh_50eb10(m); }
 void f_50eb40(x86::M& m) { h_gh_50eb40(m); }
 void f_50eb70(x86::M& m) { h_gh_50eb70(m); }
 void f_50eba0(x86::M& m) { h_passDrawScene(m); }
+void f_428450(x86::M& m) { h_passSimulate(m); }
 void f_5536f0(x86::M& m) { h_passWriteJpeg(m); }
 void f_4f6360(x86::M& m) { h_passPaintCopy(m); }
 void f_482960(x86::M& m) { h_passDoPaint(m); }

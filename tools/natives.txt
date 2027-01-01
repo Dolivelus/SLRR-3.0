@@ -161,7 +161,7 @@
 4771e0=gh_4771e0
 4774e0=gh_4774e0
 4778b0=gh_4778b0
-47a780=gh_47a780
+47a780=passPlayerTick
 47bbb0=gh_47bbb0
 47bc40=gh_47bc40
 47bd90=gh_47bd90
@@ -954,7 +954,7 @@
 42d310=gh_42d310
 436f30=gh_436f30
 437da0=gh_437da0
-4386a0=gh_4386a0
+4386a0=passCameraTick
 43b2c0=gh_43b2c0
 43caa0=gh_43caa0
 43cb80=gh_43cb80
@@ -2082,6 +2082,7 @@
 511e60=rendererRelease
 509110=lightTouches
 50eba0=passDrawScene
+428450=passSimulate
 5536f0=passWriteJpeg
 4f6360=passPaintCopy
 482960=passDoPaint

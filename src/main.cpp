@@ -16414,9 +16414,10 @@ int main(int argc, char** argv) {
                 EngineOptions::Click c{atoi(av[k + 1]), (float)atof(av[k + 2]), (float)atof(av[k + 3])};
                 c.dur = -1; eo.clicks.push_back(c); k += 3;
             }
-            else if (!std::strcmp(av[k], "drag") && k + 6 < argc) {   // drag <frame> <x0> <y0> <x1> <y1> <frames>
+            else if ((!std::strcmp(av[k], "drag") || !std::strcmp(av[k], "look")) && k + 6 < argc) {   // drag <frame> <x0> <y0> <x1> <y1> <frames>; look: with the right button
                 EngineOptions::Click c{atoi(av[k + 1]), (float)atof(av[k + 2]), (float)atof(av[k + 3])};
                 c.x1 = (float)atof(av[k + 4]); c.y1 = (float)atof(av[k + 5]); c.dur = atoi(av[k + 6]);
+                c.button = av[k][0] == 'l';
                 eo.clicks.push_back(c); k += 6;
             }
             else { std::printf("--engine: unknown option %s\n", av[k]); return 2; }
