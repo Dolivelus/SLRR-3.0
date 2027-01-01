@@ -28,6 +28,7 @@
 #include "gl_api.h"
 #include "cityprops.h"
 #include "nodebeam_tyre.h"
+#include "impact_damage.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -1058,6 +1059,15 @@ std::string genVSShader(const std::vector<uint32_t>& w, const Layout& L, int nst
 // ---------------------------------------------------------------- the generated pipeline
 // the node-beam tyre being drawn (the draw command's payload), or none
 const nodebeam::Visual* gTyre = nullptr;
+// a damaged car's part being drawn (the draw command's second payload): its dents and scratches
+// in the mesh's own frame (src/impact_damage.h)
+struct DmgDraw {
+    float n = 0, ns = 0;
+    float dentA[impact::kMaxDents][4], dentB[impact::kMaxDents][4];   // centre + radius; push (depth along the normal)
+    float scrA[impact::kMaxScratches][4], scrB[impact::kMaxScratches][4];   // centre + radius; strength
+};
+const DmgDraw* gDmg = nullptr;
+bool dmgBend(const Layout& L);
 // whether this draw bends a tyre: a node-beam wheel's, through the fixed-function path, no blending
 bool tyreBend(const Layout& L);
 struct Prog {
@@ -1065,6 +1075,7 @@ struct Prog {
     GLint uWV, uProj, uNrm, uVp, uFix, uMatD, uMatA, uMatS, uMatE, uMatP, uAmb, uLD, uLS, uLA, uLP, uLDir, uLAtt, uLSpot, uLType;
     GLint uTexM, uTF, uFogC, uFogP, uARef, uSamp[8], uConst, uC, uWVb = -1;
     GLint uTy0 = -1, uTyDown = -1, uTyBins = -1;
+    GLint uDmgN = -1, uDmgA = -1, uDmgB = -1, uScrA = -1, uScrB = -1;
     bool shader = false;
     // what each uniform was last set to in this program (GL keeps a program's uniforms)
     std::unordered_map<GLint, std::vector<float>> last;
@@ -1125,12 +1136,16 @@ bool tyreBend(const Layout& L) {
     if (!gTyre || L.rhw || S.vs) return false;
     bool ix; return blendWeights(L, ix) < 0;
 }
+bool dmgBend(const Layout& L) {
+    if (!gDmg || gTyre || L.rhw || S.vs) return false;
+    bool ix; return blendWeights(L, ix) < 0;
+}
 
 void key(std::string& k, const Layout& L, int nst, const bool* stageCube) {
     k.clear();
     auto put = [&](uint32_t v) { k.append((const char*)&v, 4); };
     put(L.rhw | L.normal << 1 | L.diffuse << 2 | L.specular << 3 | L.ntex << 4 | (uint32_t)L.weights << 8 | L.diffuseBgra << 12 | L.specularBgra << 13);
-    { bool ix; const int bw = blendWeights(L, ix); put((uint32_t)(bw + 1) | (ix ? 0x100u : 0) | (L.indicesColor ? 0x200u : 0) | (tyreBend(L) ? 0x400u : 0)); }
+    { bool ix; const int bw = blendWeights(L, ix); put((uint32_t)(bw + 1) | (ix ? 0x100u : 0) | (L.indicesColor ? 0x200u : 0) | (tyreBend(L) ? 0x400u : 0) | (dmgBend(L) ? 0x800u : 0)); }
     for (int i = 0; i < L.ntex; ++i) put((uint32_t)L.texSize[i]);
     const bool lit = S.rs[RS_LIGHTING] && !L.rhw;
     put(lit | (S.rs[RS_SPECULARENABLE] ? 2 : 0) | (S.rs[RS_FOGENABLE] ? 4 : 0) | (S.rs[RS_ALPHATESTENABLE] ? 8 : 0) | (S.rs[RS_RANGEFOGENABLE] ? 16 : 0));
@@ -1191,6 +1206,30 @@ const char* kTyreBendGlsl =
     "  return Q;\n"
     "}\n";
 
+// Impact damage (src/impact_damage.h), in the mesh's own frame: each dent pushes the vertices within
+// its radius along its normal by depth (1 - d^2/r^2)^2; each scratch marks the vertices within its
+// radius (strength, fading out to its edge) for the fragment shader, which greys the paint there in
+// fine streaks.
+const char* kDmgBendGlsl =
+    "uniform vec4 uDmgN; uniform vec4 uDmgA[24]; uniform vec4 uDmgB[24]; uniform vec4 uScrA[16]; uniform vec4 uScrB[16];\n"
+    "out float vScr; out vec3 vObj;\n"
+    "vec3 dmgBend(vec3 P) {\n"
+    "  vec3 Q = P;\n"
+    "  for (int i = 0; i < 24; ++i) {\n"
+    "    if (float(i) >= uDmgN.x) break;\n"
+    "    vec3 d = P - uDmgA[i].xyz; float r = uDmgA[i].w; float q = dot(d, d) / (r * r);\n"
+    "    if (q < 1.0) { float f = 1.0 - q; Q += uDmgB[i].xyz * (f * f); }\n"
+    "  }\n"
+    "  float sc = 0.0;\n"
+    "  for (int i = 0; i < 16; ++i) {\n"
+    "    if (float(i) >= uDmgN.y) break;\n"
+    "    float q = length(P - uScrA[i].xyz) / uScrA[i].w;\n"
+    "    if (q < 1.0) sc = max(sc, uScrB[i].x * (1.0 - q));\n"
+    "  }\n"
+    "  vScr = sc; vObj = P;\n"
+    "  return Q;\n"
+    "}\n";
+
 std::string genVS(const Layout& L, int nst) {
     const bool lit = S.rs[RS_LIGHTING] && !L.rhw;
     std::string s = kGlslHead;
@@ -1210,6 +1249,8 @@ std::string genVS(const Layout& L, int nst) {
          "out vec4 vDiffuse; out vec4 vSpecular; out float vFog; out float vEyeZ;\n";
     const bool bend = tyreBend(L);
     if (bend) s += kTyreBendGlsl;
+    const bool dmg = dmgBend(L);
+    if (dmg) s += kDmgBendGlsl;
     for (int i = 0; i < nst; ++i) s += "out vec4 vTc" + std::to_string(i) + ";\n";
     s += "void main() {\n";
     if (L.rhw) {
@@ -1234,6 +1275,7 @@ std::string genVS(const Layout& L, int nst) {
             }
             s += "  e4.w = 1.0; vec3 eye = e4.xyz;\n";
         } else if (bend) s += "  vec4 e4 = uWV * vec4(tyreBend(aPos.xyz), 1.0); vec3 eye = e4.xyz;\n";
+        else if (dmg) s += "  vec4 e4 = uWV * vec4(dmgBend(aPos.xyz), 1.0); vec3 eye = e4.xyz;\n";
         else s += "  vec4 e4 = uWV * vec4(aPos.xyz, 1.0); vec3 eye = e4.xyz;\n";
         s += "  vec4 c = uProj * e4;\n"
              "  c.x += uFix.x * c.w; c.y = -c.y + uFix.y * c.w;\n"
@@ -1372,6 +1414,8 @@ std::string genFS(const Layout& L, int nst, const bool* stageCube) {
     for (int i = 0; i < nst; ++i) s += "in vec4 vTc" + std::to_string(i) + ";\n";
     s += "uniform vec4 uTF, uFogC, uFogP; uniform float uARef; uniform vec4 uConst[8];\n";
     for (int i = 0; i < nst; ++i) s += std::string("uniform ") + (stageCube[i] ? "samplerCube" : "sampler2D") + " uS" + std::to_string(i) + ";\n";
+    const bool dmg = dmgBend(L);
+    if (dmg) s += "in float vScr; in vec3 vObj;\n";
     s += "out vec4 oColor;\nvoid main() {\n  vec4 cur = vDiffuse; vec4 tmp = vec4(0.0);\n";
     for (int i = 0; i < nst; ++i) {
         const uint32_t* t = S.tss[i];
@@ -1420,6 +1464,8 @@ std::string genFS(const Layout& L, int nst, const bool* stageCube) {
         if (f == 1) s += "  discard;\n";
         else if (f >= 2 && f <= 7) s += std::string("  if (!(floor(cur.a * 255.0 + 0.5) ") + cmp[f] + " uARef)) discard;\n";
     }
+    if (dmg) s += "  float sn = fract(sin(dot(floor(vObj * vec3(12.0, 3.0, 12.0)), vec3(12.9898, 78.233, 45.164))) * 43758.5453);\n"
+                  "  cur.rgb = mix(cur.rgb, vec3(0.62, 0.62, 0.6) * (0.75 + 0.25 * sn), clamp(vScr * step(0.55, sn) * 0.9, 0.0, 0.85));\n";
     s += "  oColor = cur;\n}\n";
     (void)L;
     return s;
@@ -1530,6 +1576,7 @@ Prog& program(const Layout& L, int nst, const bool* stageCube) {
     p.uLD = U("uLD"); p.uLS = U("uLS"); p.uLA = U("uLA"); p.uLP = U("uLP"); p.uLDir = U("uLDir"); p.uLAtt = U("uLAtt"); p.uLSpot = U("uLSpot"); p.uLType = U("uLAtt2");
     p.uTexM = U("uTexM"); p.uTF = U("uTF"); p.uFogC = U("uFogC"); p.uFogP = U("uFogP"); p.uARef = U("uARef"); p.uConst = U("uConst"); p.uC = U("uC");
     p.uTy0 = U("uTy0"); p.uTyDown = U("uTyDown"); p.uTyBins = U("uTyBins");
+    p.uDmgN = U("uDmgN"); p.uDmgA = U("uDmgA"); p.uDmgB = U("uDmgB"); p.uScrA = U("uScrA"); p.uScrB = U("uScrB");
     glUseProgram(p.id); gC.prog = p.id;
     for (int i = 0; i < 8; ++i) { const std::string n = "uS" + std::to_string(i); p.uSamp[i] = U(n.c_str()); if (p.uSamp[i] >= 0) glUniform1i(p.uSamp[i], i); }
     gStats.programs++;
@@ -1716,6 +1763,14 @@ void setUniforms(Prog& p, const Layout& L) {
         float b[4 * nodebeam::kVisualBins];
         for (int i = 0; i < nodebeam::kVisualBins; ++i) { b[4 * i] = gTyre->bins[i][0] * U; b[4 * i + 1] = gTyre->bins[i][1] * U; b[4 * i + 2] = 0; b[4 * i + 3] = 0; }
         u4fv(p, p.uTyBins, nodebeam::kVisualBins, b);
+    }
+    if (p.uDmgN >= 0 && gDmg) {
+        const float nn[4] = {gDmg->n, gDmg->ns, 0, 0};
+        u4fv(p, p.uDmgN, 1, nn);
+        u4fv(p, p.uDmgA, impact::kMaxDents, &gDmg->dentA[0][0]);
+        u4fv(p, p.uDmgB, impact::kMaxDents, &gDmg->dentB[0][0]);
+        u4fv(p, p.uScrA, impact::kMaxScratches, &gDmg->scrA[0][0]);
+        u4fv(p, p.uScrB, impact::kMaxScratches, &gDmg->scrB[0][0]);
     }
     (void)L;
 }
@@ -2207,6 +2262,54 @@ uint32_t blobPut(const uint8_t* src, size_t n) {
     return (uint32_t)o;
 }
 void exec(const Cmd& c, const Frame* f);
+// Whether this draw is a damaged car's (its world translation within 3.5 m of the car's body, at
+// the renderer's 10x), and its dents and scratches moved into the mesh's own frame:
+// render world = 10 (R p + pos); mesh = (world - t) inverse(W), row vectors.
+bool damageDraw(DmgDraw& dd) {
+    const float pos[3] = {R.world[12] / 10.f, R.world[13] / 10.f, R.world[14] / 10.f};
+    static impact::Visual v;
+    if (!impact::nearCar(pos, 3.5f, v)) return false;
+    const float* W = R.world;
+    const float a00 = W[0], a01 = W[1], a02 = W[2], a10 = W[4], a11 = W[5], a12 = W[6], a20 = W[8], a21 = W[9], a22 = W[10];
+    const float det = a00 * (a11 * a22 - a12 * a21) - a01 * (a10 * a22 - a12 * a20) + a02 * (a10 * a21 - a11 * a20);
+    if (std::fabs(det) < 1e-9f) return false;
+    const float inv[3][3] = {
+        {(a11 * a22 - a12 * a21) / det, -(a01 * a22 - a02 * a21) / det, (a01 * a12 - a02 * a11) / det},
+        {-(a10 * a22 - a12 * a20) / det, (a00 * a22 - a02 * a20) / det, -(a00 * a12 - a02 * a10) / det},
+        {(a10 * a21 - a11 * a20) / det, -(a00 * a21 - a01 * a20) / det, (a00 * a11 - a01 * a10) / det}};
+    const float scale = std::sqrt(a00 * a00 + a01 * a01 + a02 * a02);
+    auto toWorld = [&](const float l[3], float out[3], bool point) {
+        for (int i = 0; i < 3; ++i) {
+            out[i] = v.pose.rot[i][0] * l[0] + v.pose.rot[i][1] * l[1] + v.pose.rot[i][2] * l[2];
+            if (point) out[i] += v.pose.pos[i];
+            out[i] *= 10.f;
+        }
+    };
+    auto toMesh = [&](const float w[3], float out[3], bool point) {
+        const float d[3] = {w[0] - (point ? W[12] : 0.f), w[1] - (point ? W[13] : 0.f), w[2] - (point ? W[14] : 0.f)};
+        for (int j = 0; j < 3; ++j) out[j] = d[0] * inv[0][j] + d[1] * inv[1][j] + d[2] * inv[2][j];
+    };
+    std::memset(&dd, 0, sizeof dd);
+    dd.n = (float)v.nDents; dd.ns = (float)v.nScratches;
+    for (int i = 0; i < v.nDents; ++i) {
+        const impact::Dent& d = v.dents[i];
+        float w[3], l[3], push[3];
+        toWorld(d.p, w, true); toMesh(w, l, true);
+        const float nd[3] = {d.n[0] * d.depth, d.n[1] * d.depth, d.n[2] * d.depth};
+        toWorld(nd, w, false); toMesh(w, push, false);
+        dd.dentA[i][0] = l[0]; dd.dentA[i][1] = l[1]; dd.dentA[i][2] = l[2]; dd.dentA[i][3] = d.radius * 10.f / std::max(1e-4f, scale);
+        dd.dentB[i][0] = push[0]; dd.dentB[i][1] = push[1]; dd.dentB[i][2] = push[2];
+    }
+    for (int i = 0; i < v.nScratches; ++i) {
+        const impact::Scratch& sc = v.scratches[i];
+        float w[3], l[3];
+        toWorld(sc.p, w, true); toMesh(w, l, true);
+        dd.scrA[i][0] = l[0]; dd.scrA[i][1] = l[1]; dd.scrA[i][2] = l[2]; dd.scrA[i][3] = sc.radius * 10.f / std::max(1e-4f, scale);
+        dd.scrB[i][0] = sc.strength;
+    }
+    return v.nDents > 0 || v.nScratches > 0;
+}
+
 // Whether this indexed draw is a node-beam wheel's: its world translation within 0.35 m of a hub the
 // physics set this step, and the mesh the size of that tyre (its vertices out to about the radius
 // from the origin, the axle along the mesh's x). The first few of each are logged.
@@ -2592,6 +2695,10 @@ void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
         // a node-beam wheel's tyre: drawn at that wheel's hub (src/nodebeam_tyre.h)
         static nodebeam::Visual vis;
         if (R.worldKnown && nodebeam::visualsOn() && tyreDraw(m, a, vis)) { c.p[0] = (const uint8_t*)&vis; c.len[0] = sizeof vis; }
+        else if (R.worldKnown && impact::visualOn()) {
+            static DmgDraw dd;
+            if (damageDraw(dd)) { c.p[1] = (const uint8_t*)&dd; c.len[1] = sizeof dd; }
+        }
         emit(c);
         return;
     }
@@ -2782,8 +2889,9 @@ void exec(const Cmd& c, const Frame* f) {
         const auto t0 = std::chrono::steady_clock::now();
         if (c.op == ME_DrawIndexedPrimitive) {
             gTyre = P0 && c.len[0] == sizeof(nodebeam::Visual) ? (const nodebeam::Visual*)P0 : nullptr;
+            gDmg = P1 && c.len[1] == sizeof(DmgDraw) ? (const DmgDraw*)P1 : nullptr;
             drawIndexed(a);
-            gTyre = nullptr;
+            gTyre = nullptr; gDmg = nullptr;
         }
         else if (c.op == ME_DrawPrimitive) drawPlain(a);
         else drawUP(a, c.op == ME_DrawIndexedPrimitiveUP, P0, P1);

@@ -50,6 +50,7 @@ struct Out {
     float fLat = 0, fLon = 0, mz = 0, patch = 0;
     float sliding = 0;     // share of the patch's blocks sliding, 0..1
     float slideWork = 0;   // J this step: friction times sliding speed (what makes the tyre squeal)
+    float temp = 0;        // tread temperature, deg C (tyre_temperature)
     bool ok = false;
 };
 Out step(const In& in);

@@ -2087,3 +2087,4 @@
 43bbd0=slipState
 43be70=engineTorque
 42d6a0=brainStep
+457850=carCollision

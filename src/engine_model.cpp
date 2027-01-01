@@ -13,6 +13,7 @@
 #include "x86rt.h"
 #include "x86host.h"
 #include "x86verify.h"
+#include "impact_damage.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -31,6 +32,9 @@ namespace {
 
 struct Cfg {
     bool throttleMap = false; float throttleLow = 4.f;      // exponent at 0 rpm (1 = linear)
+                              float throttleHigh = 0.5f;    // ... at the top of the rev range
+    bool friction = false;    float fr0 = 0.05f, fr1 = 0.08f, fr2 = 0.10f;   // share of peak torque: a + b x + c x^2
+    bool temp = false;        // engine temperature: cold oil drags, a hot engine loses power
     bool brake = false;       float brakeConst = 0.5f, brakePump = 1.f;
     bool heat = false;        float heatGain = 1.5f;
     bool turbo = false;       float spool = 0.6f, blowOff = 0.2f;        // s
@@ -45,6 +49,12 @@ float num(const std::string& v) { return (float)std::atof(v.c_str()); }
 bool apply(Cfg& c, const std::string& k, const std::string& v) {
     if (k == "throttle_map") c.throttleMap = flag(v);
     else if (k == "throttle_map_low_rpm") c.throttleLow = std::max(1.f, std::min(8.f, num(v)));
+    else if (k == "throttle_map_high_rpm") c.throttleHigh = std::max(0.2f, std::min(2.f, num(v)));
+    else if (k == "engine_friction") c.friction = flag(v);
+    else if (k == "engine_friction_idle") c.fr0 = std::max(0.f, std::min(0.5f, num(v)));
+    else if (k == "engine_friction_linear") c.fr1 = std::max(0.f, std::min(0.5f, num(v)));
+    else if (k == "engine_friction_square") c.fr2 = std::max(0.f, std::min(0.5f, num(v)));
+    else if (k == "engine_temperature") c.temp = flag(v);
     else if (k == "engine_braking") c.brake = flag(v);
     else if (k == "engine_braking_constant") c.brakeConst = std::max(0.f, std::min(3.f, num(v)));
     else if (k == "engine_braking_pumping") c.brakePump = std::max(0.f, std::min(3.f, num(v)));
@@ -74,6 +84,8 @@ Cfg load() {
         if (ss >> k >> v) apply(c, k, v);
     }
     if (const char* e = std::getenv("SLRR_ENGINE"); e && *e == '0') { Cfg off; off.log = c.log; c = off; }
+    std::fprintf(stderr, "[engine-model] friction %s (%.2f + %.2f x + %.2f x^2 of the peak), temperature %s, throttle top exponent %.2f\n",
+                 c.friction ? "on" : "off", c.fr0, c.fr1, c.fr2, c.temp ? "on" : "off", c.throttleHigh);
     std::fprintf(stderr, "[engine-model] part throttle %s (x%.1f at 0 rpm), engine braking %s (constant %.2f, pumping %.2f), "
                          "fuel heat %s (gain %.2f), turbo spool %s (%.2f s, blow-off %.2f s), compression %s (ref %.1f), "
                          "fuel use %s (%.0f l, %.2f kg/kWh)\n", c.throttleMap ? "on" : "off", c.throttleLow, c.brake ? "on" : "off",
@@ -186,7 +198,10 @@ void h_engineTorque(x86::M& m) {
     // top of the table. (The step multiplies by the throttle afterwards, so this returns the
     // table times fraction / throttle.)
     if (c.throttleMap && T > 0.f) {
-        const float k = c.throttleLow + (1.f - c.throttleLow) * x;
+        // the throttle plate passes most of what the engine can take at low rpm and little at high
+        // rpm: the exponent falls from throttle_map_low_rpm to throttle_map_high_rpm (< 1: a small
+        // opening gives less than its share up high, so a blip cannot rev it out)
+        const float k = c.throttleLow + (c.throttleHigh - c.throttleLow) * x;
         if (th >= 0.999f) factor = 1.f;
         else if (th > 0.02f) factor = (1.f - std::pow(1.f - th, k)) / th;
         else factor = k;   // the slope at a closed throttle (the idle control works on it)
@@ -203,6 +218,42 @@ void h_engineTorque(x86::M& m) {
         const float scale = 1.f + c.brakeConst * (105.f / w) + c.brakePump * (1.f - std::min(1.f, th));
         f1 = f0 * std::min(4.f, scale);
         m.wf(ebp - 0x14, f1);
+    }
+    // A cracked radiator (impact damage): the engine heats with it while it runs, faster with the revs
+    if (const float rad = impact::radiator(car); rad > 0.f) {
+        const float dt0 = m.rf(ebp + 0xC);
+        if (dt0 > 0.f && dt0 < 0.1f && rpm > 300.f)
+            m.wf(car + 0x1E5C, m.rf(car + 0x1E5C) + rad * 0.6f * (0.3f + rpm / 6000.f) * dt0);
+    }
+    // Engine temperature (car+0x1E5C, deg C; about 90 warm): cold oil drags (friction up to 2x at
+    // 0 deg), a hot engine retards its spark and breathes hot air (-1.2 % a degree past 105, to -40 %)
+    const float tempC = m.rf(car + 0x1E5C);
+    float fricTemp = 1.f, powTemp = 1.f;
+    if (c.temp && std::isfinite(tempC)) {
+        if (tempC < 70.f) { fricTemp = 1.f + std::min(1.f, (70.f - tempC) / 70.f); powTemp = 1.f - 0.002f * (70.f - tempC); }
+        if (tempC > 105.f) powTemp = std::max(0.6f, 1.f - 0.012f * (tempC - 105.f));
+        T *= powTemp;
+        m.st[m.top] = T;
+    }
+    // Real friction: rings, bearings, valve train and pumping grow with rpm (friction mean effective
+    // pressure ~ a + b x + c x^2): about 5 % of the peak torque at idle, 23 % at the top. In the
+    // step's own units (the peak as the step sums torque), against the rotation, never more than
+    // stops the crank in this step.
+    if (c.friction && rpm > 200.f) {
+        const float peak = engine::peakTorque(car);
+        const uint32_t tyAddr = type;
+        const float Ie = m.rf(tyAddr + 0xE0), wc = m.rf(car + 0x1E18);
+        if (peak > 0.f && Ie > 0.f && std::isfinite(wc)) {
+            float Tf = peak * (c.fr0 + c.fr1 * x + c.fr2 * x * x) * fricTemp;
+            // faded out toward idle: the game's idle control opens the throttle against its own
+            // friction only, so it would stall against this
+            const float idle = m.rf(tyAddr + 0xEC);
+            if (idle > 100.f && idle < 3000.f) Tf *= std::max(0.f, std::min(1.f, (rpm - idle) / (0.5f * idle)));
+            Tf = std::min(Tf, 0.9f * Ie * std::fabs(wc));
+            const float dir = wc >= 0.f ? -1.f : 1.f;
+            f1 = m.rf(ebp - 0x14) + dir * Tf;
+            m.wf(ebp - 0x14, f1);
+        }
     }
 
     // Heat from lean or knocking running (Chassis.pmFuel), on top of the engine's own: a share
