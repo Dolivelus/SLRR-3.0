@@ -66,6 +66,7 @@ struct Cfg {
     float tempOpt = 85.f, tempAmb = 25.f;
     bool visual = true;        // bend the tyre meshes
     float visualScale = 1.f;   // exaggerate the bending (to check it)
+    float bulge = 0.8f;        // the sidewall barrels out by this much of the deflection (drawn)
 };
 
 bool flag(const std::string& v) { return v == "1" || v == "on" || v == "yes" || v == "true"; }
@@ -88,6 +89,7 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "tyre_temperature_optimum") c.tempOpt = std::max(30.f, std::min(150.f, num(v)));
     else if (k == "tyre_temperature_ambient") c.tempAmb = std::max(-20.f, std::min(50.f, num(v)));
     else if (k == "nodebeam_visual_scale") c.visualScale = std::max(0.f, std::min(10.f, num(v)));
+    else if (k == "tyre_sidewall_bulge") c.bulge = std::max(0.f, std::min(3.f, num(v)));
     else if (k == "tyre_squeal" || k == "tyre_squeal_volume" || k == "tyre_squeal_replace") {}   // src/tyre_squeal.cpp
     else return false;
     return true;
@@ -472,7 +474,7 @@ bool visualNear(const float pos[3], float tol, Visual& out) {
         if (d < bestD) { bestD = d; best = &R; }
     }
     if (!best) return false;
-    out.r = best->r; out.delta = best->delta; out.scale = c.visualScale;
+    out.r = best->r; out.delta = best->delta; out.scale = c.visualScale; out.bulge = c.bulge;
     std::memcpy(out.bins, best->bins, sizeof out.bins);
     std::memcpy(out.hub, best->hub, sizeof out.hub);
     return true;

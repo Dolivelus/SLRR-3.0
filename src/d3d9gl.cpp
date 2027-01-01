@@ -1207,10 +1207,15 @@ const char* kTyreBendGlsl =
     "  float def = min(uTy0.y * uTy0.z, 0.6 * side0);\n"
     "  float h = uTy0.x - def;\n"
     "  float flatAmt = c > 0.05 ? max(0.0, rho - h / c) : 0.0;\n"
-    "  float r2 = rho - w * flatAmt;\n"
-    "  float nearRoad = max(0.0, c); nearRoad *= nearRoad; nearRoad *= nearRoad;\n"
+    // the sidewall under the load: it gets shorter over its height (nothing at the rim, the whole
+    // deflection at the tread) and barrels out sideways, most at half its height, over the arc
+    // around the contact patch; uTyDown.w the bulge for a deflection (tyre_sidewall_bulge)
+    "  float rimR = uTy0.x * uTy0.w;\n"
+    "  float t = clamp((rho - rimR) / max(1e-4, uTy0.x - rimR), 0.0, 1.0);\n"
+    "  float ca = smoothstep(0.5, 0.97, c);\n"
+    "  float r2 = rho - max(w * flatAmt, def * t * ca);\n"
     "  vec3 Q = ax * side + u * r2;\n"
-    "  Q += ax * sign(side) * (1.2 * def * w * (1.0 - w) * nearRoad);\n"
+    "  Q += ax * sign(side) * (uTyDown.w * def * sin(3.14159265 * t) * ca);\n"
     "  float fb = (beta / 6.2831853 + 0.5) * 24.0; float fl = floor(fb);\n"
     "  int i0 = int(mod(fl, 24.0)); int i1 = int(mod(fl + 1.0, 24.0));\n"
     "  vec2 d = mix(uTyBins[i0].xy, uTyBins[i1].xy, fb - fl) * uTy0.z;\n"
@@ -1805,7 +1810,7 @@ void setUniforms(Prog& p, const Layout& L) {
         const float* W = S.world.m;
         const float a00 = W[0], a01 = W[1], a02 = W[2], a10 = W[4], a11 = W[5], a12 = W[6], a20 = W[8], a21 = W[9], a22 = W[10];
         const float det = a00 * (a11 * a22 - a12 * a21) - a01 * (a10 * a22 - a12 * a20) + a02 * (a10 * a21 - a11 * a20);
-        float dn[4] = {0, -1, 0, 0};
+        float dn[4] = {0, -1, 0, gTyre->bulge};
         if (std::fabs(det) > 1e-9f) {
             // row 1 of the inverse (adjugate / det), negated
             dn[0] = (a10 * a22 - a12 * a20) / det;
