@@ -99,6 +99,8 @@ void importProfDump();      // SLRR_IMPORTPROF: per import, at exit
 // The game folder Win32 file calls resolve against (x86files.cpp).
 void setGameRoot(const std::string& root);
 const std::string& gameRoot();
+// the frame limit chosen in the options: frames a second, 0 the monitor (vsync), -1 none, -2 not set
+int frameLimit();
 // A game file to read as CreateFileA would open it (with the host's stand-ins: converted sound,
 // scaled skins, ...): its path on this machine, or false when there is none (x86files.cpp).
 bool hostReadPath(const std::string& win, std::string& path);

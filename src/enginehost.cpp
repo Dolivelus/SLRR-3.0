@@ -718,7 +718,13 @@ void onPresent(uint64_t frame, void*) {
     }
     static int swapInterval = -1;
     static const bool noVsync = std::getenv("SLRR_FRAME_MS") != nullptr;   // a scripted run: no vsync either
-    const int wantSwap = (loading || noVsync) ? 0 : 1;
+    // the frame limit of the game's options (x86files.cpp); not set: the command line's (60) with
+    // vsync. The monitor's own rate and the usual fractions of it are drawn with vsync, the others
+    // without: a limit between two of its steps would only make every other frame late.
+    const int chosen = noVsync || !h.windowed ? -2 : x86::frameLimit();
+    const int limitFps = chosen == -2 ? h.opt.fps : chosen > 0 ? chosen : 0;
+    const bool vsync = chosen == -2 || chosen == 0 || chosen == 30 || chosen == 60;
+    const int wantSwap = (loading || noVsync || !vsync) ? 0 : 1;
     if (h.direct && swapInterval != wantSwap) { swapInterval = wantSwap; d3d9gl::runOnGl([n = swapInterval] { gHostGl->setSwapInterval(n); }, false); }
     int bw, bh;
     d3d9gl::backBufferSize(bw, bh);
@@ -844,11 +850,15 @@ void onPresent(uint64_t frame, void*) {
     const auto tPace = Perf::clk::now();
     // a scripted run on the frame clock (SLRR_FRAME_MS) does not wait for real time: as fast as it goes
     static const bool frameClock = std::getenv("SLRR_FRAME_MS") != nullptr;
-    if (h.opt.fps > 0 && !loading && !frameClock) {
-        const auto period = std::chrono::microseconds(1000000 / h.opt.fps);
+    if (limitFps > 0 && !loading && !frameClock) {
+        const auto period = std::chrono::nanoseconds(1000000000 / limitFps);
         const auto next = h.last + period;
         const auto now = std::chrono::steady_clock::now();
-        if (next > now) std::this_thread::sleep_for(next - now);
+        // (sleep wakes up to a millisecond or two late: at 144 a quarter of the frame. The end of
+        // the wait is given away in turns instead)
+        const auto early = limitFps > 60 ? std::chrono::microseconds(1500) : std::chrono::microseconds(0);
+        if (next - early > now) std::this_thread::sleep_for(next - early - now);
+        if (early.count()) while (std::chrono::steady_clock::now() < next) std::this_thread::yield();
         h.last = std::max(next, now - period);
     } else h.last = std::chrono::steady_clock::now();
     if (loading) std::this_thread::yield();   // the loader thread's turn

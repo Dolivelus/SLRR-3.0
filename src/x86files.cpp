@@ -536,6 +536,30 @@ void fillFind(M& m, uint32_t data, const Find& f) {
 }
 } // namespace
 
+// The frame limit chosen in the game's options (OptionsDialog, save/game/frame_limit: a file of the
+// engine's File class, "SDAT" and 4 bytes, then one int): frames a second, 0 as the monitor (vsync),
+// -1 none; -2 when the file is not there. Read when first asked and when the game has written it.
+static std::atomic<int> gFrameLimit{-3};
+static void readFrameLimit() {
+    std::string path;
+    int v = -2;
+    if (resolve("save\\game\\frame_limit", path))
+        if (FILE* f = std::fopen(path.c_str(), "rb")) {
+            unsigned char b[12];
+            if (std::fread(b, 1, 12, f) == 12 && !std::memcmp(b, "SDAT", 4)) {
+                const int32_t n = (int32_t)(b[8] | b[9] << 8 | b[10] << 16 | (uint32_t)b[11] << 24);
+                if (n == 0 || n == -1 || (n >= 20 && n <= 1000)) v = n;
+            }
+            std::fclose(f);
+        }
+    if (v == -2 && gFrameLimit.load() != -3) return;   // (being written: the File class closes it twice)
+    if (v != gFrameLimit.exchange(v)) std::fprintf(stderr, v == -2 ? "[engine] frame limit: not set in the options\n" : v == 0 ? "[engine] frame limit: the monitor's\n" : v < 0 ? "[engine] frame limit: off\n" : "[engine] frame limit: %d\n", v);
+}
+int frameLimit() {
+    if (gFrameLimit.load() == -3) { CheckedLock lk(gMu); if (gFrameLimit.load() == -3) readFrameLimit(); }
+    return gFrameLimit.load();
+}
+
 void setGameRoot(const std::string& root) { gRoot = root; }
 const std::string& gameRoot() { return gRoot; }
 
@@ -695,8 +719,10 @@ bool fileImport(M& m, const char* name) {
     if (!std::strcmp(name, "CloseHandle")) {
         auto it = gFiles.find(arg(0));
         if (it != gFiles.end()) {
+            const bool limit = !it->second.readOnly && it->second.path.size() > 12 && !it->second.path.compare(it->second.path.size() - 12, 12, "/frame_limit");
             if (it->second.readOnly) park(it->second.path, it->second.f); else std::fclose(it->second.f);
             gFiles.erase(it);
+            if (limit) readFrameLimit();
         }
         return done(1, 1);
     }

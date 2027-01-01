@@ -74,6 +74,7 @@ public class OptionsDialog extends Dialog
 	final static int	CMD_M_GROUP = 411;
 	final static int	CMD_LP = 412;
 	final static int	CMD_RED_SUSP = 413;
+	final static int	CMD_FRAME_LIMIT = 414;	//SLRR 3.0
 
 	final static int	CMD_GETKEY = 100;
 	final static int	CMD_DEAD_ZONE = 200;
@@ -87,6 +88,9 @@ public class OptionsDialog extends Dialog
 	static String[] TextureSizeText;
 	static String[] ShadowSizeText;
 	static String[] LP_TexList;
+	static String[] FrameLimitText;		//SLRR 3.0: the frame limit, save/game/frame_limit
+	static int[] FrameLimits;
+	int				frame_limit;
 	static String[] detailTextOO;
 	static String[] metricSystemText;
 	static String[] gpsText = new String[4];
@@ -217,6 +221,30 @@ public class OptionsDialog extends Dialog
 		LP_TexList[1] = "MEDIUM";
 		LP_TexList[2] = "DEFAULT";
 		
+		FrameLimitText = new String[10];
+		FrameLimitText[0] = "30";
+		FrameLimitText[1] = "60";
+		FrameLimitText[2] = "75";
+		FrameLimitText[3] = "90";
+		FrameLimitText[4] = "120";
+		FrameLimitText[5] = "144";
+		FrameLimitText[6] = "165";
+		FrameLimitText[7] = "240";
+		FrameLimitText[8] = "MONITOR (VSYNC)";
+		FrameLimitText[9] = "OFF";
+
+		FrameLimits = new int[10];
+		FrameLimits[0] = 30;
+		FrameLimits[1] = 60;
+		FrameLimits[2] = 75;
+		FrameLimits[3] = 90;
+		FrameLimits[4] = 120;
+		FrameLimits[5] = 144;
+		FrameLimits[6] = 165;
+		FrameLimits[7] = 240;
+		FrameLimits[8] = 0;
+		FrameLimits[9] = 0-1;
+
 		TextureSizeText = new String[7];
 		TextureSizeText[0] = "64 PTX";
 		TextureSizeText[1] = "124 PTX";
@@ -284,6 +312,7 @@ public class OptionsDialog extends Dialog
 		}
 	
 	// find the settings
+		loadFrameLimit();
 		aspectX = Config.video_x;
 		aspectY = Config.video_y;
 		color_depth = Config.video_depth;
@@ -408,6 +437,9 @@ public class OptionsDialog extends Dialog
 
 		m = osd.createMenu( Menu_Left, -0.4, 0.28, 0 );
 		m.addItem( "loading primary:", CMD_LP, loading_primary, LP_TexList, "Use LOW to fast game working" );
+
+		m = osd.createMenu( Menu_Left, -0.4, 0.39, 0 );
+		m.addItem( "frame limit:", CMD_FRAME_LIMIT, frame_limit, FrameLimitText, "Most frames drawn a second" );
 
 		m = osd.createMenu( Menu_Left, -0.5, 0.5, 0 );
 		m.addItem( "flares:", CMD_FLARES, Config.flares, detailTextOO, null );
@@ -820,6 +852,33 @@ public class OptionsDialog extends Dialog
 	}
 
 
+	//SLRR 3.0: the frame limit is kept in a file of its own (the options file has no room for more);
+	//the program reads it at the start and whenever it is written here
+	public void loadFrameLimit()
+	{
+		frame_limit = 1;
+		File f = new File( "save/game/frame_limit" );
+		if( f.open( File.MODE_READ ) )
+		{
+			int fps = f.readInt();
+			f.close();
+			for( int i=0; i<FrameLimits.length; i++ )
+				if( FrameLimits[i] == fps )
+					frame_limit = i;
+		}
+	}
+
+	public void saveFrameLimit()
+	{
+		File f = new File( "save/game/frame_limit" );
+		if( f.open( File.MODE_WRITE ) )
+		{
+			f.write( FrameLimits[frame_limit] );
+			f.close();
+		}
+	}
+
+
 	public void addCustomGroups()
 	{
 	}
@@ -1217,6 +1276,12 @@ public class OptionsDialog extends Dialog
 				Config.resource_loadrate = 512;
 			}
 		}
+		if (command == CMD_FRAME_LIMIT)
+		{
+			frame_limit = osd.multiValue;
+			saveFrameLimit();
+		}
+		else
 		if (command == CMD_FLARES)
 		{
 			Config.flares = osd.multiValue;
