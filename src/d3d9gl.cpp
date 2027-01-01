@@ -2216,7 +2216,10 @@ bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
     const float raw[3] = {R.world[12], R.world[13], R.world[14]};
     float units = 10.f;
     float pos[3] = {raw[0] / units, raw[1] / units, raw[2] / units};
-    bool found = nodebeam::visualNear(pos, 0.35f, vis);
+    // within 2.5 m: the hubs worked out from the physics land about twice as far from the car's middle
+    // as its wheels are drawn (the first run: a 2.9 m track), so a tyre takes its nearest hub; only
+    // a tyre-shaped mesh (below) is bent, so nothing else near a car is touched
+    bool found = nodebeam::visualNear(pos, 2.5f, vis);
     if (!found) { units = 1.f; pos[0] = raw[0]; pos[1] = raw[1]; pos[2] = raw[2]; found = nodebeam::visualNear(pos, 0.35f, vis); }
     if (found) vis.units = units;
     else { pos[0] = raw[0] / 10.f; pos[1] = raw[1] / 10.f; pos[2] = raw[2] / 10.f; }
