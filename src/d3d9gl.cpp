@@ -2552,17 +2552,17 @@ bool partsDraw(x86::M& m, const uint32_t* a, Cmd& c) {
     if (!impact::detachOn() || R.vs || R.ps) return false;
     const float pos[3] = {R.world[12] / 10.f, R.world[13] / 10.f, R.world[14] / 10.f};
     static impact::Visual v;
-    const bool near = impact::nearCar(pos, 3.5f, v);
+    const bool onCar = impact::nearCar(pos, 3.5f, v);
     const uint64_t key = drawKey(a);
     PTrack* tr = nullptr;
     const double tnow = impact::now();
-    if (near) {
+    if (onCar) {
         // a repaired car: what was followed on it is over
         gTracks.erase(std::remove_if(gTracks.begin(), gTracks.end(), [&](const PTrack& t) { return t.car == v.car && t.born != v.born; }), gTracks.end());
         for (PTrack& t : gTracks) if (t.key == key && t.car == v.car) { tr = &t; break; }
     }
     if (!tr) {
-        // a loose part is drawn wherever it went: the one of this mesh last drawn near here
+        // a loose part is drawn wherever it went: the one of this mesh last drawn onCar here
         float best = 8.f;
         for (PTrack& t : gTracks) {
             if (t.key != key || t.state == 0) continue;
@@ -2573,7 +2573,7 @@ bool partsDraw(x86::M& m, const uint32_t* a, Cmd& c) {
     }
     static DmgDraw dd;
     if (!tr) {
-        if (!near) return false;
+        if (!onCar) return false;
         if (gTracks.size() >= 600) {
             // make room: what has not been drawn for the longest, of the parts still on their cars
             auto old = gTracks.end();
@@ -2591,7 +2591,7 @@ bool partsDraw(x86::M& m, const uint32_t* a, Cmd& c) {
     PTrack& T = *tr;
     T.seen = tnow;
     if (T.state == 0) {
-        if (!near) return false;
+        if (!onCar) return false;
         float A[3][3], t[3];
         meshToCar(R.world, v.pose, A, t);
         if (sameTransform(T, A, t)) {
@@ -2603,7 +2603,7 @@ bool partsDraw(x86::M& m, const uint32_t* a, Cmd& c) {
             T.ibInfo[0] = c.a[6]; T.ibInfo[1] = c.a[7];
             return false;   // on the car: dents and scratches as usual
         }
-        // it moved: did a part fall off near it just now
+        // it moved: did a part fall off onCar it just now
         float cc[3], ee[3];
         carBox(T, cc, ee);
         const double now = impact::now();
@@ -2676,7 +2676,7 @@ bool partsDraw(x86::M& m, const uint32_t* a, Cmd& c) {
         c.p[1] = (const uint8_t*)&dd; c.len[1] = sizeof dd;
     }
     emit(c);
-    if (T.state >= 2) drawOther(T, c.self, near ? &v : nullptr);
+    if (T.state >= 2) drawOther(T, c.self, onCar ? &v : nullptr);
     return true;
 }
 
