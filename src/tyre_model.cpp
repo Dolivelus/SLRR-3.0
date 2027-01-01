@@ -679,11 +679,18 @@ uint32_t sceneRoot(x86::M& m) {
     if (!cam || !m.r32(cam + 0x658u + 0xCu)) return 0;
     // the camera's node is under the car; the ground is under the topmost node (parent at +0x14)
     uint32_t n = m.r32(cam + 0x658u + 0xCu);
+    // (the ray walks only nodes of types 1 and 2, so the topmost such ancestor)
+    static int told = 0;
+    std::string chain;
     for (int i = 0; i < 32; ++i) {
         const uint32_t up = m.r32(n + 0x14);
         if (up < 0x10000000u || up >= x86::space().heapNext || up == n) break;
+        const uint32_t ty = m.r32(up + 0x4C);
+        char b[32]; std::snprintf(b, sizeof b, " %08x:%u", up, ty); chain += b;
+        if (ty < 1u || ty > 2u) break;
         n = up;
     }
+    if (told < 3) { ++told; std::fprintf(stderr, "[ground-ray] camera node's ancestors:%s; using %08x\n", chain.c_str(), n); }
     static uint32_t handle = 0;
     if (!handle) handle = x86::space().alloc(32);
     m.w32(handle + 0xC, n);
