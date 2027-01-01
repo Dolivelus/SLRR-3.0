@@ -28,6 +28,7 @@
 #include "tyre_squeal.h"
 #include "impact_damage.h"
 #include "car_fx.h"
+#include "ground_mesh.h"
 #include "x86rt.h"
 #include "x86host.h"
 #include "x86verify.h"
@@ -57,7 +58,7 @@ struct Cfg {
     bool tyreSpring = false; float ktDefault = 220000.f;
     // the tyre's own shape against the ground (tyre_contact): rays from a rounded-shoulder tyre
     bool contact = false, contactAll = false, contactLog = false; int cLat = 5, cAng = 7;
-    float cSpan = 35.f, cShape = 4.f, cRound = 0.5f, cRefresh = 0.005f, cMaxJump = 0.15f;
+    float cSpan = 35.f, cShape = 4.f, cRound = 0.5f, cRefresh = 0.001f, cMaxJump = 0.15f;
     // suspension
     float mrFront = 1.f, mrRear = 1.f;
     bool bumpStops = false;  float bumpLen = 0.03f, bumpRate = 4.f;
@@ -128,6 +129,12 @@ Cfg load() {
         std::istringstream ss(line);
         std::string k, v;
         if (ss >> k >> v) apply(c, k, v);
+    }
+    // SLRR_TYRE_ON=key,key...: switch single parts on for a run (e.g. tyre_contact,tyre_contact_log)
+    if (const char* e = std::getenv("SLRR_TYRE_ON")) {
+        std::stringstream ss(e);
+        std::string k;
+        while (std::getline(ss, k, ',')) apply(c, k, "1");
     }
     // SLRR_TYRE_OFF=key,key...: switch single parts off for a run (e.g. tyre_relaxation,tyre_camber)
     if (const char* e = std::getenv("SLRR_TYRE_OFF")) {
@@ -830,22 +837,18 @@ void contactSolve(x86::M& m, uint32_t k) {
     const float moved = std::sqrt((A[0] - cc.cA[0]) * (A[0] - cc.cA[0]) + (A[1] - cc.cA[1]) * (A[1] - cc.cA[1]) + (A[2] - cc.cA[2]) * (A[2] - cc.cA[2]));
     const uint64_t every = (uint64_t)std::max(1.f, c.cRefresh * 1000.f);   // steps, at 1000 Hz
     if (cc.n != n || cc.t < 0 || cc.steps - cc.castAt >= every || moved > 0.02f) {
-        // the rays: from above the attach point's height to past the spring's full extension
-        if (gColRoot == 0 || gColSteps - gColRootAt > 4000) { gColRoot = sceneRoot(m); gColRootAt = gColSteps; }
-        if (!gColRoot) return;
+        // the ground's triangles around the car (copied out of the scene every 2 s, or 20 m on)
+        if (!ground::refresh(m, A, 60.f, gColSteps, 8000)) { cc.lastL = Lg; return; }
         cc.n = n; cc.t = 0; cc.castAt = cc.steps;
         for (int i = 0; i < 3; ++i) cc.cA[i] = A[i];
         for (int q = 0; q < n; ++q) {
             float y, r, th; sample(q, y, r, th);
-            float a[3], e[3];
-            for (int i = 0; i < 3; ++i) {
-                const float o = A[i] + y * X[i] + r * std::sin(th) * F[i];
-                a[i] = o - D[i] * 0.05f; e[i] = o + D[i] * (Lmax + 0.3f);
-            }
-            const RayHit h = sceneRay(m, gColRoot, a, e);
-            cc.ok[q] = h.hit && h.t > 0.f;
+            float a[3];
+            for (int i = 0; i < 3; ++i) a[i] = A[i] + y * X[i] + r * std::sin(th) * F[i] - D[i] * 0.05f;
+            float t = 0.f, nn[3];
+            cc.ok[q] = ground::ray(a, D, Lmax + 0.35f, t, nn);
             if (cc.ok[q]) {
-                for (int i = 0; i < 3; ++i) { cc.H[q][i] = a[i] + h.t * (e[i] - a[i]); cc.N[q][i] = h.n[i]; }
+                for (int i = 0; i < 3; ++i) { cc.H[q][i] = a[i] + t * D[i]; cc.N[q][i] = nn[i]; }
                 ++cc.hits;
             }
         }
@@ -875,6 +878,8 @@ void contactSolve(x86::M& m, uint32_t k) {
     for (int i = 0; i < 3; ++i) { m.wf(k + 0xA0 + 4u * (uint32_t)i, bp[i]); m.wf(k + 0xAC + 4u * (uint32_t)i, bn[i]); }
     cc.lastL = Ln; ++cc.used;
     if (c.contactLog && (cc.used % 2000) == 1) {
+        unsigned nt = 0, nm = 0; double ms = 0; ground::stats(nt, nm, ms);
+        std::fprintf(stderr, "[tyre-contact] the ground: %u triangles from %u meshes, copied in %.1f ms\n", nt, nm, ms);
         float y, r, th; sample(bq, y, r, th);
         std::fprintf(stderr, "[tyre-contact] wheel %08x: L %.4f (the game's %.4f), touching at %+.0f mm across, %+.0f deg around, normal (%.2f %.2f %.2f); %d samples, %llu ray hits\n",
                      k, Ln, Lg, y * 1000.f, th * 180.f / 3.14159265f, bn[0], bn[1], bn[2], n, (unsigned long long)cc.hits);
