@@ -80,8 +80,13 @@ void walk(x86::M& m, uint32_t node, const float c[3], float radius, std::vector<
     if (depth > 40 || ++visited > 200000 || !inHeap(node, 0xA0)) return;
     const uint32_t type = m.r32(node + 0x4C);
     if (type == 1u) {
+        // its payload without asking the resource manager (ResHandle_getPayload 0x419860 may load or
+        // touch the resource, which races the engine's unloader: a crash in 0x538xxx): the node
+        // classes' payload getter (vtbl+0xC) is "lea eax, [ecx + X]; ret 4", so the payload is node + X
+        const uint32_t vt = m.r32(node), fn = vt >= 0x5e7000u && vt < 0x620000u ? m.r32(vt + 0xC) : 0u;
         uint32_t p = 0;
-        { RegGuard g(m); p = x86::call(m, 0x419860u, node, {0xa0000000u, 0x3f800000u, 0u, 0x41200000u}); }
+        if (fn >= 0x401000u && fn < 0x5e7000u && m.r8(fn) == 0x8Du && m.r8(fn + 1) == 0x81u && m.r8(fn + 6) == 0xC2u)
+            p = node + m.r32(fn + 2);
         if (inHeap(p, 0x20)) addMesh(m, p, c, radius, out);
     } else if (type != 2u && depth > 0) return;
     if (m.r32(node + 0x54) & 0x40u) return;
