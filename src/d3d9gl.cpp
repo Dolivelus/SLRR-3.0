@@ -471,6 +471,14 @@ void uploadTexture(const TexUp& u, const uint8_t* blob) {
                 }
         }
     }
+    // a painted part's skin has one level, as the engine makes them: at 1024 and more a decal on it
+    // glitters from a few metres off. The smaller ones are GL's to make.
+    if (levels == 1 && !isCube && u.w >= 1024 && u.w == u.h && (u.fmt == FMT_A8R8G8B8 || u.fmt == FMT_X8R8G8B8)) {
+        for (uint32_t s = u.w; s > 1; s >>= 1) ++levels;
+        glTexParameteri(target, GL_TEXTURE_BASE_LEVEL, 0);
+        glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, levels - 1);
+        glGenerateMipmap(target);
+    }
     t.levels = levels;
     if (std::getenv("D3D9GL_TEXLOG")) std::fprintf(stderr, "[tex] %08x %s %ux%u fmt %x levels %u written %u -> %d uploaded\n", obj, isCube ? "IDirect3DCubeTexture9" : "IDirect3DTexture9", u.w, u.h, u.fmt, u.ciLevels, u.written, levels);
     glTexParameteri(target, GL_TEXTURE_BASE_LEVEL, 0);

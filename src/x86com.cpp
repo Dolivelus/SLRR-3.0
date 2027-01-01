@@ -12,10 +12,16 @@
 #include "x86host.h"
 #include "x86verify.h"
 #include "x86com.h"
+#include "workers.h"
 #include <algorithm>
 #include "x86dsound.h"
 #include <chrono>
 #include <cstdio>
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 #include <cstdlib>
 #include <cstring>
 #include <map>
@@ -253,7 +259,7 @@ uint8_t* surfacePixels(uint32_t surf, uint32_t& w, uint32_t& h, uint32_t& fmt, u
         return levelStore(ti, ci.sub, n).data();
     }
     const uint32_t n = levelBytes(ci, 0, pitch);
-    if (!ci.data) ci.data = space().alloc(n ? n : 4);
+    if (!ci.data) ci.data = space().heapAlloc(n ? n : 4);   // (given back on Release)
     owner = &ci;
     return space().base + ci.data;
 }
@@ -399,6 +405,17 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
             ti.width = a[0]; ti.height = cube ? a[0] : a[1];
             ti.levels = cube ? a[1] : a[2]; ti.format = cube ? a[3] : a[4];
             ti.usage = cube ? a[2] : a[3]; ti.pool = cube ? a[4] : a[5];
+#ifdef _WIN32
+            // X86_TEX_STACK=1: the host's stack at every texture made (tools/hostprof.py's names for the addresses)
+            static const bool texStack = std::getenv("X86_TEX_STACK") != nullptr;
+            if (texStack) {
+                void* pc[24]; const int n = RtlCaptureStackBackTrace(0, 24, pc, nullptr);
+                std::string line;
+                char b[24];
+                for (int i = 0; i < n; ++i) { std::snprintf(b, sizeof b, " %llx", (unsigned long long)((char*)pc[i] - (char*)GetModuleHandleA(nullptr))); line += b; }
+                std::fprintf(stderr, "[texstack] %ux%u levels %u usage %u format %u pool %u:%s\n", ti.width, ti.height, ti.levels, ti.usage, ti.format, ti.pool, line.c_str());
+            }
+#endif
             if (!ti.levels) { uint32_t l = 1, s = ti.width > ti.height ? ti.width : ti.height; while (s > 1) { s >>= 1; ++l; } ti.levels = l; }
             m.eax = 0; return true;
         }
@@ -494,7 +511,7 @@ bool special(M& m, uint32_t self, ComInfo& ci, const Method& me, uint32_t* a) {
                 m.eax = 0; return true;
             }
             uint32_t pitch; const uint32_t n = levelBytes(ci, 0, pitch);
-            if (!ci.data) ci.data = space().alloc(n ? n : 4);
+            if (!ci.data) ci.data = space().heapAlloc(n ? n : 4);   // (given back on Release)
             ci.gen++;
             m.w32(a[0], pitch); m.w32(a[0] + 4, ci.data + rectOffset(m, ci, a[1], pitch));
             m.eax = 0; return true;
@@ -874,6 +891,9 @@ void dispatch(M& m, int ti) {
         else if (kind & 4) {
             m.eax = ci.refs ? --ci.refs : 0;
             if (!ci.refs && ci.effect >= 0 && gJoy) { gJoy->effectRelease(ci.effect); ci.effect = -1; }   // the controller's effect
+            // a plain surface's pixels, in the engine's 4 GB: every stroke of the paint mode makes one
+            // the size of the skin (they were never given back: 4 MB a stroke at 1024)
+            if (!ci.refs && ci.data && !ci.parent && ci.iface == "IDirect3DSurface9") { space().heapFree(ci.data); ci.data = 0; }
             if (!ci.refs && (!ci.hostLevels.empty() || !ci.host.empty())) {
                 // gone: give its memory back (and any window still open)
                 for (auto& l : ci.locks) space().heapFree(l.second.win);
@@ -932,6 +952,43 @@ void setInputProvider(InputProvider* p) { gInput = p; }
 void setJoyProvider(JoyProvider* p) { gJoy = p; }
 void joyShutdown() { if (gJoy) gJoy->shutdown(); }
 uint32_t comLevelBytes(const ComInfo& ci, uint32_t level, uint32_t* pitch) { uint32_t p; const uint32_t n = levelBytes(ci, level, p); if (pitch) *pitch = p; return n; }
+bool comGrowTexture(uint32_t tex, uint32_t side, uint32_t& w, uint32_t& h) {
+    ComGuard lk(gMu);
+    ComInfo* t = findLocked(tex);
+    if (!t || t->iface != "IDirect3DTexture9" || t->pool == 0 || (t->usage & 1) || (t->format != 21 && t->format != 22) || !t->locks.empty()) return false;
+    const uint32_t ow = t->width, oh = t->height, big = ow > oh ? ow : oh;
+    if (big < 16 || big >= side || side % big || (ow & (ow - 1)) || (oh & (oh - 1))) return false;
+    const uint32_t k = side / big, nw = ow * k, nh = oh * k;
+    uint32_t pitch; const uint32_t n = levelBytes(*t, 0, pitch);
+    const std::vector<uint8_t> old = levelStore(*t, 0, n);
+    std::vector<uint8_t> now((size_t)nw * nh * 4);
+    uint32_t first; std::memcpy(&first, old.data(), 4);
+    bool flat = true;
+    for (size_t i = 4; i < n && flat; i += 4) flat = !std::memcmp(&old[i], &first, 4);
+    if (flat) { uint32_t* o = (uint32_t*)now.data(); for (size_t i = 0; i < (size_t)nw * nh; ++i) o[i] = first; }
+    else {
+        const int strips = 16;
+        parallelFor(strips, [&](int s) {
+            for (uint32_t y = nh * s / strips; y < nh * (s + 1) / strips; ++y) {
+                // in 1/(2k) of an old pixel, from the middle of its first
+                const int py = (int)(2 * y + 1) - (int)k, y0 = py < 0 ? 0 : py / (int)(2 * k), y1 = std::min<int>(y0 + 1, (int)oh - 1), fy = py < 0 ? 0 : py % (int)(2 * k);
+                const uint8_t* a = &old[(size_t)y0 * pitch]; const uint8_t* b = &old[(size_t)y1 * pitch];
+                uint8_t* o = &now[(size_t)y * nw * 4];
+                for (uint32_t x = 0; x < nw; ++x, o += 4) {
+                    const int px = (int)(2 * x + 1) - (int)k, x0 = px < 0 ? 0 : px / (int)(2 * k), x1 = std::min<int>(x0 + 1, (int)ow - 1), fx = px < 0 ? 0 : px % (int)(2 * k);
+                    const int K = 2 * (int)k;
+                    for (int c = 0; c < 4; ++c)
+                        o[c] = (uint8_t)(((a[x0 * 4 + c] * (K - fx) + a[x1 * 4 + c] * fx) * (K - fy) + (b[x0 * 4 + c] * (K - fx) + b[x1 * 4 + c] * fx) * fy + K * K / 2) / (K * K));
+                }
+            }
+        });
+    }
+    t->width = w = nw; t->height = h = nh; t->levels = 1;
+    t->hostLevels.clear();
+    t->hostLevels[0] = std::move(now);
+    t->gen++;
+    return true;
+}
 const uint8_t* comLevelHost(uint32_t tex, uint32_t sub, uint32_t* pitch) {
     std::lock_guard<ComMutex> lk(gMu);
     auto it = gObjs.find(tex);

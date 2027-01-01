@@ -4325,7 +4325,7 @@ L_4f4d80: X86_PCL(0x4f4d80u);
     { uint32_t t_ = x86::rd32(MEM, (uint32_t)(eax + 0x204u)); esp -= 4; m.site = 0x4f4dd5u; X86_SO; m.icall(t_); X86_SI; }  // 4f4dd5 call dword ptr [eax + 0x204]
     esp += 24u; { X86_SO; return; }  // 4f4ddb ret 0x14
 }
-void f_4f6360(x86::M& m) {  // IDA: GfxTexture_EnsureD3DObject
+void t_4f6360(x86::M& m) {  // IDA: GfxTexture_EnsureD3DObject
     X86_LOCALS;
     X86_PCL(0x4f6360u);
 L_4f6360: X86_PCL(0x4f6360u);

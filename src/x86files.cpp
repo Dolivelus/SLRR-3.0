@@ -298,20 +298,25 @@ static void packTypoStandIn(const std::string& win, std::string& path) {
 // 256x256 JPEG beside the car (PlayerCar0.1, .2, ...) and loaded back at that size, so every
 // stroke, fill and decal is drawn at 256x256. The engine takes the size from the texture itself
 // everywhere (the fill quad, the decal projection, the work copy, the JPEG it saves), so a
-// bigger skin is all it needs: a skin read from the save folder smaller than SLRR_PAINT_RES
+// bigger skin is all it needs (a part painted for the first time: src/native/paint.cpp): a skin read from the save folder smaller than SLRR_PAINT_RES
 // (default 1024; 0 leaves them as they are) is served scaled up, as a PNG, from a copy made once
 // in the cache folder. What is painted on it stays at that size and is saved at it.
-static int paintRes() {
+static int skinRes() {
     static const int r = [] {
         const char* e = std::getenv("SLRR_PAINT_RES");
-        int v = e ? std::atoi(e) : 1024;
-        if (v != 0 && v != 512 && v != 1024 && v != 2048) v = 1024;
+#ifdef __ANDROID__
+        const int usual = 1024;
+#else
+        const int usual = 2048;
+#endif
+        int v = e ? std::atoi(e) : usual;
+        if (v != 0 && v != 512 && v != 1024 && v != 2048 && v != 4096) v = usual;
         return v;
     }();
     return r;
 }
 static void skinStandIn(const std::string& win, std::string& path) {
-    const int res = paintRes();
+    const int res = skinRes();
     if (!res) return;
     std::string low = win;
     for (char& c : low) { c = (char)std::tolower((unsigned char)c); if (c == '/') c = '\\'; }
@@ -336,9 +341,17 @@ static void skinStandIn(const std::string& win, std::string& path) {
     const bool got = std::fread(d.data(), 1, d.size(), f) == d.size();
     std::fclose(f);
     if (!got) return;
+    // its size first, from the frame header: a skin that is big enough already is not decoded for nothing
+    uint32_t w = 0, h = 0;
+    for (size_t i = 2; i + 9 < d.size() && d[i] == 0xFF;) {
+        const uint8_t k = d[i + 1];
+        if (k >= 0xC0 && k <= 0xC2) { h = d[i + 5] << 8 | d[i + 6]; w = d[i + 7] << 8 | d[i + 8]; break; }
+        i += 2 + ((size_t)d[i + 2] << 8 | d[i + 3]);
+    }
+    if (w >= (uint32_t)res) return;
     Image src;
     if (!decodeJpeg(d.data(), d.size(), src, nullptr) || !src.ok()) return;
-    const uint32_t w = src.width, h = src.height;
+    w = src.width; h = src.height;
     // a part's skin: square, a power of two, smaller than asked
     if (w != h || (w & (w - 1)) || w < 16 || w >= (uint32_t)res) return;
     Image big;
@@ -555,6 +568,7 @@ static void readFrameLimit() {
     if (v == -2 && gFrameLimit.load() != -3) return;   // (being written: the File class closes it twice)
     if (v != gFrameLimit.exchange(v)) std::fprintf(stderr, v == -2 ? "[engine] frame limit: not set in the options\n" : v == 0 ? "[engine] frame limit: the monitor's\n" : v < 0 ? "[engine] frame limit: off\n" : "[engine] frame limit: %d\n", v);
 }
+int paintRes() { return skinRes(); }
 int frameLimit() {
     if (gFrameLimit.load() == -3) { CheckedLock lk(gMu); if (gFrameLimit.load() == -3) readFrameLimit(); }
     return gFrameLimit.load();

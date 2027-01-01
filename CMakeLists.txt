@@ -62,6 +62,7 @@ set(SLRR_SOURCES
   src/glrender.cpp
   src/cityprops.cpp
   src/workers.cpp
+  src/jpegwrite.cpp
   src/androidmain.cpp
   src/progress.cpp
   src/gl_api.cpp

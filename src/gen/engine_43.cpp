@@ -8455,7 +8455,7 @@ void f_552f40(x86::M& m) {
 L_552f40: X86_PCL(0x552f40u);
     esp += 4u; { X86_SO; return; }  // 552f40 ret 
 }
-void f_5536f0(x86::M& m) {
+void t_5536f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x5536f0u);
 L_5536f0: X86_PCL(0x5536f0u);

@@ -666,6 +666,7 @@ void h_gh_4823e0(x86::M& m);
 void h_gh_482610(x86::M& m);
 void h_gh_4826c0(x86::M& m);
 void h_gh_4827d0(x86::M& m);
+void h_paintPart(x86::M& m);
 void h_gh_483400(x86::M& m);
 void h_gh_4835e0(x86::M& m);
 void h_gh_483700(x86::M& m);
@@ -1308,6 +1309,9 @@ void h_gh_50eb10(x86::M& m);
 void h_gh_50eb40(x86::M& m);
 void h_gh_50eb70(x86::M& m);
 void h_passDrawScene(x86::M& m);
+void h_passWriteJpeg(x86::M& m);
+void h_passPaintCopy(x86::M& m);
+void h_passDoPaint(x86::M& m);
 void h_passPedestrian(x86::M& m);
 void h_passTrafficCar(x86::M& m);
 void h_gh_50fb00(x86::M& m);
@@ -2735,7 +2739,7 @@ void f_482280(x86::M& m) { h_gh_482280(m); }
 void f_4823e0(x86::M& m) { h_gh_4823e0(m); }
 void f_482610(x86::M& m) { h_gh_482610(m); }
 void f_4826c0(x86::M& m) { h_gh_4826c0(m); }
-void f_4827d0(x86::M& m) { h_gh_4827d0(m); }
+void f_4827d0(x86::M& m) { h_paintPart(m); }
 void f_483400(x86::M& m) { h_gh_483400(m); }
 void f_4835e0(x86::M& m) { h_gh_4835e0(m); }
 void f_483700(x86::M& m) { h_gh_483700(m); }
@@ -3378,6 +3382,9 @@ void f_50eb10(x86::M& m) { h_gh_50eb10(m); }
 void f_50eb40(x86::M& m) { h_gh_50eb40(m); }
 void f_50eb70(x86::M& m) { h_gh_50eb70(m); }
 void f_50eba0(x86::M& m) { h_passDrawScene(m); }
+void f_5536f0(x86::M& m) { h_passWriteJpeg(m); }
+void f_4f6360(x86::M& m) { h_passPaintCopy(m); }
+void f_482960(x86::M& m) { h_passDoPaint(m); }
 void f_587820(x86::M& m) { h_passPedestrian(m); }
 void f_577fa0(x86::M& m) { h_passTrafficCar(m); }
 void f_50fb00(x86::M& m) { h_gh_50fb00(m); }

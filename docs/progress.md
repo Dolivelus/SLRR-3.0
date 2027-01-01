@@ -1697,3 +1697,22 @@ all of it visits to nodes that hold nothing.
   their pictures: how it looks in motion is still to be seen in play.
 - `SLRR_FAR_CROWD=0`: as the original. `SLRR_CROWD_STATS=1`: how many moved and waited.
 - Next there: who walks around whom (0x586CD0, 0x5860A0), about 4 %, still translated.
+
+## 2027-01-01 — Paint at 2048, from the first stroke
+
+- **The gap**: 0.23 made only skins that came back from a save bigger. A part never painted has one of the
+  game's base colours (`cars/textures/default_*.png`, `factory_colors/*`), all 256x256, and was painted at that
+  size until the career was saved and loaded again: every newly bought car.
+- **`src/native/paint.cpp`**: the engine makes the copy it paints in at the size of the skin it finds (0x4F6360).
+  While the paint mode is at work (`Painter.doPaint`, `paintPart`) the skin is made `SLRR_PAINT_RES` a side
+  there first, where it stands (`comGrowTexture`), so it holds for any part, a mod's too. A crash draws its
+  dents with the same function and is left alone.
+- **Default 2048** on the PC (1024 on Android); 4096 can be asked for, but saving a car and each new part under the
+  brush then take seconds. Skins of 1024 and more get mip levels (GL's), or decals would glitter from far.
+- **A leak, in 0.23 too**: the surface each stroke comes back through was never given back (4 MB of the engine's
+  4 GB a stroke at 1024). It is now.
+- **Faster**: a skin big enough already was decoded just to learn its size; and skins are written by a JPEG writer
+  of our own (`src/jpegwrite.cpp`, same size and error as libjpeg, 17 ms for 2048x2048). A career with 15 skins of
+  2048: entering the garage 5.9 -> 1.9 s, each of the two writes on leaving it 1.2 -> 0.4 s.
+- Checked: a new car's parts go 256 -> 2048 on the first stroke; decals on two doors, saved, loaded again: the same.
+- `X86_TEX_STACK=1`: the host's stack at every texture made.

@@ -62,7 +62,7 @@ Settings for the curious, as environment variables:
 
 | variable | default | what |
 |---|---|---|
-| `SLRR_PAINT_RES` | 1024 | paint texture size: 512, 1024, 2048, or 0 for the original |
+| `SLRR_PAINT_RES` | 2048 (Android 1024) | paint texture size: 512, 1024, 2048, 4096 (slow), or 0 for the original (0.23: 1024) |
 | `SLRR_SOUND_VOICES` | 64 | sounds at once (the original had 4 on any card since Windows Vista) |
 | `SLRR_CITY` | 1 | Valo City's trees, signs and benches drawn by the host (faster) |
 

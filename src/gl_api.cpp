@@ -64,7 +64,9 @@ PFN_GLFRAMEBUFFERTEXTURE2D slrr_glFramebufferTexture2D = nullptr;
 #undef glGenBuffers
 PFN_GLGENBUFFERS slrr_glGenBuffers = nullptr;
 #undef glGenFramebuffers
+#undef glGenerateMipmap
 PFN_GLGENFRAMEBUFFERS slrr_glGenFramebuffers = nullptr;
+PFN_GLGENERATEMIPMAP slrr_glGenerateMipmap = nullptr;
 #undef glGenRenderbuffers
 PFN_GLGENRENDERBUFFERS slrr_glGenRenderbuffers = nullptr;
 #undef glGenVertexArrays
@@ -222,7 +224,9 @@ bool slrrGlLoad() {
     slrr_glGenBuffers = (PFN_GLGENBUFFERS)loadOne("glGenBuffers");
     if (!slrr_glGenBuffers) { ok = false; if (!missing) missing = "glGenBuffers"; }
     slrr_glGenFramebuffers = (PFN_GLGENFRAMEBUFFERS)loadOne("glGenFramebuffers");
+    slrr_glGenerateMipmap = (PFN_GLGENERATEMIPMAP)loadOne("glGenerateMipmap");
     if (!slrr_glGenFramebuffers) { ok = false; if (!missing) missing = "glGenFramebuffers"; }
+    if (!slrr_glGenerateMipmap) { ok = false; if (!missing) missing = "glGenerateMipmap"; }
     slrr_glGenRenderbuffers = (PFN_GLGENRENDERBUFFERS)loadOne("glGenRenderbuffers");
     if (!slrr_glGenRenderbuffers) { ok = false; if (!missing) missing = "glGenRenderbuffers"; }
     slrr_glGenVertexArrays = (PFN_GLGENVERTEXARRAYS)loadOne("glGenVertexArrays");

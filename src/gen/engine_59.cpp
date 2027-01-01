@@ -2657,7 +2657,7 @@ L_4807ab: X86_PCL(0x4807abu);
     { uint32_t a_ = esp, b_ = 0x54u, r_ = (a_ + b_);  esp = r_; }  // 4807eb add esp, 0x54
     esp += 4u; { X86_SO; return; }  // 4807ee ret 
 }
-void f_482960(x86::M& m) {  // IDA: java_game_Painter_doPaint
+void t_482960(x86::M& m) {  // IDA: java_game_Painter_doPaint
     X86_LOCALS;
     X86_PCL(0x482960u);
 L_482960: X86_PCL(0x482960u);

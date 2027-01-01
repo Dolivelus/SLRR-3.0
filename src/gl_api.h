@@ -128,6 +128,7 @@ typedef void (APIENTRY *PFN_GLFRAMEBUFFERRENDERBUFFER)(GLenum target, GLenum att
 typedef void (APIENTRY *PFN_GLFRAMEBUFFERTEXTURE2D)(GLenum target, GLenum attachment, GLenum textarget, GLuint texture, GLint level);
 typedef void (APIENTRY *PFN_GLGENBUFFERS)(GLsizei n, GLuint* buffers);
 typedef void (APIENTRY *PFN_GLGENFRAMEBUFFERS)(GLsizei n, GLuint* framebuffers);
+typedef void (APIENTRY *PFN_GLGENERATEMIPMAP)(GLenum target);
 typedef void (APIENTRY *PFN_GLGENRENDERBUFFERS)(GLsizei n, GLuint* renderbuffers);
 typedef void (APIENTRY *PFN_GLGENVERTEXARRAYS)(GLsizei n, GLuint* arrays);
 typedef void (APIENTRY *PFN_GLGETPROGRAMINFOLOG)(GLuint program, GLsizei bufSize, GLsizei* length, GLchar* infoLog);
@@ -194,6 +195,7 @@ extern PFN_GLFRAMEBUFFERRENDERBUFFER slrr_glFramebufferRenderbuffer;
 extern PFN_GLFRAMEBUFFERTEXTURE2D slrr_glFramebufferTexture2D;
 extern PFN_GLGENBUFFERS slrr_glGenBuffers;
 extern PFN_GLGENFRAMEBUFFERS slrr_glGenFramebuffers;
+extern PFN_GLGENERATEMIPMAP slrr_glGenerateMipmap;
 extern PFN_GLGENRENDERBUFFERS slrr_glGenRenderbuffers;
 extern PFN_GLGENVERTEXARRAYS slrr_glGenVertexArrays;
 extern PFN_GLGETPROGRAMINFOLOG slrr_glGetProgramInfoLog;
@@ -267,6 +269,7 @@ bool slrrGlLoad();
 #define glFramebufferTexture2D slrr_glFramebufferTexture2D
 #define glGenBuffers slrr_glGenBuffers
 #define glGenFramebuffers slrr_glGenFramebuffers
+#define glGenerateMipmap slrr_glGenerateMipmap
 #define glGenRenderbuffers slrr_glGenRenderbuffers
 #define glGenVertexArrays slrr_glGenVertexArrays
 #define glGetProgramInfoLog slrr_glGetProgramInfoLog

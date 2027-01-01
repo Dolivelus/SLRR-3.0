@@ -1828,7 +1828,7 @@
 47ffe0=gh_47ffe0
 480b00=gh_480b00
 481700=gh_481700
-4827d0=gh_4827d0
+4827d0=paintPart
 483960=gh_483960
 498810=gh_498810
 4a54b0=gh_4a54b0
@@ -2082,6 +2082,9 @@
 511e60=rendererRelease
 509110=lightTouches
 50eba0=passDrawScene
+5536f0=passWriteJpeg
+4f6360=passPaintCopy
+482960=passDoPaint
 587820=passPedestrian
 577fa0=passTrafficCar
 537ed0=passGCSweep

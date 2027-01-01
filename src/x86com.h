@@ -37,6 +37,9 @@ uint32_t comCreate(const char* iface);
 ComInfo* comInfo(uint32_t obj);
 // Memory of one level of a texture (allocated on first use) and its pitch.
 uint32_t comLevelMemory(uint32_t tex, uint32_t sub, uint32_t* pitch);   // (surfaces with no texture)
+// A 32-bit texture of one level, made larger where it stands (the longer side becomes `side`), its picture
+// scaled with it; 0 if it was not (small enough already, compressed, locked, a render target).
+bool comGrowTexture(uint32_t tex, uint32_t side, uint32_t& w, uint32_t& h);
 // A texture level's memory in the host (allocated on first use) and its pitch.
 const uint8_t* comLevelHost(uint32_t tex, uint32_t sub, uint32_t* pitch);
 uint32_t comLevelBytes(const ComInfo& ci, uint32_t level, uint32_t* pitch);
