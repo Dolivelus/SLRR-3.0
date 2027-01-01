@@ -660,9 +660,18 @@ void groundDump(x86::M& m, uint32_t k) {
         }
         std::fprintf(stderr, "[ground] %s %08x:%s\n", what, a, t.c_str());
     };
-    row("body", gb, 40);
     row("shape", shape, 48);
-    row("mesh", mesh, 56);
+    // the shape's own pointers (+4, +8): where its geometry is, two levels down
+    for (uint32_t o : {4u, 8u}) {
+        const uint32_t g = m.r32(shape + o);
+        if (g < 0x10000000u || g >= x86::space().heapNext) continue;
+        char nm[32]; std::snprintf(nm, sizeof nm, "shape+%x ->", o); row(nm, g, 64);
+        for (int i = 0; i < 64; ++i) {
+            const uint32_t p = m.r32(g + 4u * (uint32_t)i);
+            if (p >= 0x10000000u && p < x86::space().heapNext) { char n2[48]; std::snprintf(n2, sizeof n2, "shape+%x+%03x ->", o, 4 * i); row(n2, p, 24); }
+        }
+    }
+    if (done > 1) return;
     const uint32_t faces = m.r32(mesh + 0x98), nf = m.r32(mesh + 0x94);
     std::fprintf(stderr, "[ground] %u faces at %08x\n", nf, faces);
     if (faces >= 0x10000000u && faces < x86::space().heapNext)
