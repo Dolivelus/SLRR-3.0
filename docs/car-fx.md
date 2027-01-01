@@ -61,3 +61,11 @@ The game carries a battery's size (Battery.power, Ah: 45 on the stock ones) and 
 but uses neither: Vehicle only refuses to start a car with no battery at all. So a small battery
 changes nothing today. What it could do is in the reply of 2027-01-01 (cranking, lights,
 ignition at low voltage); it needs the scripts to tell the host the battery and alternator.
+
+## Checked (quick race, 2027-01-01)
+
+`SLRR_BRAKE_POKE=<steps>` sets each car's discs to 900 deg C at its own step N. With it, the
+renderer found the discs on the cars next to the player: meshes 7 cm thick and 25-30 cm across at
+the rear wheels (wheel radius 0.31 m), and drew them glowing. The player's ground on the start
+grid: friction 1.000, second value 0.001 (tarmac, no drag). Fade, wear and backfire were not
+exercised (nobody braked hard or lifted off in the run).
