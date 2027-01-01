@@ -7,6 +7,7 @@
 // translation as well) a script asks it about a part whose instance comes back as 8: the original
 // then reads address 0x14 and the game is gone. It now answers 0, as it does for a part that is
 // not loaded, and says so in the log.
+#include "../x86host.h"
 #include "gh/gh.h"
 #include <cstdio>
 #include <cstdlib>
@@ -38,7 +39,7 @@ template <class S, class... A> inline CallR ResHandle_PrepareLod(const S& self, 
 // an object the engine can call: a pointer past the first 64 KB whose vtable lies in the exe's image
 // (a freed object's is cleared, or points anywhere)
 bool notObject(uint32_t o, const char* what) {
-    bool bad = o < 0x10000u;
+    bool bad = o < 0x10000u || (o & 3) || o >= x86::space().heapNext;   // (or a number that is no address at all)
     uint32_t vt = 0;
     if (!bad) { vt = *(P<U4>)o; bad = vt < 0x401000u || vt >= 0x7a0000u; }
     if (bad) {
@@ -75,6 +76,7 @@ U4 body(uint32_t esp0, const Entry& e) {
   if (*(P<int32_t>)(iVar2 + 8) == 0) {
     return 0;
   }
+  const uint32_t gHandle = (uint32_t)iVar2;
   piVar1 = *(P<P<int32_t>>)(iVar2 + 0xc);
   if (piVar1 != (P<int32_t>)0x0) {
     if (notObject((uint32_t)piVar1, "the part's resource")) return 0;
@@ -89,7 +91,18 @@ U4 body(uint32_t esp0, const Entry& e) {
       if (piVar1 == (P<int32_t>)0x0) {
         return 0;
       }
-      if (notObject((uint32_t)piVar1, "the instance's resource")) return 0;
+      if (notObject((uint32_t)piVar1, "the instance's resource")) {
+        if (std::getenv("SLRR_GUARD_DUMP")) {
+          const uint32_t r = *(P<U4>)(gHandle + 0xc), in = (uint32_t)iVar2;
+          std::fprintf(stderr, "[guard] handle %08x id %08x resource %08x instance %08x\n", gHandle, *(P<U4>)(gHandle + 8), r, in);
+          for (uint32_t base : {r, in}) for (uint32_t k = 0; k < 0x160; k += 32) {
+            std::fprintf(stderr, "[guard] %08x:", base + k);
+            for (uint32_t j = 0; j < 32; j += 4) std::fprintf(stderr, " %08x", (uint32_t)*(P<U4>)(base + k + j));
+            std::fprintf(stderr, "\n");
+          }
+        }
+        return 0;
+      }
       if (piVar1[0x13] != 1) {
         vcall(piVar1, 0x14, Site{-24})(0x3f800000);
       }

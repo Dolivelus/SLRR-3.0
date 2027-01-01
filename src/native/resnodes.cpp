@@ -100,7 +100,7 @@ void resNodeDrainSpatial(M& m) {
         e = m.r32(e + 4);
         if (!e || !m.r32(e + 4)) e = 0;
     }
-    if (moved && (m.r32(s + 0x50) & 0xffff0000u) != 0xffff0000u) {
+    if (moved && m.r32(s + 0x50) < 0xfff00000u) {
         call(m, 0x536ed0, m.r32(0x618d48));      // ResourceEngine_AllocLocalRid
         call(m, 0x5447b0, s, {m.eax});
     }

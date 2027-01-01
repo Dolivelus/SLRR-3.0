@@ -153,15 +153,15 @@ U4 body(uint32_t esp0, const Entry& e) {
     Engine_free(Site{-24}, iVar4 + -4);
     *(P<U4>)(param_1 + 0x78) = 0;
   }
-  if (((*(P<uint32_t>)(param_1 + 0x84) & 0xffff0000) == 0xffff0000) &&
+  if (((*(P<uint32_t>)(param_1 + 0x84) & 0xfff00000) == 0xfff00000) &&
      (*(P<uint32_t>)(param_1 + 0x84) != *(P<uint32_t>)((int32_t)this_ + 0x10f0))) {
     ResHandle_UnlinkList(Site{-20}, param_1 + 0x7c);
   }
-  if (((*(P<uint32_t>)(param_1 + 0x94) & 0xffff0000) == 0xffff0000) &&
+  if (((*(P<uint32_t>)(param_1 + 0x94) & 0xfff00000) == 0xfff00000) &&
      (*(P<uint32_t>)(param_1 + 0x94) != *(P<uint32_t>)((int32_t)this_ + 0x1100))) {
     ResHandle_UnlinkList(Site{-20}, param_1 + 0x8c);
   }
-  if (((*(P<uint32_t>)(param_1 + 0xa4) & 0xffff0000) == 0xffff0000) &&
+  if (((*(P<uint32_t>)(param_1 + 0xa4) & 0xfff00000) == 0xfff00000) &&
      (*(P<uint32_t>)(param_1 + 0xa4) != *(P<uint32_t>)((int32_t)this_ + 0x1110))) {
     ResHandle_UnlinkList(Site{-20}, param_1 + 0x9c);
   }

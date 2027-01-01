@@ -1921,7 +1921,7 @@ L_463020: X86_PCL(0x463020u);
     { uint32_t a_ = esp, b_ = 0x10u, r_ = (a_ + b_);  esp = r_; }  // 463075 add esp, 0x10
     ecx = eax;  // 463078 mov ecx, eax
     { uint32_t r_ = ecx & 0xffff0000u;  ecx = r_; }  // 46307a and ecx, 0xffff0000
-    { uint32_t a_ = ecx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 463080 cmp ecx, 0xffff0000
+    { uint32_t a_ = x86::liveId(ecx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 463080 cmp ecx, 0xffff0000
     x86::pushL(m, MEM, esp, ebx);  // 463086 push ebx  ; flags
     x86::pushL(m, MEM, esp, 0xeu);  // 463087 push 0xe  ; typeFilter
     if (!F.c_e()) goto L_4630a3;  // 463089 jne 0x4630a3
@@ -4300,7 +4300,7 @@ L_475675: X86_PCL(0x475675u);
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4756d8 test eax, eax
     if (F.c_e()) goto L_475742;  // 4756da je 0x475742
     { uint32_t r_ = eax & 0xffff0000u;  eax = r_; }  // 4756dc and eax, 0xffff0000
-    { uint32_t a_ = eax, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4756e1 cmp eax, 0xffff0000
+    { uint32_t a_ = x86::liveId(eax), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4756e1 cmp eax, 0xffff0000
     if (F.c_e()) goto L_475729;  // 4756e6 je 0x475729
     ecx = (uint32_t)(ebp + 0xfffffff0u);  // 4756e8 lea ecx, [ebp - 0x10]
     esp -= 4; X86_SO; f_428fc0(m); X86_SI;  // 4756eb call 0x428fc0

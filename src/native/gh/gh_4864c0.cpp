@@ -47,7 +47,7 @@ void body(uint32_t esp0, const Entry& e) {
   if (iVar1 != 0) {
     if (*(P<P<void>>)(iVar1 + 0xc) != (P<void>)0x0) {
       iVar2 = ResHandle_getPayload(Site{-20}, *(P<P<void>>)(iVar1 + 0xc),0xa0000000,0x3f800000,0,0);
-      if ((iVar2 != 0) && ((*(P<uint32_t>)(iVar2 + 0x80) & 0xffff0000) == 0xffff0000)) {
+      if ((iVar2 != 0) && ((*(P<uint32_t>)(iVar2 + 0x80) & 0xfff00000) == 0xfff00000)) {
         ResHandle_UnlinkList(Site{-4}, iVar2 + 0x78);
       }
     }

@@ -8664,7 +8664,7 @@ L_536820: X86_PCL(0x536820u);
 L_536833: X86_PCL(0x536833u);
     eax = ebx;  // 536833 mov eax, ebx
     { uint32_t a_ = eax, n_ = (0x10u) & 31u; if (n_) { uint32_t r_ = (a_ & 0xffffffffu) >> n_; F.setf(x86::F_SHR, a_, n_, r_, 32); eax = r_; } }  // 536835 shr eax, 0x10
-    { uint32_t a_ = eax, b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536838 cmp eax, 0xffff
+    { uint32_t a_ = x86::livePack(eax), b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536838 cmp eax, 0xffff
     x86::pushL(m, MEM, esp, edi);  // 53683d push edi
     if (F.c_e()) goto L_53686d;  // 53683e je 0x53686d
     { uint32_t a_ = eax, b_ = x86::rd32(MEM, (uint32_t)(esi + 0xffe20u)), r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536840 cmp eax, dword ptr [esi + 0xffe20]
@@ -10379,7 +10379,7 @@ L_58b041: X86_PCL(0x58b041u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 58b049 pop esi
     esp += 4u; { X86_SO; return; }  // 58b04a ret 
 }
-void f_58bac0(x86::M& m) {
+void t_58bac0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x58bac0u);
 L_58bac0: X86_PCL(0x58bac0u);

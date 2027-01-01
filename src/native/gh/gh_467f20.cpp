@@ -25,7 +25,7 @@ U4 body(uint32_t esp0, const Entry& e) {
     Ref<int32_t> local_8{esp0 - 0x8u};
     Ref<int32_t> local_4{esp0 - 0x4u};
   
-  if ((*(P<uint32_t>)(param_2 + 0x94) & 0xffff0000) != 0xffff0000) {
+  if ((*(P<uint32_t>)(param_2 + 0x94) & 0xfff00000) != 0xfff00000) {
     local_10 = 0;
     local_c = (P<int32_t>)0x0;
     local_8 = 0;

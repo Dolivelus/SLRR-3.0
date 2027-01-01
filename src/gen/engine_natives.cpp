@@ -1311,6 +1311,9 @@ void h_gh_50eb70(x86::M& m);
 void h_passDrawScene(x86::M& m);
 void h_passCameraTick(x86::M& m);
 void h_passSimulate(x86::M& m);
+void h_passRacerSees(x86::M& m);
+void h_passRacerAim(x86::M& m);
+void h_passRacerPedals(x86::M& m);
 void h_passPlayerTick(x86::M& m);
 void h_passWriteJpeg(x86::M& m);
 void h_passPaintCopy(x86::M& m);
@@ -1552,7 +1555,9 @@ void h_gh_535a70(x86::M& m);
 void h_gh_535e70(x86::M& m);
 void h_gh_536890(x86::M& m);
 void h_gh_536ed0(x86::M& m);
+void h_passLocalId(x86::M& m);
 void h_gh_536f90(x86::M& m);
+void h_passLocalIdBack(x86::M& m);
 void h_passEnqueueLodLoad(x86::M& m);
 void h_resourceRequest(x86::M& m);
 void h_gh_537b40(x86::M& m);
@@ -3386,6 +3391,9 @@ void f_50eb40(x86::M& m) { h_gh_50eb40(m); }
 void f_50eb70(x86::M& m) { h_gh_50eb70(m); }
 void f_50eba0(x86::M& m) { h_passDrawScene(m); }
 void f_428450(x86::M& m) { h_passSimulate(m); }
+void f_58bac0(x86::M& m) { h_passRacerSees(m); }
+void f_432070(x86::M& m) { h_passRacerAim(m); }
+void f_431990(x86::M& m) { h_passRacerPedals(m); }
 void f_5536f0(x86::M& m) { h_passWriteJpeg(m); }
 void f_4f6360(x86::M& m) { h_passPaintCopy(m); }
 void f_482960(x86::M& m) { h_passDoPaint(m); }
@@ -3622,8 +3630,8 @@ void f_535a40(x86::M& m) { h_gh_535a40(m); }
 void f_535a70(x86::M& m) { h_gh_535a70(m); }
 void f_535e70(x86::M& m) { h_gh_535e70(m); }
 void f_536890(x86::M& m) { h_gh_536890(m); }
-void f_536ed0(x86::M& m) { h_gh_536ed0(m); }
-void f_536f90(x86::M& m) { h_gh_536f90(m); }
+void f_536ed0(x86::M& m) { h_passLocalId(m); }
+void f_536f90(x86::M& m) { h_passLocalIdBack(m); }
 void f_537240(x86::M& m) { h_passEnqueueLodLoad(m); }
 void f_537790(x86::M& m) { h_resourceRequest(m); }
 void f_537b40(x86::M& m) { h_gh_537b40(m); }

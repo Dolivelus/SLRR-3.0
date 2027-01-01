@@ -3044,7 +3044,7 @@ L_47646b: X86_PCL(0x47646bu);
     { uint32_t r_ = eax & eax; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4764c0 test eax, eax
     if (F.c_e()) goto L_4769c5;  // 4764c2 je 0x4769c5
     { uint32_t r_ = eax & 0xffff0000u;  eax = r_; }  // 4764c8 and eax, 0xffff0000
-    { uint32_t a_ = eax, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4764cd cmp eax, 0xffff0000
+    { uint32_t a_ = x86::liveId(eax), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4764cd cmp eax, 0xffff0000
     if (F.c_e()) goto L_476535;  // 4764d2 je 0x476535
     ecx = (uint32_t)(ebp + 0xffffffccu);  // 4764d4 lea ecx, [ebp - 0x34]
     esp -= 4; X86_SO; f_428fc0(m); X86_SI;  // 4764d7 call 0x428fc0

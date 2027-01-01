@@ -84,7 +84,7 @@ void body(uint32_t esp0, const Entry& e) {
       if (((uVar3 & 0x80000000) == 0) &&
          (piVar4 = (P<int32_t>)vcall(piVar4, 0xc, Site{-20})(0x3f800000), piVar4 != (P<int32_t>)0x0)) {
         if ((*(P<int32_t>)(param_3 + 8) != 0) &&
-           (((*(P<uint32_t>)(param_2 + 0x94) & 0xffff0000) == 0xffff0000 &&
+           (((*(P<uint32_t>)(param_2 + 0x94) & 0xfff00000) == 0xfff00000 &&
             (*(P<uint32_t>)(param_2 + 0x94) != *(P<uint32_t>)(param_1 + 0x1100))))) {
           ResHandle_UnlinkList(param_2 + 0x8c);
         }

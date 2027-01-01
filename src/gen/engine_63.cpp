@@ -7952,7 +7952,7 @@ L_53613d: X86_PCL(0x53613du);
     edi = eax;  // 536146 mov edi, eax
     { uint32_t a_ = eax, n_ = (0x10u) & 31u; if (n_) { uint32_t r_ = (a_ & 0xffffffffu) >> n_; F.setf(x86::F_SHR, a_, n_, r_, 32); eax = r_; } }  // 536148 shr eax, 0x10
     { uint32_t r_ = edi & 0xffffu;  edi = r_; }  // 53614b and edi, 0xffff
-    { uint32_t a_ = eax, b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536151 cmp eax, 0xffff
+    { uint32_t a_ = x86::livePack(eax), b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536151 cmp eax, 0xffff
     if (F.c_e()) goto L_536182;  // 536156 je 0x536182
     { uint32_t a_ = eax, b_ = x86::rd32(MEM, (uint32_t)(esi + 0xffe20u)), r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536158 cmp eax, dword ptr [esi + 0xffe20]
     if (!F.c_b()) goto L_5361c1;  // 53615e jae 0x5361c1

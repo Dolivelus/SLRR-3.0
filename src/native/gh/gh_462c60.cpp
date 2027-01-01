@@ -73,7 +73,7 @@ void body(uint32_t esp0, const Entry& e) {
   Util_sscanf(Site{-40}, param_2 + ~uVar6,&DAT_00610e5c,&local_14);
   uVar10 = 0;
   uVar9 = 0xe;
-  if ((local_14 & 0xffff0000) == 0xffff0000) {
+  if ((local_14 & 0xfff00000) == 0xfff00000) {
     uVar5 = ResourceEngine_RemapFromPath(Site{-44}, PTR_DAT_00618d48,s_00610e60,local_14 & 0xffff);
   }
   else {

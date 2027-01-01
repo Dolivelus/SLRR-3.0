@@ -1061,7 +1061,7 @@ L_42c18e: X86_PCL(0x42c18eu);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 42c18e pop esi
     esp += 4u; { X86_SO; return; }  // 42c18f ret 
 }
-void f_432070(x86::M& m) {
+void t_432070(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x432070u);
 L_432070: X86_PCL(0x432070u);

@@ -594,7 +594,7 @@
 530620=gh_530620
 533100=gh_533100
 535720=gh_535720
-536f90=gh_536f90
+536f90=passLocalIdBack
 538640=gh_538640
 5386e0=gh_5386e0
 538700=gh_538700
@@ -1373,7 +1373,7 @@
 52eb60=gh_52eb60
 52f0f0=gh_52f0f0
 530550=gh_530550
-536ed0=gh_536ed0
+536ed0=passLocalId
 5383f0=gh_5383f0
 5413c0=gh_5413c0
 544010=gh_544010
@@ -2089,3 +2089,6 @@
 587820=passPedestrian
 577fa0=passTrafficCar
 537ed0=passGCSweep
+431990=passRacerPedals
+432070=passRacerAim
+58bac0=passRacerSees

@@ -21,7 +21,7 @@ uint32_t body(uint32_t esp0, const Entry& e) {
     int32_t iVar2{};
   
   uVar1 = param_1 >> 0x10;
-  if (uVar1 == 0xffff) {
+  if (uVar1 >= 0xfff0) {
     return (int32_t)this_ + 0xffe24;
   }
   if (uVar1 < *(P<uint32_t>)((int32_t)this_ + 0xffe20)) {

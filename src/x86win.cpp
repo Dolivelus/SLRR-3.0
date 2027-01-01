@@ -76,7 +76,8 @@ double frameMs() { static const double v = std::getenv("SLRR_FRAME_MS") ? std::a
 uint64_t usNow() {
     if (frameMs() <= 0) return (uint64_t)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - kStart).count();
     const uint64_t base = (uint64_t)((double)gFrameNo.load() * frameMs() * 1000.0);
-    return tVirtUs = std::max(tVirtUs + 20, base);
+    static const uint64_t step = std::getenv("SLRR_CLOCK_READ_US") ? (uint64_t)std::atoi(std::getenv("SLRR_CLOCK_READ_US")) : 20;   // (a city full of cars reads it thousands of times a frame)
+    return tVirtUs = std::max(tVirtUs + step, base);
 }
 }
 

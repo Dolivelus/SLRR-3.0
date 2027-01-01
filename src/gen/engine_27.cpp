@@ -7173,7 +7173,7 @@ void t_536890(x86::M& m) {  // IDA: ResourceEngine_CreateNode
 L_536890: X86_PCL(0x536890u);
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x4u));  // 536890 mov eax, dword ptr [esp + 4]  ; W10C: ResourceEngine_CreateNode ??? touch slot + CreateNodeByDesc; LoadGameInit no-parent path
     { uint32_t a_ = eax, n_ = (0x10u) & 31u; if (n_) { uint32_t r_ = (a_ & 0xffffffffu) >> n_; F.setf(x86::F_SHR, a_, n_, r_, 32); eax = r_; } }  // 536894 shr eax, 0x10
-    { uint32_t a_ = eax, b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536897 cmp eax, 0xffff
+    { uint32_t a_ = x86::livePack(eax), b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536897 cmp eax, 0xffff
     x86::pushL(m, MEM, esp, esi);  // 53689c push esi
     esi = ecx;  // 53689d mov esi, ecx
     if (F.c_e()) goto L_5368c1;  // 53689f je 0x5368c1

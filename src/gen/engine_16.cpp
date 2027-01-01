@@ -2889,7 +2889,7 @@ L_4681d0: X86_PCL(0x4681d0u);
     esi = x86::rd32(MEM, (uint32_t)(esp + 0x1cu));  // 4681d4 mov esi, dword ptr [esp + 0x1c]
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x84u));  // 4681d8 mov eax, dword ptr [esi + 0x84]
     { uint32_t r_ = eax & 0xffff0000u;  eax = r_; }  // 4681de and eax, 0xffff0000
-    { uint32_t a_ = eax, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4681e3 cmp eax, 0xffff0000
+    { uint32_t a_ = x86::liveId(eax), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4681e3 cmp eax, 0xffff0000
     x86::pushL(m, MEM, esp, edi);  // 4681e8 push edi
     if (F.c_e()) goto L_46828b;  // 4681e9 je 0x46828b
     edi = 0u;   // 4681ef xor edi, edi

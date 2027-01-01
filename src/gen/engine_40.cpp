@@ -1552,7 +1552,7 @@ L_4864c0: X86_PCL(0x4864c0u);
     edx = x86::rd32(MEM, (uint32_t)(eax + 0x80u));  // 486508 mov edx, dword ptr [eax + 0x80]
     ecx = (uint32_t)(eax + 0x78u);  // 48650e lea ecx, [eax + 0x78]
     { uint32_t r_ = edx & 0xffff0000u;  edx = r_; }  // 486511 and edx, 0xffff0000
-    { uint32_t a_ = edx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 486517 cmp edx, 0xffff0000
+    { uint32_t a_ = x86::liveId(edx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 486517 cmp edx, 0xffff0000
     if (!F.c_e()) goto L_486524;  // 48651d jne 0x486524
     esp -= 4; X86_SO; f_48a8d0(m); X86_SI;  // 48651f call 0x48a8d0
 L_486524: X86_PCL(0x486524u);
@@ -6724,7 +6724,7 @@ void t_5383f0(x86::M& m) {  // IDA: ResourceEngine_GetPackSlot
 L_5383f0: X86_PCL(0x5383f0u);
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x4u));  // 5383f0 mov eax, dword ptr [esp + 4]  ; GetPackSlot: HIWORD FFFF to eng+FFE24 else EnsureIndex slot. AsyncLoad DrainWorkFail callee.
     { uint32_t a_ = eax, n_ = (0x10u) & 31u; if (n_) { uint32_t r_ = (a_ & 0xffffffffu) >> n_; F.setf(x86::F_SHR, a_, n_, r_, 32); eax = r_; } }  // 5383f4 shr eax, 0x10
-    { uint32_t a_ = eax, b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5383f7 cmp eax, 0xffff
+    { uint32_t a_ = x86::livePack(eax), b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5383f7 cmp eax, 0xffff
     if (F.c_e()) goto L_538430;  // 5383fc je 0x538430
     { uint32_t a_ = eax, b_ = x86::rd32(MEM, (uint32_t)(ecx + 0xffe20u)), r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5383fe cmp eax, dword ptr [ecx + 0xffe20]
     if (!F.c_b()) goto L_53842b;  // 538404 jae 0x53842b

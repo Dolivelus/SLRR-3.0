@@ -5417,7 +5417,7 @@ L_5444a0: X86_PCL(0x5444a0u);
 L_5444be: X86_PCL(0x5444beu);
     eax = x86::rd32(MEM, (uint32_t)(eax + 0x4u));  // 5444be mov eax, dword ptr [eax + 4]
     { uint32_t r_ = eax & 0xffff0000u;  eax = r_; }  // 5444c1 and eax, 0xffff0000
-    { uint32_t a_ = eax, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5444c6 cmp eax, 0xffff0000
+    { uint32_t a_ = x86::liveId(eax), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5444c6 cmp eax, 0xffff0000
     x86::pushL(m, MEM, esp, ebx);  // 5444cb push ebx
     if (F.c_e()) goto L_5444fd;  // 5444cc je 0x5444fd
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x18u));  // 5444ce mov eax, dword ptr [esp + 0x18]

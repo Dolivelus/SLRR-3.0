@@ -290,6 +290,9 @@ void deviceThread() {
         st().device = false;
         return;
     }
+    // the test runner's games are silent: they run while someone works at the PC (SLRR_MUTE=1 / 0 decides otherwise)
+    const char* mu = std::getenv("SLRR_MUTE");
+    const bool mute = mu ? *mu != '0' : std::getenv("SLRR_FRAME_MS") && std::getenv("SLRR_WRITE_ROOT");
     static int16_t pcm[kBuffers][kBufFrames * 2];
     WAVEHDR hdr[kBuffers];
     std::memset(hdr, 0, sizeof hdr);
@@ -304,6 +307,7 @@ void deviceThread() {
         for (int i = 0; i < kBuffers; i++)
             if (hdr[i].dwFlags & WHDR_DONE) {
                 render16(pcm[i], kBufFrames);
+                if (mute) std::memset(pcm[i], 0, sizeof pcm[i]);
                 hdr[i].dwFlags &= ~WHDR_DONE;
                 waveOutWrite(dev, &hdr[i], sizeof(WAVEHDR));
                 fed = true;

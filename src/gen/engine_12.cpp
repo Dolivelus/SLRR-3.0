@@ -6730,7 +6730,7 @@ L_485ea0: X86_PCL(0x485ea0u);
     eax = ecx;  // 485ef3 mov eax, ecx
     { uint32_t r_ = eax & 0xffff0000u; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); eax = r_; }  // 485ef5 and eax, 0xffff0000
     if (F.c_e()) goto L_485f4e;  // 485efa je 0x485f4e
-    { uint32_t a_ = eax, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 485efc cmp eax, 0xffff0000
+    { uint32_t a_ = x86::liveId(eax), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 485efc cmp eax, 0xffff0000
     if (F.c_e()) goto L_485f4e;  // 485f01 je 0x485f4e
     eax = x86::rd32(MEM, (uint32_t)(esi + 0x14u));  // 485f03 mov eax, dword ptr [esi + 0x14]
     edx = x86::rd32(MEM, (uint32_t)(eax + 0x4u));  // 485f06 mov edx, dword ptr [eax + 4]

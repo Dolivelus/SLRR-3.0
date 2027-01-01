@@ -42,7 +42,7 @@ void body(uint32_t esp0, const Entry& e) {
   FUN_00536f90(Site{-12}, PTR_DAT_00618d48,*(P<U4>)((int32_t)this_ + 0x50));
   DAT_0076639c = DAT_0076639c + -1;
   if ((*(P<int32_t>)((int32_t)this_ + 0x58) != 0) &&
-     ((*(P<uint32_t>)((int32_t)this_ + 0x50) & 0xffff0000) == 0xffff0000)) {
+     ((*(P<uint32_t>)((int32_t)this_ + 0x50) & 0xfff00000) == 0xfff00000)) {
     Engine_free(Site{-12}, *(P<int32_t>)((int32_t)this_ + 0x58));
     *(P<U4>)((int32_t)this_ + 0x58) = 0;
   }

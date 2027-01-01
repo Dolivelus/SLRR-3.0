@@ -1006,7 +1006,7 @@ L_467e10: X86_PCL(0x467e10u);
     eax = x86::rd32(MEM, (uint32_t)(edi + 0x94u));  // 467e40 mov eax, dword ptr [edi + 0x94]
     edx = eax;  // 467e46 mov edx, eax
     { uint32_t r_ = edx & 0xffff0000u;  edx = r_; }  // 467e48 and edx, 0xffff0000
-    { uint32_t a_ = edx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 467e4e cmp edx, 0xffff0000
+    { uint32_t a_ = x86::liveId(edx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 467e4e cmp edx, 0xffff0000
     if (!F.c_e()) goto L_467e69;  // 467e54 jne 0x467e69
     { uint32_t a_ = eax, b_ = x86::rd32(MEM, (uint32_t)(ebp + 0x1100u)), r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 467e56 cmp eax, dword ptr [ebp + 0x1100]
     if (F.c_e()) goto L_467e69;  // 467e5c je 0x467e69

@@ -37,7 +37,7 @@ int32_t body(uint32_t esp0, const Entry& e) {
   if (iVar1 == 0) {
     return 0;
   }
-  if ((*(P<uint32_t>)(param_1 + 4) & 0xffff0000) != 0xffff0000) {
+  if ((*(P<uint32_t>)(param_1 + 4) & 0xfff00000) != 0xfff00000) {
     iVar3 = File_OpenRead(Site{-20}, (int32_t)this_ + 0xc);
     *(P<int32_t>)((int32_t)this_ + 0x4c) = iVar3;
     if (iVar3 != 0) {

@@ -10328,7 +10328,7 @@ L_5379a3: X86_PCL(0x5379a3u);
     edi = x86::rd32(MEM, (uint32_t)(edi + 0x50u));  // 5379c6 mov edi, dword ptr [edi + 0x50]
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0xfffffffcu));  // 5379c9 mov ecx, dword ptr [ebp - 4]
     { uint32_t a_ = edi, n_ = (0x10u) & 31u; if (n_) { uint32_t r_ = (a_ & 0xffffffffu) >> n_; F.setf(x86::F_SHR, a_, n_, r_, 32); edi = r_; } }  // 5379cc shr edi, 0x10
-    { uint32_t a_ = edi, b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5379cf cmp edi, 0xffff
+    { uint32_t a_ = x86::livePack(edi), b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5379cf cmp edi, 0xffff
     if (F.c_e()) goto L_537a03;  // 5379d5 je 0x537a03
     { uint32_t a_ = edi, b_ = x86::rd32(MEM, (uint32_t)(ecx + 0xffe20u)), r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 5379d7 cmp edi, dword ptr [ecx + 0xffe20]
     if (!F.c_b()) goto L_537a13;  // 5379dd jae 0x537a13
@@ -10533,7 +10533,7 @@ L_544700: X86_PCL(0x544700u);
     if (F.c_e()) goto L_544747;  // 544724 je 0x544747
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x50u));  // 544726 mov ecx, dword ptr [esi + 0x50]
     { uint32_t r_ = ecx & 0xffff0000u;  ecx = r_; }  // 544729 and ecx, 0xffff0000
-    { uint32_t a_ = ecx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 54472f cmp ecx, 0xffff0000
+    { uint32_t a_ = x86::liveId(ecx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 54472f cmp ecx, 0xffff0000
     if (!F.c_e()) goto L_544747;  // 544735 jne 0x544747
     x86::pushL(m, MEM, esp, eax);  // 544737 push eax
     esp -= 4; X86_SO; h_free(m); X86_SI;  // 544738 call 0x54f5b0

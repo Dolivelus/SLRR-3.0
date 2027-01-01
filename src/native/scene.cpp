@@ -309,7 +309,7 @@ extern std::vector<uint32_t> gSkip;
 // the walk hold - per node its type, resource id and pack, vtable, flags, volume and children -
 // for the native city renderer (docs/city-renderer-plan.md, stage 1)
 std::string packName(M& m, uint32_t id) {
-    if ((id >> 16) == 0 || (id >> 16) == 0xffff) return "-";
+    if ((id >> 16) == 0 || (id >> 16) >= 0xfff0) return "-";
     const uint32_t esp0 = m.esp, eax = m.eax, ecx = m.ecx, edx = m.edx;
     m.esp -= 0x40;
     call(m, 0x5383f0, m.r32(0x618d48), {id});
@@ -451,7 +451,7 @@ bool cityPlacement(M& m, uint32_t n) {
     if (m.r32(n) != 0x5f375c || m.r32(n + 0x4c) != 1 || !(m.r32(n + 0x54) & 0x100)) return false;
     const uint32_t id = m.r32(n + 0x50), pk = id >> 16;
     cityNear(m, n, id);
-    if (pk == 0 || pk == 0xffff) return false;
+    if (pk == 0 || pk >= 0xfff0) return false;
     CityPack& c = gCityPack[pk];
     if (c.st == -1) {
         c.name = packName(m, id);
@@ -607,7 +607,7 @@ struct LightWalk {
         if (!mesh && type != 3) return want(o);
         if (mesh) {
             const uint32_t id = m.r32(o + 0x50), pk = id >> 16;
-            if (pk == 0xffff) return want(o);                       // (a car, or a part of one: it moves about)
+            if (pk >= 0xfff0) return want(o);                       // (a car, or a part of one: it moves about)
             if (city && vt == 0x5f375c && (fl & 0x100) && pk) {     // the host's to draw?
                 const CityPack& c = gCityPack[pk];
                 if (c.st == -1) return once(o);
@@ -780,7 +780,7 @@ void rendererCollect(M& m) {
     // the visible list: only what still wants a look, unless the branch is due
     const uint32_t frame = m.r32(0x6200a4);
     Branch& b = branchOf(o);
-    bool lists = listsOn() && (gWorldWalk || !cityprops::enabled()) && (m.r32(o + 0x50) >> 16) != 0xffff;
+    bool lists = listsOn() && (gWorldWalk || !cityprops::enabled()) && (m.r32(o + 0x50) >> 16) < 0xfff0;
     if (lists && b.o == o && b.big && frame - b.big < 64) lists = false;     // (too large: its own children, each a branch)
     if (lists) {
         // Cars move from branch to branch as they drive, and their parts hang right under the map's

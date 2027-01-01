@@ -5143,7 +5143,7 @@ L_466093: X86_PCL(0x466093u);
 L_4660b9: X86_PCL(0x4660b9u);
     ecx = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 4660b9 mov ecx, dword ptr [ebp + 8]
     { uint32_t r_ = ecx & 0xffff0000u;  ecx = r_; }  // 4660bc and ecx, 0xffff0000
-    { uint32_t a_ = ecx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4660c2 cmp ecx, 0xffff0000
+    { uint32_t a_ = x86::liveId(ecx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 4660c2 cmp ecx, 0xffff0000
     if (!F.c_e()) goto L_4660e0;  // 4660c8 jne 0x4660e0
     esi = x86::rd32(MEM, (uint32_t)(ebp + 0xcu));  // 4660ca mov esi, dword ptr [ebp + 0xc]
     { uint32_t r_ = esi & esi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 4660cd test esi, esi

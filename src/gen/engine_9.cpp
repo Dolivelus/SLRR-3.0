@@ -2564,7 +2564,7 @@ L_44b86b: X86_PCL(0x44b86bu);
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 44b874 mov eax, dword ptr [ebp + 8]
     edx = eax;  // 44b877 mov edx, eax
     { uint32_t r_ = edx & 0xffff0000u;  edx = r_; }  // 44b879 and edx, 0xffff0000
-    { uint32_t a_ = edx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44b87f cmp edx, 0xffff0000
+    { uint32_t a_ = x86::liveId(edx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44b87f cmp edx, 0xffff0000
     if (F.c_e()) goto L_44b8c2;  // 44b885 je 0x44b8c2
     esi = x86::rd32(MEM, (uint32_t)(ebp + 0xcu));  // 44b887 mov esi, dword ptr [ebp + 0xc]
     { uint32_t a_ = esi, b_ = ebx, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44b88a cmp esi, ebx

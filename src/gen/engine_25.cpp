@@ -8410,7 +8410,7 @@ void f_536900(x86::M& m) {  // IDA: ResourceEngine_CreateNodeUnder
 L_536900: X86_PCL(0x536900u);
     eax = x86::rd32(MEM, (uint32_t)(esp + 0x4u));  // 536900 mov eax, dword ptr [esp + 4]  ; ResourceEngine_CreateNodeUnder ??? EnsureIndex(eng+0xFFE94+0x70*HIWORD(remapped_id)); CreateNodeByDesc(parent_id,desc,xform,extra,parent_node); setLodReadyBit(node,0)
     { uint32_t a_ = eax, n_ = (0x10u) & 31u; if (n_) { uint32_t r_ = (a_ & 0xffffffffu) >> n_; F.setf(x86::F_SHR, a_, n_, r_, 32); eax = r_; } }  // 536904 shr eax, 0x10
-    { uint32_t a_ = eax, b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536907 cmp eax, 0xffff
+    { uint32_t a_ = x86::livePack(eax), b_ = 0xffffu, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 536907 cmp eax, 0xffff
     x86::pushL(m, MEM, esp, esi);  // 53690c push esi
     esi = ecx;  // 53690d mov esi, ecx
     if (F.c_e()) goto L_536931;  // 53690f je 0x536931

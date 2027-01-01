@@ -1,0 +1,8 @@
+# Where Slrr_GI.exe asks whether an id is a live object's (its top half is 0xFFFF) and not a file's.
+# Live objects outgrow those 65,536 ids (src/native/ids.cpp), so 0xFFF0 to 0xFFFE mean the same now.
+# tools/live_ids.py puts that into the lifted code; run it after a new lift.
+# the whole id, compared with 0xffff0000
+44b87f 44b945 44bdcf 44bdf5 44be1e 462cb2 462e52 463080 4660c2 467e4e 467f33 46810e 4681e3 46e167 46f72c 46f752
+46f77b 4756e1 4764cd 485efc 486517 498d4a 4b5588 4b55f3 536f9d 53ee88 53ee98 5443fc 5444c6 54472f 544eda 545dde 545f0a
+# its top half, compared with 0xffff
+485cca 536151 536838 536897 536907 536a8a 536ce2 536d44 536d8d 53729b 537361 537403 537425 537594 5379cf 5383f7

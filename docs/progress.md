@@ -1736,3 +1736,18 @@ all of it visits to nodes that hold nothing.
   Not checked: a real pad, walls on race tracks, trucks. No touch control on phones yet.
 - `SLRR_CAMERA=engine`: the original. `SLRR_CAMERA_LOG=1` (2: every frame). `SLRR_CAMERA_SPIN=45`: turns by itself.
   The test option `look FRAME X0 Y0 X1 Y1 FRAMES` is a drag with the right button.
+
+## 2027-01-01 — Out of ids: crashes with a lot of traffic
+
+- **The crash**: with the traffic density at 100 % or more the city stopped the game within a minute or two
+  (0.23 as well), most often in `GameRef.getInfo` or the camera's update, reading nonsense.
+- **The cause**: live objects have ids of 16 bits (0xFFFF on top). Valo City at a long view distance takes about 50,000,
+  a street car 300 to 500; the engine's counter (+0xDAC) ran past 65,535 and handed out ids in use, so a car's id stood
+  for a piece of scenery. An ordinary drive at 20 % traffic already comes to 59,500.
+- **The fix** (`src/native/ids.cpp`): when they are out, more come from 0xFFFE0000 down to 0xFFF00000 (983,000), and the
+  49 places that ask whether an id is a live object's take these too (`tools/live_ids.txt`, `tools/live_ids.py`, to be
+  run after a new lift; the same in the functions written again). With fewer than 65,280 out nothing changes.
+- `GameRef.getInfo`'s guard read through the bad address itself; it asks first whether it can be one.
+- Checked: demo and career city at 100 and 150 % traffic, 3,000 to 6,000 frames each, up to 32,000 ids of the second
+  range out; and a career drive with the first range cut to 2,000 (`SLRR_ID_LIMIT=2000`), 56,000 from the second.
+- `SLRR_ID_LOG=1`: how many are out. The test runner's games are silent now (`SLRR_MUTE=0` for sound).

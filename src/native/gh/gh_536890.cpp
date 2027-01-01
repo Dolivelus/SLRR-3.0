@@ -39,7 +39,7 @@ P<void> body(uint32_t esp0, const Entry& e) {
     P<void> this_00{};
   
   uVar1 = param_1 >> 0x10;
-  if ((uVar1 != 0xffff) && (uVar1 < *(P<uint32_t>)((int32_t)this_ + 0xffe20))) {
+  if ((uVar1 < 0xfff0) && (uVar1 < *(P<uint32_t>)((int32_t)this_ + 0xffe20))) {
     ResourcePack_EnsureIndex(Site{-4}, uVar1 * 0x70 + 0xffe94 + (int32_t)this_);
   }
   this_00 = (P<void>)ResourceEngine_CreateNodeByDesc(Site{-24}, this_,param_2,param_3,param_4,param_5,0);

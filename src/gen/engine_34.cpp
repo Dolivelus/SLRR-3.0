@@ -6384,13 +6384,13 @@ L_53ee6e: X86_PCL(0x53ee6eu);
     if (F.c_e()) goto L_53ee93;  // 53ee7e je 0x53ee93
     edx = eax;  // 53ee80 mov edx, eax
     { uint32_t r_ = edx & 0xffff0000u;  edx = r_; }  // 53ee82 and edx, 0xffff0000
-    { uint32_t a_ = edx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 53ee88 cmp edx, 0xffff0000
+    { uint32_t a_ = x86::liveId(edx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 53ee88 cmp edx, 0xffff0000
     if (F.c_e()) goto L_53ee93;  // 53ee8e je 0x53ee93
     ;  // 53ee90 nop 
     goto L_53eebb;  // 53ee91 jmp 0x53eebb
 L_53ee93: X86_PCL(0x53ee93u);
     { uint32_t r_ = eax & 0xffff0000u;  eax = r_; }  // 53ee93 and eax, 0xffff0000
-    { uint32_t a_ = eax, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 53ee98 cmp eax, 0xffff0000
+    { uint32_t a_ = x86::liveId(eax), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 53ee98 cmp eax, 0xffff0000
     if (!F.c_e()) goto L_53eeb1;  // 53ee9d jne 0x53eeb1
     eax = x86::rd32(MEM, (uint32_t)(ecx + 0x54u));  // 53ee9f mov eax, dword ptr [ecx + 0x54]
     { uint32_t r_ = ((eax >> 8) & 0xffu) & 0x2u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 53eea2 test ah, 2

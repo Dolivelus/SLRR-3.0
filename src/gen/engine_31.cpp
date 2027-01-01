@@ -1305,7 +1305,7 @@ L_44b920: X86_PCL(0x44b920u);
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0x8u));  // 44b93a mov eax, dword ptr [ebp + 8]
     ecx = eax;  // 44b93d mov ecx, eax
     { uint32_t r_ = ecx & 0xffff0000u;  ecx = r_; }  // 44b93f and ecx, 0xffff0000
-    { uint32_t a_ = ecx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44b945 cmp ecx, 0xffff0000
+    { uint32_t a_ = x86::liveId(ecx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44b945 cmp ecx, 0xffff0000
     if (F.c_e()) goto L_44b98a;  // 44b94b je 0x44b98a
     esi = x86::rd32(MEM, (uint32_t)(ebp + 0xcu));  // 44b94d mov esi, dword ptr [ebp + 0xc]
     { uint32_t r_ = esi & esi; F.setf(x86::F_LOGIC, r_, 0u, r_, 32); }  // 44b950 test esi, esi
@@ -1729,7 +1729,7 @@ L_44bdc1: X86_PCL(0x44bdc1u);
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0x84u));  // 44bdc1 mov eax, dword ptr [ebp + 0x84]
     ecx = eax;  // 44bdc7 mov ecx, eax
     { uint32_t r_ = ecx & 0xffff0000u;  ecx = r_; }  // 44bdc9 and ecx, 0xffff0000
-    { uint32_t a_ = ecx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44bdcf cmp ecx, 0xffff0000
+    { uint32_t a_ = x86::liveId(ecx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44bdcf cmp ecx, 0xffff0000
     if (!F.c_e()) goto L_44bde7;  // 44bdd5 jne 0x44bde7
     { uint32_t a_ = eax, b_ = x86::rd32(MEM, (uint32_t)(ebx + 0x10f0u)), r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44bdd7 cmp eax, dword ptr [ebx + 0x10f0]
     if (F.c_e()) goto L_44bde7;  // 44bddd je 0x44bde7
@@ -1739,7 +1739,7 @@ L_44bde7: X86_PCL(0x44bde7u);
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0x94u));  // 44bde7 mov eax, dword ptr [ebp + 0x94]
     edx = eax;  // 44bded mov edx, eax
     { uint32_t r_ = edx & 0xffff0000u;  edx = r_; }  // 44bdef and edx, 0xffff0000
-    { uint32_t a_ = edx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44bdf5 cmp edx, 0xffff0000
+    { uint32_t a_ = x86::liveId(edx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44bdf5 cmp edx, 0xffff0000
     if (!F.c_e()) goto L_44be10;  // 44bdfb jne 0x44be10
     { uint32_t a_ = eax, b_ = x86::rd32(MEM, (uint32_t)(ebx + 0x1100u)), r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44bdfd cmp eax, dword ptr [ebx + 0x1100]
     if (F.c_e()) goto L_44be10;  // 44be03 je 0x44be10
@@ -1749,7 +1749,7 @@ L_44be10: X86_PCL(0x44be10u);
     eax = x86::rd32(MEM, (uint32_t)(ebp + 0xa4u));  // 44be10 mov eax, dword ptr [ebp + 0xa4]
     ecx = eax;  // 44be16 mov ecx, eax
     { uint32_t r_ = ecx & 0xffff0000u;  ecx = r_; }  // 44be18 and ecx, 0xffff0000
-    { uint32_t a_ = ecx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44be1e cmp ecx, 0xffff0000
+    { uint32_t a_ = x86::liveId(ecx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44be1e cmp ecx, 0xffff0000
     if (!F.c_e()) goto L_44be39;  // 44be24 jne 0x44be39
     { uint32_t a_ = eax, b_ = x86::rd32(MEM, (uint32_t)(ebx + 0x1110u)), r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 44be26 cmp eax, dword ptr [ebx + 0x1110]
     if (F.c_e()) goto L_44be39;  // 44be2c je 0x44be39

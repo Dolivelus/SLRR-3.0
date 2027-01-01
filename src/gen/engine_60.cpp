@@ -610,7 +610,7 @@ L_423c79: X86_PCL(0x423c79u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 423c82 pop esi
     esp += 4u; { X86_SO; return; }  // 423c83 ret 
 }
-void f_431990(x86::M& m) {
+void t_431990(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x431990u);
 L_431990: X86_PCL(0x431990u);

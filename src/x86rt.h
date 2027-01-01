@@ -21,6 +21,9 @@
 #include <string>
 
 namespace slrr { namespace x86 {
+// an id of a live object (tools/live_ids.txt): top halves 0xFFF0 to 0xFFFF all count as 0xFFFF
+inline uint32_t liveId(uint32_t id) { return id >= 0xfff00000u ? 0xffff0000u : id; }
+inline uint32_t livePack(uint32_t top) { return top >= 0xfff0u && top <= 0xffffu ? 0xffffu : top; }
 // Another engine thread is waiting for the one CPU (x86threads.cpp): the
 // thread running checks this at every block, as a single core's scheduler
 // would preempt it, and hands the CPU over once its time slice is used.

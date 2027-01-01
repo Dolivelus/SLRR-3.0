@@ -1992,7 +1992,7 @@ L_462c60: X86_PCL(0x462c60u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 462ca7 add esp, 0xc
     edx = eax;  // 462caa mov edx, eax
     { uint32_t r_ = edx & 0xffff0000u;  edx = r_; }  // 462cac and edx, 0xffff0000
-    { uint32_t a_ = edx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 462cb2 cmp edx, 0xffff0000
+    { uint32_t a_ = x86::liveId(edx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 462cb2 cmp edx, 0xffff0000
     x86::pushL(m, MEM, esp, ebp);  // 462cb8 push ebp  ; flags
     x86::pushL(m, MEM, esp, 0xeu);  // 462cb9 push 0xe  ; typeFilter
     if (!F.c_e()) goto L_462cd5;  // 462cbb jne 0x462cd5
@@ -2153,7 +2153,7 @@ L_462e00: X86_PCL(0x462e00u);
     { uint32_t a_ = esp, b_ = 0xcu, r_ = (a_ + b_);  esp = r_; }  // 462e47 add esp, 0xc
     edx = eax;  // 462e4a mov edx, eax
     { uint32_t r_ = edx & 0xffff0000u;  edx = r_; }  // 462e4c and edx, 0xffff0000
-    { uint32_t a_ = edx, b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 462e52 cmp edx, 0xffff0000
+    { uint32_t a_ = x86::liveId(edx), b_ = 0xffff0000u, r_ = (a_ - b_); F.setf(x86::F_SUB, a_, b_, r_, 32); }  // 462e52 cmp edx, 0xffff0000
     x86::pushL(m, MEM, esp, ebp);  // 462e58 push ebp  ; flags
     x86::pushL(m, MEM, esp, 0xeu);  // 462e59 push 0xe  ; typeFilter
     if (!F.c_e()) goto L_462e75;  // 462e5b jne 0x462e75
