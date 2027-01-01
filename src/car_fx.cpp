@@ -112,6 +112,7 @@ struct CarState {
     int popsLeft = 0; float popIn = 0.f;
     // where it is, while something on it is hot
     bool hot = false; float rot[3][3] = {}, pos[3] = {};
+    long steps = 0;
 };
 std::mutex gMu;
 std::unordered_map<uint32_t, Disc> gDisc;
@@ -207,11 +208,10 @@ void carStep(x86::M& m, uint32_t car, uint32_t carType) {
         for (int k = 0; k < 3; ++k) cs.mount[i][k] = m.rf(w + 0x78u + 4u * (uint32_t)k);
         cs.radius[i] = m.rf(w + 0x60);
         if (!c.brakes) continue;
-        // a check for scripted runs: SLRR_BRAKE_POKE=<car steps> sets every disc to 900 deg C then
+        // a check for scripted runs: SLRR_BRAKE_POKE=<steps> sets each car's discs to 900 deg C at its own step N
         static const long poke = std::getenv("SLRR_BRAKE_POKE") ? std::atol(std::getenv("SLRR_BRAKE_POKE")) : -1;
-        static long steps = 0;
-        if (i == 0) ++steps;
-        if (poke > 0 && steps == poke) { gDisc[w].temp = 900.f; std::fprintf(stderr, "[car-fx] poke: car %08x wheel %d disc at 900 deg C\n", car, i); }
+        if (i == 0) ++cs.steps;
+        if (poke > 0 && cs.steps == poke) { gDisc[w].temp = 900.f; std::fprintf(stderr, "[car-fx] poke: car %08x wheel %d disc at 900 deg C\n", car, i); }
         // the disc cools: the air over it, faster with speed, and its own glow
         Disc& d = gDisc[w];
         if (d.temp <= kAmb + 0.05f) continue;
