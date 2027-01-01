@@ -64,7 +64,7 @@ namespace impact {
 namespace {
 
 struct Cfg {
-    bool on = false, visual = true, mechanical = true, log = false, zeroMulCrash = true;
+    bool on = false, visual = true, mechanical = true, log = false, zeroMulCrash = true; float eventScale = 1e4f;
     float dentScale = 1.f, scratchScale = 1.f;
     bool detach = true, split = true, flapOpen = true, flapShut = false, guard = true;
     float detachScale = 1.f, flapTear = 0.35f, splitEnergy = 8000.f;
@@ -79,6 +79,7 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "damage_scratch_scale") c.scratchScale = std::max(0.f, std::min(5.f, num(v)));
     else if (k == "damage_log") c.log = flag(v);
     else if (k == "damage_zero_multiplier_crash") c.zeroMulCrash = flag(v);
+    else if (k == "damage_event_scale") c.eventScale = std::max(0.f, std::min(1e6f, num(v)));
     else if (k == "damage_detach") c.detach = flag(v);
     else if (k == "damage_detach_scale") c.detachScale = std::max(0.f, std::min(10.f, num(v)));
     else if (k == "damage_split") c.split = flag(v);
@@ -403,7 +404,9 @@ void collision(x86::M& m) {
     }
     if (c.on) {
         const uint32_t car = m.r32(m.esp + 4), con = m.r32(m.esp + 8), ctype = m.ecx;
-        const float J = m.rf(m.esp + 0xC);
+        // the event hands the contact's impulse scaled by 1e-4 (0x45BDA2: [contact+0xA0] * 0.0001, the
+        // game's damage units), so the impulse itself, N s, is that times 1e4
+        const float J = m.rf(m.esp + 0xC) * c.eventScale;
         const uint32_t body = inHeap(car, 0x2000) ? rootBody(m, car) : 0u;
         { std::lock_guard<std::mutex> lk(gMu); ++gWhy.calls; if (!body || !inHeap(con, 0x80)) ++gWhy.noBody; else if (!(std::isfinite(J) && J > 0.f)) ++gWhy.badJ; else gWhy.Jmax = std::max(gWhy.Jmax, (double)J); }
         if (body && inHeap(con, 0x80) && std::isfinite(J) && J > 0.f) {
@@ -662,7 +665,7 @@ void afterStep(x86::M& m, float dt) {
                 if (!ob || !poseOf(m, ob, po)) continue;
                 const float d[3] = {po.pos[0] - pm.pos[0], po.pos[1] - pm.pos[1], po.pos[2] - pm.pos[2]};
                 const float l = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-                if (l > 0.5f && l < best) { best = l; for (int i = 0; i < 3; ++i) to[i] = d[i] / l; }
+                if (l > 3.f && l < best) { best = l; for (int i = 0; i < 3; ++i) to[i] = d[i] / l; }
             }
             const uint32_t st = mb + 0x64u + 0xD4u * m.r32(mb + 0x20C);
             if (best < 1e8f) {
