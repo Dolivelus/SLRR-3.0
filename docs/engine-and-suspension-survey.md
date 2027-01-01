@@ -77,4 +77,6 @@ WheelRef setters, on top of claude/fuel-and-engine-model.md and claude/suspensio
   out, so its bars do nothing). The physics mod's Swaybar.java makes every bar tunable (50-200 %,
   61 steps instead of the adjustable ones' 300,000) with its damping (2-30 % of the force).
 - Clutch and differential: docs/drivetrain.md.
-- Not yet: driveline flex, turbo spool, compression and fuel.
+- Turbo spool, compression across the rev range, fuel use with a tank: docs/fuel-model.md (2027-01-01).
+- Aerodynamics (downforce, ground effect, yaw) and wings: docs/aero.md (2027-01-01).
+- Not yet: driveline flex, body stiffness, damage (deformation, dents, scratches, detach, splitting).
