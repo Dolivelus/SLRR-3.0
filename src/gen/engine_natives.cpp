@@ -305,6 +305,8 @@ void h_slipState(x86::M& m);
 void h_engineTorque(x86::M& m);
 void h_brainStep(x86::M& m);
 void h_carCollision(x86::M& m);
+void h_paintPart(x86::M& m);
+void h_doPaint(x86::M& m);
 void h_partRepair(x86::M& m);
 void h_partDamage(x86::M& m);
 void h_gh_43c520(x86::M& m);
@@ -2378,6 +2380,7 @@ void f_43bbd0(x86::M& m) { h_slipState(m); }
 void f_43be70(x86::M& m) { h_engineTorque(m); }
 void f_42d6a0(x86::M& m) { h_brainStep(m); }
 void f_457850(x86::M& m) { h_carCollision(m); }
+void f_482960(x86::M& m) { h_doPaint(m); }
 void f_4748f0(x86::M& m) { h_partRepair(m); }
 void f_474db0(x86::M& m) { h_partDamage(m); }
 void f_43c520(x86::M& m) { h_gh_43c520(m); }
@@ -2745,7 +2748,7 @@ void f_482280(x86::M& m) { h_gh_482280(m); }
 void f_4823e0(x86::M& m) { h_gh_4823e0(m); }
 void f_482610(x86::M& m) { h_gh_482610(m); }
 void f_4826c0(x86::M& m) { h_gh_4826c0(m); }
-void f_4827d0(x86::M& m) { h_gh_4827d0(m); }
+void f_4827d0(x86::M& m) { h_paintPart(m); }
 void f_483400(x86::M& m) { h_gh_483400(m); }
 void f_4835e0(x86::M& m) { h_gh_4835e0(m); }
 void f_483700(x86::M& m) { h_gh_483700(m); }

@@ -39,6 +39,7 @@
 #include "x86host.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -155,6 +156,10 @@ bool detachOn() { return cfg().on && cfg().detach; }
 bool splitOn() { return cfg().on && cfg().detach && cfg().split; }
 float splitEnergy() { return cfg().splitEnergy; }
 double now() { return clockNow(); }
+
+std::atomic<double> gPainted{-1e9};
+void notePainting() { gPainted = clockNow(); }
+bool painting() { return clockNow() - gPainted.load() < 3.0; }
 
 int clearScratches(uint32_t car, const float lo[3], const float hi[3]) {
     std::lock_guard<std::mutex> lk(gMu);
@@ -321,7 +326,7 @@ void collision(x86::M& m) {
                         }
                         dented = true;
                     }
-                    if (c.visual && c.scratchScale > 0.f) {
+                    if (c.visual && c.scratchScale > 0.f && E > 50.f) {   // (the car resting on the ground: nothing)
                         const float add = (0.08f + E / 20000.f) * c.scratchScale;
                         Scratch* close = nullptr;
                         for (Scratch& x : d.scratches) {
@@ -432,5 +437,9 @@ void afterStep(x86::M& m) {
 void h_carCollision(x86::M& m) { impact::collision(m); }
 void h_partDamage(x86::M& m) { impact::partDamage(m); }
 void h_partRepair(x86::M& m) { impact::partRepair(m); }
+void h_gh_4827d0(x86::M& m);
+// the paint shop's natives (Painter.paintPart 0x4827D0, Painter.doPaint 0x482960): a repaint is going on
+void h_paintPart(x86::M& m) { impact::notePainting(); h_gh_4827d0(m); }
+void h_doPaint(x86::M& m) { impact::notePainting(); x86::translated(0x482960u)(m); }
 
 }  // namespace slrr

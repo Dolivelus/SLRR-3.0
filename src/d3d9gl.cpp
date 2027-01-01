@@ -2603,7 +2603,7 @@ bool partsDraw(x86::M& m, const uint32_t* a, Cmd& c) {
             {
                 x86::ComInfo* ti = R.tex[0] ? x86::comInfo(R.tex[0]) : nullptr;
                 const uint32_t gen = ti ? ti->gen : 0u;
-                if (T.captured && v.nScratches > 0 && (T.tex[0] != R.tex[0] || T.texGen != gen || (R.haveMat && std::memcmp(T.mat, R.mat, 16) != 0))) {
+                if (T.captured && v.nScratches > 0 && impact::painting() && (T.tex[0] != R.tex[0] || T.texGen != gen || (R.haveMat && std::memcmp(T.mat, R.mat, 16) != 0))) {
                     float cc[3], ee[3], lo[3], hi[3];
                     carBox(T, cc, ee);
                     for (int k = 0; k < 3; ++k) { lo[k] = cc[k] - ee[k]; hi[k] = cc[k] + ee[k]; }
