@@ -1651,3 +1651,31 @@ all of it visits to nodes that hold nothing.
   frame 3000 (the original's long lists are gone, so the engine's memory is laid out differently).
 - To drive at night in a test: a `Valocity.class` in the template with `GameLogic.setTime( 22*3600 )` at
   the start of `enter` (`checks/tpl-night2`); a career started at night finds the dealer closed.
+
+## 2027-01-01 — The nearest lamps, and the first work on more cores
+
+- **The four nearest lamps** (`src/native/vis.cpp`, `pickLamps`). A material group gets four lamps; the
+  original took the first four of its list that reach it, and with a reach of 500 m those were anywhere
+  in the city, so a street was lit by lamps 300 m off and not by its own. Now the four nearest: the
+  street's lamps are all alike, so they are the brightest, and where one takes another's place both are
+  as bright. The map's surfaces have their light in their vertices (0x4BB7F0): they are lit again when
+  their lamps are others, no longer for each lamp that comes in somewhere. `SLRR_NEAREST_LAMPS=0`: as
+  the original.
+- **`src/workers.h`**: `parallelFor(n, fn)` on threads that stand by (the cores less two, at most 6;
+  `SLRR_WORKERS=N`, 0 for none). The work may read and write the engine's memory but not run engine
+  code. The system's semaphore wakes them: with a condition variable (MinGW's) a run hung after about
+  1,800 frames, the likely cause; not since.
+- **The scene walk's branches** (`src/native/scene.cpp`, `LightWalk`). A branch of the visible list that is
+  walked whole is done without engine code: what a visit does to objects that need nothing, and the
+  names of those that need more (a record, loading, drawing), which get the engine's own visit. The
+  branches due in a frame are walked at once by all the threads before the engine's walk starts, about
+  two thirds of those walked. Branches with everything shown have a list too, and a moving car in a
+  branch no longer keeps it from having one.
+- Objects visited a frame, a day drive: 8,600 to 12,000 before, 3,000 to 5,200 now. The walk's share of the
+  engine thread, same spot: 20.0 -> 16.3 %. Frame rates were measured on a busy PC (three other runs at
+  times) and vary by 10 to 15 %: standing at night about 60 -> 77 fps, by day about 58 -> 65.
+- Checked: two drives of 14,500 frames, day and night; screenshots from the same spot differ only in the
+  traffic.
+- **What a test run does not show**: in a deterministic run the engine waits once a frame for the lens
+  flare's answer from GL (5.7 % of its time by day); in play it does not wait.
+- Next for the walk: 0x511180 itself (the part at the edge of the view) is still translated.
