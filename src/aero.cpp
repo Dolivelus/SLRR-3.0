@@ -16,6 +16,7 @@
 // velocity at +0xC (Phys_accumForceAtLocalPoint 0x4A6520 does the same).
 #include "x86rt.h"
 #include "x86host.h"
+#include "impact_damage.h"
 
 #include <algorithm>
 #include <cmath>
@@ -102,6 +103,8 @@ bool isSetting(const std::string& key) { Cfg c; return apply(c, key, "0"); }
 
 void step(x86::M& m) {
     const Cfg& c = cfg();
+    // every car, every step: where it is, for the damage (src/impact_damage.cpp)
+    if (impact::on() && inHeap(m.ebx, 0x2000)) impact::notePose(m, m.ebx);
     if (!c.on) return;
     const uint32_t car = m.ebx, ebp = m.ebp;
     if (!inHeap(car, 0x2000) || !nodebeam::forCar(car)) return;
