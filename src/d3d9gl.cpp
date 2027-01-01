@@ -1203,7 +1203,8 @@ const char* kTyreBendGlsl =
     "  vec3 u = rad / rho; float c = dot(u, dn), sn = dot(u, tg);\n"
     "  float beta = atan(sn, c);\n"
     "  float w = smoothstep(uTy0.x * uTy0.w, uTy0.x * 0.95, rho);\n"
-    "  float def = uTy0.y * uTy0.z;\n"
+    "  float side0 = uTy0.x * (1.0 - uTy0.w);\n"
+    "  float def = min(uTy0.y * uTy0.z, 0.6 * side0);\n"
     "  float h = uTy0.x - def;\n"
     "  float flatAmt = c > 0.05 ? max(0.0, rho - h / c) : 0.0;\n"
     "  float r2 = rho - w * flatAmt;\n"
@@ -1213,6 +1214,7 @@ const char* kTyreBendGlsl =
     "  float fb = (beta / 6.2831853 + 0.5) * 24.0; float fl = floor(fb);\n"
     "  int i0 = int(mod(fl, 24.0)); int i1 = int(mod(fl + 1.0, 24.0));\n"
     "  vec2 d = mix(uTyBins[i0].xy, uTyBins[i1].xy, fb - fl) * uTy0.z;\n"
+    "  float dl2 = length(d); if (dl2 > 0.5 * side0) d *= 0.5 * side0 / dl2;\n"
     "  Q += (ax * d.x + cross(ax, u) * d.y) * w;\n"
     "  return Q;\n"
     "}\n";
@@ -2847,12 +2849,12 @@ bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
         return false;
     }
     // the mesh: the vertex range [base + minIndex, + numVertices) of stream 0 (position first)
-    static std::map<uint64_t, int> seen;   // (vb, range) -> 1 a tyre, 0 not
+    static std::map<uint64_t, float> seen;   // (vb, range) -> a tyre's inner share of its radius (its rim), or -1: not a tyre
     const uint64_t key = (uint64_t)R.vb[0] << 32 ^ (uint64_t)(a[1] + a[2]) << 12 ^ a[3];
     auto it = seen.find(key);
     if (it == seen.end()) {
         x86::ComInfo* vb = R.vb[0] ? x86::comInfo(R.vb[0]) : nullptr;
-        float lo[3] = {1e9f, 1e9f, 1e9f}, hi[3] = {-1e9f, -1e9f, -1e9f}, rmax = 0;
+        float lo[3] = {1e9f, 1e9f, 1e9f}, hi[3] = {-1e9f, -1e9f, -1e9f}, rmax = 0, rmin = 1e9f;
         const uint32_t n = std::min<uint32_t>(a[3], 20000), stride = R.vbStride0;
         bool ok = vb && vb->data && stride >= 12 && n > 0;
         for (uint32_t i = 0; ok && i < n; ++i) {
@@ -2860,19 +2862,24 @@ bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
             if (at + 12 > vb->data + vb->bytes) break;
             const float v[3] = {m.rf(at), m.rf(at + 4), m.rf(at + 8)};
             for (int k = 0; k < 3; ++k) { lo[k] = std::min(lo[k], v[k]); hi[k] = std::max(hi[k], v[k]); }
-            rmax = std::max(rmax, std::sqrt(v[1] * v[1] + v[2] * v[2]));
+            const float rv = std::sqrt(v[1] * v[1] + v[2] * v[2]);
+            rmax = std::max(rmax, rv); rmin = std::min(rmin, rv);
         }
         // a tyre: thinnest along x, out to 0.85..1.15 of the physics radius in y and z
         const float ex = hi[0] - lo[0], ey = hi[1] - lo[1], ez = hi[2] - lo[2];
         const float rr = vis.r * vis.units;   // the tyre's radius in the mesh's units
         const bool tyre = ok && ex < 0.8f * std::min(ey, ez) && rmax > 0.85f * rr && rmax < 1.15f * rr;
-        it = seen.emplace(key, tyre ? 1 : 0).first;
+        // its inner edge (the bead, where the rim is): what the bending must not pass
+        const float rimShare = rmax > 0.f ? std::max(0.35f, std::min(0.92f, rmin / rmax)) : 0.62f;
+        it = seen.emplace(key, tyre ? rimShare : -1.f).first;
         static int told = 0;
         if (told++ < 24)
             std::fprintf(stderr, "[nodebeam] draw at (%.2f %.2f %.2f), hub (%.2f %.2f %.2f): mesh %u verts, extent %.3f %.3f %.3f, out to %.3f (tyre r %.3f) -> %s\n",
                          pos[0], pos[1], pos[2], vis.hub[0], vis.hub[1], vis.hub[2], a[3], ex, ey, ez, rmax, rr, tyre ? "bent" : "left alone");
     }
-    return it->second == 1;
+    if (it->second < 0.f) return false;
+    vis.rim = it->second;
+    return true;
 }
 
 void emit(Cmd& c) {
