@@ -9041,7 +9041,7 @@ L_53efa0: X86_PCL(0x53efa0u);
     eax = (uint32_t)(ecx + 0xd8u);  // 53efa0 lea eax, [ecx + 0xd8]  ; ResNode_vtbl+0xC: return this+0xD8 (embedded mid). ResHandle_getPayload lands here for type1 INSTANCE
     esp += 8u; { X86_SO; return; }  // 53efa6 ret 4
 }
-void f_53f140(x86::M& m) {  // IDA: ResNode_scalar_deleting_dtor
+void t_53f140(x86::M& m) {  // IDA: ResNode_scalar_deleting_dtor
     X86_LOCALS;
     X86_PCL(0x53f140u);
 L_53f140: X86_PCL(0x53f140u);

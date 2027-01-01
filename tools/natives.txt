@@ -1211,7 +1211,7 @@
 541400=gh_541400
 541600=gh_541600
 543230=gh_543230
-543d30=gh_543d30
+543d30=passRenderNodeDtor
 543fe0=gh_543fe0
 544700=gh_544700
 544d40=gh_544d40
@@ -2078,6 +2078,7 @@
 5d8841=gh_5d8841
 518bf0=occPopVisible
 511180=passSceneWalk
+53f140=passMeshNodeDtor
 511e60=rendererRelease
 509110=lightTouches
 50eba0=passDrawScene

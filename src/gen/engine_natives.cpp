@@ -1313,6 +1313,8 @@ void h_gh_50fcb0(x86::M& m);
 void h_gh_5109d0(x86::M& m);
 void h_gh_510cc0(x86::M& m);
 void h_passSceneWalk(x86::M& m);
+void h_passRenderNodeDtor(x86::M& m);
+void h_passMeshNodeDtor(x86::M& m);
 void h_rendererCollect(x86::M& m);
 void h_rendererRelease(x86::M& m);
 void h_passGCSweep(x86::M& m);
@@ -3378,6 +3380,7 @@ void f_50fcb0(x86::M& m) { h_gh_50fcb0(m); }
 void f_5109d0(x86::M& m) { h_gh_5109d0(m); }
 void f_510cc0(x86::M& m) { h_gh_510cc0(m); }
 void f_511180(x86::M& m) { h_passSceneWalk(m); }
+void f_53f140(x86::M& m) { h_passMeshNodeDtor(m); }
 void f_511940(x86::M& m) { h_rendererCollect(m); }
 void f_511e60(x86::M& m) { h_rendererRelease(m); }
 void f_512010(x86::M& m) { h_gh_512010(m); }
@@ -3689,7 +3692,7 @@ void f_543ab0(x86::M& m) { h_gh_543ab0(m); }
 void f_543b50(x86::M& m) { h_gh_543b50(m); }
 void f_543c80(x86::M& m) { h_gh_543c80(m); }
 void f_543cc0(x86::M& m) { h_gh_543cc0(m); }
-void f_543d30(x86::M& m) { h_gh_543d30(m); }
+void f_543d30(x86::M& m) { h_passRenderNodeDtor(m); }
 void f_543da0(x86::M& m) { h_gh_543da0(m); }
 void f_543dc0(x86::M& m) { h_gh_543dc0(m); }
 void f_543e80(x86::M& m) { h_gh_543e80(m); }

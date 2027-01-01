@@ -16,6 +16,8 @@
 #include <string>
 
 namespace slrr {
+void h_gh_543d30(x86::M& m);
+
 namespace x86 { const std::string& gameRoot(); }
 namespace {
 using namespace native;
@@ -56,6 +58,55 @@ uint32_t sortKey(M& m, uint32_t o) {
     uint32_t b; std::memcpy(&b, &k, 4); return b;
 }
 float asFloat(uint32_t b) { float f; std::memcpy(&f, &b, 4); return f; }
+
+// The visible list. In the city the walk visits 10-40 thousand objects a frame, and all but one or
+// two thousand of them come to nothing: drawn by the host, containers, under the detail cut, or
+// loaded already and drawn from their record. The original skips a branch only when everything in it
+// is loaded and shown (record bit 1), and one object behind a house is enough to spoil that.
+// So a branch of 6 to 600 visits keeps the objects in it that still want a look (queued for the
+// occlusion test or the loader, or not loaded yet), and only those are visited; the whole branch is
+// walked again every 7th frame - the sweep (0x537ED0) calls an object old after 8 without a touch.
+// An object that comes into range is up to 6 frames late by that.
+//   - a branch is walked again at once when it was released (0x511E60) or the frustum cut it
+//     (0x511180 went into it) since;
+//   - the lists hold object pointers: a destroyed object (0x53F140, 0x543D30) leaves a serial
+//     in gGone, and a list older than the serial of anything in it is not used.
+// SLRR_VISIBLE_LIST=0 or SLRR_EVERY_FRAME=1: the whole walk every frame, as the original.
+struct Want { uint32_t o, parent; };
+struct Branch { uint32_t o = 0, r = 0, full = 0, visits = 0; uint64_t serial = 0; std::vector<Want> want; };
+constexpr uint32_t kBranches = 16384, kGone = 65536;
+Branch gBranch[kBranches];
+uint64_t gGone[kGone], gSerial = 1;
+std::vector<Want> gWant;         // what the walk in progress found
+uint32_t gWalked = 0;                // ... and how many visits it made
+uint32_t gOldest = 0;                // ... and the frame of the oldest list it used
+// SLRR_COLLECT_STATS: objects queued twice in one frame for the same renderer (must be none)
+uint64_t gTwice = 0;
+void countQueued(M& m, uint32_t r, uint32_t o) {
+    static std::set<std::pair<uint32_t, uint32_t>> seen; static uint32_t at = 0;
+    const uint32_t f = m.r32(0x6200a4);
+    if (f != at) { at = f; seen.clear(); }
+    if (!seen.insert({r, o}).second && ++gTwice <= 20) std::fprintf(stderr, "[collect] frame %u: %08x (type %u, id %08x) queued twice\n", f, o, m.r32(o + 0x4c), m.r32(o + 0x50));
+}
+uint32_t gOdd = 0;                   // ... of them objects of a kind the lists do not know
+uint64_t gWhy[6] = {0};     // (SLRR_COLLECT_STATS) visits below branches walked whole: due, no list yet, too large, all shown, unknown kinds, too small
+uint64_t gListed = 0, gListFull = 0, gListBad = 0;   // (SLRR_COLLECT_STATS)
+inline uint32_t hashOf(uint32_t o) { return (o >> 2) * 2654435761u; }
+inline Branch& branchOf(uint32_t o) { return gBranch[hashOf(o) >> 18]; }
+inline uint64_t& goneOf(uint32_t o) { return gGone[hashOf(o) >> 16]; }
+inline void dropBranch(uint32_t r, uint32_t o) { Branch& b = branchOf(o); if (b.o == o && b.r == r) b.o = 0; }
+bool everyFrame();
+bool listsOn() {
+    static const bool on = !everyFrame() && !(std::getenv("SLRR_VISIBLE_LIST") && std::atoi(std::getenv("SLRR_VISIBLE_LIST")) == 0);
+    return on;
+}
+constexpr uint32_t kFull = 7;
+void want(M& m, uint32_t o) { gWant.push_back({o, m.r32(o + 0x14)}); }
+bool branchGood(M& m, const Branch& b) {
+    if (goneOf(b.o) >= b.serial) return false;
+    for (const Want& w : b.want) if (goneOf(w.o) >= b.serial || m.r32(w.o + 0x14) != w.parent) return false;
+    return true;
+}
 
 // 0x511E60  void Renderer::release(Object* o)  (thiscall, ret 4)
 //
@@ -132,6 +183,7 @@ void rendererRelease(M& m) {
     m.esp = B;
     call(m, 0x513cc0, r, {o, 1});
     if (rec) {
+        dropBranch(r, o);
         m.edi = rec;
         m.w32(rec + 0x1c, (m.r32(rec + 0x1c) & ~5u) | 2);
         const uint32_t n = m.r32(o + 0xd0);
@@ -232,6 +284,10 @@ struct CollectStats {
 };
 CollectStats gCS;
 const bool gCSOn = std::getenv("SLRR_COLLECT_STATS") != nullptr;
+// ... and how each visit of 0x511940 ended (SLRR_COLLECT_STATS)
+enum { W_HOST, W_TYPE2, W_CUT, W_LIGHT_HANDLED, W_LIGHT_QUEUED, W_MESH_HANDLED, W_MESH_QUEUED, W_UNLOADED, W_NOPLACE, W_LEAF, W_INNER_ALL, W_INNER_PART, W_N };
+uint64_t gWay[W_N] = {0};
+inline void way(int w) { if (gCSOn) ++gWay[w]; }
 // ... and by subtree: the scene walk (0x511180, recursive) keeps the path of nodes it is in; a
 // visit counts for the node two below the walk's root (SLRR_COLLECT_STATS=2)
 std::vector<uint32_t> gTreePath;
@@ -321,7 +377,14 @@ void collectStat(M& m, uint32_t r, uint32_t o, int what) {   // what: 0 visit, 1
             std::fprintf(stderr, "[collect] per frame: renderers %.1f;", gCS.renderers / 300.0);
             for (int t = 0; t < 8; ++t) if (gCS.visits[t])
                 std::fprintf(stderr, " type %d: %.0f visited, %.0f under the detail cut, %.0f queued;", t, gCS.visits[t] / 300.0, gCS.cut[t] / 300.0, gCS.queued[t] / 300.0);
-            std::fprintf(stderr, "\n");
+            std::fprintf(stderr, "\n[collect] ways: host %.0f, type2 %.0f, cut %.0f, t3 handled %.0f, mesh handled %.0f, unloaded %.0f, noplace %.0f, leaf %.0f, inner all %.0f, inner part %.0f\n",
+                         gWay[W_HOST] / 300.0, gWay[W_TYPE2] / 300.0, gWay[W_CUT] / 300.0, gWay[W_LIGHT_HANDLED] / 300.0, gWay[W_MESH_HANDLED] / 300.0, gWay[W_UNLOADED] / 300.0,
+                         gWay[W_NOPLACE] / 300.0, gWay[W_LEAF] / 300.0, gWay[W_INNER_ALL] / 300.0, gWay[W_INNER_PART] / 300.0);
+            std::fprintf(stderr, "[collect] branches: %.0f from their list, %.0f walked and listed, %.0f lists dropped for an object moved or gone, %llu queued twice so far\n", gListed / 300.0, gListFull / 300.0, gListBad / 300.0, (unsigned long long)gTwice);
+            std::fprintf(stderr, "[collect] (nested) visits below: due %.0f, no list %.0f, too large (nodes) %.0f, all shown %.0f, unknown kinds %.0f, small %.0f\n", gWhy[0]/300.0, gWhy[1]/300.0, gWhy[2]/300.0, gWhy[3]/300.0, gWhy[4]/300.0, gWhy[5]/300.0);
+            for (uint64_t& w : gWhy) w = 0;
+            gListed = gListFull = gListBad = 0;
+            for (uint64_t& w : gWay) w = 0;
             gCS = CollectStats{}; gCS.frame = f;
         }
         gCS.seenR.clear();
@@ -416,10 +479,15 @@ bool cityPlacement(M& m, uint32_t n) {
         std::fprintf(stderr, "[city] placement nodes decided: %zu kept by the engine (%zu holding no placement), %zu drawn by the host, %zu by the host by day\n", nHow[0] + nHow[3], nHow[3], nHow[1], nHow[2]);
     return byNode == 1 || (byNode == 2 && cityprops::day());
 }
+// the destructors of the scene's mesh and render objects (vtables 0x5F375C and 0x5F37F4), translated
+void passMeshNodeDtor(M& m) { goneOf(m.ecx) = ++gSerial; x86::translated(0x53f140)(m); }
+void passRenderNodeDtor(M& m) { goneOf(m.ecx) = ++gSerial; h_gh_543d30(m); }   // (the native one behind it)
 void passSceneWalk(M& m) {
     const bool city = cityprops::enabled();
-    if (!gTreePathOn() && !city) { x86::translated(0x511180)(m); return; }
     const uint32_t n = m.r32(m.esp + 4);
+    dropBranch(m.ecx, n);
+    gWant.clear(); gOldest = m.r32(0x6200a4);
+    if (!gTreePathOn() && !city) { x86::translated(0x511180)(m); return; }
     static const int skipN = std::getenv("SLRR_SKIP_BIG_SUBTREES") ? std::atoi(std::getenv("SLRR_SKIP_BIG_SUBTREES")) : 0;
     if (skipN && gTreePath.size() == 2 && std::find(gSkip.begin(), gSkip.end(), n) != gSkip.end()) {
         m.eax = 0; m.esp += 12; return;   // (thiscall, ret 8)
@@ -472,26 +540,40 @@ void passDrawScene(M& m) {
     d3d9gl::drawCity(d, true);     // ... or after the scene, if it had none
     m.eax = eax;
 }
+bool gInFull = false;       // inside a branch that is being walked whole because it was due
 void rendererCollect(M& m) {
     const uint32_t r = m.ecx, esp0 = m.esp, o = m.r32(esp0 + 4);
     gCollectOrder.visit(m, o);
     if (gCSOn) collectStat(m, r, o, 0);
-    if (cityprops::enabled() && cityPlacement(m, o)) { m.eax = 0; m.esp = esp0 + 8; return; }
+    const uint32_t walked0 = gWalked++, odd0 = gOdd;
+    const size_t want0 = gWant.size();
+    // Cars move from branch to branch as they drive. Their parts hang right under the map's nodes,
+    // so a list keeps each object's parent (+0x14) and is not used once one hangs elsewhere (looked
+    // at in both places it would be queued twice and given two draw objects, one never released).
+    // An object made while playing that has children of its own (no pack) is never in a listed branch.
+    const uint32_t kind = m.r32(o + 0x4c);
+    const bool mapNode = kind == 1 && (m.r32(o + 0x50) >> 16) != 0xffff;
+    static const bool any = std::getenv("SLRR_VL_ANY") != nullptr;   // (the mistake itself, for the count above)
+    if (m.r32(o) - 0x5f375cu > 0x98 || any) gOdd += !any;
+    else if ((kind == 1 && !mapNode)) ++gOdd;
+    if (cityprops::enabled() && cityPlacement(m, o)) { way(W_HOST); m.eax = 0; m.esp = esp0 + 8; return; }
     const uint32_t B = esp0 - 0x3c;      // esp after sub esp, 0x2c and four pushes
     auto ret = [&](uint32_t v) { m.eax = v; m.esp = esp0 + 8; };
     m.w32(B + 0x18, r);
-    if (m.r32(o + 0x4c) == 2) { ret(0); return; }
+    if (m.r32(o + 0x4c) == 2) { way(W_TYPE2); ret(0); return; }
     m.esp = B;
     call(m, 0x513cc0, r, {o, 0});
-    if (c0(m.rf(o + 0x6c), m.rf(0x65c33c))) { if (gCSOn) collectStat(m, r, o, 1); call(m, 0x511e60, r, {o}); ret(0); return; }
+    if (c0(m.rf(o + 0x6c), m.rf(0x65c33c))) { way(W_CUT); if (gCSOn) collectStat(m, r, o, 1); call(m, 0x511e60, r, {o}); ret(0); return; }
     uint32_t rec = findRecord(m, r, o);
     const uint32_t type = m.r32(o + 0x4c);
     bool place = true;
     if (type == 3) {
         if (!rec) rec = newRecord(m, r, o);
         const uint32_t f = m.r32(rec + 0x1c);
-        if (f & 0xb0000000u) { ret(1); return; }
+        if (f & 0xb0000000u) { way(W_LIGHT_HANDLED); ret(1); return; }
         m.w32(rec + 0x1c, (f & ~3u) | 4);
+        if (gCSOn) countQueued(m, r, o);
+        want(m, o);
         const uint32_t key = sortKey(m, o);
         m.w32(B + 0x2c, key);
         call(m, 0x515b80, 0x65c3e0);
@@ -512,8 +594,10 @@ void rendererCollect(M& m) {
         if (m.r32(m.eax + 0x30)) {
             if (!rec) rec = newRecord(m, r, o);
             const uint32_t f = m.r32(rec + 0x1c);
-            if (f & 0x40000000u) { ret(1); return; }
+            if (f & 0x40000000u) { way(W_MESH_HANDLED); ret(1); return; }
             m.w32(rec + 0x1c, (f & ~3u) | 4);
+            if (gCSOn) countQueued(m, r, o);
+            want(m, o);
             m.w32(B + 0x24, o); m.w32(B + 0x28, rec);
             m.w32(B + 0x1c, sortKey(m, o));
             call(m, 0x515b80, 0x65c388);
@@ -531,7 +615,7 @@ void rendererCollect(M& m) {
             for (int k = 0; k < 16; k += 4) m.w32(at + k, m.r32(B + 0x1c + k));
             ret(0); return;
         }
-        if (m.r32(o + 0x54) & 0x40) { call(m, 0x511e60, r, {o}); ret(1); return; }
+        if (m.r32(o + 0x54) & 0x40) { way(W_UNLOADED); want(m, o); call(m, 0x511e60, r, {o}); ret(1); return; }
         if (!rec) rec = newRecord(m, r, o);
         if ((m.r32(o + 0x54) & 0x100) && !(m.r32(rec + 0x1c) & 0x80000000u)) {
             markQueued(m, rec);
@@ -568,12 +652,49 @@ void rendererCollect(M& m) {
     m.w32(rec + 0x1c, (m.r32(rec + 0x1c) & ~6u) | 1);
     m.w32(rec + 0x14, m.r32(o + 0x54));
     call(m, 0x419860, o, {0x80000000u, 0x3f800000u, 0, 0x41200000u});
-    if (!m.eax) { markQueued(m, rec); ret(0); return; }
+    if (!m.eax) { way(W_NOPLACE); want(m, o); markQueued(m, rec); ret(0); return; }
     const uint32_t head = m.r32(o + 0x20);
     uint32_t c = m.r32(head + 4) ? head : 0;
     m.w32(esp0 + 4, 0);
-    if (!c) { ret(1); return; }
+    // the visible list: only what still wants a look, unless the branch is due
+    const uint32_t frame = m.r32(0x6200a4);
+    const bool lists = listsOn() && (gWorldWalk || !cityprops::enabled()) && (m.r32(o + 0x50) >> 16) != 0xffff;
+    if (lists) {
+        Branch& b = branchOf(o);
+        // (inside a branch walked whole, one looked through 2 frames ago or less is not walked again)
+        if (b.o == o && b.r == r && frame - b.full < (gInFull ? 3u : kFull)) {
+            if (branchGood(m, b)) {
+                static std::vector<Want> now[4];     // (what is visited may change the entry)
+                static int depth = 0;
+                if (depth < 4) {
+                    std::vector<Want>& w = now[depth];
+                    w = b.want;
+                    const uint32_t visits = b.visits, full = b.full;
+                    const uint64_t serial = b.serial;
+                    ++depth;
+                    gWant.resize(want0);
+                    for (const Want& x : w) if (goneOf(x.o) < serial && m.r32(x.o + 0x14) == x.parent) call(m, 0x511940, r, {x.o});
+                    --depth;
+                    // for the branch around it: as if walked
+                    gWant.resize(want0); gWant.insert(gWant.end(), w.begin(), w.end());
+                    gWalked = walked0 + visits;
+                    if (gCSOn) ++gListed;
+                    if ((int32_t)(full - gOldest) < 0) gOldest = full;
+                    markQueued(m, rec);
+                    ret(0);
+                    return;
+                }
+            } else if (gCSOn) ++gListBad;
+        }
+    }
+    if (!c) { way(W_LEAF); ret(1); return; }
     uint32_t total = 0, count = 0;
+    const uint64_t serial0 = ++gSerial;
+    const bool inFull0 = gInFull;
+    const bool had = branchOf(o).o == o && branchOf(o).r == r;
+    const uint32_t oldest0 = gOldest;
+    gOldest = frame;
+    { const Branch& b = branchOf(o); if (lists && b.o == o && b.r == r) gInFull = true; }
     for (;;) {
         call(m, 0x511940, r, {c});
         count++;
@@ -582,7 +703,26 @@ void rendererCollect(M& m) {
         total += m.eax;
         if (!c || !m.r32(c + 4)) break;
     }
-    if (count == total) { ret(1); return; }
+    gInFull = inFull0;
+    if ((int32_t)(oldest0 - gOldest) < 0) gOldest = oldest0;
+    const uint32_t visits = gWalked - walked0;
+    static const uint32_t most = std::getenv("SLRR_VL_MAX") ? std::atoi(std::getenv("SLRR_VL_MAX")) : 600;
+    static const uint32_t least = std::getenv("SLRR_VL_MIN") ? std::atoi(std::getenv("SLRR_VL_MIN")) : 6;
+    if (gCSOn && lists) {
+        const int why = count == total ? 3 : gOdd != odd0 ? 4 : visits > most ? 2 : visits < least ? 5 : had ? 0 : 1;
+        if (why != 2) gWhy[why] += visits; else gWhy[2] += 1;
+    }
+    if (lists && count != total && visits >= least && visits <= most && gOdd == odd0) {
+        Branch& b = branchOf(o);
+        // (a new branch starts part way, so that they do not all fall due in one frame; one that
+        // used the list of a smaller one is as old as that)
+        const uint32_t oldest = b.o == o && b.r == r ? gOldest : std::min(gOldest, frame - hashOf(o) % (kFull - 1));
+        b.o = o; b.r = r; b.full = oldest; b.visits = visits; b.serial = serial0;
+        b.want.assign(gWant.begin() + want0, gWant.end());
+        if (gCSOn) ++gListFull;
+    } else dropBranch(r, o);
+    if (count == total) { way(W_INNER_ALL); ret(1); return; }
+    way(W_INNER_PART);
     markQueued(m, rec);
     ret(0);
 }
@@ -702,6 +842,8 @@ void meshPrepare(M& m) {
 
 void h_passDrawScene(x86::M& m) { x86::nativeEntry(m, 0x50eba0, passDrawScene, "passDrawScene"); }
 void h_passSetupFrame(x86::M& m) { x86::nativeEntry(m, 0x50e9e0, passSetupFrame, "passSetupFrame"); }
+void h_passMeshNodeDtor(x86::M& m) { x86::nativeEntry(m, 0x53f140, passMeshNodeDtor, "passMeshNodeDtor"); }
+void h_passRenderNodeDtor(x86::M& m) { x86::nativeEntry(m, 0x543d30, passRenderNodeDtor, "passRenderNodeDtor"); }
 void h_passSceneWalk(x86::M& m) { x86::nativeEntry(m, 0x511180, passSceneWalk, "passSceneWalk"); }
 void h_rendererRelease(x86::M& m) { x86::nativeEntry(m, 0x511e60, rendererRelease, "rendererRelease"); }
 void h_logStreamWrite(x86::M& m) { x86::nativeEntry(m, 0x54bed0, logStreamWrite, "logStreamWrite"); }
