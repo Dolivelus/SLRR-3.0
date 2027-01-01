@@ -2797,11 +2797,17 @@ bool glowDraw(x86::M& m, const uint32_t* a, DmgDraw& dd) {
         const float R0 = hc.heat.discR[w] > 0.1f ? hc.heat.discR[w] : 0.3f;
         const float* mt = hc.heat.disc[w];
         if (std::fabs(c[1] - mt[1]) > 0.25f || std::fabs(c[2] - mt[2]) > 0.25f || std::fabs(c[0] - mt[0]) > 0.35f) continue;
+        static int nearN = 0;
+        if (nearN < 24) { ++nearN; std::fprintf(stderr, "[car-fx] at wheel %d of car %08x: a mesh %.2f x %.2f x %.2f m at %.2f %.2f %.2f (mount %.2f %.2f %.2f, radius %.2f)\n",
+                                            w, hc.car, 2 * e[0], 2 * e[1], 2 * e[2], c[0], c[1], c[2], mt[0], mt[1], mt[2], R0); }
         if (2.f * e[0] > 0.09f) continue;
         const float dia = 2.f * std::max(e[1], e[2]);
         if (dia < 0.7f * R0 || dia > 1.7f * R0) continue;
         const float T = hc.heat.temp[w];
         if (T < 450.f) return false;
+        static int told = 0;
+        if (told < 8) { ++told; std::fprintf(stderr, "[car-fx] a disc glows: car %08x wheel %d at %.0f deg C (mesh %.2f x %.2f x %.2f m at %.2f %.2f %.2f)\n",
+                                           hc.car, w, T, 2 * e[0], 2 * e[1], 2 * e[2], c[0], c[1], c[2]); }
         const float u = std::min(1.f, (T - 450.f) / 550.f);
         dd.glow[0] = 1.2f * std::pow(u, 0.6f);
         dd.glow[1] = 0.7f * std::pow(u, 1.8f);
