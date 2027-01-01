@@ -1627,3 +1627,27 @@ all of it visits to nodes that hold nothing.
   file has no room for another field), read by the program at the start and when the dialog writes it;
   without the file it is 60 as before. 30, 60 and MONITOR are drawn with vsync, the others without.
   Measured in the menu: 30, 90 and 144 held exactly; MONITOR 180 on a 180 Hz screen.
+
+## 2027-01-01 — Night in the city three times faster: lamps and material groups
+
+`src/native/vis.cpp`, in front of 0x512010 (bounds and lights of a material group, each frame).
+
+- **Lamps.** At night the city has 2,100 to 2,400 lamps and every street lamp reaches 500 m. The
+  original tested each on each of some 1,850 groups through a call, 4 million times a frame: 74 % of the
+  engine's time. It uses only the first four of each sort that touch a group, and how many touch
+  it (more than the last time: the group's objects are lit again). Now they are counted four at a time
+  and 0x50A5D0 gets a list of only those it would use. A group with +0x6D0 still gets them all
+  (0x50ADE0 goes through the lists).
+- **Groups left as they are.** 1,850 groups hold 1,950 objects at the player's view range: nearly every
+  group is one object standing still. One is skipped when its object, the suns, the lamps it uses
+  and what was written into it the last time are unchanged, and nothing was added (+0x6C4, +0x6C8).
+- `SLRR_GROUP_CACHE=0`, or `SLRR_EVERY_FRAME=1`: as the original.
+- Measured (deterministic drives, the player's options, frames 2500-4700, engine thread samples): night
+  71,817 -> 23,814 (a third); day 22,971 and 22,737 -> 21,777 and 21,836, and 22,799 -> 20,732 in a
+  third pair with the final version (4 to 9 %).
+- Checked: a build that ran this and then the original on every group of a night drive and compared what
+  they wrote: 9.5 million groups, no difference, none skipped that the original would have lit again.
+  By day 22 screenshots pixel-identical. At night the drives drift apart by fractions of a pixel from
+  frame 3000 (the original's long lists are gone, so the engine's memory is laid out differently).
+- To drive at night in a test: a `Valocity.class` in the template with `GameLogic.setTime( 22*3600 )` at
+  the start of `enter` (`checks/tpl-night2`); a career started at night finds the dealer closed.

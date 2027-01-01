@@ -1319,6 +1319,7 @@ void h_rendererCollect(x86::M& m);
 void h_rendererRelease(x86::M& m);
 void h_passGCSweep(x86::M& m);
 void h_gh_512010(x86::M& m);
+void h_groupPrepare(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_gh_513fb0(x86::M& m);
 void h_gh_5140a0(x86::M& m);
@@ -13429,7 +13430,7 @@ Fn lookup(uint32_t a) {
     case 0x511180u: return h_passSceneWalk;
     case 0x511940u: return h_rendererCollect;
     case 0x511e60u: return h_rendererRelease;
-    case 0x512010u: return h_gh_512010;
+    case 0x512010u: return h_groupPrepare;
     case 0x5121b0u: return f_5121b0;
     case 0x512c50u: return f_512c50;
     case 0x512c60u: return f_512c60;

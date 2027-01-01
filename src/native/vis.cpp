@@ -1,11 +1,18 @@
+#include <algorithm>
 // The renderer's visibility pass: an angular occlusion sweep over the city's
 // blocks (0x5121B0 and the functions it calls on the occlusion buffer at
 // [0x65C428]). Hand-written from the translation, register for register where
 // a caller can see it.
+#include <cmath>
+#include <vector>
+#include <cstdio>
+#include <cstdlib>
 #include "calls.h"
 #include <cstring>
 
 namespace slrr {
+void h_gh_512010(x86::M& m);
+
 namespace {
 using namespace native;
 
@@ -170,8 +177,209 @@ void occPopVisible(M& m) {
     }
 }
 
+
+// 0x512010  void MaterialGroup::prepare()  (thiscall, on the hash's node): the group's bounds
+// (0x50A370) and its lights (0x50A5D0), then its lists for the passes; behind this entry the
+// decompiled body (gh_512010).
+// A city at a long view range has about 1,850 groups with 1,950 objects in them: almost every group
+// is one object standing still, and every frame gave it the same bounds and the same lights. So a
+// group of one object is left as it is when the object's volume and flags, the lights and what this
+// wrote into the group the last time are all unchanged, and nothing was added (+0x6C4, +0x6C8).
+// SLRR_GROUP_CACHE=0 or SLRR_EVERY_FRAME=1: always, as the original.
+struct Group {
+    uint32_t g = 0, o = 0;
+    uint64_t suns = 0, lamps = 0, picked = 0;
+    uint32_t vol[12];       // the object's +0x70..+0x88 and +0x8c, and +0xB0, +0xB4
+    uint32_t out[20];
+};
+Group gGroup[16384];
+uint64_t gGroupSkips = 0, gGroupRuns = 0;
+void groupVol(M& m, uint32_t o, uint32_t* v) { std::memcpy(v, m.mem + o + 0x70, 40); v[10] = m.r32(o + 0xb0); v[11] = m.r32(o + 0xb4); }
+void groupOut(M& m, uint32_t g, uint32_t* v) {
+    std::memcpy(v, m.mem + g + 0x5ac, 28);               // bounds
+    std::memcpy(v + 7, m.mem + g + 0x5cc, 32);           // light counts and masks
+    v[15] = m.r32(g + 0x6d8); v[16] = m.r32(g + 0x6e0); v[17] = m.r32(g + 0x6e8); v[18] = m.r32(g + 0x6f4);
+    v[19] = m.r32(g + 4) | m.r32(g + 0x1e8) << 8 | m.r32(g + 0x3cc) << 16;
+}
+// The lamps (cars', the street's). A city at night has 2,100 to 2,400 of them, and the street's reach
+// 500 m, so nearly every one reaches nearly every group: the original tested each on each through a
+// call (4 million a frame, three quarters of the engine's time) and kept lists of hundreds, to use
+// the first four of a sort (+0x6E4) and how many there were (+0x5D0, +0x5D4, +0x5E8). Here they are
+// counted four at a time, and 0x50A5D0 gets a list of only those it would use.
+typedef float V4 __attribute__((vector_size(16)));
+typedef int32_t I4 __attribute__((vector_size(16)));
+struct Lamp { uint32_t l, place, id; float x, y, z, r; };
+struct LampKind {
+    std::vector<Lamp> v;
+    std::vector<V4> x, y, z, r;
+    void clear() { v.clear(); }
+    void pack() {
+        const size_t n = (v.size() + 3) / 4;
+        x.resize(n); y.resize(n); z.resize(n); r.resize(n);
+        for (size_t i = 0; i < n * 4; ++i) {
+            const bool in = i < v.size();
+            x[i / 4][i % 4] = in ? v[i].x : 1e15f; y[i / 4][i % 4] = in ? v[i].y : 0.f;
+            z[i / 4][i % 4] = in ? v[i].z : 0.f;   r[i / 4][i % 4] = in ? v[i].r : 0.f;
+        }
+    }
+};
+LampKind gLamps[6];                 // by kind (+0x48): 1, 4 lamps, 2, 5 spots
+std::vector<uint32_t> gSuns;        // places in the list
+size_t gLampCount = 0;
+uint64_t gLampState = 0;            // all of them: the same as in the last frame, nothing to count
+// 0x509110's own test, for a ball
+bool lampReaches(M& m, const Lamp& l, int kind, float cx, float cy, float cz, float rad) {
+    const double r = rad, R = r + (double)l.r;
+    if (kind == 1 || kind == 4) {
+        const double dz = (float)((double)cz - (double)l.z), dy = (float)((double)cy - (double)l.y), dx = (double)cx - (double)l.x;
+        return !(R * R < dx * dx + dy * dy + dz * dz);
+    }
+    const double dx = (double)cx - (double)l.x, dy = (double)cy - (double)l.y, dz = (double)cz - (double)l.z;
+    if (R * R < (dx * dx + dz * dz) + dy * dy) return false;
+    const double along = (dz * (double)m.rf(l.l + 0x90) + dy * (double)m.rf(l.l + 0x8c)) + dx * (double)m.rf(l.l + 0x88);
+    return !(-r > along);
+}
+// what a group gets of them: how many of 4 and 5, how many of 1 and 2, and the first four of each kind
+struct Picked { uint32_t b = 0, c = 0, n = 0; const Lamp* p[16]; uint64_t sig = 0; };
+void pickLamps(M& m, uint32_t kind, const uint32_t* bounds, Picked& out) {
+    float b[6]; std::memcpy(b, bounds, 24);
+    const double k = m.rf(0x5e7334);
+    float cx = 0, cy = 0, cz = 0, rad = 0;       // as 0x50A5D0 makes its ball
+    if (kind != 2) {
+        cx = (float)((double)b[0] * k); cy = (float)((double)b[1] * k); cz = (float)((double)b[2] * k);
+        const double r = kind == 1 ? std::sqrt((double)b[3] * b[3] + (double)b[4] * b[4] + (double)b[5] * b[5]) : kind == 0 ? (double)b[3] : (double)m.rf(0x5e73cc);
+        rad = (float)(r * k);
+    }
+    out.b = out.c = out.n = 0; out.sig = 1469598103934665603ull;
+    for (int kd : {4, 5, 1, 2}) {
+        const LampKind& L = gLamps[kd];
+        uint32_t cnt = 0, got = 0;
+        auto take = [&](const Lamp& l) {
+            ++cnt;
+            if (got < 4) { ++got; out.p[out.n++] = &l; out.sig = (out.sig ^ (l.id * 8u + (uint32_t)kd)) * 1099511628211ull; }
+        };
+        if (kd == 2 || kd == 5) { for (const Lamp& l : L.v) if (lampReaches(m, l, kd, cx, cy, cz, rad)) take(l); }
+        else {
+            const V4 X = {cx, cx, cx, cx}, Y = {cy, cy, cy, cy}, Z = {cz, cz, cz, cz}, R = {rad, rad, rad, rad};
+            const V4 e = {1e-5f, 1e-5f, 1e-5f, 1e-5f};
+            I4 sum = {0, 0, 0, 0};
+            for (size_t i = 0; i < L.x.size(); ++i) {
+                const V4 dx = X - L.x[i], dy = Y - L.y[i], dz = Z - L.z[i], rr = R + L.r[i];
+                const V4 d2 = dx * dx + dy * dy + dz * dz, r2 = rr * rr, diff = r2 - d2, eps = (r2 + d2) * e;
+                const I4 yes = diff > eps, no = diff < -eps;
+                const I4 unsure = ~(yes | no);
+                uint64_t u[2]; std::memcpy(u, &unsure, 16);
+                uint64_t y2[2]; std::memcpy(y2, &yes, 16);
+                if (u[0] | u[1] || (got < 4 && (y2[0] | y2[1]))) {      // one by one, by the exact test
+                    for (size_t j = i * 4; j < i * 4 + 4 && j < L.v.size(); ++j) if (lampReaches(m, L.v[j], kd, cx, cy, cz, rad)) take(L.v[j]);
+                } else sum -= yes;
+            }
+            cnt += (uint32_t)(sum[0] + sum[1] + sum[2] + sum[3]);
+        }
+        (kd == 4 || kd == 5 ? out.b : out.c) += cnt;
+        if (got) out.sig ^= (uint64_t)got << (kd * 8);
+    }
+    out.sig = ((out.sig ^ out.b) * 1099511628211ull ^ out.c) * 1099511628211ull;
+}
+constexpr uint32_t kShortMax = 64;
+// the lights as the groups see them, read once each time the groups are gone through ([0x65C4AC]);
+// the answer: the suns
+uint64_t lightState(M& m) {
+    static uint32_t at = 0, list = 0; static uint64_t h = 0;
+    if (m.r32(0x65c4ac) == at && m.r32(0x65c394) == list) return h;
+    at = m.r32(0x65c4ac); list = m.r32(0x65c394);
+    h = gLampState = 1469598103934665603ull;
+    auto mix = [](uint64_t& s, uint32_t v) { s = (s ^ v) * 1099511628211ull; s ^= s >> 31; };
+    for (LampKind& k : gLamps) k.clear();
+    gSuns.clear(); gLampCount = 0;
+    mix(h, list); mix(h, m.r32(0x6188bc));
+    const uint32_t n = m.r32(list + 4), a = m.r32(list);
+    for (uint32_t i = 0; i < n; ++i) {
+        const uint32_t l = m.r32(a + 4 * i), kind = m.r32(l + 0x48), id = m.r32(l + 0xd8);
+        if (id == 0xffffffffu || m.r32(l + 0x3c)) continue;        // (not looked at)
+        if (kind == 3) { mix(h, id); gSuns.push_back(i); continue; }   // the sun: on everything
+        if (m.r32(l + 0x38) || (kind != 1 && kind != 2 && kind != 4 && kind != 5)) continue;   // (never touches)
+        ++gLampCount;
+        gLamps[kind].v.push_back({l, i, id, m.rf(l + 0x7c), m.rf(l + 0x80), m.rf(l + 0x84), m.rf(l + 0xd4)});
+        mix(gLampState, id); mix(gLampState, kind); mix(gLampState, m.r32(l + 0xd4));
+        for (uint32_t k = 0x7c; k < (kind == 1 || kind == 4 ? 0x88u : 0x94u); k += 4) mix(gLampState, m.r32(l + k));
+    }
+    gLamps[1].pack(); gLamps[4].pack();
+    mix(gLampState, (uint32_t)gLampCount);
+    return h;
+}
+// gh_512010 with only the lamps it will use in the list
+void groupRun(M& m, uint32_t g, Picked& p) {
+    const uint32_t list = m.r32(0x65c394), ecx = m.ecx, esp = m.esp;
+    p.sig = 0; p.b = p.c = p.n = 0;
+    if (!gLampCount || !(m.r32(g + 4) + m.r32(g + 0x1e8) + m.r32(g + 0x3cc))) { h_gh_512010(m); return; }
+    call(m, 0x50a370, g);                    // (the bounds first; the original works them out again)
+    uint32_t b[6]; std::memcpy(b, m.mem + g + 0x5b0, 24);
+    pickLamps(m, m.r32(g + 0x5ac), b, p);
+    m.ecx = ecx; m.esp = esp;
+    // (a group with +0x6D0 needs them all: 0x50ADE0 goes through every one that touches)
+    if (gLampCount + gSuns.size() <= 16 || gSuns.size() + 16 > kShortMax || !m.r32(0x6188bc) || m.r32(g + 0x6d0)) { h_gh_512010(m); return; }
+    const uint32_t shortList = (esp - 0x400) & ~15u;     // {array, count, ...}, then the array: on the stack, below the call
+    uint32_t places[kShortMax], n = 0;
+    for (uint32_t i : gSuns) places[n++] = i;
+    for (uint32_t i = 0; i < p.n; ++i) places[n++] = p.p[i]->place;
+    std::sort(places, places + n);
+    const uint32_t arr = m.r32(list);
+    for (uint32_t i = 0; i < n; ++i) m.w32(shortList + 16 + 4 * i, m.r32(arr + 4 * places[i]));
+    m.w32(shortList, shortList + 16); m.w32(shortList + 4, n);
+    // (more lamps than the last time: the group's objects are lit again; the short list would not say so)
+    if (m.r32(g + 0x5e0) < p.c) m.w32(g + 0x6c4, 1);
+    m.w32(0x65c394, shortList);
+    m.esp = shortList - 16;
+    h_gh_512010(m);
+    m.esp = esp + 4;
+    m.w32(0x65c394, list);
+    m.w32(g + 0x5e8, p.b); m.w32(g + 0x5d0, p.b); m.w32(g + 0x5d4, p.c); m.w32(g + 0x5e0, p.c);
+}
+void groupPrepare(M& m) {
+#ifndef X86_WLOG
+    static const bool on = !std::getenv("SLRR_EVERY_FRAME") && !(std::getenv("SLRR_GROUP_CACHE") && std::atoi(std::getenv("SLRR_GROUP_CACHE")) == 0);
+    static const bool log = std::getenv("SLRR_COLLECT_STATS") != nullptr;
+    const uint32_t g = m.r32(m.ecx), n1 = m.r32(g + 4), n2 = m.r32(g + 0x1e8), n3 = m.r32(g + 0x3cc);
+    if (!on) { h_gh_512010(m); return; }
+    const uint64_t suns = lightState(m);
+    if (n1 > 1 || n2 > 1 || n3 > 1 || n1 + n2 + n3 != 1) { Picked p; groupRun(m, g, p); return; }
+    const uint32_t o = m.r32(m.r32(g + (n1 ? 0 : n2 ? 0x1e4 : 0x3c8)));
+    Group& e = gGroup[((g >> 3) * 2654435761u) >> 18];
+    uint32_t vol[12], out[20];
+    groupVol(m, o, vol);
+    // (a group with +0x6D4 goes into the list at 0x65C3D0 every frame: done here while it has room)
+    const uint32_t listed = m.r32(g + 0x6d4), at = m.r32(0x65c3d4);
+    const bool clean = !(m.r32(g + 0x6c4) | m.r32(g + 0x6c8) | m.r32(g + 0x6d0)) && !(listed && at == m.r32(0x65c3d8));
+    if (clean && e.g == g && e.o == o && !std::memcmp(e.vol, vol, sizeof vol)) {
+        groupOut(m, g, out);
+        bool same = !std::memcmp(e.out, out, sizeof out) && e.suns == suns;
+        if (same && e.lamps != gLampState) {           // a lamp moved, came or went: does this group see it?
+            Picked p; if (gLampCount) pickLamps(m, out[0], out + 1, p);
+            same = p.sig == e.picked;
+            if (same) e.lamps = gLampState;
+        }
+        if (same) {
+            if (listed) { m.w32(m.r32(0x65c3d0) + 4 * at, m.r32(g + 0x5c8)); m.w32(0x65c3d4, at + 1); }
+            ++gGroupSkips; m.esp += 4; return;
+        }
+    }
+    ++gGroupRuns;
+    Picked p;
+    groupRun(m, g, p);
+    if (log && gGroupRuns % 200000 == 0) std::fprintf(stderr, "[groups] %llu left as they were, %llu worked out; %zu lamps\n", (unsigned long long)gGroupSkips, (unsigned long long)gGroupRuns, gLampCount);
+    if ((m.r32(g + 0x6c4) | m.r32(g + 0x6c8) | m.r32(g + 0x6d0)) || (n3 && m.r32(0x65c294))) { if (e.g == g) e.g = 0; return; }
+    e.g = g; e.o = o;
+    std::memcpy(e.vol, vol, sizeof vol);
+    groupOut(m, g, e.out);
+    e.suns = suns; e.lamps = gLampState; e.picked = p.sig;
+#else
+    h_gh_512010(m);
+#endif
+}
 } // namespace
 
+void h_groupPrepare(x86::M& m) { x86::nativeEntry(m, 0x512010, groupPrepare, "groupPrepare"); }
 void h_lightTouches(x86::M& m) { x86::nativeEntry(m, 0x509110, lightTouches, "lightTouches"); }
 void h_occPopVisible(x86::M& m) { x86::nativeEntry(m, 0x518bf0, occPopVisible, "occPopVisible"); }
 

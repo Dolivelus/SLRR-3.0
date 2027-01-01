@@ -1319,6 +1319,7 @@ void h_rendererCollect(x86::M& m);
 void h_rendererRelease(x86::M& m);
 void h_passGCSweep(x86::M& m);
 void h_gh_512010(x86::M& m);
+void h_groupPrepare(x86::M& m);
 void h_rendererUpdateDetail(x86::M& m);
 void h_gh_513fb0(x86::M& m);
 void h_gh_5140a0(x86::M& m);
@@ -3383,7 +3384,7 @@ void f_511180(x86::M& m) { h_passSceneWalk(m); }
 void f_53f140(x86::M& m) { h_passMeshNodeDtor(m); }
 void f_511940(x86::M& m) { h_rendererCollect(m); }
 void f_511e60(x86::M& m) { h_rendererRelease(m); }
-void f_512010(x86::M& m) { h_gh_512010(m); }
+void f_512010(x86::M& m) { h_groupPrepare(m); }
 void f_513cc0(x86::M& m) { h_rendererUpdateDetail(m); }
 void f_513fb0(x86::M& m) { h_gh_513fb0(m); }
 void f_5140a0(x86::M& m) { h_gh_5140a0(m); }
