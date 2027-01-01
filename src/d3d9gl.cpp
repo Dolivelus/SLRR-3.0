@@ -2373,6 +2373,7 @@ struct PTrack {
     // what drawing it needs: stream 0, indices, the vertex format, textures, material, the draw
     uint32_t vb = 0, vbOff = 0, vbStride = 0, ib = 0, fvf = 0, decl = 0, tex[2] = {0, 0};
     uint8_t mat[68]; bool haveMat = false;
+    uint32_t texGen = 0; bool captured = false;   // the paint it had last (a repaint changes the texture or the material)
     uint32_t args[6] = {0, 0, 0, 0, 0, 0}, ibInfo[2] = {0, 0};
 };
 std::vector<PTrack> gTracks;
@@ -2598,6 +2599,18 @@ bool partsDraw(x86::M& m, const uint32_t* a, Cmd& c) {
             std::memcpy(T.A, A, 36); std::memcpy(T.t, t, 12);
             // what drawing it takes, should it be split later
             T.vb = R.vb[0]; T.vbOff = R.vbOff0; T.vbStride = R.vbStride0; T.ib = R.ib; T.fvf = R.fvf; T.decl = R.decl;
+            // repainted (the paint shop sprays into the part's texture or gives it a new colour): its scratches are gone
+            {
+                x86::ComInfo* ti = R.tex[0] ? x86::comInfo(R.tex[0]) : nullptr;
+                const uint32_t gen = ti ? ti->gen : 0u;
+                if (T.captured && v.nScratches > 0 && (T.tex[0] != R.tex[0] || T.texGen != gen || (R.haveMat && std::memcmp(T.mat, R.mat, 16) != 0))) {
+                    float cc[3], ee[3], lo[3], hi[3];
+                    carBox(T, cc, ee);
+                    for (int k = 0; k < 3; ++k) { lo[k] = cc[k] - ee[k]; hi[k] = cc[k] + ee[k]; }
+                    impact::clearScratches(T.car, lo, hi);
+                }
+                T.texGen = gen; T.captured = true;
+            }
             T.tex[0] = R.tex[0]; T.tex[1] = R.tex[1]; T.haveMat = R.haveMat; std::memcpy(T.mat, R.mat, 68);
             for (int i = 0; i < 6; ++i) T.args[i] = a[i];
             T.ibInfo[0] = c.a[6]; T.ibInfo[1] = c.a[7];

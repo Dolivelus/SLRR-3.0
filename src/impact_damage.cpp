@@ -156,6 +156,21 @@ bool splitOn() { return cfg().on && cfg().detach && cfg().split; }
 float splitEnergy() { return cfg().splitEnergy; }
 double now() { return clockNow(); }
 
+int clearScratches(uint32_t car, const float lo[3], const float hi[3]) {
+    std::lock_guard<std::mutex> lk(gMu);
+    auto it = gCars.find(car);
+    if (it == gCars.end()) return 0;
+    auto& v = it->second.scratches;
+    const size_t n0 = v.size();
+    v.erase(std::remove_if(v.begin(), v.end(), [&](const Scratch& x) {
+        for (int k = 0; k < 3; ++k) if (x.p[k] < lo[k] - 0.05f || x.p[k] > hi[k] + 0.05f) return false;
+        return true;
+    }), v.end());
+    const int gone = (int)(n0 - v.size());
+    if (gone && cfg().log) std::fprintf(stderr, "[damage] car %08x: repainted, %d scratch%s gone\n", car, gone, gone == 1 ? "" : "es");
+    return gone;
+}
+
 float energyNear(uint32_t car, const float p[3], float r, double since) {
     std::lock_guard<std::mutex> lk(gMu);
     auto it = gCars.find(car);
@@ -288,14 +303,14 @@ void collision(x86::M& m) {
                     if (c.visual && E > 300.f) {
                         const float R = std::min(0.5f, 0.12f + 0.12f * std::sqrt(E / 10000.f));
                         const float depth = std::min(0.12f, 0.004f * std::sqrt(E / 100.f)) * c.dentScale;
-                        Dent* near = nullptr;
+                        Dent* close = nullptr;
                         for (Dent& x : d.dents) {
                             const float ex = x.p[0] - pl[0], ey = x.p[1] - pl[1], ez = x.p[2] - pl[2];
-                            if (ex * ex + ey * ey + ez * ez < 0.25f * x.radius * x.radius + 0.01f) { near = &x; break; }
+                            if (ex * ex + ey * ey + ez * ez < 0.25f * x.radius * x.radius + 0.01f) { close = &x; break; }
                         }
-                        if (near) {
-                            near->depth = std::min(0.2f, std::sqrt(near->depth * near->depth + depth * depth));
-                            near->radius = std::max(near->radius, R);
+                        if (close) {
+                            close->depth = std::min(0.2f, std::sqrt(close->depth * close->depth + depth * depth));
+                            close->radius = std::max(close->radius, R);
                         } else if (d.dents.size() < kMaxDents) {
                             Dent x; std::memcpy(x.p, pl, 12); std::memcpy(x.n, nl, 12); x.radius = R; x.depth = depth;
                             d.dents.push_back(x);
@@ -308,12 +323,12 @@ void collision(x86::M& m) {
                     }
                     if (c.visual && c.scratchScale > 0.f) {
                         const float add = (0.08f + E / 20000.f) * c.scratchScale;
-                        Scratch* near = nullptr;
+                        Scratch* close = nullptr;
                         for (Scratch& x : d.scratches) {
                             const float ex = x.p[0] - pl[0], ey = x.p[1] - pl[1], ez = x.p[2] - pl[2];
-                            if (ex * ex + ey * ey + ez * ez < 0.04f) { near = &x; break; }
+                            if (ex * ex + ey * ey + ez * ez < 0.04f) { close = &x; break; }
                         }
-                        if (near) near->strength = std::min(1.f, near->strength + add);
+                        if (close) close->strength = std::min(1.f, close->strength + add);
                         else if (d.scratches.size() < kMaxScratches) { Scratch x; std::memcpy(x.p, pl, 12); x.radius = 0.2f; x.strength = std::min(1.f, add); d.scratches.push_back(x); }
                     }
                     if (c.mechanical) {

@@ -40,6 +40,8 @@ bool nearCar(const float pos[3], float tol, Visual& out);
 bool carVisual(uint32_t car, Visual& out);
 // the energy (J) of the hits on a car within r of p (car frame) since t
 float energyNear(uint32_t car, const float p[3], float r, double since);
+// a part repainted: the scratches within its box (car frame) are gone; how many
+int clearScratches(uint32_t car, const float lo[3], const float hi[3]);
 // the clock the falls are timed on (seconds)
 double now();
 // parts falling off: on, and the renderer's split of a long part (a bumper) in two

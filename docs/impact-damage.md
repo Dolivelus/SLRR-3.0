@@ -13,7 +13,7 @@ parts. On top, from the energy `E = J^2 / 2m` (a 30 km/h hit on a tonne ~35 kJ, 
   deepens it. 24 a car. The renderer pushes the car's vertices in:
   `P += push (1 - d^2/r^2)^2` (src/d3d9gl.cpp, `dmgBend`), for every mesh of the car (matched by
   its draw being within 3.5 m of the car's body, at the renderer's 10x scale).
-- **Scratches**: every contact scrapes the paint there (strength + 0.08 + E / 20 kJ, to 1; radius
+- **Scratches** (a repaint takes them off, below): every contact scrapes the paint there (strength + 0.08 + E / 20 kJ, to 1; radius
   0.2 m; 16 a car). The fragment shader greys the paint to bare metal in fine streaks.
 - **Alignment**: a hit within 0.6 m of a wheel above 2 kJ bends its toe (to +-2 deg) and camber (to
   -2.5 deg) by E / 50 kJ: the car pulls, and the node-beam tyre runs with the bent toe and camber.
@@ -47,6 +47,10 @@ script's `falloff()` called). What changes:
   a torn edge. A hit on that half since (over `damage_split_energy`, 8000 J, within 0.6 m of it)
   takes it off too: it falls as a loose piece of its own - a box with gravity, bounce (0.2),
   friction (0.6) and tumbling, on the ground under the car.
+- **A repaint fixes the scratches.** The renderer keeps each part's texture (and how often the
+  engine has written to it) and material colour; when the paint shop changes either - spraying
+  into the texture, painting the whole part - the scratches inside that part's box are gone. Dents
+  stay until a repair.
 - **A repair** (the part type's repair, 0x4748F0: Vehicle.repair, the garage) clears the car's
   dents, scratches, bent wheels, radiator and split halves.
 
