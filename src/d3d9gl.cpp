@@ -1208,7 +1208,9 @@ const char* kTyreBendGlsl =
     "}\n";
 
 // Impact damage (src/impact_damage.h), in the mesh's own frame: each dent pushes the vertices within
-// its radius along its normal by depth (1 - d^2/r^2)^2; each scratch marks the vertices within its
+// its radius of the line through it along its normal by depth (1 - d^2/r^2)^2, the whole column from
+// the skin to 3 radii in (the fender and the engine behind it move together, so a dent does not push
+// one part into the next); each scratch marks the vertices within its
 // radius (strength, fading out to its edge) for the fragment shader, which greys the paint there in
 // fine streaks.
 const char* kDmgBendGlsl =
@@ -1218,8 +1220,11 @@ const char* kDmgBendGlsl =
     "  vec3 Q = P;\n"
     "  for (int i = 0; i < 24; ++i) {\n"
     "    if (float(i) >= uDmgN.x) break;\n"
-    "    vec3 d = P - uDmgA[i].xyz; float r = uDmgA[i].w; float q = dot(d, d) / (r * r);\n"
-    "    if (q < 1.0) { float f = 1.0 - q; Q += uDmgB[i].xyz * (f * f); }\n"
+    "    vec3 d = P - uDmgA[i].xyz; float r = uDmgA[i].w; vec3 pu = uDmgB[i].xyz; float pl = length(pu);\n"
+    "    if (pl < 1e-6) continue;\n"
+    "    vec3 nd = pu / pl; float al = dot(d, nd); vec3 lat = d - nd * al; float q = dot(lat, lat) / (r * r);\n"
+    "    float col = clamp((al + 0.5 * r) / (0.5 * r), 0.0, 1.0) * clamp((3.0 * r - al) / (0.5 * r), 0.0, 1.0);\n"
+    "    if (q < 1.0 && col > 0.0) { float f = 1.0 - q; Q += pu * (f * f * col); }\n"
     "  }\n"
     "  float sc = 0.0;\n"
     "  for (int i = 0; i < 16; ++i) {\n"
