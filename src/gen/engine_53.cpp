@@ -3814,6 +3814,7 @@ L_456a33: X86_PCL(0x456a33u);
     x86::wr32(m, MEM, (uint32_t)(ebp + 0x8u), eax);  // 456a4e mov dword ptr [ebp + 8], eax
     if (F.c_l()) goto L_456022;  // 456a51 jl 0x456022
 L_456a57: X86_PCL(0x456a57u);
+    X86_SO; x86::patchHit(m, 0x456a57u); X86_SI;
     x86::wr32(m, MEM, (uint32_t)(ebx + 0x20f4u), 0x0u);  // 456a57 mov dword ptr [ebx + 0x20f4], 0  ; aero prelude: [phys+0x20F4]=0; skip if (phys+0x70)&1
     { uint32_t r_ = x86::rd8(MEM, (uint32_t)(ebx + 0x70u)) & 0x1u; F.setf(x86::F_LOGIC, r_, 0u, r_, 8); }  // 456a61 test byte ptr [ebx + 0x70], 1
     if (!F.c_e()) goto L_456d9d;  // 456a65 jne 0x456d9d

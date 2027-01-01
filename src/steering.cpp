@@ -258,6 +258,7 @@ uint32_t playerCar() { return st().player; }
 void guardSceneNext(x86::M& m);   // src/native/guards.cpp
 void guardAheadCar(x86::M& m);    // src/native/guards.cpp
 namespace drivetrain { void clutch(x86::M& m); void diff(x86::M& m); }   // src/drivetrain.cpp
+namespace aero { void step(x86::M& m); }   // src/aero.cpp
 
 namespace x86 {
 // lift.py --patch (tools/lift_patches.txt)
@@ -266,6 +267,7 @@ void patchHit(M& m, uint32_t at) {
     if (at == 0x42dab1u) { slrr::guardAheadCar(m); return; }
     if (at == 0x45594eu) { slrr::drivetrain::clutch(m); return; }
     if (at == 0x4555e3u) { slrr::drivetrain::diff(m); return; }
+    if (at == 0x456a57u) { slrr::aero::step(m); return; }
     if (at != 0x44e75bu) return;
     using namespace steer;
     State& s = st();

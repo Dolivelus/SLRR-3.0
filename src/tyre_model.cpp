@@ -752,6 +752,14 @@ Axis ffbAxis(uint32_t car, float steer) {
     return o;
 }
 
+bool travelOf(uint32_t wheel, float& travel) {
+    std::lock_guard<std::mutex> lk(gMu);
+    auto it = gTravel.find(wheel);
+    if (it == gTravel.end() || !it->second.have) return false;
+    travel = it->second.comp - it->second.ride;
+    return true;
+}
+
 }  // namespace tyre
 
 void h_tyreForce(x86::M& m) {
