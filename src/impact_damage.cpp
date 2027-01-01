@@ -592,7 +592,7 @@ void afterStep(x86::M& m, float dt) {
     }
     for (uint32_t car : bent) softbeam::step(car);
     // a check for scripted runs (SLRR_DAMAGE_POKE=<step>): at that world step every car takes a
-    // 50 km/h hit on its front corner, as the collision would report it
+    // 50 km/h hit on its rear corner, as the collision would report it
     static const long poke = std::getenv("SLRR_DAMAGE_POKE") ? std::atol(std::getenv("SLRR_DAMAGE_POKE")) : -1;
     if (poke > 0 && (long)gSteps == poke) {
         std::vector<uint32_t> cars;
@@ -605,7 +605,8 @@ void afterStep(x86::M& m, float dt) {
             for (uint32_t i = 0; i < 4; ++i) for (uint32_t k = 0; k < 3; ++k) { const float v = m.rf(arr + 0x2B4u * i + 0x78u + 4u * k); lo[k] = std::min(lo[k], v); hi[k] = std::max(hi[k], v); }
             const float bl[3] = {lo[0] - 0.12f, lo[1] - 0.2f, lo[2] - 0.95f}, bh[3] = {hi[0] + 0.12f, lo[1] + 1.1f, hi[2] + 0.95f};
             if (softbeam::cfg().on && !softbeam::haveBody(car)) softbeam::setBox(car, bl, bh);
-            const float p[3] = {0.5f * bh[0], lo[1] + 0.3f, bl[2]}, n[3] = {0.f, 0.f, 1.f};
+            // the rear corner (the chase camera sees it)
+            const float p[3] = {0.5f * bh[0], lo[1] + 0.3f, bh[2]}, n[3] = {0.f, 0.f, -1.f};
             const float M = 1300.f, v0 = 50.f / 3.6f;
             float v = v0;
             for (int s2 = 0; s2 < 60; ++s2) { const float J = M * v0 / 60.f; softbeam::contact(car, p, n, J, v); v = std::max(0.f, v - J / M); softbeam::step(car); }
@@ -613,7 +614,7 @@ void afterStep(x86::M& m, float dt) {
             CarDamage& d = gCars[car];
             d.pose = pose; d.havePose = true;
             applyHit(d, car, p, n, 0.5f * M * v0 * v0 * 0.6f, M * v0, M);
-            std::fprintf(stderr, "[damage] poke: car %08x hit at 50 km/h on its front corner (%.2f %.2f %.2f): bent in %.2f m\n", car, p[0], p[1], p[2],
+            std::fprintf(stderr, "[damage] poke: car %08x hit at 50 km/h on its rear corner (%.2f %.2f %.2f): bent in %.2f m\n", car, p[0], p[1], p[2],
                          softbeam::crushNear(car, p, 0.6f));
         }
     }
