@@ -248,7 +248,7 @@ float engine(uint32_t car, float rpm, float topRpm, float th, float tempC, float
     if (c.wear) {
         const float over = rpm / std::max(1000.f, topRpm) - 1.f;
         float dw = 0.f;
-        if (over > 0.02f) dw += (over - 0.02f) * 4.f * dt;
+        if (over > 0.02f && over < 1.f) dw += (over - 0.02f) * 4.f * dt;   // (not the game's own queries far off the table)
         if (std::isfinite(tempC) && tempC > 120.f) dw += (tempC - 120.f) / 100.f * dt;
         if (dw > 0.f && !cs.blown) {
             const float was = cs.wear;

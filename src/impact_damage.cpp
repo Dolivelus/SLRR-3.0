@@ -408,9 +408,16 @@ void collision(x86::M& m) {
                 }
                 // the dent goes into the body: the normal pointing from the contact toward the car's middle
                 if (nl[0] * pl[0] + nl[1] * pl[1] + nl[2] * pl[2] > 0.f) for (float& v : nl) v = -v;
-                const float nlen = std::sqrt(nl[0] * nl[0] + nl[1] * nl[1] + nl[2] * nl[2]);
+                float nlen = std::sqrt(nl[0] * nl[0] + nl[1] * nl[1] + nl[2] * nl[2]);
+                // the game's damage multiplier (car+0x1EF0: 0 on the garage's lift, 0.8 for the player)
+                const float dmul = m.rf(car + 0x1EF0);
+                if (!(std::isfinite(dmul) && dmul > 0.f)) nlen = 0.f;
                 if (nlen > 1e-4f) {
                     for (float& v : nl) v /= nlen;
+                    // the ground under the car (a push up into the floor): landing, the lift, bottoming out
+                    if (nl[1] > 0.75f) nlen = 0.f;
+                }
+                if (nlen > 1e-4f) {
                     // how fast it was closing on what it hit: the two bodies' velocities along the normal (into the car)
                     float vs[3], vo[3] = {0, 0, 0};
                     velOf(m, m.r32(con + 0x30u + 8u * side), vs);

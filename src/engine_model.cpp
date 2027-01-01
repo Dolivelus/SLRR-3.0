@@ -250,8 +250,11 @@ void h_engineTorque(x86::M& m) {
             float Tf = peak * (c.fr0 + c.fr1 * x + c.fr2 * x * x) * fricTemp;
             // faded out toward idle: the game's idle control opens the throttle against its own
             // friction only, so it would stall against this
-            const float idle = m.rf(tyAddr + 0xEC);
-            if (idle > 100.f && idle < 3000.f) Tf *= std::max(0.f, std::min(1.f, (rpm - idle) / (0.5f * idle)));
+            // (no friction at all below idle: cranking, the starter only turns what the game had; a
+            // car whose type gives no idle is taken at 800)
+            float idle = m.rf(tyAddr + 0xEC);
+            if (!(idle > 100.f && idle < 3000.f)) idle = 800.f;
+            Tf *= std::max(0.f, std::min(1.f, (rpm - idle) / (0.5f * idle)));
             Tf = std::min(Tf, 0.9f * Ie * std::fabs(wc));
             const float dir = wc >= 0.f ? -1.f : 1.f;
             f1 = m.rf(ebp - 0x14) + dir * Tf;
