@@ -440,8 +440,25 @@ void collision(x86::M& m) {
                 // the contact point (world) and normal, into the car's frame (local = R^T (w - pos))
                 float pw[3], nw[3], pl[3], nl[3];
                 for (int i = 0; i < 3; ++i) { pw[i] = m.rf(con + 0x5Cu + 12u * side + 4u * i); nw[i] = m.rf(con + 0x74u + 4u * i); }
-                float dw[3] = {pw[0] - pose.pos[0], pw[1] - pose.pos[1], pw[2] - pose.pos[2]};
-                if (dw[0] * dw[0] + dw[1] * dw[1] + dw[2] * dw[2] > 64.f) { dw[0] = pw[0]; dw[1] = pw[1]; dw[2] = pw[2]; }   // already local
+                // the point is in the frame of its own body - the car's root, or one of its parts (a bumper,
+                // a door) with a frame of its own: through that body's pose to the world, then into the root's
+                float dw[3];
+                {
+                    const uint32_t cb = m.r32(con + 0x30u + 8u * side);
+                    Pose pc;
+                    if (cb != body && inHeap(cb, 0x220) && poseOf(m, cb, pc)) {
+                        float w[3];
+                        for (int i = 0; i < 3; ++i) w[i] = pc.pos[i] + pc.rot[i][0] * pw[0] + pc.rot[i][1] * pw[1] + pc.rot[i][2] * pw[2];
+                        for (int i = 0; i < 3; ++i) dw[i] = w[i] - pose.pos[i];
+                    } else {
+                        // the root's own: local already (a point within 8 m of the origin), else a world one
+                        for (int i = 0; i < 3; ++i) dw[i] = pw[i] - pose.pos[i];
+                        if (pw[0] * pw[0] + pw[1] * pw[1] + pw[2] * pw[2] < 64.f) {
+                            // rotate back so the R^T below gives pw itself
+                            for (int i = 0; i < 3; ++i) dw[i] = pose.rot[i][0] * pw[0] + pose.rot[i][1] * pw[1] + pose.rot[i][2] * pw[2];
+                        }
+                    }
+                }
                 for (int j = 0; j < 3; ++j) {
                     pl[j] = pose.rot[0][j] * dw[0] + pose.rot[1][j] * dw[1] + pose.rot[2][j] * dw[2];
                     nl[j] = pose.rot[0][j] * nw[0] + pose.rot[1][j] * nw[1] + pose.rot[2][j] * nw[2];
