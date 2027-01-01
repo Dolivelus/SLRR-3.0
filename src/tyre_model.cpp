@@ -661,14 +661,15 @@ void groundDump(x86::M& m, uint32_t k) {
         std::fprintf(stderr, "[ground] %s %08x:%s\n", what, a, t.c_str());
     };
     row("shape", shape, 48);
-    // the shape's own pointers (+4, +8): where its geometry is, two levels down
-    for (uint32_t o : {4u, 8u}) {
-        const uint32_t g = m.r32(shape + o);
+    // the ground geom's own pointers: the triangles are somewhere under them, two levels down
+    row("geom", gb, 48);
+    for (uint32_t o : {0x38u, 0x3Cu, 0x44u, 0x4Cu, 0x54u, 0x60u}) {
+        const uint32_t g = m.r32(gb + o);
         if (g < 0x10000000u || g >= x86::space().heapNext) continue;
-        char nm[32]; std::snprintf(nm, sizeof nm, "shape+%x ->", o); row(nm, g, 64);
-        for (int i = 0; i < 64; ++i) {
+        char nm[32]; std::snprintf(nm, sizeof nm, "geom+%x ->", o); row(nm, g, 40);
+        for (int i = 0; i < 24; ++i) {
             const uint32_t p = m.r32(g + 4u * (uint32_t)i);
-            if (p >= 0x10000000u && p < x86::space().heapNext) { char n2[48]; std::snprintf(n2, sizeof n2, "shape+%x+%03x ->", o, 4 * i); row(n2, p, 24); }
+            if (p >= 0x10000000u && p < x86::space().heapNext) { char n2[48]; std::snprintf(n2, sizeof n2, "geom+%x+%03x ->", o, 4 * i); row(n2, p, 24); }
         }
     }
     if (done > 1) return;
