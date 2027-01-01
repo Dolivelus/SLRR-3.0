@@ -21,9 +21,38 @@ parts. On top, from the energy `E = J^2 / 2m` (a 30 km/h hit on a tonne ~35 kJ, 
   it runs (`0.6 x share x (0.3 + rpm / 6000)` deg C a second) and, past 105 deg, loses power.
 
 `damage_dent_scale`, `damage_scratch_scale`, `damage_visual 0`, `damage_mechanical 0`,
-`damage_log 1` (each impact: impulse, mass, energy, where).
+`damage_log 1` (each impact: impulse, mass, energy, where; parts that fall off, hinges that open).
 
-Not yet: parts falling off differently, splitting a part (a bumper in two).
+## Parts falling off
+
+The game already drops parts: every part a hit reaches is damaged through its type's damage call
+(0x474DB0, vtable slot 0x44: `amount x [0x6185C8] x type+0x11D4 / strength` off the part's tear,
+instance+0xB4; strength is the cfg's `damage`), and at 0 tear the part is dropped as the garage's
+`remove` does (0x472B30: its connections marked loose, its own body freed with real physics, its
+script's `falloff()` called). What changes:
+
+- **By energy, not impulse.** The amount was the impulse, so leaning on a wall wore a bumper off as
+  surely as a crash. It is now weighted by the hit's speed change, `dv / 5.5 m/s` (at most x4):
+  damage ~ J x dv ~ energy. A 20 km/h hit does what it did; a 40 km/h one about twice that per
+  impulse; a lean or a nudge next to nothing. `damage_detach_scale` (1).
+- **Hinges spring open.** A part with a `flap` (doors, bonnet, boot) whose tear falls below
+  `damage_flap_tear` (0.35) is opened on its hinge (the game's flap, 0x474B00, mode 3, between the
+  world's steps) and swings there until it is torn off. `damage_flap_open 0` turns it off.
+- **A bumper in two** (`damage_split`, on). The renderer follows every mesh drawn on a damaged car
+  in the car's frame. One that leaves its place (over 12 cm or visibly turned) within 1.5 s of the
+  game dropping a part near it is that part. If it is long across the car (over 0.9 m, at least
+  1.5x as wide as it is tall or deep) and the hit was off its middle (over 15 % of its half-width),
+  it splits at its middle: the game's loose body is drawn as the half that was hit, and the other
+  half stays on the car, drawn at its old place with the same mesh, buffers and material, both with
+  a torn edge. A hit on that half since (over `damage_split_energy`, 8000 J, within 0.6 m of it)
+  takes it off too: it falls as a loose piece of its own - a box with gravity, bounce (0.2),
+  friction (0.6) and tumbling, on the ground under the car.
+- **A repair** (the part type's repair, 0x4748F0: Vehicle.repair, the garage) clears the car's
+  dents, scratches, bent wheels, radiator and split halves.
+
+Limits: the loose half is drawn with the car, so it shows while the car is drawn; it does not
+collide with cars, and it lies on a flat ground taken at the moment it fell. The split is the
+renderer's: the game's loose body still collides as the whole bumper.
 
 ## Heat
 
