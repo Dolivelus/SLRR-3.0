@@ -668,7 +668,8 @@ void afterStep(x86::M& m, float dt) {
                 if (l > 3.f && l < best) { best = l; for (int i = 0; i < 3; ++i) to[i] = d[i] / l; }
             }
             const uint32_t st = mb + 0x64u + 0xD4u * m.r32(mb + 0x20C);
-            if (best < 1e8f) {
+            if (best >= 1e8f) { for (int i = 0; i < 3; ++i) to[i] = -pm.rot[i][2]; best = 0.f; }   // none: straight ahead (-z)
+            {
                 to[1] = 0.f;
                 for (int i = 0; i < 3; ++i) m.wf(st + 0xCu + 4u * (uint32_t)i, 16.7f * to[i]);
             }
