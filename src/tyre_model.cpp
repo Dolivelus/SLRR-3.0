@@ -634,9 +634,50 @@ void unsprungSolve(x86::M& m, const Wheel& s) {
     }
 }
 
+// One-off look at the ground a wheel stands on (SLRR_GROUND_DUMP=1): its body, the body's shape
+// (+0x5C) and the shape's mesh (+0x78: faces at +0x98, count +0x94, 0x54 bytes each), raw, so the
+// collision mesh's layout can be read.
+void groundDump(x86::M& m, uint32_t k) {
+    static const bool on = std::getenv("SLRR_GROUND_DUMP") != nullptr;
+    static int done = 0;
+    if (!on || done >= 3) return;
+    const uint32_t gb = m.r32(k + 0xB8);
+    if (gb < 0x10000000u || gb >= x86::space().heapNext) return;
+    const uint32_t shape = m.r32(gb + 0x5C), mesh = shape >= 0x10000000u && shape < x86::space().heapNext ? m.r32(shape + 0x78) : 0u;
+    if (mesh < 0x10000000u || mesh >= x86::space().heapNext) return;
+    ++done;
+    std::fprintf(stderr, "[ground] wheel contact %08x: L^2 %.4f L %.4f point (%.3f %.3f %.3f) normal (%.3f %.3f %.3f) attach (%.3f %.3f %.3f) ground body %08x shape %08x mesh %08x\n",
+                 k, m.rf(k + 0x9C), m.rf(k + 0xD8), m.rf(k + 0xA0), m.rf(k + 0xA4), m.rf(k + 0xA8), m.rf(k + 0xAC), m.rf(k + 0xB0), m.rf(k + 0xB4),
+                 m.rf(k + 0x54), m.rf(k + 0x58), m.rf(k + 0x5C), gb, shape, mesh);
+    auto row = [&](const char* what, uint32_t a, int words) {
+        std::string t;
+        char b[64];
+        for (int i = 0; i < words; ++i) {
+            const uint32_t u = m.r32(a + 4u * (uint32_t)i);
+            float f; std::memcpy(&f, &u, 4);
+            std::snprintf(b, sizeof b, " %03x:%08x(%.4g)", 4 * i, u, f);
+            t += b;
+        }
+        std::fprintf(stderr, "[ground] %s %08x:%s\n", what, a, t.c_str());
+    };
+    row("body", gb, 40);
+    row("shape", shape, 48);
+    row("mesh", mesh, 56);
+    const uint32_t faces = m.r32(mesh + 0x98), nf = m.r32(mesh + 0x94);
+    std::fprintf(stderr, "[ground] %u faces at %08x\n", nf, faces);
+    if (faces >= 0x10000000u && faces < x86::space().heapNext)
+        for (int i = 0; i < 3; ++i) row("face", faces + 0x54u * (uint32_t)i, 21);
+    // every pointer in the mesh header that points at floats, its first 12 words
+    for (int i = 0; i < 56; ++i) {
+        const uint32_t p = m.r32(mesh + 4u * (uint32_t)i);
+        if (p >= 0x10000000u && p < x86::space().heapNext && p != faces) { char nm[32]; std::snprintf(nm, sizeof nm, "mesh+%03x ->", 4 * i); row(nm, p, 12); }
+    }
+}
+
 void springSolve(x86::M& m) {
     const Cfg& c = cfg();
     const uint32_t k = m.ecx;
+    groundDump(m, k);
     Wheel s;
     bool known = false;
     {
