@@ -54,6 +54,7 @@
 
 #include "impact_damage.h"
 #include "softbeam.h"
+#include "nodebeam_tyre.h"
 
 namespace slrr {
 namespace impact {
@@ -135,6 +136,7 @@ std::vector<FlapReq> gFlaps;
 // through it and its hinge dragged the car after it)
 struct ShutReq { uint32_t joint, car; };
 std::vector<ShutReq> gShut;
+bool nodebeamRacer(uint32_t car) { return nodebeam::forCar(car); }
 // every car's body where the last world step left it: a step that throws it across a wall is undone
 struct Prev { float pos[3] = {0, 0, 0}; bool have = false; uint64_t seen = 0; uint32_t type = 0; };
 std::unordered_map<uint32_t, Prev> gPrev;
@@ -204,9 +206,9 @@ float energyNear(uint32_t car, const float p[3], float r, double since) {
 }
 
 // the wheel step keeps each damaged car's pose current (src/tyre_model.cpp calls this)
-void notePose(x86::M& m, uint32_t car) {
+void notePose(x86::M& m, uint32_t car, uint32_t carType) {
     if (!cfg().on) return;
-    if (cfg().guard) { std::lock_guard<std::mutex> lk(gMu); gPrev[car].seen = gSteps; }
+    { std::lock_guard<std::mutex> lk(gMu); Prev& p = gPrev[car]; p.seen = gSteps; if (inHeap(carType, 0x2000)) p.type = carType; }
     {
         std::lock_guard<std::mutex> lk(gMu);
         if (!gCars.count(car)) return;
@@ -381,7 +383,7 @@ void collision(x86::M& m) {
         }
     }
     if (c.on) {
-        const uint32_t car = m.r32(m.esp + 4), con = m.r32(m.esp + 8);
+        const uint32_t car = m.r32(m.esp + 4), con = m.r32(m.esp + 8), ctype = m.ecx;
         const float J = m.rf(m.esp + 0xC);
         const uint32_t body = inHeap(car, 0x2000) ? rootBody(m, car) : 0u;
         if (body && inHeap(con, 0x80) && std::isfinite(J) && J > 0.f) {
@@ -419,7 +421,7 @@ void collision(x86::M& m) {
                     for (int i = 0; i < 3; ++i) closing -= (vs[i] - vo[i]) * nIn[i];
                     closing = std::max(0.f, std::min(120.f, closing));
                     // the car's box, for its soft-beam body: from its wheels' mounts, 1 m beyond the axles
-                    const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(car + 0x1F40u);
+                    const uint32_t arr = m.r32(car + 0x13E4u), cnt = inHeap(ctype, 0x2000) ? m.r32(ctype + 0x1F40u) : 0u;
                     float mounts[4][3]; int nw2 = 0;
                     if (inHeap(arr, 0x2B4u * 4) && cnt >= 2 && cnt <= 16)
                         for (int i = 0; i < 4 && i < (int)cnt; ++i, ++nw2)
@@ -550,7 +552,7 @@ void guardStep(x86::M& m, float dt) {
             if (jump > most && jump < 1000.f) {
                 moveBody(m, body, d);
                 // its wheels and open hinged parts went with it
-                const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(car + 0x1F40u);
+                const uint32_t arr = m.r32(car + 0x13E4u), cnt = inHeap(p.type, 0x2000) ? m.r32(p.type + 0x1F40u) : 0u;
                 if (inHeap(arr, 0x2B4) && cnt >= 1 && cnt <= 16)
                     for (uint32_t i = 0; i < cnt; ++i) {
                         const uint32_t w = arr + 0x2B4u * i, wo = m.r32(w + 0x30);
@@ -596,11 +598,12 @@ void afterStep(x86::M& m, float dt) {
     static const long poke = std::getenv("SLRR_DAMAGE_POKE") ? std::atol(std::getenv("SLRR_DAMAGE_POKE")) : -1;
     if (poke > 0 && gSteps % 10000 == 0) std::fprintf(stderr, "[damage] step %llu\n", (unsigned long long)gSteps);
     if (poke > 0 && (long)gSteps == poke) {
-        std::vector<uint32_t> cars;
-        { std::lock_guard<std::mutex> lk(gMu); for (auto& kv : gPrev) cars.push_back(kv.first); }
+        std::vector<std::pair<uint32_t, uint32_t>> cars;
+        { std::lock_guard<std::mutex> lk(gMu); for (auto& kv : gPrev) if (kv.second.type && nodebeamRacer(kv.first)) cars.emplace_back(kv.first, kv.second.type); }
         std::fprintf(stderr, "[damage] poke at step %ld: %zu cars\n", poke, cars.size());
-        for (uint32_t car : cars) {
-            const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(car + 0x1F40u), body = rootBody(m, car);
+        for (auto& ct : cars) {
+            const uint32_t car = ct.first;
+            const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(ct.second + 0x1F40u), body = rootBody(m, car);
             Pose pose;
             const bool okPose = body && poseOf(m, body, pose);
             if (!inHeap(arr, 0x2B4u * 4) || cnt < 4 || cnt > 16 || !okPose) {
