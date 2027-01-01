@@ -839,6 +839,7 @@ L_44f620: X86_PCL(0x44f620u);
     x86::wr32(m, MEM, (uint32_t)(esp + 0x18u), edx);  // 44f646 mov dword ptr [esp + 0x18], edx
     m.fpush((double)x86::rdf(MEM, (uint32_t)(ecx + 0xa10u)));  // 44f64a fld dword ptr [ecx + 0xa10]
     { double A = m.ST(0), B = (double)x86::rdf(MEM, (uint32_t)(ebx + 0x1dacu)); m.ST(0) = A * B; }  // 44f650 fmul dword ptr [ebx + 0x1dac]
+    X86_SO; x86::patchHit(m, 0x44f656u); X86_SI;
     ecx = x86::rd32(MEM, (uint32_t)(esi + 0x1cu));  // 44f656 mov ecx, dword ptr [esi + 0x1c]
     edx = (uint32_t)(esp + 0x14u);  // 44f659 lea edx, [esp + 0x14]
     x86::pushL(m, MEM, esp, edx);  // 44f65d push edx

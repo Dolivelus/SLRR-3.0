@@ -54,6 +54,7 @@
 
 #include "impact_damage.h"
 #include "softbeam.h"
+#include "x86verify.h"
 #include "car_fx.h"
 #include "nodebeam_tyre.h"
 
@@ -667,6 +668,14 @@ void afterStep(x86::M& m, float dt) {
 void h_carCollision(x86::M& m) { impact::collision(m); }
 void h_partDamage(x86::M& m) { impact::partDamage(m); }
 void h_partRepair(x86::M& m) { impact::partRepair(m); }
+// 0x48DBB0: the game's crumple - a hit bends a car's (or a part's) lattice at +0x8C, which bends
+// its body mesh (thiscall, 4 arguments). With the soft-beam body primary it is left out: the
+// lattice stays straight and the soft-beam does all the bending (src/softbeam.cpp).
+void h_gh_48dbb0(x86::M& m);
+void h_latticeDent(x86::M& m) {
+    if (!(softbeam::cfg().on && softbeam::cfg().primary)) { h_gh_48dbb0(m); return; }
+    x86::nativeEntryF(m, 0x48dbb0u, [](x86::M& m) { m.esp += 4u + 16u; }, "latticeDent(off)", x86::kStack | x86::kNoEax);
+}
 void h_gh_4827d0(x86::M& m);
 // the paint shop's natives (Painter.paintPart 0x4827D0, Painter.doPaint 0x482960): a repaint is going on
 void h_paintPart(x86::M& m) { impact::notePainting(); h_gh_4827d0(m); }

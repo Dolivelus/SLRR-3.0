@@ -74,3 +74,12 @@ wrong reads: every car's pose was taken in the tyre hook, which missed the cars 
 teleport guard either), and the wheel count is on the car's type (+0x1F40 of the car step's
 `this`), not the car - aero's axles, the differential's driven wheels and the damage's wheels all
 read 0 wheels before.
+
+## Primary (2027-01-01)
+
+`softbeam_primary 1` (the default with `softbeam 1`): the game's own crumple is left out. A hit
+used to bend the car's lattice at car+0x8C (0x48DBB0, called from the collision at 0x457D16 and
+for parts at 0x47573D), which bent the body mesh on the CPU while the rigid parts inside stayed;
+now that call returns at once and the soft-beam body does all the bending. The parts' damage, the
+falling off and the hinges are the game's as before. Not kept across a save yet: a reloaded car is
+straight (its parts' condition is kept).

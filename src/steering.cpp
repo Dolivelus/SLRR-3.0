@@ -125,6 +125,7 @@ struct State {
     float roadLock = 0.65f, wheelLock = 2.4f;   // the player's car: [type+0xA0C], [type+0xA10]
     uint32_t toldType = 0;
     float centre = 0.f, strength = 0.f, scale = 1.f;
+    float rawWheel = 0.f; Clock::time_point rawAt{};   // the player's own input as read, for the cockpit wheel
     int trailVote = 0;           // which way the tyres' side force pulls the wheel, learned
     float holdMag = 0.f, holdAlpha = 0.f, holdT = 0.f; int holdSign = 0;   // the most the tyres pulled this side of centre, and at what slip
     Clock::time_point holdAt{};
@@ -292,6 +293,19 @@ void patchHit(M& m, uint32_t at) {
     if (at == 0x4555e3u) { slrr::drivetrain::diff(m); return; }
     if (at == 0x456a57u) { slrr::aero::step(m); return; }
     if (at == 0x455c47u) { slrr::fx::brakePatch(m); return; }
+    if (at == 0x44f656u) {
+        // The cockpit's steering wheel turned by car+0x1DAC, which the game's steering help (and the
+        // host's) move; for a wheel user it shows the real wheel: its position over the wheel's own
+        // travel (steering.cfg wheel_degrees), or the car's steering wheel lock when that is unset
+        using namespace steer;
+        State& s = st();
+        std::lock_guard<std::mutex> lk(s.mu);
+        if (!bound(s) || m.ebx != s.player || Clock::now() - s.rawAt > std::chrono::milliseconds(300)) return;
+        const float X = s.wheelLock > 0.f ? s.wheelLock : 1.f;
+        const float ang = cfg().wheelDegrees > 0 ? s.rawWheel * cfg().wheelDegrees * 0.5f * kPi / 180.f : X * s.rawWheel;
+        m.ST(0) = ang;
+        return;
+    }
     if (at != 0x44e75bu) return;
     using namespace steer;
     State& s = st();
@@ -326,6 +340,7 @@ void patchHit(M& m, uint32_t at) {
     float raw;
     std::memcpy(&raw, &m.ecx, 4);
     learn(s, raw);
+    s.rawWheel = raw; s.rawAt = Clock::now();
     // while the host has not taken the wheel: what it sees, every 2 s for the first 30 s of driving
     if (!bound(s) && s.toldLearn < 15) {
         const auto now = Clock::now();

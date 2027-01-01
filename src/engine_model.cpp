@@ -34,7 +34,7 @@ namespace {
 struct Cfg {
     bool throttleMap = false; float throttleLow = 4.f;      // exponent at 0 rpm (1 = linear)
                               float throttleHigh = 0.5f;    // ... at the top of the rev range
-    bool friction = false;    float fr0 = 0.05f, fr1 = 0.08f, fr2 = 0.10f;   // share of peak torque: a + b x + c x^2
+    bool friction = false;    float fr0 = 0.02f, fr1 = 0.03f, fr2 = 0.05f;   // share of peak torque: a + b x + c x^2 (2027-01-01: 10 % at the top, was 23 %, stacked on the pumping it made the revs fall like a handbrake)
     bool temp = false;        // engine temperature: cold oil drags, a hot engine loses power
     bool brake = false;       float brakeConst = 0.5f, brakePump = 1.f;
     bool heat = false;        float heatGain = 1.5f;
@@ -219,7 +219,7 @@ void h_engineTorque(x86::M& m) {
     float f0 = m.rf(ebp - 0x14), f1 = f0;
     if (c.brake && w > 10.f && f0 != 0.f) {
         const float scale = 1.f + c.brakeConst * (105.f / w) + c.brakePump * (1.f - std::min(1.f, th));
-        f1 = f0 * std::min(4.f, scale);
+        f1 = f0 * std::min(2.5f, scale);
         m.wf(ebp - 0x14, f1);
     }
     // A cracked radiator (impact damage): the engine heats with it while it runs, faster with the revs
@@ -239,7 +239,7 @@ void h_engineTorque(x86::M& m) {
         m.st[m.top] = T;
     }
     // Real friction: rings, bearings, valve train and pumping grow with rpm (friction mean effective
-    // pressure ~ a + b x + c x^2): about 5 % of the peak torque at idle, 23 % at the top. In the
+    // pressure ~ a + b x + c x^2): about 2 % of the peak torque at idle, 10 % at the top. In the
     // step's own units (the peak as the step sums torque), against the rotation, never more than
     // stops the crank in this step.
     if (c.friction && rpm > 200.f) {

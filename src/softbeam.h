@@ -17,6 +17,7 @@ struct Config {
     float coreHold = 0.35f;       // 0..1, how hard the cabin's nodes hold their place (the crumple zones: 0.03)
     float maxCrush = 0.55f;       // m, furthest a node can be bent in
     int iterations = 4;
+    bool primary = true;          // the game's own crumple (its lattice on the body mesh, 0x48DBB0) is left out
 };
 const Config& cfg();
 bool isSetting(const std::string& key);

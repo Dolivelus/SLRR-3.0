@@ -769,6 +769,7 @@ void h_gh_48d300(x86::M& m);
 void h_gh_48d420(x86::M& m);
 void h_gh_48d860(x86::M& m);
 void h_gh_48dbb0(x86::M& m);
+void h_latticeDent(x86::M& m);
 void h_gh_48e7f0(x86::M& m);
 void h_gh_48f260(x86::M& m);
 void h_gh_48f270(x86::M& m);
@@ -12209,7 +12210,7 @@ Fn lookup(uint32_t a) {
     case 0x48da30u: return f_48da30;
     case 0x48daa0u: return f_48daa0;
     case 0x48db00u: return f_48db00;
-    case 0x48dbb0u: return h_gh_48dbb0;
+    case 0x48dbb0u: return h_latticeDent;
     case 0x48e040u: return f_48e040;
     case 0x48e240u: return f_48e240;
     case 0x48e3b0u: return f_48e3b0;

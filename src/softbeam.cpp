@@ -56,6 +56,7 @@ bool apply(Config& c, const std::string& k, const std::string& v) {
     else if (k == "softbeam_core_hold") c.coreHold = std::max(0.f, std::min(1.f, num(v)));
     else if (k == "softbeam_max_crush") c.maxCrush = std::max(0.01f, std::min(2.f, num(v)));
     else if (k == "softbeam_iterations") c.iterations = std::max(1, std::min(32, (int)num(v)));
+    else if (k == "softbeam_primary") c.primary = flag(v);
     else return false;
     return true;
 }

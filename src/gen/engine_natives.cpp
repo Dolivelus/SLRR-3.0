@@ -769,6 +769,7 @@ void h_gh_48d300(x86::M& m);
 void h_gh_48d420(x86::M& m);
 void h_gh_48d860(x86::M& m);
 void h_gh_48dbb0(x86::M& m);
+void h_latticeDent(x86::M& m);
 void h_gh_48e7f0(x86::M& m);
 void h_gh_48f260(x86::M& m);
 void h_gh_48f270(x86::M& m);
@@ -2842,7 +2843,7 @@ void f_48d230(x86::M& m) { h_gh_48d230(m); }
 void f_48d300(x86::M& m) { h_gh_48d300(m); }
 void f_48d420(x86::M& m) { h_gh_48d420(m); }
 void f_48d860(x86::M& m) { h_gh_48d860(m); }
-void f_48dbb0(x86::M& m) { h_gh_48dbb0(m); }
+void f_48dbb0(x86::M& m) { h_latticeDent(m); }
 void f_48e7f0(x86::M& m) { h_gh_48e7f0(m); }
 void f_48f260(x86::M& m) { h_gh_48f260(m); }
 void f_48f270(x86::M& m) { h_gh_48f270(m); }
