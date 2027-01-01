@@ -54,6 +54,22 @@ script's `falloff()` called). What changes:
 - **A repair** (the part type's repair, 0x4748F0: Vehicle.repair, the garage) clears the car's
   dents, scratches, bent wheels, radiator and split halves.
 
+## Through a wall, and parts inside parts
+
+- **Teleport guard** (`teleport_guard`, on). Each car's body is noted before every world step; a
+  step that moves it further than it can move (over 0.5 m, or 2.5x its speed times the step) is
+  undone: the body, its wheels' and its open hinged parts' bodies go back by the jump. An open
+  bonnet driven into a wall went through it, and its hinge dragged the car after it. Moves the game
+  makes between steps (a reset, the start grid, the garage) are not steps, so they stand. The log
+  says when it acts (`thrown ... put back`). `damage_flap_shut 1` also shuts an open hinged part
+  as soon as its own body touches something (off: shutting one that has been pushed away moves the
+  car to it).
+- **Dents move the whole column.** A dent pushes everything within its radius of the line through
+  it along its normal, from the skin to three radii in, instead of a ball around the contact: the
+  fender and the engine behind it move together, so a dent no longer pushes one into the other. The
+  game's own crumple (its lattice bends the body mesh but not the rigid parts bolted inside) can
+  still put a wing into an engine.
+
 Limits: the loose half is drawn with the car, so it shows while the car is drawn; it does not
 collide with cars, and it lies on a flat ground taken at the moment it fell. The split is the
 renderer's: the game's loose body still collides as the whole bumper.

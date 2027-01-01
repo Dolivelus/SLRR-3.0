@@ -61,7 +61,7 @@ namespace {
 struct Cfg {
     bool on = false, visual = true, mechanical = true, log = false;
     float dentScale = 1.f, scratchScale = 1.f;
-    bool detach = true, split = true, flapOpen = true;
+    bool detach = true, split = true, flapOpen = true, flapShut = false, guard = true;
     float detachScale = 1.f, flapTear = 0.35f, splitEnergy = 8000.f;
 };
 bool flag(const std::string& v) { return v == "1" || v == "on" || v == "yes" || v == "true"; }
@@ -78,6 +78,8 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "damage_split") c.split = flag(v);
     else if (k == "damage_split_energy") c.splitEnergy = std::max(0.f, num(v));
     else if (k == "damage_flap_open") c.flapOpen = flag(v);
+    else if (k == "damage_flap_shut") c.flapShut = flag(v);
+    else if (k == "teleport_guard") c.guard = flag(v);
     else if (k == "damage_flap_tear") c.flapTear = std::max(0.f, std::min(1.f, num(v)));
     else return false;
     return true;
@@ -125,6 +127,14 @@ thread_local HitCtx gHit;
 // hinged parts to spring open between the world's steps
 struct FlapReq { uint32_t type, inst, car; };
 std::vector<FlapReq> gFlaps;
+// open hinges that touched something: shut between the steps (an open bonnet driven into a wall went
+// through it and its hinge dragged the car after it)
+struct ShutReq { uint32_t joint, car; };
+std::vector<ShutReq> gShut;
+// every car's body where the last world step left it: a step that throws it across a wall is undone
+struct Prev { float pos[3] = {0, 0, 0}; bool have = false; uint64_t seen = 0; uint32_t type = 0; };
+std::unordered_map<uint32_t, Prev> gPrev;
+uint64_t gSteps = 0;
 
 uint32_t rootBody(x86::M& m, uint32_t car) {
     uint32_t body = m.r32(car + 0x13BCu);
@@ -192,6 +202,7 @@ float energyNear(uint32_t car, const float p[3], float r, double since) {
 // the wheel step keeps each damaged car's pose current (src/tyre_model.cpp calls this)
 void notePose(x86::M& m, uint32_t car) {
     if (!cfg().on) return;
+    if (cfg().guard) { std::lock_guard<std::mutex> lk(gMu); gPrev[car].seen = gSteps; }
     {
         std::lock_guard<std::mutex> lk(gMu);
         if (!gCars.count(car)) return;
@@ -266,6 +277,29 @@ bool carVisual(uint32_t car, Visual& out) {
 // 0x457850: the car's collision callback
 void collision(x86::M& m) {
     const Cfg& c = cfg();
+    if (c.on && c.guard) { std::lock_guard<std::mutex> lk(gMu); auto it = gPrev.find(m.r32(m.esp + 4)); if (it != gPrev.end()) it->second.type = m.ecx; }
+    if (c.on && c.flapShut) {
+        // a hinged part's own body in the contact, open on its hinge: shut it after this step
+        const uint32_t car = m.r32(m.esp + 4), con = m.r32(m.esp + 8), type = m.ecx;
+        if (inHeap(car, 0x2000) && inHeap(con, 0x80) && inHeap(type, 0x1200)) {
+            const uint32_t id = m.r32(car + 8), root = rootBody(m, car);
+            for (int i = 0; i < 2; ++i) {
+                const uint32_t b = m.r32(con + 0x30u + 8u * i);
+                if (!inHeap(b, 0x44) || m.r32(b + 0x40) != id || b == root) continue;
+                const uint32_t n = m.r32(type + 0x1150), arr = m.r32(car + 0x78);
+                if (n == 0 || n > 256 || !inHeap(arr, 0x68u * n)) break;
+                for (uint32_t k = 0; k < n; ++k) {
+                    const uint32_t j = m.r32(arr + 0x68u * k + 0x28u);
+                    if (inHeap(j, 0x90) && m.r32(j + 0x38) == b && (m.r32(j + 0x88) & 1u)) {
+                        std::lock_guard<std::mutex> lk(gMu);
+                        bool dup = false;
+                        for (const ShutReq& q : gShut) dup |= q.joint == j;
+                        if (!dup && gShut.size() < 16) gShut.push_back(ShutReq{j, car});
+                    }
+                }
+            }
+        }
+    }
     if (c.on) {
         const uint32_t car = m.r32(m.esp + 4), con = m.r32(m.esp + 8);
         const float J = m.rf(m.esp + 0xC);
@@ -414,13 +448,99 @@ void partRepair(x86::M& m) {
     x86::translated(0x4748f0u)(m);
 }
 
-void afterStep(x86::M& m) {
-    if (!cfg().on) return;
-    std::vector<FlapReq> q;
+namespace {
+// Undo a step that threw a car's body further than it can move in one: the engine's contact and
+// hinge solving can push a body through a wall (an open bonnet driven into one went through, and
+// its hinge dragged the car after it). The body (and its wheels' and hinged parts' bodies) goes
+// back by the jump; its velocity is kept unless it jumped too.
+void moveBody(x86::M& m, uint32_t body, const float d[3]) {
+    if (!inHeap(body, 0x220)) return;
+    for (uint32_t k = 0; k < 2; ++k) {
+        const uint32_t st = body + 0x64u + 0xD4u * k;
+        for (int i = 0; i < 3; ++i) m.wf(st + 4u * (uint32_t)i, m.rf(st + 4u * (uint32_t)i) - d[i]);
+    }
+}
+void snapStep(x86::M& m) {
+    std::vector<uint32_t> cars;
+    { std::lock_guard<std::mutex> lk(gMu); for (auto& kv : gPrev) cars.push_back(kv.first); }
+    for (uint32_t car : cars) {
+        if (!inHeap(car, 0x2000)) continue;
+        const uint32_t body = rootBody(m, car);
+        Pose pose;
+        const bool ok = body && poseOf(m, body, pose);
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gPrev.find(car);
+        if (it == gPrev.end()) continue;
+        it->second.have = ok;
+        if (ok) std::memcpy(it->second.pos, pose.pos, 12);
+    }
+}
+void guardStep(x86::M& m, float dt) {
+    std::vector<std::pair<uint32_t, Prev>> cars;
     {
         std::lock_guard<std::mutex> lk(gMu);
-        if (gFlaps.empty()) return;
+        ++gSteps;
+        for (auto it = gPrev.begin(); it != gPrev.end();) {
+            if (gSteps - it->second.seen > 2000) it = gPrev.erase(it);
+            else { cars.emplace_back(it->first, it->second); ++it; }
+        }
+    }
+    for (auto& cp : cars) {
+        const uint32_t car = cp.first;
+        Prev& p = cp.second;
+        if (!inHeap(car, 0x2000)) continue;
+        const uint32_t body = rootBody(m, car);
+        Pose pose;
+        if (!body || !poseOf(m, body, pose)) continue;
+        float v[3]; velOf(m, body, v);
+        const float sp = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        if (p.have) {
+            const float d[3] = {pose.pos[0] - p.pos[0], pose.pos[1] - p.pos[1], pose.pos[2] - p.pos[2]};
+            const float jump = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+            const float most = std::max(0.5f, 2.5f * std::min(sp, 120.f) * dt);
+            if (jump > most && jump < 1000.f) {
+                moveBody(m, body, d);
+                // its wheels and open hinged parts went with it
+                const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(car + 0x1F40u);
+                if (inHeap(arr, 0x2B4) && cnt >= 1 && cnt <= 16)
+                    for (uint32_t i = 0; i < cnt; ++i) {
+                        const uint32_t w = arr + 0x2B4u * i, wo = m.r32(w + 0x30);
+                        const uint32_t wb = inHeap(wo, 0x80) ? m.r32(wo + 0x7C) : 0u;
+                        if (wb && wb != body) moveBody(m, wb, d);
+                    }
+                const uint32_t type = p.type, n = inHeap(type, 0x1200) ? m.r32(type + 0x1150) : 0u, carr = m.r32(car + 0x78);
+                if (n > 0 && n <= 256 && inHeap(carr, 0x68u * n))
+                    for (uint32_t k = 0; k < n; ++k) {
+                        const uint32_t j = m.r32(carr + 0x68u * k + 0x28u);
+                        if (inHeap(j, 0x90) && (m.r32(j + 0x88) & 1u)) { const uint32_t fb = m.r32(j + 0x38); if (fb != body) moveBody(m, fb, d); }
+                    }
+                std::fprintf(stderr, "[damage] car %08x: thrown %.2f m in one step (%.1f m/s) - put back\n", car, jump, sp);
+                for (int i = 0; i < 3; ++i) pose.pos[i] -= d[i];
+            }
+        }
+    }
+}
+}  // namespace
+
+void beforeStep(x86::M& m) {
+    if (!cfg().on || !cfg().guard) return;
+    const uint32_t r0[8] = {m.eax, m.ecx, m.edx, m.ebx, m.esp, m.ebp, m.esi, m.edi};
+    snapStep(m);
+    m.eax = r0[0]; m.ecx = r0[1]; m.edx = r0[2]; m.ebx = r0[3]; m.esp = r0[4]; m.ebp = r0[5]; m.esi = r0[6]; m.edi = r0[7];
+}
+
+void afterStep(x86::M& m, float dt) {
+    if (!cfg().on) return;
+    const uint32_t r0[8] = {m.eax, m.ecx, m.edx, m.ebx, m.esp, m.ebp, m.esi, m.edi};
+    if (cfg().guard && dt > 0.f && dt < 0.2f) guardStep(m, dt);
+    m.eax = r0[0]; m.ecx = r0[1]; m.edx = r0[2]; m.ebx = r0[3]; m.esp = r0[4]; m.ebp = r0[5]; m.esi = r0[6]; m.edi = r0[7];
+    std::vector<FlapReq> q;
+    std::vector<ShutReq> shut;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        if (gFlaps.empty() && gShut.empty()) return;
         q.swap(gFlaps);
+        shut.swap(gShut);
     }
     // the engine's registers as the world step left them
     const uint32_t r[8] = {m.eax, m.ecx, m.edx, m.ebx, m.esp, m.ebp, m.esi, m.edi};
@@ -428,6 +548,12 @@ void afterStep(x86::M& m) {
         if (!inHeap(f.inst, 0xC0) || !inHeap(f.type, 0x1200) || m.r32(f.inst + 0x5C) != 1u) continue;
         const uint32_t was = x86::call(m, 0x474b00u, f.type, {f.inst, 3u});
         if (cfg().log) std::fprintf(stderr, "[damage] car %08x: a hinged part (type %08x) sprung open (%08x)\n", f.car, f.type, was);
+    }
+    for (const ShutReq& s2 : shut) {
+        if (!inHeap(s2.joint, 0x90) || !(m.r32(s2.joint + 0x88) & 1u)) continue;
+        x86::call(m, 0x43f280u, s2.joint, {});   // as the game's flap, mode 1: shut, and mark it shut
+        m.w32(s2.joint + 0x88, m.r32(s2.joint + 0x88) | 2u);
+        if (cfg().log) std::fprintf(stderr, "[damage] car %08x: an open hinged part hit something and was shut\n", s2.car);
     }
     m.eax = r[0]; m.ecx = r[1]; m.edx = r[2]; m.ebx = r[3]; m.esp = r[4]; m.ebp = r[5]; m.esi = r[6]; m.edi = r[7];
 }

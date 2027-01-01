@@ -52,7 +52,8 @@ bool detachOn();
 bool splitOn();
 float splitEnergy();   // J on the half left on the car before it falls too
 // between the world's steps (src/physics_rate.cpp): the flaps a hit has sprung open
-void afterStep(x86::M& m);
+void afterStep(x86::M& m, float dt);
+void beforeStep(x86::M& m);   // (where every car is, so a step that throws one through a wall can be undone)
 
 }  // namespace impact
 }  // namespace slrr
