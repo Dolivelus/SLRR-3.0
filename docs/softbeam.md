@@ -64,3 +64,13 @@ put one part inside another. The scratches are drawn as before.
   colliding. The bent wheels come from the hit's energy, not from the lattice.
 - The game's own crumple (its lattice on the body mesh) still runs on top.
 - Android: the shader needs about 110 more vertex uniforms; weak GPUs (256) may refuse it.
+
+## Checked in game (2027-01-01)
+
+`SLRR_DAMAGE_POKE=<world step>` gives every racer a 50 km/h hit on its left rear corner at that
+step (as the collision would report it). Quick race, step 45,000: the AI's MC GT took 75 kJ and
+its rear quarter was crushed 0.36 m, drawn bent through the lattice. Finding that also found two
+wrong reads: every car's pose was taken in the tyre hook, which missed the cars (no pose, so no
+teleport guard either), and the wheel count is on the car's type (+0x1F40 of the car step's
+`this`), not the car - aero's axles, the differential's driven wheels and the damage's wheels all
+read 0 wheels before.

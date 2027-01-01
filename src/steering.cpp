@@ -58,6 +58,7 @@ struct Settings {
     bool hostFfb = true;
     float gain = 1.f;
     float fullSlip = 8.f;         // degrees of front tyre slip at full force
+    float driftHold = 0.85f;      // past the tyres' peak the pull holds this share of the most it reached (0: the tyres' own fall)
     float softLock = 1.f;         // 0: none
     float lockRange = 8.f;        // degrees past the lock at full force
     float damping = 0.3f;
@@ -84,6 +85,7 @@ Settings load() {
         else if (k == "ffb") s.hostFfb = v != "engine";
         else if (k == "ffb_gain") s.gain = x;
         else if (k == "ffb_full_slip") s.fullSlip = x;
+        else if (k == "ffb_drift_hold") s.driftHold = std::max(0.f, std::min(1.f, x));
         else if (k == "soft_lock") s.softLock = x;
         else if (k == "soft_lock_range") s.lockRange = x;
         else if (k == "damping") s.damping = x;
@@ -124,6 +126,8 @@ struct State {
     uint32_t toldType = 0;
     float centre = 0.f, strength = 0.f, scale = 1.f;
     int trailVote = 0;           // which way the tyres' side force pulls the wheel, learned
+    float holdMag = 0.f, holdAlpha = 0.f, holdT = 0.f; int holdSign = 0;   // the most the tyres pulled this side of centre, and at what slip
+    Clock::time_point holdAt{};
     float padS = 0.f;            // keyboard/controller: the steering after the self-aligning help
     Clock::time_point padAt{};
     bool toldPad = false;
@@ -206,6 +210,24 @@ Output output() {
     const float alpha = (S - s.centre) * s.roadLock;              // the front tyres' slip, rad
     // the tyres' part, scaled by the in-game "FFB strength"; the lock's is not
     float t = -c.gain * s.scale * g * alpha / (c.fullSlip * kPi / 180.f);   // in S: positive turns S up
+    // Past the tyres' peak their aligning moment falls away (the pneumatic trail collapses), so in a
+    // drift the wheel went stiff, light at the limit, and stiff again through the change of
+    // direction. A car's caster keeps the pull there, so past the slip where the pull was greatest
+    // it holds ffb_drift_hold of that most (decaying over a second when not renewed); through the
+    // transition it then falls off smoothly to nothing at the centre and builds on the other side.
+    if (c.driftHold > 0.f) {
+        const int sg = alpha > 0.f ? 1 : (alpha < 0.f ? -1 : 0);
+        const float a = std::fabs(t), aa = std::fabs(alpha);
+        const float dtH = s.holdAt.time_since_epoch().count() ? std::min(0.1f, std::chrono::duration<float>(now - s.holdAt).count()) : 0.f;
+        s.holdAt = now;
+        if (sg != s.holdSign) { s.holdSign = sg; s.holdMag = 0.f; s.holdAlpha = 0.f; }
+        s.holdMag *= std::exp(-dtH / 1.0f);
+        if (a >= s.holdMag) { s.holdMag = a; s.holdAlpha = aa; s.holdT = t < 0.f ? -1.f : 1.f; }
+        else if (aa > s.holdAlpha && sg != 0) {
+            const float floorT = c.driftHold * s.holdMag;
+            if (a < floorT || (t < 0.f ? -1.f : 1.f) != s.holdT) t = s.holdT * floorT;
+        }
+    }
     // the steering axis (tyre_model.cpp, physics.cfg ffb_steering_axis): caster trail times the
     // tyres' side force, kingpin jacking toward the centre, scrub radius times the drive/brake
     // difference. Which way the side force pulls is learned from the tyre term while cornering.
