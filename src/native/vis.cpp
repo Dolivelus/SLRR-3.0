@@ -5,6 +5,7 @@
 // a caller can see it.
 #include <cmath>
 #include <vector>
+#include <unordered_map>
 #include <cstdio>
 #include <cstdlib>
 #include "calls.h"
@@ -240,7 +241,12 @@ bool lampReaches(M& m, const Lamp& l, int kind, float cx, float cy, float cz, fl
     return !(-r > along);
 }
 // what a group gets of them: how many of 4 and 5, how many of 1 and 2, and the first four of each kind
-struct Picked { uint32_t b = 0, c = 0, n = 0; const Lamp* p[16]; uint64_t sig = 0; };
+struct Picked { uint32_t b = 0, c = 0, n = 0; const Lamp* p[16]; uint64_t sig = 0, lit = 0; };
+// The four lamps nearest to the group instead of the first four of the engine's list (which are
+// wherever in the city they were loaded first: a street lit by lamps 300 m off, and not by its own).
+// The street's lamps are all alike, so the nearest are the brightest, and where one takes another's
+// place both are as bright. SLRR_NEAREST_LAMPS=0: the first four, as the original.
+bool nearest() { static const bool on = !(std::getenv("SLRR_NEAREST_LAMPS") && std::atoi(std::getenv("SLRR_NEAREST_LAMPS")) == 0); return on; }
 void pickLamps(M& m, uint32_t kind, const uint32_t* bounds, Picked& out) {
     float b[6]; std::memcpy(b, bounds, 24);
     const double k = m.rf(0x5e7334);
@@ -250,13 +256,21 @@ void pickLamps(M& m, uint32_t kind, const uint32_t* bounds, Picked& out) {
         const double r = kind == 1 ? std::sqrt((double)b[3] * b[3] + (double)b[4] * b[4] + (double)b[5] * b[5]) : kind == 0 ? (double)b[3] : (double)m.rf(0x5e73cc);
         rad = (float)(r * k);
     }
-    out.b = out.c = out.n = 0; out.sig = 1469598103934665603ull;
+    out.b = out.c = out.n = 0; out.sig = out.lit = 1469598103934665603ull;
     for (int kd : {4, 5, 1, 2}) {
         const LampKind& L = gLamps[kd];
         uint32_t cnt = 0, got = 0;
+        const bool near = nearest();
+        float d2s[4]; const Lamp* ps[4];                     // the nearest so far, nearest first
+        float worst = 3e38f;                                 // what a lamp has to beat
         auto take = [&](const Lamp& l) {
             ++cnt;
-            if (got < 4) { ++got; out.p[out.n++] = &l; out.sig = (out.sig ^ (l.id * 8u + (uint32_t)kd)) * 1099511628211ull; }
+            const float dx = cx - l.x, dy = cy - l.y, dz = cz - l.z, d = near ? dx * dx + dy * dy + dz * dz : 0.f;
+            if (got == 4 && !(near && d < d2s[3])) return;
+            uint32_t at = got < 4 ? got++ : 3;
+            while (at && d < d2s[at - 1]) { d2s[at] = d2s[at - 1]; ps[at] = ps[at - 1]; --at; }
+            d2s[at] = d; ps[at] = &l;
+            if (got == 4) worst = near ? d2s[3] : -1.f;
         };
         if (kd == 2 || kd == 5) { for (const Lamp& l : L.v) if (lampReaches(m, l, kd, cx, cy, cz, rad)) take(l); }
         else {
@@ -269,14 +283,24 @@ void pickLamps(M& m, uint32_t kind, const uint32_t* bounds, Picked& out) {
                 const I4 yes = diff > eps, no = diff < -eps;
                 const I4 unsure = ~(yes | no);
                 uint64_t u[2]; std::memcpy(u, &unsure, 16);
-                uint64_t y2[2]; std::memcpy(y2, &yes, 16);
-                if (u[0] | u[1] || (got < 4 && (y2[0] | y2[1]))) {      // one by one, by the exact test
+                uint64_t y2[2];
+                const V4 W = {worst, worst, worst, worst};
+                const I4 closer = yes & (d2 < W);
+                std::memcpy(y2, &closer, 16);
+                if (u[0] | u[1] | y2[0] | y2[1]) {      // one by one, by the exact test
                     for (size_t j = i * 4; j < i * 4 + 4 && j < L.v.size(); ++j) if (lampReaches(m, L.v[j], kd, cx, cy, cz, rad)) take(L.v[j]);
                 } else sum -= yes;
             }
             cnt += (uint32_t)(sum[0] + sum[1] + sum[2] + sum[3]);
         }
         (kd == 4 || kd == 5 ? out.b : out.c) += cnt;
+        std::sort(ps, ps + got, [](const Lamp* a, const Lamp* b) { return a->place < b->place; });
+        for (uint32_t i = 0; i < got; ++i) {
+            const Lamp& l = *ps[i];
+            out.p[out.n++] = &l;
+            out.sig = (out.sig ^ (l.id * 8u + (uint32_t)kd)) * 1099511628211ull;
+            if (kd == 1 || kd == 4) { uint32_t w[3]; std::memcpy(w, &l.x, 12); for (uint32_t v : w) out.lit = (out.lit ^ v) * 1099511628211ull; }
+        }
         if (got) out.sig ^= (uint64_t)got << (kd * 8);
     }
     out.sig = ((out.sig ^ out.b) * 1099511628211ull ^ out.c) * 1099511628211ull;
@@ -327,8 +351,14 @@ void groupRun(M& m, uint32_t g, Picked& p) {
     const uint32_t arr = m.r32(list);
     for (uint32_t i = 0; i < n; ++i) m.w32(shortList + 16 + 4 * i, m.r32(arr + 4 * places[i]));
     m.w32(shortList, shortList + 16); m.w32(shortList + 4, n);
-    // (more lamps than the last time: the group's objects are lit again; the short list would not say so)
-    if (m.r32(g + 0x5e0) < p.c) m.w32(g + 0x6c4, 1);
+    if (nearest()) {
+        // the map's surfaces have their light in their vertices: done again when the lamps they are lit
+        // by are others (not for every lamp that comes in somewhere, nor for a car's headlights)
+        static std::unordered_map<uint32_t, uint64_t> lit;
+        uint64_t& was = lit[g];
+        if (was != p.lit) { was = p.lit; m.w32(g + 0x6c4, 1); }
+        m.w32(g + 0x5e0, p.c);
+    } else if (m.r32(g + 0x5e0) < p.c) m.w32(g + 0x6c4, 1);   // (more lamps than the last time: lit again; the short list would not say so)
     m.w32(0x65c394, shortList);
     m.esp = shortList - 16;
     h_gh_512010(m);
