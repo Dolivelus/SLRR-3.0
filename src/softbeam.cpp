@@ -86,6 +86,10 @@ struct Body {
     std::vector<Beam> beams;
     int relax = 0;
     float most = 0.f;
+    // a hit arrives whole (the game's collision event carries the contact's impulse once), so its
+    // crush is spread over the steps after it, at most 2 cm a step, as the beams give way
+    struct Pending { float p[3], n[3], left; };
+    std::vector<Pending> pending;
 };
 std::mutex gMu;
 std::unordered_map<uint32_t, Body> gBodies;
@@ -221,13 +225,19 @@ void contact(uint32_t car, const float p[3], const float nIn[3], float J, float 
     const Config& c = cfg();
     if (!c.on || !(J > 0.f) || !(closing > 0.05f)) return;
     const float work = J * closing * c.absorbed;            // J
-    const float delta = std::min(0.02f, work / c.crushForce); // m this step
-    if (delta < 1e-6f) return;
+    const float total = std::min(c.maxCrush, work / c.crushForce);   // m, over the next steps
+    if (total < 1e-6f) return;
     std::lock_guard<std::mutex> lk(gMu);
     Body* b = bodyOf(car);
     if (!b) return;
-    push(*b, p, nIn, delta);
+    const float now = std::min(0.02f, total);
+    push(*b, p, nIn, now);
+    if (total > now && b->pending.size() < 16) {
+        Body::Pending q; std::memcpy(q.p, p, 12); std::memcpy(q.n, nIn, 12); q.left = total - now;
+        b->pending.push_back(q);
+    }
     b->relax = 30;
+    if (c.log) std::fprintf(stderr, "[softbeam] car %08x: a hit of %.0f J crushes %.3f m at (%.2f %.2f %.2f)\n", car, work / std::max(1e-3f, c.absorbed), total, p[0], p[1], p[2]);
 }
 
 void step(uint32_t car) {
@@ -235,7 +245,16 @@ void step(uint32_t car) {
     if (!c.on) return;
     std::lock_guard<std::mutex> lk(gMu);
     auto it = gBodies.find(car);
-    if (it == gBodies.end() || it->second.relax <= 0) return;
+    if (it == gBodies.end()) return;
+    Body& b = it->second;
+    for (size_t i = 0; i < b.pending.size();) {
+        Body::Pending& q = b.pending[i];
+        const float d = std::min(0.02f, q.left);
+        push(b, q.p, q.n, d);
+        q.left -= d; b.relax = 30;
+        if (q.left <= 1e-6f) { b.pending[i] = b.pending.back(); b.pending.pop_back(); } else ++i;
+    }
+    if (b.relax <= 0) return;
     relaxBody(it->second, c);
     --it->second.relax;
 }
