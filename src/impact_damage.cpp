@@ -54,6 +54,7 @@
 
 #include "impact_damage.h"
 #include "softbeam.h"
+#include "steering.h"
 #include "x86verify.h"
 #include "car_fx.h"
 #include "nodebeam_tyre.h"
@@ -409,6 +410,23 @@ void collision(x86::M& m) {
             const uint32_t id = m.r32(car + 8);
             int side = -1;
             for (int i = 0; i < 2; ++i) { const uint32_t b = m.r32(con + 0x30u + 8u * i); if (inHeap(b, 0x44) && m.r32(b + 0x40) == id) { side = i; break; } }
+            // or as the game's own contact code finds a body's owner: up its parents while flagged (+0x58 & 4)
+            if (side < 0)
+                for (int i = 0; i < 2 && side < 0; ++i) {
+                    uint32_t b = m.r32(con + 0x30u + 8u * i);
+                    for (int g = 0; g < 8 && inHeap(b, 0x220) && (m.r32(b + 0x58) & 4u); ++g) b = m.r32(b + 0x20);
+                    if (b == body) side = i;
+                }
+            if (side < 0 && c.log) {
+                static int told = 0;
+                if (told < 12) {
+                    ++told;
+                    const uint32_t b0 = m.r32(con + 0x30), b1 = m.r32(con + 0x38);
+                    std::fprintf(stderr, "[damage] a contact of car %08x (id %08x, body %08x) with neither side its own: %08x (+40 %08x +58 %08x +20 %08x) and %08x (+40 %08x +58 %08x +20 %08x), impulse %.2f\n",
+                                 car, id, body, b0, inHeap(b0, 0x60) ? m.r32(b0 + 0x40) : 0u, inHeap(b0, 0x60) ? m.r32(b0 + 0x58) : 0u, inHeap(b0, 0x60) ? m.r32(b0 + 0x20) : 0u,
+                                 b1, inHeap(b1, 0x60) ? m.r32(b1 + 0x40) : 0u, inHeap(b1, 0x60) ? m.r32(b1 + 0x58) : 0u, inHeap(b1, 0x60) ? m.r32(b1 + 0x20) : 0u, J);
+                }
+            }
             const uint32_t params = m.r32(body + 0x5C);
             const float invM = inHeap(params, 0x18) ? m.rf(params + 0x14) : 0.f;
             Pose pose;
@@ -621,6 +639,32 @@ void afterStep(x86::M& m, float dt) {
         }
     }
     for (uint32_t car : bent) softbeam::step(car);
+    // a real crash for scripted runs (SLRR_RAM=<step>): at that world step the player's car is sent at
+    // 60 km/h into the nearest other car, and the collision does the rest
+    static const long ram = std::getenv("SLRR_RAM") ? std::atol(std::getenv("SLRR_RAM")) : -1;
+    if (ram >= 0 && (long)gSteps == ram) {
+        const uint32_t me = steer::playerCar();
+        const uint32_t mb = inHeap(me, 0x2000) ? rootBody(m, me) : 0u;
+        Pose pm;
+        if (mb && poseOf(m, mb, pm)) {
+            std::vector<uint32_t> cars;
+            { std::lock_guard<std::mutex> lk(gMu); for (auto& kv : gPrev) if (kv.first != me) cars.push_back(kv.first); }
+            float best = 1e9f, to[3] = {0, 0, 0};
+            for (uint32_t o : cars) {
+                const uint32_t ob = rootBody(m, o); Pose po;
+                if (!ob || !poseOf(m, ob, po)) continue;
+                const float d[3] = {po.pos[0] - pm.pos[0], po.pos[1] - pm.pos[1], po.pos[2] - pm.pos[2]};
+                const float l = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+                if (l > 0.5f && l < best) { best = l; for (int i = 0; i < 3; ++i) to[i] = d[i] / l; }
+            }
+            const uint32_t st = mb + 0x64u + 0xD4u * m.r32(mb + 0x20C);
+            if (best < 1e8f) {
+                to[1] = 0.f;
+                for (int i = 0; i < 3; ++i) m.wf(st + 0xCu + 4u * (uint32_t)i, 16.7f * to[i]);
+            }
+            std::fprintf(stderr, "[damage] SLRR_RAM: the player's car %08x sent at 60 km/h toward a car %.1f m away\n", me, best);
+        }
+    }
     // a check for scripted runs (SLRR_DAMAGE_POKE=<step>): at that world step every car takes a
     // 50 km/h hit on its rear corner, as the collision would report it
     static const long poke = std::getenv("SLRR_DAMAGE_POKE") ? std::atol(std::getenv("SLRR_DAMAGE_POKE")) : -1;

@@ -72,7 +72,7 @@ bool shape(uint32_t wheel, Shape& out);
 // bin 0 = the top). Found for a draw whose world translation is within `tol` of a hub.
 constexpr int kVisualBins = 24;
 struct Visual {
-    float r = 0, delta = 0, scale = 1, rim = 0.62f;
+    float r = 0, delta = 0, scale = 1, rim = 0.62f, bulge = 0.8f;   // bulge: the sidewall's sideways barrel for a deflection
     float bins[kVisualBins][2] = {};
     float hub[3] = {0, 0, 0};
     float units = 1;   // render units per physics metre (the renderer draws at 10x)
