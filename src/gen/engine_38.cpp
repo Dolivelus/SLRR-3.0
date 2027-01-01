@@ -3535,7 +3535,7 @@ L_4748cb: X86_PCL(0x4748cbu);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 4748da pop ebp
     esp += 20u; { X86_SO; return; }  // 4748db ret 0x10
 }
-void f_474db0(x86::M& m) {
+void t_474db0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x474db0u);
     goto L_474db0;

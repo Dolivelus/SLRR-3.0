@@ -1062,7 +1062,8 @@ const nodebeam::Visual* gTyre = nullptr;
 // a damaged car's part being drawn (the draw command's second payload): its dents and scratches
 // in the mesh's own frame (src/impact_damage.h)
 struct DmgDraw {
-    float n = 0, ns = 0;
+    float n = 0, ns = 0, clipOn = 0, jag = 0;   // dents, scratches; a clip plane (the half of a part that is drawn), its torn edge (mesh units)
+    float clip[4] = {0, 0, 0, 0};             // mesh frame: drawn where dot(clip.xyz, p) + clip.w >= 0
     float dentA[impact::kMaxDents][4], dentB[impact::kMaxDents][4];   // centre + radius; push (depth along the normal)
     float scrA[impact::kMaxScratches][4], scrB[impact::kMaxScratches][4];   // centre + radius; strength
 };
@@ -1075,7 +1076,7 @@ struct Prog {
     GLint uWV, uProj, uNrm, uVp, uFix, uMatD, uMatA, uMatS, uMatE, uMatP, uAmb, uLD, uLS, uLA, uLP, uLDir, uLAtt, uLSpot, uLType;
     GLint uTexM, uTF, uFogC, uFogP, uARef, uSamp[8], uConst, uC, uWVb = -1;
     GLint uTy0 = -1, uTyDown = -1, uTyBins = -1;
-    GLint uDmgN = -1, uDmgA = -1, uDmgB = -1, uScrA = -1, uScrB = -1;
+    GLint uDmgN = -1, uDmgClip = -1, uDmgA = -1, uDmgB = -1, uScrA = -1, uScrB = -1;
     bool shader = false;
     // what each uniform was last set to in this program (GL keeps a program's uniforms)
     std::unordered_map<GLint, std::vector<float>> last;
@@ -1211,7 +1212,7 @@ const char* kTyreBendGlsl =
 // radius (strength, fading out to its edge) for the fragment shader, which greys the paint there in
 // fine streaks.
 const char* kDmgBendGlsl =
-    "uniform vec4 uDmgN; uniform vec4 uDmgA[24]; uniform vec4 uDmgB[24]; uniform vec4 uScrA[16]; uniform vec4 uScrB[16];\n"
+    "uniform vec4 uDmgN; uniform vec4 uDmgClip; uniform vec4 uDmgA[24]; uniform vec4 uDmgB[24]; uniform vec4 uScrA[16]; uniform vec4 uScrB[16];\n"
     "out float vScr; out vec3 vObj;\n"
     "vec3 dmgBend(vec3 P) {\n"
     "  vec3 Q = P;\n"
@@ -1415,8 +1416,11 @@ std::string genFS(const Layout& L, int nst, const bool* stageCube) {
     s += "uniform vec4 uTF, uFogC, uFogP; uniform float uARef; uniform vec4 uConst[8];\n";
     for (int i = 0; i < nst; ++i) s += std::string("uniform ") + (stageCube[i] ? "samplerCube" : "sampler2D") + " uS" + std::to_string(i) + ";\n";
     const bool dmg = dmgBend(L);
-    if (dmg) s += "in float vScr; in vec3 vObj;\n";
+    if (dmg) s += "in float vScr; in vec3 vObj;\nuniform vec4 uDmgN; uniform vec4 uDmgClip;\n";
     s += "out vec4 oColor;\nvoid main() {\n  vec4 cur = vDiffuse; vec4 tmp = vec4(0.0);\n";
+    // a part split in two (src/impact_damage.h): only its half, with a torn edge
+    if (dmg) s += "  if (uDmgN.z > 0.5) { float jk = 2.7 / max(uDmgN.w, 1e-5); float je = uDmgN.w * (0.6 * sin(vObj.y * jk) + 0.4 * sin(vObj.z * jk * 1.7 + vObj.y * jk * 0.5));\n"
+                  "    if (dot(uDmgClip.xyz, vObj) + uDmgClip.w + je < 0.0) discard; }\n";
     for (int i = 0; i < nst; ++i) {
         const uint32_t* t = S.tss[i];
         const std::string I = std::to_string(i);
@@ -1576,7 +1580,7 @@ Prog& program(const Layout& L, int nst, const bool* stageCube) {
     p.uLD = U("uLD"); p.uLS = U("uLS"); p.uLA = U("uLA"); p.uLP = U("uLP"); p.uLDir = U("uLDir"); p.uLAtt = U("uLAtt"); p.uLSpot = U("uLSpot"); p.uLType = U("uLAtt2");
     p.uTexM = U("uTexM"); p.uTF = U("uTF"); p.uFogC = U("uFogC"); p.uFogP = U("uFogP"); p.uARef = U("uARef"); p.uConst = U("uConst"); p.uC = U("uC");
     p.uTy0 = U("uTy0"); p.uTyDown = U("uTyDown"); p.uTyBins = U("uTyBins");
-    p.uDmgN = U("uDmgN"); p.uDmgA = U("uDmgA"); p.uDmgB = U("uDmgB"); p.uScrA = U("uScrA"); p.uScrB = U("uScrB");
+    p.uDmgN = U("uDmgN"); p.uDmgClip = U("uDmgClip"); p.uDmgA = U("uDmgA"); p.uDmgB = U("uDmgB"); p.uScrA = U("uScrA"); p.uScrB = U("uScrB");
     glUseProgram(p.id); gC.prog = p.id;
     for (int i = 0; i < 8; ++i) { const std::string n = "uS" + std::to_string(i); p.uSamp[i] = U(n.c_str()); if (p.uSamp[i] >= 0) glUniform1i(p.uSamp[i], i); }
     gStats.programs++;
@@ -1765,8 +1769,9 @@ void setUniforms(Prog& p, const Layout& L) {
         u4fv(p, p.uTyBins, nodebeam::kVisualBins, b);
     }
     if (p.uDmgN >= 0 && gDmg) {
-        const float nn[4] = {gDmg->n, gDmg->ns, 0, 0};
+        const float nn[4] = {gDmg->n, gDmg->ns, gDmg->clipOn, gDmg->jag};
         u4fv(p, p.uDmgN, 1, nn);
+        if (p.uDmgClip >= 0) u4fv(p, p.uDmgClip, 1, gDmg->clip);
         u4fv(p, p.uDmgA, impact::kMaxDents, &gDmg->dentA[0][0]);
         u4fv(p, p.uDmgB, impact::kMaxDents, &gDmg->dentB[0][0]);
         u4fv(p, p.uScrA, impact::kMaxScratches, &gDmg->scrA[0][0]);
@@ -2242,7 +2247,8 @@ double gThreadMs = 0;             // the GL thread: time busy
 uint64_t gRecFrames = 0, gFrameSent = 0;
 
 // the recorder's side: what it last gave GL
-struct RecState { uint32_t tex[8] = {0}; uint32_t vb[16] = {0}; uint32_t ib = 0; uint32_t vbOff0 = 0, vbStride0 = 0; float world[16] = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}; bool worldKnown = true; } R;
+struct RecState { uint32_t tex[8] = {0}; uint32_t vb[16] = {0}; uint32_t ib = 0; uint32_t vbOff0 = 0, vbStride0 = 0; float world[16] = {1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1}; bool worldKnown = true;
+                  uint32_t fvf = 0, decl = 0, vs = 0, ps = 0; uint8_t mat[68] = {0}; bool haveMat = false; } R;
 std::unordered_map<uint32_t, uint32_t> gRecTexGen;
 struct RecBuf { uint32_t gen = 0, bytes = 0; };
 std::unordered_map<uint32_t, RecBuf> gRecBuf;
@@ -2265,11 +2271,14 @@ void exec(const Cmd& c, const Frame* f);
 // Whether this draw is a damaged car's (its world translation within 3.5 m of the car's body, at
 // the renderer's 10x), and its dents and scratches moved into the mesh's own frame:
 // render world = 10 (R p + pos); mesh = (world - t) inverse(W), row vectors.
+bool damageDrawV(DmgDraw& dd, const impact::Visual& v, const float* W);
 bool damageDraw(DmgDraw& dd) {
     const float pos[3] = {R.world[12] / 10.f, R.world[13] / 10.f, R.world[14] / 10.f};
     static impact::Visual v;
     if (!impact::nearCar(pos, 3.5f, v)) return false;
-    const float* W = R.world;
+    return damageDrawV(dd, v, R.world);
+}
+bool damageDrawV(DmgDraw& dd, const impact::Visual& v, const float* W) {
     const float a00 = W[0], a01 = W[1], a02 = W[2], a10 = W[4], a11 = W[5], a12 = W[6], a20 = W[8], a21 = W[9], a22 = W[10];
     const float det = a00 * (a11 * a22 - a12 * a21) - a01 * (a10 * a22 - a12 * a20) + a02 * (a10 * a21 - a11 * a20);
     if (std::fabs(det) < 1e-9f) return false;
@@ -2308,6 +2317,377 @@ bool damageDraw(DmgDraw& dd) {
         dd.scrB[i][0] = sc.strength;
     }
     return v.nDents > 0 || v.nScratches > 0;
+}
+
+// Parts that fell off (src/impact_damage.cpp). The game drops a part as a loose body of its own;
+// here each mesh drawn on a damaged car is followed in the car's frame (mesh -> car: l = A p + t).
+// A mesh that leaves its place on the car just after the game reported a part falling near it is
+// that part. A long one (a bumper) that fell to a hit off its middle is split in two at its middle:
+// the game's loose body is drawn as the half that was hit, and the other half stays on the car,
+// drawn at its old place with the mesh, buffers and material it had there, until a hit there takes
+// it off too; then it falls as a loose piece of its own (a box on the ground: gravity, bounce,
+// friction, tumbling). Both halves have a torn edge.
+void emit(Cmd& c);
+void refDraw();
+void refBuffer(uint32_t obj);
+struct MeshBox { float lo[3], hi[3]; bool ok; };
+std::unordered_map<uint64_t, MeshBox> gMeshBox;
+const MeshBox& meshBox(x86::M& m, const uint32_t* a) {
+    const uint64_t key = (uint64_t)R.vb[0] << 32 ^ (uint64_t)(a[1] + a[2]) << 12 ^ a[3] ^ (uint64_t)R.vbOff0 << 40;
+    auto it = gMeshBox.find(key);
+    if (it != gMeshBox.end()) return it->second;
+    MeshBox b; b.ok = false;
+    for (int k = 0; k < 3; ++k) { b.lo[k] = 1e9f; b.hi[k] = -1e9f; }
+    x86::ComInfo* vb = R.vb[0] ? x86::comInfo(R.vb[0]) : nullptr;
+    const uint32_t n = std::min<uint32_t>(a[3], 30000), stride = R.vbStride0;
+    if (vb && vb->data && stride >= 12 && n > 0)
+        for (uint32_t i = 0; i < n; ++i) {
+            const uint32_t at = vb->data + R.vbOff0 + stride * (uint32_t)((int32_t)a[1] + (int32_t)(a[2] + i));
+            if (at + 12 > vb->data + vb->bytes) break;
+            const float v[3] = {m.rf(at), m.rf(at + 4), m.rf(at + 8)};
+            if (!std::isfinite(v[0]) || !std::isfinite(v[1]) || !std::isfinite(v[2])) continue;
+            for (int k = 0; k < 3; ++k) { b.lo[k] = std::min(b.lo[k], v[k]); b.hi[k] = std::max(b.hi[k], v[k]); }
+            b.ok = true;
+        }
+    return gMeshBox.emplace(key, b).first->second;
+}
+
+struct Debris {
+    float x[3], v[3], Q[3][3], w[3], eh[3], c0[3], ground;
+    bool asleep = false;
+};
+struct PTrack {
+    uint32_t car = 0; uint64_t key = 0;
+    double born = 0, seen = 0;    // the car's damage it belongs to; last drawn
+    float A[3][3], t[3];          // on the car: mesh -> car frame (m)
+    MeshBox box;
+    int state = 0;                // 0 on the car, 1 fell whole, 2 fell split (the other half on the car), 3 both halves loose
+    float plane[4] = {0, 0, 0, 0}; // mesh frame, >= 0: the half that fell
+    float jag = 0;                // the torn edge's size, mesh units
+    double tSplit = 0;
+    float otherC[3] = {0, 0, 0}, otherE[3] = {0, 0, 0};
+    float lastW[3] = {0, 0, 0};   // where the loose body was last drawn (physics m)
+    uint64_t lastFrame = ~0ull;   // the frame the half on the car was last drawn
+    double lastSim = 0;
+    Debris deb;
+    // what drawing it needs: stream 0, indices, the vertex format, textures, material, the draw
+    uint32_t vb = 0, vbOff = 0, vbStride = 0, ib = 0, fvf = 0, decl = 0, tex[2] = {0, 0};
+    uint8_t mat[68]; bool haveMat = false;
+    uint32_t args[6] = {0, 0, 0, 0, 0, 0}, ibInfo[2] = {0, 0};
+};
+std::vector<PTrack> gTracks;
+
+uint64_t drawKey(const uint32_t* a) {
+    return ((uint64_t)R.vb[0] << 32) ^ ((uint64_t)R.ib << 7) ^ ((uint64_t)a[4] << 20) ^ ((uint64_t)a[5] << 44) ^ (uint64_t)(a[1] + a[2]) ^ ((uint64_t)R.vbOff0 << 12);
+}
+// mesh -> car frame for world matrix W (render units, 10x) on a car at pose
+void meshToCar(const float* W, const impact::Pose& P, float A[3][3], float t[3]) {
+    for (int k = 0; k < 3; ++k) {
+        for (int i = 0; i < 3; ++i) {
+            float s = 0; for (int j = 0; j < 3; ++j) s += P.rot[j][k] * W[i * 4 + j] / 10.f;
+            A[k][i] = s;
+        }
+        float s = 0; for (int j = 0; j < 3; ++j) s += P.rot[j][k] * (W[12 + j] / 10.f - P.pos[j]);
+        t[k] = s;
+    }
+}
+// the world matrix (render units) that draws a mesh at  Q (A p + t - c0) + x
+void worldOf(const float Q[3][3], const float x[3], const float A[3][3], const float t[3], const float c0[3], float W[16]) {
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) { float s = 0; for (int k = 0; k < 3; ++k) s += Q[j][k] * A[k][i]; W[i * 4 + j] = 10.f * s; }
+        W[i * 4 + 3] = 0.f;
+    }
+    for (int j = 0; j < 3; ++j) { float s = 0; for (int k = 0; k < 3; ++k) s += Q[j][k] * (t[k] - c0[k]); W[12 + j] = 10.f * (s + x[j]); }
+    W[15] = 1.f;
+}
+void carBox(const PTrack& tr, float c[3], float e[3]) {
+    float mid[3], half[3];
+    for (int i = 0; i < 3; ++i) { mid[i] = 0.5f * (tr.box.lo[i] + tr.box.hi[i]); half[i] = 0.5f * (tr.box.hi[i] - tr.box.lo[i]); }
+    for (int k = 0; k < 3; ++k) {
+        c[k] = tr.t[k]; e[k] = 0;
+        for (int i = 0; i < 3; ++i) { c[k] += tr.A[k][i] * mid[i]; e[k] += std::fabs(tr.A[k][i]) * half[i]; }
+    }
+}
+bool sameTransform(const PTrack& tr, const float A[3][3], const float t[3]) {
+    float sc = 0; for (int k = 0; k < 3; ++k) sc = std::max(sc, std::fabs(tr.A[k][0]) + std::fabs(tr.A[k][1]) + std::fabs(tr.A[k][2]));
+    for (int k = 0; k < 3; ++k) {
+        if (std::fabs(tr.t[k] - t[k]) > 0.05f) return false;
+        for (int i = 0; i < 3; ++i) if (std::fabs(tr.A[k][i] - A[k][i]) > 0.04f * sc) return false;
+    }
+    return true;
+}
+// the ground under a car: its lowest mesh on the car, less a tyre's sidewall
+float groundUnder(uint32_t car, const impact::Pose& P, const float at[3]) {
+    nodebeam::Visual nv;
+    if (nodebeam::visualNear(at, 4.f, nv) && nv.r > 0.1f) return nv.hub[1] - nv.r;
+    float lowest = 0.f;
+    for (const PTrack& o : gTracks) {
+        if (o.car != car || o.state != 0 || !o.box.ok) continue;
+        float c[3], e[3]; carBox(o, c, e);
+        lowest = std::min(lowest, c[1] - e[1]);
+    }
+    return P.pos[1] + lowest - 0.08f;
+}
+void debrisStep(Debris& d, float dt) {
+    if (d.asleep) return;
+    const float mass = 6.f;
+    const float I = mass * (d.eh[0] * d.eh[0] + d.eh[1] * d.eh[1] + d.eh[2] * d.eh[2]) / 3.f + 1e-3f;
+    const int n = std::max(1, std::min(40, (int)std::ceil(dt / 0.004f)));
+    const float h = dt / n;
+    bool touched = false;
+    for (int s = 0; s < n; ++s) {
+        d.v[1] -= 9.81f * h;
+        for (int i = 0; i < 3; ++i) { d.x[i] += d.v[i] * h; d.w[i] *= 0.9995f; }
+        // Q += h [w]x Q, then orthonormal again
+        float dQ[3][3];
+        for (int c = 0; c < 3; ++c) {
+            const float q0 = d.Q[0][c], q1 = d.Q[1][c], q2 = d.Q[2][c];
+            dQ[0][c] = d.w[1] * q2 - d.w[2] * q1; dQ[1][c] = d.w[2] * q0 - d.w[0] * q2; dQ[2][c] = d.w[0] * q1 - d.w[1] * q0;
+        }
+        for (int r = 0; r < 3; ++r) for (int c = 0; c < 3; ++c) d.Q[r][c] += h * dQ[r][c];
+        for (int c = 0; c < 3; ++c) {
+            for (int p = 0; p < c; ++p) {
+                float dot = 0; for (int r = 0; r < 3; ++r) dot += d.Q[r][c] * d.Q[r][p];
+                for (int r = 0; r < 3; ++r) d.Q[r][c] -= dot * d.Q[r][p];
+            }
+            float l = 0; for (int r = 0; r < 3; ++r) l += d.Q[r][c] * d.Q[r][c];
+            l = std::sqrt(std::max(l, 1e-12f)); for (int r = 0; r < 3; ++r) d.Q[r][c] /= l;
+        }
+        // the box's corners on the ground
+        for (int k = 0; k < 8; ++k) {
+            const float lc[3] = {(k & 1 ? 1.f : -1.f) * d.eh[0], (k & 2 ? 1.f : -1.f) * d.eh[1], (k & 4 ? 1.f : -1.f) * d.eh[2]};
+            float r[3]; for (int i = 0; i < 3; ++i) r[i] = d.Q[i][0] * lc[0] + d.Q[i][1] * lc[1] + d.Q[i][2] * lc[2];
+            const float py = d.x[1] + r[1];
+            if (py >= d.ground) continue;
+            touched = true;
+            d.x[1] += d.ground - py;
+            const float vc[3] = {d.v[0] + d.w[1] * r[2] - d.w[2] * r[1], d.v[1] + d.w[2] * r[0] - d.w[0] * r[2], d.v[2] + d.w[0] * r[1] - d.w[1] * r[0]};
+            if (vc[1] >= 0.f) continue;
+            // r x n with n = y: (-r2, 0, r0)
+            const float rn2 = r[2] * r[2] + r[0] * r[0];
+            const float jn = -(1.f + 0.2f) * vc[1] / (1.f / mass + rn2 / I);
+            float J[3] = {0.f, jn, 0.f};
+            const float vt[3] = {vc[0], 0.f, vc[2]};
+            const float vtl = std::sqrt(vt[0] * vt[0] + vt[2] * vt[2]);
+            if (vtl > 1e-4f) {
+                const float jt = std::min(0.6f * jn, vtl / (1.f / mass + (r[1] * r[1] + 0.5f * rn2) / I));
+                J[0] = -jt * vt[0] / vtl; J[2] = -jt * vt[2] / vtl;
+            }
+            for (int i = 0; i < 3; ++i) d.v[i] += J[i] / mass;
+            d.w[0] += (r[1] * J[2] - r[2] * J[1]) / I; d.w[1] += (r[2] * J[0] - r[0] * J[2]) / I; d.w[2] += (r[0] * J[1] - r[1] * J[0]) / I;
+        }
+    }
+    const float v2 = d.v[0] * d.v[0] + d.v[1] * d.v[1] + d.v[2] * d.v[2], w2 = d.w[0] * d.w[0] + d.w[1] * d.w[1] + d.w[2] * d.w[2];
+    if (touched && v2 < 0.01f && w2 < 0.02f) d.asleep = true;
+}
+
+// the half left on the car (or its loose piece), drawn with the mesh and state it had on the car
+void drawOther(PTrack& tr, uint32_t self, const impact::Visual* v) {
+    if (tr.lastFrame == gRecFrames) return;
+    tr.lastFrame = gRecFrames;
+    const double now = impact::now();
+    float W[16];
+    if (tr.state == 2) {
+        impact::Visual cv;
+        if (!v) { if (!impact::carVisual(tr.car, cv)) return; v = &cv; }
+        if (v->born != tr.born) return;
+        // a hit on it since the split takes it off too
+        if (impact::energyNear(tr.car, tr.otherC, std::max(0.6f, tr.otherE[0] + 0.3f), tr.tSplit + 0.2) > impact::splitEnergy()) {
+            Debris& d = tr.deb;
+            std::memcpy(d.c0, tr.otherC, 12); std::memcpy(d.eh, tr.otherE, 12);
+            std::memcpy(d.Q, v->pose.rot, 36);
+            for (int i = 0; i < 3; ++i) {
+                d.x[i] = v->pose.pos[i]; for (int k = 0; k < 3; ++k) d.x[i] += v->pose.rot[i][k] * tr.otherC[k];
+                d.v[i] = v->vel[i]; d.w[i] = 0.f;
+            }
+            d.v[1] += 1.0f;
+            const float side = tr.otherC[0] >= 0.f ? 1.f : -1.f;
+            for (int i = 0; i < 3; ++i) d.v[i] += side * 1.2f * v->pose.rot[i][0];
+            d.w[0] = 2.f; d.w[2] = -3.f * side;
+            d.ground = groundUnder(tr.car, v->pose, d.x);
+            d.asleep = false;
+            tr.state = 3; tr.lastSim = now;
+            std::fprintf(stderr, "[damage] car %08x: the other half of a split part fell too\n", tr.car);
+        } else {
+            const float zero[3] = {0, 0, 0};
+            worldOf(v->pose.rot, v->pose.pos, tr.A, tr.t, zero, W);
+        }
+    }
+    if (tr.state == 3) {
+        debrisStep(tr.deb, (float)std::min(0.1, std::max(0.0, now - tr.lastSim)));
+        tr.lastSim = now;
+        worldOf(tr.deb.Q, tr.deb.x, tr.A, tr.t, tr.deb.c0, W);
+    }
+    // bind its state, draw its half, put the engine's state back
+    static DmgDraw od;
+    std::memset(&od, 0, sizeof od);
+    od.clipOn = 1.f; od.jag = tr.jag;
+    for (int i = 0; i < 4; ++i) od.clip[i] = -tr.plane[i];
+    const uint32_t keepVb = R.vb[0], keepOff = R.vbOff0, keepStride = R.vbStride0, keepIb = R.ib, keepFvf = R.fvf, keepDecl = R.decl;
+    const uint32_t keepTex[2] = {R.tex[0], R.tex[1]};
+    auto cmd = [&](Me op, uint32_t a0, uint32_t a1 = 0, uint32_t a2 = 0, uint32_t a3 = 0) {
+        Cmd c; c.op = (uint16_t)op; c.self = self; c.a[0] = a0; c.a[1] = a1; c.a[2] = a2; c.a[3] = a3; emit(c);
+    };
+    R.vb[0] = tr.vb; R.vbOff0 = tr.vbOff; R.vbStride0 = tr.vbStride; R.ib = tr.ib; R.tex[0] = tr.tex[0]; R.tex[1] = tr.tex[1];
+    refDraw(); refBuffer(tr.vb); refBuffer(tr.ib);
+    cmd(ME_SetStreamSource, 0, tr.vb, tr.vbOff, tr.vbStride);
+    cmd(ME_SetIndices, tr.ib);
+    if (tr.decl) cmd(ME_SetVertexDeclaration, tr.decl); else cmd(ME_SetFVF, tr.fvf);
+    cmd(ME_SetTexture, 0, tr.tex[0]); cmd(ME_SetTexture, 1, tr.tex[1]);
+    if (tr.haveMat) { Cmd c; c.op = ME_SetMaterial; c.self = self; c.p[0] = tr.mat; c.len[0] = 68; emit(c); }
+    { Cmd c; c.op = ME_SetTransform; c.self = self; c.a[0] = 256; c.p[0] = (const uint8_t*)W; c.len[0] = 64; emit(c); }
+    { Cmd c; c.op = ME_DrawIndexedPrimitive; c.self = self; for (int i = 0; i < 6; ++i) c.a[i] = tr.args[i]; c.a[6] = tr.ibInfo[0]; c.a[7] = tr.ibInfo[1];
+      c.p[1] = (const uint8_t*)&od; c.len[1] = sizeof od; emit(c); }
+    R.vb[0] = keepVb; R.vbOff0 = keepOff; R.vbStride0 = keepStride; R.ib = keepIb; R.fvf = keepFvf; R.decl = keepDecl; R.tex[0] = keepTex[0]; R.tex[1] = keepTex[1];
+    cmd(ME_SetStreamSource, 0, keepVb, keepOff, keepStride);
+    cmd(ME_SetIndices, keepIb);
+    if (keepDecl) cmd(ME_SetVertexDeclaration, keepDecl); else cmd(ME_SetFVF, keepFvf);
+    cmd(ME_SetTexture, 0, keepTex[0]); cmd(ME_SetTexture, 1, keepTex[1]);
+    if (R.haveMat) { Cmd c; c.op = ME_SetMaterial; c.self = self; c.p[0] = R.mat; c.len[0] = 68; emit(c); }
+    { Cmd c; c.op = ME_SetTransform; c.self = self; c.a[0] = 256; c.p[0] = (const uint8_t*)R.world; c.len[0] = 64; emit(c); }
+}
+
+// One indexed draw: true when it was emitted here (c is the command as recorded so far).
+bool partsDraw(x86::M& m, const uint32_t* a, Cmd& c) {
+    if (!impact::detachOn() || R.vs || R.ps) return false;
+    const float pos[3] = {R.world[12] / 10.f, R.world[13] / 10.f, R.world[14] / 10.f};
+    static impact::Visual v;
+    const bool near = impact::nearCar(pos, 3.5f, v);
+    const uint64_t key = drawKey(a);
+    PTrack* tr = nullptr;
+    const double tnow = impact::now();
+    if (near) {
+        // a repaired car: what was followed on it is over
+        gTracks.erase(std::remove_if(gTracks.begin(), gTracks.end(), [&](const PTrack& t) { return t.car == v.car && t.born != v.born; }), gTracks.end());
+        for (PTrack& t : gTracks) if (t.key == key && t.car == v.car) { tr = &t; break; }
+    }
+    if (!tr) {
+        // a loose part is drawn wherever it went: the one of this mesh last drawn near here
+        float best = 8.f;
+        for (PTrack& t : gTracks) {
+            if (t.key != key || t.state == 0) continue;
+            const float dx = t.lastW[0] - pos[0], dy = t.lastW[1] - pos[1], dz = t.lastW[2] - pos[2];
+            const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < best) { best = d; tr = &t; }
+        }
+    }
+    static DmgDraw dd;
+    if (!tr) {
+        if (!near) return false;
+        if (gTracks.size() >= 600) {
+            // make room: what has not been drawn for the longest, of the parts still on their cars
+            auto old = gTracks.end();
+            for (auto it = gTracks.begin(); it != gTracks.end(); ++it) if (it->state == 0 && (old == gTracks.end() || it->seen < old->seen)) old = it;
+            if (old == gTracks.end() || tnow - old->seen < 5.0) return false;
+            gTracks.erase(old);
+        }
+        const MeshBox& b = meshBox(m, a);
+        if (!b.ok) return false;
+        PTrack t; t.car = v.car; t.key = key; t.box = b; t.born = v.born;
+        meshToCar(R.world, v.pose, t.A, t.t);
+        gTracks.push_back(t);
+        tr = &gTracks.back();
+    }
+    PTrack& T = *tr;
+    T.seen = tnow;
+    if (T.state == 0) {
+        if (!near) return false;
+        float A[3][3], t[3];
+        meshToCar(R.world, v.pose, A, t);
+        if (sameTransform(T, A, t)) {
+            std::memcpy(T.A, A, 36); std::memcpy(T.t, t, 12);
+            // what drawing it takes, should it be split later
+            T.vb = R.vb[0]; T.vbOff = R.vbOff0; T.vbStride = R.vbStride0; T.ib = R.ib; T.fvf = R.fvf; T.decl = R.decl;
+            T.tex[0] = R.tex[0]; T.tex[1] = R.tex[1]; T.haveMat = R.haveMat; std::memcpy(T.mat, R.mat, 68);
+            for (int i = 0; i < 6; ++i) T.args[i] = a[i];
+            T.ibInfo[0] = c.a[6]; T.ibInfo[1] = c.a[7];
+            return false;   // on the car: dents and scratches as usual
+        }
+        // it moved: did a part fall off near it just now
+        float cc[3], ee[3];
+        carBox(T, cc, ee);
+        const double now = impact::now();
+        const impact::Fall* f = nullptr;
+        for (int i = 0; i < v.nFalls; ++i) {
+            const impact::Fall& x = v.falls[i];
+            if (now - x.t > 1.5) continue;
+            const float dx = x.hit[0] - cc[0], dy = x.hit[1] - cc[1], dz = x.hit[2] - cc[2];
+            const float reach = 0.8f + std::max(ee[0], std::max(ee[1], ee[2]));
+            if (dx * dx + dy * dy + dz * dz < reach * reach) { f = &x; break; }
+        }
+        if (!f) return false;   // a door swinging, the bonnet opening
+        // well away from its place (a bent mount moves a part a few centimetres, with the car)
+        {
+            float mv = 0.f;
+            for (int k = 0; k < 3; ++k) mv = std::max(mv, std::fabs(t[k] - T.t[k]));
+            float sc = 0.f, rot = 0.f;
+            for (int k = 0; k < 3; ++k) { sc = std::max(sc, std::fabs(T.A[k][0]) + std::fabs(T.A[k][1]) + std::fabs(T.A[k][2]));
+                for (int i = 0; i < 3; ++i) rot = std::max(rot, std::fabs(A[k][i] - T.A[k][i])); }
+            if (mv < 0.12f && rot < 0.15f * sc) return false;
+        }
+        T.state = 1;
+        std::memcpy(T.lastW, pos, 12);
+        const float h = f->hit[0] - cc[0];
+        if (impact::splitOn() && 2.f * ee[0] > 0.9f && ee[0] > 1.5f * ee[1] && ee[0] > 1.5f * ee[2] && std::fabs(h) > 0.15f * ee[0] && T.vb && T.args[5]) {
+            // split at its middle across the car: the half that was hit is the part that fell
+            const float sg = h > 0.f ? 1.f : -1.f;
+            const float ncar[3] = {sg, 0.f, 0.f}, dcar = -sg * cc[0];
+            float nm[3], dm = dcar;
+            for (int i = 0; i < 3; ++i) { nm[i] = 0; for (int k = 0; k < 3; ++k) nm[i] += T.A[k][i] * ncar[k]; }
+            for (int k = 0; k < 3; ++k) dm += ncar[k] * T.t[k];
+            const float l = std::sqrt(nm[0] * nm[0] + nm[1] * nm[1] + nm[2] * nm[2]);
+            if (l > 1e-6f) {
+                for (int i = 0; i < 3; ++i) T.plane[i] = nm[i] / l;
+                T.plane[3] = dm / l;
+                // mesh units per metre: 1 / l (|A^T n| for a unit n is metres per mesh unit)
+                T.jag = 0.03f / l;
+                T.state = 2; T.tSplit = now;
+                T.otherC[0] = cc[0] - sg * 0.5f * ee[0]; T.otherC[1] = cc[1]; T.otherC[2] = cc[2];
+                T.otherE[0] = 0.5f * ee[0]; T.otherE[1] = ee[1]; T.otherE[2] = ee[2];
+            }
+        }
+        std::fprintf(stderr, "[damage] car %08x: a part fell off (%.2f x %.2f x %.2f m at %.2f %.2f %.2f)%s\n", T.car, 2 * ee[0], 2 * ee[1], 2 * ee[2],
+                     cc[0], cc[1], cc[2], T.state == 2 ? ", split in two" : "");
+        // the other halves of the same part (its other meshes) split with it
+        if (T.state == 2)
+            for (PTrack& o : gTracks) {
+                if (&o == &T || o.car != T.car || o.state != 0 || !o.box.ok) continue;
+                float oc[3], oe[3]; carBox(o, oc, oe);
+                if (std::fabs(oc[0] - cc[0]) < 0.1f && std::fabs(oc[1] - cc[1]) < 0.1f && std::fabs(oc[2] - cc[2]) < 0.1f && std::fabs(oe[0] - ee[0]) < 0.1f) {
+                    const float sg = h > 0.f ? 1.f : -1.f, ncar[3] = {sg, 0.f, 0.f};
+                    float nm[3], dm = -sg * cc[0];
+                    for (int i = 0; i < 3; ++i) { nm[i] = 0; for (int k = 0; k < 3; ++k) nm[i] += o.A[k][i] * ncar[k]; }
+                    for (int k = 0; k < 3; ++k) dm += ncar[k] * o.t[k];
+                    const float l = std::sqrt(nm[0] * nm[0] + nm[1] * nm[1] + nm[2] * nm[2]);
+                    if (l < 1e-6f || !o.vb || !o.args[5]) continue;
+                    for (int i = 0; i < 3; ++i) o.plane[i] = nm[i] / l;
+                    o.plane[3] = dm / l; o.jag = 0.03f / l;
+                    o.state = 2; o.tSplit = now;
+                    std::memcpy(o.otherC, T.otherC, 12); std::memcpy(o.otherE, T.otherE, 12);
+                }
+            }
+    }
+    // the part that fell: the game's loose body
+    std::memcpy(T.lastW, pos, 12);
+    std::memset(&dd, 0, sizeof dd);
+    if (T.state >= 2) {
+        dd.clipOn = 1.f; dd.jag = T.jag;
+        std::memcpy(dd.clip, T.plane, 16);
+        c.p[1] = (const uint8_t*)&dd; c.len[1] = sizeof dd;
+    }
+    emit(c);
+    if (T.state >= 2) drawOther(T, c.self, near ? &v : nullptr);
+    return true;
+}
+
+// the halves left on a car are drawn with the car (after any draw of it), so they show while the
+// part that fell is out of sight
+void partsWithCar(uint32_t self) {
+    if (!impact::detachOn() || gTracks.empty()) return;
+    const float pos[3] = {R.world[12] / 10.f, R.world[13] / 10.f, R.world[14] / 10.f};
+    static impact::Visual v;
+    if (!impact::nearCar(pos, 3.5f, v)) return;
+    for (PTrack& t : gTracks) if (t.car == v.car && t.born == v.born && t.state >= 2 && t.lastFrame != gRecFrames) drawOther(t, self, &v);
 }
 
 // Whether this indexed draw is a node-beam wheel's: its world translation within 0.35 m of a hub the
@@ -2621,6 +3001,10 @@ void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
     case ME_SetIndices: R.ib = a[0]; c.a[0] = a[0]; emit(c); return;
     case ME_SetRenderState: case ME_LightEnable: case ME_SetFVF: case ME_SetVertexDeclaration: case ME_SetVertexShader:
     case ME_SetPixelShader: case ME_SetTextureStageState: case ME_SetSamplerState:
+        if (me == ME_SetFVF) { R.fvf = a[0]; R.decl = 0; }
+        else if (me == ME_SetVertexDeclaration) { R.decl = a[0]; if (a[0]) R.fvf = 0; }
+        else if (me == ME_SetVertexShader) R.vs = a[0];
+        else if (me == ME_SetPixelShader) R.ps = a[0];
         c.a[0] = a[0]; c.a[1] = a[1]; c.a[2] = a[2]; emit(c); return;
     case ME_SetTransform: case ME_MultiplyTransform:
         if (a[0] == 256) {
@@ -2654,7 +3038,7 @@ void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
             }
         }
         c.a[0] = a[0]; c.p[0] = m.p(a[1]); c.len[0] = 64; emit(c); return;
-    case ME_SetMaterial: c.p[0] = m.p(a[0]); c.len[0] = 68; emit(c); return;
+    case ME_SetMaterial: c.p[0] = m.p(a[0]); c.len[0] = 68; std::memcpy(R.mat, m.p(a[0]), 68); R.haveMat = true; emit(c); return;
     case ME_SetLight: if (a[0] < 8) { c.a[0] = a[0]; c.p[0] = m.p(a[1]); c.len[0] = 104; emit(c); } else warnOnce("light index >= 8"); return;
     case ME_SetViewport: c.p[0] = m.p(a[0]); c.len[0] = 24; emit(c); return;
     case ME_SetScissorRect: c.p[0] = m.p(a[0]); c.len[0] = 16; emit(c); return;
@@ -2695,11 +3079,13 @@ void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
         // a node-beam wheel's tyre: drawn at that wheel's hub (src/nodebeam_tyre.h)
         static nodebeam::Visual vis;
         if (R.worldKnown && nodebeam::visualsOn() && tyreDraw(m, a, vis)) { c.p[0] = (const uint8_t*)&vis; c.len[0] = sizeof vis; }
+        else if (R.worldKnown && impact::on() && partsDraw(m, a, c)) return;
         else if (R.worldKnown && impact::visualOn()) {
             static DmgDraw dd;
             if (damageDraw(dd)) { c.p[1] = (const uint8_t*)&dd; c.len[1] = sizeof dd; }
         }
         emit(c);
+        if (R.worldKnown && impact::on()) partsWithCar(c.self);
         return;
     }
     case ME_DrawPrimitive:
