@@ -55,6 +55,9 @@ struct Cfg {
     bool relax = false;      float sigma = 0.45f, relaxV0 = 1.5f; int relaxAxis = 0;
     bool camber = false;     float camberGain = 0.045f, camberOpt = 2.5f, rollDeg = 4.f;
     bool tyreSpring = false; float ktDefault = 220000.f;
+    // the tyre's own shape against the ground (tyre_contact): rays from a rounded-shoulder tyre
+    bool contact = false, contactAll = false, contactLog = false; int cLat = 5, cAng = 7;
+    float cSpan = 35.f, cShape = 4.f, cRound = 0.5f, cRefresh = 0.005f, cMaxJump = 0.15f;
     // suspension
     float mrFront = 1.f, mrRear = 1.f;
     bool bumpStops = false;  float bumpLen = 0.03f, bumpRate = 4.f;
@@ -80,6 +83,16 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "tyre_camber_optimum") c.camberOpt = std::max(0.5f, std::min(8.f, num(v)));
     else if (k == "body_roll_deg") c.rollDeg = std::max(0.f, std::min(10.f, num(v)));
     else if (k == "tyre_spring") c.tyreSpring = flag(v);
+    else if (k == "tyre_contact") c.contact = flag(v);
+    else if (k == "tyre_contact_all_cars") c.contactAll = flag(v);
+    else if (k == "tyre_contact_log") c.contactLog = flag(v);
+    else if (k == "tyre_contact_across") c.cLat = std::max(1, std::min(9, (int)num(v)));
+    else if (k == "tyre_contact_around") c.cAng = std::max(1, std::min(15, (int)num(v)));
+    else if (k == "tyre_contact_arc") c.cSpan = std::max(0.f, std::min(80.f, num(v)));
+    else if (k == "tyre_contact_shape") c.cShape = std::max(2.f, std::min(20.f, num(v)));
+    else if (k == "tyre_contact_round") c.cRound = std::max(0.05f, std::min(1.f, num(v)));
+    else if (k == "tyre_contact_refresh_ms") c.cRefresh = std::max(0.f, std::min(50.f, num(v))) * 0.001f;
+    else if (k == "tyre_contact_max_jump") c.cMaxJump = std::max(0.01f, std::min(1.f, num(v)));
     else if (k == "tyre_spring_default") c.ktDefault = std::max(50000.f, std::min(1e6f, num(v)));
     else if (k == "motion_ratio_front") c.mrFront = std::max(0.3f, std::min(1.5f, num(v)));
     else if (k == "motion_ratio_rear") c.mrRear = std::max(0.3f, std::min(1.5f, num(v)));
@@ -666,11 +679,18 @@ uint32_t sceneRoot(x86::M& m) {
     if (!cam || !m.r32(cam + 0x658u + 0xCu)) return 0;
     // the camera's node is under the car; the ground is under the topmost node (parent at +0x14)
     uint32_t n = m.r32(cam + 0x658u + 0xCu);
+    // (the ray walks only nodes of types 1 and 2, so the topmost such ancestor)
+    static int told = 0;
+    std::string chain;
     for (int i = 0; i < 32; ++i) {
         const uint32_t up = m.r32(n + 0x14);
         if (up < 0x10000000u || up >= x86::space().heapNext || up == n) break;
+        const uint32_t ty = m.r32(up + 0x4C);
+        char b[32]; std::snprintf(b, sizeof b, " %08x:%u", up, ty); chain += b;
+        if (ty < 1u || ty > 2u) break;
         n = up;
     }
+    if (told < 3) { ++told; std::fprintf(stderr, "[ground-ray] camera node's ancestors:%s; using %08x\n", chain.c_str(), n); }
     static uint32_t handle = 0;
     if (!handle) handle = x86::space().alloc(32);
     m.w32(handle + 0xC, n);
@@ -735,6 +755,132 @@ void groundRayProbe(x86::M& m, uint32_t k) {
     }
     ++shown;
 }
+// tyre_contact: the ground under the tyre's own shape, not under one point of it.
+//
+// The game finds a wheel's ground once (the wheel's primitive against the world) and the spring
+// solve reads the result: L = +0xD8, the distance from the attach point A (+0x54, body frame) along
+// the spring axis D (the body's down) to the ground point +0xA0, normal +0xAC; the wheel's centre
+// is at A + (L - R) D. Here the tyre is a torus with a rounded shoulder: across its width y, its
+// radius is (R - b) + b (1 - |y/w|^p)^(1/p), a superellipse (p = 2 a true ellipse, larger p a
+// flatter tread with rounder edges), b = round * w the height of the rounding. Rays parallel to D
+// from samples across the width and around the bottom arc find the ground under each; a sample at
+// angle th and radius r touches when L = d + R - r cos(th), d its ground distance, so the tyre
+// touches at the smallest L of them all: a kerb reaches the tyre's front before its bottom, and its
+// shoulder rolls onto an edge instead of a cylinder's corner. The rays are cast every refresh (5 ms)
+// and kept as planes (the hit point and normal), which each step's L is worked out against.
+struct ColCache {
+    static constexpr int kMax = 135;
+    float H[kMax][3], N[kMax][3]; bool ok[kMax];
+    float A[3] = {0, 0, 0}, cA[3] = {0, 0, 0}; double t = -1; int n = 0;
+    float lastL = -1.f; uint64_t shown = 0, hits = 0, used = 0, steps = 0, castAt = 0;
+};
+std::unordered_map<uint32_t, ColCache> gCol;
+std::mutex gColMu;
+uint32_t gColRoot = 0; uint64_t gColRootAt = 0, gColSteps = 0;
+
+void contactSolve(x86::M& m, uint32_t k) {
+    const Cfg& c = cfg();
+    if (!c.contact) return;
+    if (m.r32(k + 0xB8) == 0) return;                          // the game found no ground: in the air
+    const uint32_t body = m.r32(k + 0x7C);
+    if (body < 0x10000000u || body >= x86::space().heapNext) return;
+    uint32_t wheel = 0;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gSpring.find(k);
+        if (it == gSpring.end()) return;
+        wheel = it->second;
+        auto jt = gWheels.find(wheel);
+        if (jt == gWheels.end()) return;
+        if (!c.contactAll && jt->second.car != steer::playerCar()) return;
+    }
+    const uint32_t kk = m.r32(body + 0x20C);
+    if (kk > 1u) return;
+    const uint32_t st = body + 0x64u + 0xD4u * kk;
+    float R9[3][3], pos[3], at[3];
+    for (int i = 0; i < 3; ++i) {
+        pos[i] = m.rf(st + 4u * (uint32_t)i); at[i] = m.rf(k + 0x54 + 4u * (uint32_t)i);
+        for (int j = 0; j < 3; ++j) R9[i][j] = m.rf(st + 0x40u + 0x10u * (uint32_t)i + 4u * (uint32_t)j);
+    }
+    float A[3], D[3], X[3], F[3];
+    for (int i = 0; i < 3; ++i) {
+        A[i] = pos[i] + R9[i][0] * at[0] + R9[i][1] * at[1] + R9[i][2] * at[2];
+        D[i] = -R9[i][1]; X[i] = R9[i][0]; F[i] = R9[i][2];
+    }
+    const float Lg = m.rf(k + 0xD8), R = m.rf(k + 0x50), Lmax = m.rf(k + 0x38), Lmin = m.rf(k + 0x3C);
+    const float w = std::max(0.03f, m.rf(wheel + 0x1D4));
+    if (!(R > 0.05f && R < 2.f) || !std::isfinite(Lg) || !std::isfinite(A[0])) return;
+    const float b = std::min(0.45f * R, c.cRound * w), p = c.cShape;
+    const int nl = c.cLat, na = c.cAng, n = std::min(ColCache::kMax, nl * na);
+
+    std::lock_guard<std::mutex> lk(gColMu);
+    ColCache& cc = gCol[k];
+    // once a step: the solve runs several times a step and the first run already wrote L
+    const bool same = std::fabs(A[0] - cc.A[0]) + std::fabs(A[1] - cc.A[1]) + std::fabs(A[2] - cc.A[2]) < 1e-6f;
+    if (same && Lg == cc.lastL) return;
+    if (!same) { ++cc.steps; ++gColSteps; }
+
+    auto sample = [&](int q, float& y, float& r, float& th) {
+        const int j = q % nl, i = q / nl;
+        y = nl > 1 ? 0.96f * w * (2.f * (float)j / (float)(nl - 1) - 1.f) : 0.f;
+        th = na > 1 ? c.cSpan * (3.14159265f / 180.f) * (2.f * (float)i / (float)(na - 1) - 1.f) : 0.f;
+        const float u = std::min(1.f, std::fabs(y) / w);
+        r = (R - b) + b * std::pow(std::max(0.f, 1.f - std::pow(u, p)), 1.f / p);
+    };
+    const float moved = std::sqrt((A[0] - cc.cA[0]) * (A[0] - cc.cA[0]) + (A[1] - cc.cA[1]) * (A[1] - cc.cA[1]) + (A[2] - cc.cA[2]) * (A[2] - cc.cA[2]));
+    const uint64_t every = (uint64_t)std::max(1.f, c.cRefresh * 1000.f);   // steps, at 1000 Hz
+    if (cc.n != n || cc.t < 0 || cc.steps - cc.castAt >= every || moved > 0.02f) {
+        // the rays: from above the attach point's height to past the spring's full extension
+        if (gColRoot == 0 || gColSteps - gColRootAt > 4000) { gColRoot = sceneRoot(m); gColRootAt = gColSteps; }
+        if (!gColRoot) return;
+        cc.n = n; cc.t = 0; cc.castAt = cc.steps;
+        for (int i = 0; i < 3; ++i) cc.cA[i] = A[i];
+        for (int q = 0; q < n; ++q) {
+            float y, r, th; sample(q, y, r, th);
+            float a[3], e[3];
+            for (int i = 0; i < 3; ++i) {
+                const float o = A[i] + y * X[i] + r * std::sin(th) * F[i];
+                a[i] = o - D[i] * 0.05f; e[i] = o + D[i] * (Lmax + 0.3f);
+            }
+            const RayHit h = sceneRay(m, gColRoot, a, e);
+            cc.ok[q] = h.hit && h.t > 0.f;
+            if (cc.ok[q]) {
+                for (int i = 0; i < 3; ++i) { cc.H[q][i] = a[i] + h.t * (e[i] - a[i]); cc.N[q][i] = h.n[i]; }
+                ++cc.hits;
+            }
+        }
+    }
+    for (int i = 0; i < 3; ++i) cc.A[i] = A[i];
+    // each sample against its plane: the L at which it touches
+    float best = 1e9f, bp[3] = {0, 0, 0}, bn[3] = {0, 1, 0}; int bq = -1;
+    for (int q = 0; q < n; ++q) {
+        if (!cc.ok[q]) continue;
+        float y, r, th; sample(q, y, r, th);
+        float o[3];
+        for (int i = 0; i < 3; ++i) o[i] = A[i] + y * X[i] + r * std::sin(th) * F[i];
+        const float dn = D[0] * cc.N[q][0] + D[1] * cc.N[q][1] + D[2] * cc.N[q][2];
+        if (dn > -0.2f) continue;                                // a wall, not ground under the tyre
+        const float d = ((cc.H[q][0] - o[0]) * cc.N[q][0] + (cc.H[q][1] - o[1]) * cc.N[q][1] + (cc.H[q][2] - o[2]) * cc.N[q][2]) / dn;
+        if (d < Lmin - R - 0.1f) continue;                       // above the wheel: the car itself
+        const float L = d + R - r * std::cos(th);
+        if (L < best) { best = L; bq = q; for (int i = 0; i < 3; ++i) { bp[i] = o[i] + d * D[i]; bn[i] = cc.N[q][i]; } }
+    }
+    if (bq < 0) { cc.lastL = Lg; return; }
+    const float Ln = std::max(Lmin, std::min(Lmax, best));
+    if (std::fabs(Ln - Lg) > c.cMaxJump) {                       // not the ground the game found: keep the game's
+        if (c.contactLog && cc.shown < 20) { ++cc.shown; std::fprintf(stderr, "[tyre-contact] wheel %08x: rays say L %.3f, the game %.3f: kept the game's\n", k, Ln, Lg); }
+        cc.lastL = Lg; return;
+    }
+    m.wf(k + 0xD8, Ln);
+    for (int i = 0; i < 3; ++i) { m.wf(k + 0xA0 + 4u * (uint32_t)i, bp[i]); m.wf(k + 0xAC + 4u * (uint32_t)i, bn[i]); }
+    cc.lastL = Ln; ++cc.used;
+    if (c.contactLog && (cc.used % 2000) == 1) {
+        float y, r, th; sample(bq, y, r, th);
+        std::fprintf(stderr, "[tyre-contact] wheel %08x: L %.4f (the game's %.4f), touching at %+.0f mm across, %+.0f deg around, normal (%.2f %.2f %.2f); %d samples, %llu ray hits\n",
+                     k, Ln, Lg, y * 1000.f, th * 180.f / 3.14159265f, bn[0], bn[1], bn[2], n, (unsigned long long)cc.hits);
+    }
+}
+
 void groundDump(x86::M& m, uint32_t k) {
     static const bool on = std::getenv("SLRR_GROUND_DUMP") != nullptr;
     static int done = 0;
@@ -787,6 +933,7 @@ void springSolve(x86::M& m) {
     const uint32_t k = m.ecx;
     groundDump(m, k);
     groundRayProbe(m, k);
+    contactSolve(m, k);
     Wheel s;
     bool known = false;
     {
