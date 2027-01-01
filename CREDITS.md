@@ -14,7 +14,8 @@
 - **Elias ("malongo", EliasFD3S)**:
   - [OpenSLRR](https://github.com/EliasFD3S/openslrr): the reference for drawing
     the city fast, the native-function audit, the recovered Pacejka values and
-    the dyno model. Elias allowed his own files to be used in SLRR 3.0.
+    the dyno model, and the idea of moving far cars less often. By Elias, Ihor
+    Volokhovych and antomys, who allow SLRR 3.0 to use their work.
   - [slrr-reverse](https://github.com/EliasFD3S/slrr-reverse): engine reverse
     engineering.
   - The IDA database of the engine: its function names are the names in the

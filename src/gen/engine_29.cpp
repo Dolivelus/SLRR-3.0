@@ -14817,7 +14817,7 @@ L_56e2fc: X86_PCL(0x56e2fcu);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 56e2ff pop ebx
     esp += 4u; { X86_SO; return; }  // 56e300 ret 
 }
-void f_577fa0(x86::M& m) {  // IDA: Traffic_car_frame_update
+void t_577fa0(x86::M& m) {  // IDA: Traffic_car_frame_update
     X86_LOCALS;
     X86_PCL(0x577fa0u);
 L_577fa0: X86_PCL(0x577fa0u);

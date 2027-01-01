@@ -2082,4 +2082,6 @@
 511e60=rendererRelease
 509110=lightTouches
 50eba0=passDrawScene
+587820=passPedestrian
+577fa0=passTrafficCar
 537ed0=passGCSweep

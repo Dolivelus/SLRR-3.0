@@ -1679,3 +1679,21 @@ all of it visits to nodes that hold nothing.
 - **What a test run does not show**: in a deterministic run the engine waits once a frame for the lens
   flare's answer from GL (5.7 % of its time by day); in play it does not wait.
 - Next for the walk: 0x511180 itself (the part at the edge of the view) is still translated.
+
+## 2027-01-01 — Far traffic and pedestrians moved less often
+
+- `src/native/crowd.cpp`. The original moves every traffic car and every pedestrian on every tick, wherever
+  they are. Now those far from the camera, or outside the picture, wait: cars 100 m off are moved 30 times a
+  second, 200 m off 20 times, and out of the picture (more than 50 m off) 12 times; pedestrians the same
+  with 60, 120 and 30 m. Nearer ones are untouched. The idea is OpenSLRR's (#620, #647), the code is ours.
+- It loses no distance: a car (0x577FA0) goes on by the time since its own last move (+0xE8); a pedestrian
+  (0x587820) gets the time it waited, and its step made as long. The lanes, signals and who walks around whom
+  are still worked out on every tick. Each has its own moment, so they do not all move in one frame.
+- Times are the engine's seconds, not frames: at a low frame rate there is less to skip.
+- Standing in the city by day: half of the moves are skipped; traffic cars 11.4 -> 6.0 % of the engine
+  thread, traffic and pedestrians together 19.0 -> 12.7 %.
+- Checked: drives of 14,500 frames by day and at night with a 16 ms clock (`SLRR_FRAME_MS=16`; the
+  deterministic runs' clock makes such long steps that nothing is ever skipped). No traffic far off was in
+  their pictures: how it looks in motion is still to be seen in play.
+- `SLRR_FAR_CROWD=0`: as the original. `SLRR_CROWD_STATS=1`: how many moved and waited.
+- Next there: who walks around whom (0x586CD0, 0x5860A0), about 4 %, still translated.

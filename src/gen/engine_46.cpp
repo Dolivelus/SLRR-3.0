@@ -6223,7 +6223,7 @@ L_587810: X86_PCL(0x587810u);
     { uint32_t v_ = x86::popL(MEM, esp); ebp = v_; }  // 587816 pop ebp
     esp += 4u; { X86_SO; return; }  // 587817 ret 
 }
-void f_587820(x86::M& m) {
+void t_587820(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x587820u);
 L_587820: X86_PCL(0x587820u);
