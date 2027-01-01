@@ -421,6 +421,20 @@ void setHub(uint32_t wheel, const float hub[3]) {
     R.hubStep = R.steps;
 }
 
+bool nearestHub(const float pos[3], float& dist, float hub[3]) {
+    std::lock_guard<std::mutex> lk(gMu);
+    float best = 1e30f; bool any = false;
+    for (const auto& kv : gRings) {
+        const Ring& R = kv.second;
+        if (!R.r || R.hubStep == 0 || R.hubStep + 4 < R.steps) continue;
+        const float dx = R.hub[0] - pos[0], dy = R.hub[1] - pos[1], dz = R.hub[2] - pos[2];
+        const float d = dx * dx + dy * dy + dz * dz;
+        if (d < best) { best = d; std::memcpy(hub, R.hub, 12); any = true; }
+    }
+    dist = std::sqrt(best);
+    return any;
+}
+
 bool visualNear(const float pos[3], float tol, Visual& out) {
     const Cfg& c = cfg();
     std::lock_guard<std::mutex> lk(gMu);

@@ -2211,7 +2211,22 @@ void exec(const Cmd& c, const Frame* f);
 // from the origin, the axle along the mesh's x). The first few of each are logged.
 bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
     const float pos[3] = {R.world[12], R.world[13], R.world[14]};
-    if (!nodebeam::visualNear(pos, 0.35f, vis)) return false;
+    if (!nodebeam::visualNear(pos, 0.35f, vis)) {
+        // diagnostics: over each 20000 draws, the draw that came closest to a hub (the first 30 times)
+        static uint64_t draws = 0; static int told = 0;
+        static float minD = 1e30f, minPos[3], minHub[3];
+        if (told < 30) {
+            float d, hub[3];
+            if (nodebeam::nearestHub(pos, d, hub) && d < minD) { minD = d; std::memcpy(minPos, pos, 12); std::memcpy(minHub, hub, 12); }
+            if (++draws % 20000 == 0 && minD < 1e29f) {
+                ++told;
+                std::fprintf(stderr, "[nodebeam] no tyre: the closest draw (%.2f %.2f %.2f) was %.2f m from a hub (%.2f %.2f %.2f)\n",
+                             minPos[0], minPos[1], minPos[2], minD, minHub[0], minHub[1], minHub[2]);
+                minD = 1e30f;
+            }
+        }
+        return false;
+    }
     // the mesh: the vertex range [base + minIndex, + numVertices) of stream 0 (position first)
     static std::map<uint64_t, int> seen;   // (vb, range) -> 1 a tyre, 0 not
     const uint64_t key = (uint64_t)R.vb[0] << 32 ^ (uint64_t)(a[1] + a[2]) << 12 ^ a[3];

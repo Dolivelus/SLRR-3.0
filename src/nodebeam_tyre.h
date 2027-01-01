@@ -78,6 +78,8 @@ struct Visual {
 void setHub(uint32_t wheel, const float hub[3]);
 bool visualNear(const float pos[3], float tol, Visual& out);
 bool visualsOn();
+// diagnostics: the nearest live hub to pos (false if none), its distance
+bool nearestHub(const float pos[3], float& dist, float hub[3]);
 
 }  // namespace nodebeam
 }  // namespace slrr

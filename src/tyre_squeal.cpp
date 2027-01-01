@@ -1,15 +1,14 @@
-// SLRR 3.0 - tyre squeal made from the node-beam tyre (src/tyre_squeal.h).
+// SLRR 3.0 - tyre squeal driven by the node-beam tyre (src/tyre_squeal.h).
 //
-// Per wheel:
-//   loudness  L = 0.09 v P / (P + P0)     P = sliding power (W), P0 = 8 kW, v = the volume setting
-//   tonal     t = 1 - |sliding - 0.45| / 0.45, clipped to 0..1 (part of the patch sliding: stick-slip)
-//   pitch     f0 = 600 Hz + 14 Hz per m/s of rolling speed, less as the patch slides more and the
-//               load grows; 500..1500 Hz, wandering a few per cent (blocks do not slip in step)
-//   tone      sin(f0) + 0.45 sin(2 f0) + 0.2 sin(3 f0), amplitude-modulated at the rate the blocks
-//               pass (rolling speed / 3 cm, folded below 40 Hz)
-//   scrub     white noise through a band-pass at 1.8 kHz (Q 0.9), for the part that is not tonal
-// Each target is followed over ~25 ms so the sound has no clicks. Left wheels lean left, right
-// wheels right.
+// The game's own recordings (sound/wav/surface: skid.wav for the squeal, Slip.wav for a full
+// slide's scrub), played per wheel of the player's car and driven by the tyre, not by the game's
+// slip number:
+//   loudness  L = v ((P - 2.5 kW) / 22.5 kW)^0.8, clipped 0..1   P = power the sliding blocks
+//               turn into heat (friction x sliding speed): silent while the tyre only grips
+//   scrub     share ((sliding - 0.7) / 0.3) x ((v_slip - 3) / 5 m/s), each clipped 0..1: the
+//               whole patch sliding fast scrubs; part of it sliding squeals
+//   pitch     0.92 + 0.12 min(1, v_slip / 10 m/s) (the recording's own pitch, barely moved)
+// Each target is followed over 40 ms. Left wheels lean left, right wheels right.
 #include "tyre_squeal.h"
 
 #include "x86host.h"
@@ -31,7 +30,6 @@ namespace slrr {
 namespace squeal {
 namespace {
 
-constexpr float kTwoPi = 6.2831853f;
 
 struct Cfg { bool on = true; float volume = 1.f; bool replace = true; };
 
@@ -54,53 +52,92 @@ Cfg load() {
 const Cfg& cfg() { static const Cfg c = load(); return c; }
 
 struct Target { float power = 0, sliding = 0, slipV = 0, vRoll = 0, fz = 0, side = 0; double at = 0; };
-struct Voice {
-    float amp = 0, tonal = 0, f0 = 800, pan = 0;
-    double ph1 = 0, ph2 = 0, ph3 = 0, phAm = 0;
-    float wander = 0;
-    float b1 = 0, b2 = 0;            // band-pass state
-    uint32_t rnd = 0x12345678u;
-};
+struct Voice { float amp = 0, scrub = 0, pitch = 1, pan = 0; double pos1 = 0, pos2 = 0; };
 std::mutex gMu;
 std::unordered_map<uint32_t, Target> gTarget;
 std::unordered_map<uint32_t, Voice> gVoice;
-std::atomic<double> gClock{0};       // seconds of physics, for stale wheels
 
-// the game's skid sounds' first samples
+// a recording, mono, at its own rate
+struct Clip { std::vector<float> s; int rate = 22050; };
+Clip gSquealClip, gScrubClip;
+
+// the game's skid sounds' first samples (to leave the game's own loop out)
 std::vector<std::vector<unsigned char>> gSkids;
-void loadSkids() {
+
+bool readWav(const std::string& path, Clip* clip, std::vector<unsigned char>* head) {
+    std::ifstream f(path, std::ios::binary);
+    std::vector<unsigned char> d((std::istreambuf_iterator<char>(f)), {});
+    if (d.size() < 44 || std::memcmp(d.data(), "RIFF", 4)) return false;
+    int ch = 1, rate = 22050, bits = 16;
+    size_t p = 12;
+    while (p + 8 <= d.size()) {
+        uint32_t len; std::memcpy(&len, &d[p + 4], 4);
+        if (!std::memcmp(&d[p], "fmt ", 4) && p + 24 <= d.size()) {
+            uint16_t c16, b16; uint32_t r32;
+            std::memcpy(&c16, &d[p + 10], 2); std::memcpy(&r32, &d[p + 12], 4); std::memcpy(&b16, &d[p + 22], 2);
+            ch = std::max(1, (int)c16); rate = (int)r32; bits = b16;
+        } else if (!std::memcmp(&d[p], "data", 4)) {
+            const size_t n = std::min<size_t>(len, d.size() - p - 8);
+            const unsigned char* q = &d[p + 8];
+            if (head) {
+                const size_t take = std::min<size_t>(256, n);
+                if (take >= 64) head->assign(q, q + take);
+            }
+            if (clip) {
+                const int bps = bits / 8;
+                if (bps != 1 && bps != 2) return false;
+                const size_t frames = n / (size_t)(bps * ch);
+                clip->s.resize(frames); clip->rate = rate > 0 ? rate : 22050;
+                for (size_t i = 0; i < frames; ++i) {
+                    float acc = 0;
+                    for (int k = 0; k < ch; ++k) {
+                        const unsigned char* x = q + (i * ch + k) * bps;
+                        acc += bps == 2 ? (float)(int16_t)(x[0] | x[1] << 8) / 32768.f : ((float)x[0] - 128.f) / 128.f;
+                    }
+                    clip->s[i] = acc / ch;
+                }
+            }
+            return true;
+        }
+        p += 8 + len + (len & 1);
+    }
+    return false;
+}
+
+void loadSounds() {
     static bool done = false;
     if (done) return;
     done = true;
+    const std::string dir = x86::gameRoot() + "/sound/wav/surface/";
     for (const char* n : {"skid.wav", "skid_ok.wav", "skid_sand.wav", "Slip.wav", "Slip3.wav"}) {
-        std::ifstream f(x86::gameRoot() + "/sound/wav/surface/" + n, std::ios::binary);
-        std::vector<unsigned char> d((std::istreambuf_iterator<char>(f)), {});
-        // RIFF: find the data chunk
-        size_t p = 12;
-        while (p + 8 <= d.size()) {
-            uint32_t len; std::memcpy(&len, &d[p + 4], 4);
-            if (!std::memcmp(&d[p], "data", 4)) {
-                const size_t take = std::min<size_t>(256, std::min<size_t>(len, d.size() - p - 8));
-                if (take >= 64) gSkids.emplace_back(d.begin() + p + 8, d.begin() + p + 8 + take);
-                break;
-            }
-            p += 8 + len + (len & 1);
-        }
+        std::vector<unsigned char> head;
+        if (readWav(dir + n, nullptr, &head) && !head.empty()) gSkids.push_back(head);
     }
-    std::fprintf(stderr, "[squeal] %zu of the game's skid sounds known (sound/wav/surface)\n", gSkids.size());
+    readWav(dir + "skid.wav", &gSquealClip, nullptr);
+    readWav(dir + "Slip.wav", &gScrubClip, nullptr);
+    std::fprintf(stderr, "[squeal] %zu of the game's skid sounds known; squeal skid.wav %zu samples at %d Hz, scrub Slip.wav %zu at %d Hz\n",
+                 gSkids.size(), gSquealClip.s.size(), gSquealClip.rate, gScrubClip.s.size(), gScrubClip.rate);
 }
 
-float noise(uint32_t& s) { s = s * 1664525u + 1013904223u; return (float)((int32_t)s) / 2147483648.f; }
+float sampleAt(const Clip& c, double& pos, double step) {
+    if (c.s.empty()) return 0.f;
+    const size_t n = c.s.size();
+    const size_t i = (size_t)pos % n, j = (i + 1) % n;
+    const float t = (float)(pos - std::floor(pos));
+    const float v = c.s[i] + (c.s[j] - c.s[i]) * t;
+    pos += step;
+    if (pos >= (double)n) pos -= (double)n;
+    return v;
+}
 
 }  // namespace
 
 bool replaceEngineSkid() { return cfg().on && cfg().replace; }
 
 bool isEngineSkid(const unsigned char* pcm, unsigned bytes) {
-    loadSkids();
+    loadSounds();
     for (const auto& s : gSkids) {
         if (bytes < s.size()) continue;
-        // skip leading silence in both (the engine may start the copy a little later)
         if (!std::memcmp(pcm, s.data(), s.size())) return true;
     }
     return false;
@@ -117,55 +154,37 @@ void feed(uint32_t wheel, float power, float sliding, float slipV, float vRoll, 
 void mix(float* out, int frames, int rate) {
     const Cfg& c = cfg();
     if (!c.on || frames <= 0 || rate <= 0) return;
+    loadSounds();
     std::lock_guard<std::mutex> lk(gMu);
     const float dt = 1.f / rate;
-    const float follow = 1.f - std::exp(-dt / 0.025f);
-    // a wheel not fed since the last block fades out
+    const float follow = 1.f - std::exp(-dt / 0.04f);
     for (auto& kv : gTarget) {
         Target& t = kv.second;
-        if (t.at <= 0) { t.power = 0; t.sliding = 0; }
+        if (t.at <= 0) { t.power = 0; t.sliding = 0; t.slipV = 0; }
         t.at = 0;
     }
-    // band-pass at 1.8 kHz, Q 0.9 (RBJ), its coefficients for this rate
-    const float w0 = kTwoPi * 1800.f / rate, alpha = std::sin(w0) / (2.f * 0.9f);
-    const float a0 = 1.f + alpha;
-    const float bb0 = alpha / a0, bb2 = -alpha / a0, aa1 = -2.f * std::cos(w0) / a0, aa2 = (1.f - alpha) / a0;
+    auto clip01 = [](float x) { return std::max(0.f, std::min(1.f, x)); };
     for (auto& kv : gTarget) {
         const Target& t = kv.second;
         Voice& v = gVoice[kv.first];
-        const float P0 = 8000.f;
-        const float loud = c.volume * 0.09f * t.power / (t.power + P0);
-        const float tonal = std::max(0.f, std::min(1.f, 1.f - std::fabs(t.sliding - 0.45f) / 0.45f));
-        float f0 = 600.f + 14.f * t.vRoll;
-        f0 *= 1.f - 0.25f * t.sliding;
-        f0 *= std::pow(4000.f / std::max(800.f, t.fz), 0.15f);
-        f0 = std::max(500.f, std::min(1500.f, f0));
+        const float loud = c.volume * 0.35f * std::pow(clip01((t.power - 2500.f) / 22500.f), 0.8f);
+        const float scrub = clip01((t.sliding - 0.7f) / 0.3f) * clip01((t.slipV - 3.f) / 5.f);
+        const float pitch = 0.92f + 0.12f * std::min(1.f, t.slipV / 10.f);
         const float pan = t.side > 0 ? -0.35f : t.side < 0 ? 0.35f : 0.f;
-        float amRate = t.vRoll / 0.03f;
-        while (amRate > 40.f) amRate *= 0.5f;
         if (loud < 1e-5f && v.amp < 1e-5f) continue;
+        const double st1 = (double)gSquealClip.rate / rate, st2 = (double)gScrubClip.rate / rate;
         for (int i = 0; i < frames; ++i) {
             v.amp += follow * (loud - v.amp);
-            v.tonal += follow * (tonal - v.tonal);
-            v.f0 += follow * (f0 - v.f0);
+            v.scrub += follow * (scrub - v.scrub);
+            v.pitch += follow * (pitch - v.pitch);
             v.pan += follow * (pan - v.pan);
-            v.wander += 0.002f * (noise(v.rnd) - 0.02f * v.wander * 50.f);
-            v.wander = std::max(-0.04f, std::min(0.04f, v.wander));
-            const double f = v.f0 * (1.0 + v.wander);
-            v.ph1 += f * dt; v.ph2 += 2 * f * dt; v.ph3 += 3 * f * dt; v.phAm += amRate * dt;
-            v.ph1 -= std::floor(v.ph1); v.ph2 -= std::floor(v.ph2); v.ph3 -= std::floor(v.ph3); v.phAm -= std::floor(v.phAm);
-            const float tone = (std::sin(kTwoPi * (float)v.ph1) + 0.45f * std::sin(kTwoPi * (float)v.ph2) + 0.2f * std::sin(kTwoPi * (float)v.ph3)) / 1.65f;
-            const float am = 1.f + 0.3f * std::sin(kTwoPi * (float)v.phAm);
-            const float x = noise(v.rnd);
-            const float y = bb0 * x + v.b1;
-            v.b1 = -aa1 * y + v.b2;               // transposed direct form II (b1 = 0)
-            v.b2 = bb2 * x - aa2 * y;
-            const float s = v.amp * (v.tonal * tone * am + (1.f - v.tonal) * 1.6f * y + 0.15f * y);
-            out[2 * i] += s * (1.f - v.pan);
-            out[2 * i + 1] += s * (1.f + v.pan);
+            const float a = sampleAt(gSquealClip, v.pos1, st1 * v.pitch);
+            const float b = sampleAt(gScrubClip, v.pos2, st2 * v.pitch);
+            const float sgl = v.amp * ((1.f - v.scrub) * a + v.scrub * b);
+            out[2 * i] += sgl * (1.f - v.pan);
+            out[2 * i + 1] += sgl * (1.f + v.pan);
         }
     }
-    gClock = gClock.load() + frames * (double)dt;
 }
 
 }  // namespace squeal
