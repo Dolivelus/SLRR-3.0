@@ -64,7 +64,7 @@ namespace impact {
 namespace {
 
 struct Cfg {
-    bool on = false, visual = true, mechanical = true, log = false;
+    bool on = false, visual = true, mechanical = true, log = false, zeroMulCrash = true;
     float dentScale = 1.f, scratchScale = 1.f;
     bool detach = true, split = true, flapOpen = true, flapShut = false, guard = true;
     float detachScale = 1.f, flapTear = 0.35f, splitEnergy = 8000.f;
@@ -78,6 +78,7 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "damage_dent_scale") c.dentScale = std::max(0.f, std::min(5.f, num(v)));
     else if (k == "damage_scratch_scale") c.scratchScale = std::max(0.f, std::min(5.f, num(v)));
     else if (k == "damage_log") c.log = flag(v);
+    else if (k == "damage_zero_multiplier_crash") c.zeroMulCrash = flag(v);
     else if (k == "damage_detach") c.detach = flag(v);
     else if (k == "damage_detach_scale") c.detachScale = std::max(0.f, std::min(10.f, num(v)));
     else if (k == "damage_split") c.split = flag(v);
@@ -447,7 +448,10 @@ void collision(x86::M& m) {
                 float nlen = std::sqrt(nl[0] * nl[0] + nl[1] * nl[1] + nl[2] * nl[2]);
                 // the game's damage multiplier (car+0x1EF0: 0 on the garage's lift, 0.8 for the player)
                 const float dmul = m.rf(car + 0x1EF0);
-                if (!(std::isfinite(dmul) && dmul > 0.f)) { nlen = 0.f; std::lock_guard<std::mutex> lk(gMu); ++gWhy.noMul; }
+                // 0 on the garage's lift - and also wherever the scripts never set it (a quick race): a
+                // multiplier of 0 only rules out the slow contacts, the lift's, not a crash (below)
+                const bool zeroMul = !(std::isfinite(dmul) && dmul > 0.f);
+                if (zeroMul && !c.zeroMulCrash) { nlen = 0.f; std::lock_guard<std::mutex> lk(gMu); ++gWhy.noMul; }
                 if (nlen > 1e-4f) {
                     for (float& v : nl) v /= nlen;
                     // the ground under the car (a push up into the floor): landing, the lift, bottoming out
@@ -464,6 +468,7 @@ void collision(x86::M& m) {
                     float closing = 0.f;
                     for (int i = 0; i < 3; ++i) closing -= (vs[i] - vo[i]) * nIn[i];
                     closing = std::max(0.f, std::min(120.f, closing));
+                    if (zeroMul && closing < 3.f) { std::lock_guard<std::mutex> lk(gMu); ++gWhy.noMul; goto passOn; }
                     { std::lock_guard<std::mutex> lk(gMu); ++gWhy.taken; gWhy.vmax = std::max(gWhy.vmax, (double)closing); }
                     // the car's box, for its soft-beam body: from its wheels' mounts, 1 m beyond the axles
                     const uint32_t arr = m.r32(car + 0x13E4u), cnt = inHeap(ctype, 0x2000) ? m.r32(ctype + 0x1F40u) : 0u;
@@ -496,6 +501,7 @@ void collision(x86::M& m) {
             }
         }
     }
+passOn:
     x86::translated(0x457850u)(m);
     gHit.on = false;
 }
@@ -643,7 +649,8 @@ void afterStep(x86::M& m, float dt) {
     // 60 km/h into the nearest other car, and the collision does the rest
     static const long ram = std::getenv("SLRR_RAM") ? std::atol(std::getenv("SLRR_RAM")) : -1;
     if (ram >= 0 && (long)gSteps == ram) {
-        const uint32_t me = steer::playerCar();
+        uint32_t me = steer::playerCar();
+        if (!inHeap(me, 0x2000)) { std::lock_guard<std::mutex> lk(gMu); if (!gPrev.empty()) me = gPrev.begin()->first; }
         const uint32_t mb = inHeap(me, 0x2000) ? rootBody(m, me) : 0u;
         Pose pm;
         if (mb && poseOf(m, mb, pm)) {
@@ -663,7 +670,7 @@ void afterStep(x86::M& m, float dt) {
                 for (int i = 0; i < 3; ++i) m.wf(st + 0xCu + 4u * (uint32_t)i, 16.7f * to[i]);
             }
             std::fprintf(stderr, "[damage] SLRR_RAM: the player's car %08x sent at 60 km/h toward a car %.1f m away\n", me, best);
-        }
+        } else std::fprintf(stderr, "[damage] SLRR_RAM: no car to send (player %08x)\n", me);
     }
     // a check for scripted runs (SLRR_DAMAGE_POKE=<step>): at that world step every car takes a
     // 50 km/h hit on its rear corner, as the collision would report it
