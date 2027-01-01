@@ -615,7 +615,7 @@ void afterStep(x86::M& m, float dt) {
             const float bl[3] = {lo[0] - 0.12f, lo[1] - 0.2f, lo[2] - 0.95f}, bh[3] = {hi[0] + 0.12f, lo[1] + 1.1f, hi[2] + 0.95f};
             if (softbeam::cfg().on && !softbeam::haveBody(car)) softbeam::setBox(car, bl, bh);
             // the rear corner (the chase camera sees it)
-            const float p[3] = {0.5f * bh[0], lo[1] + 0.3f, bh[2]}, n[3] = {0.f, 0.f, -1.f};
+            const float p[3] = {0.5f * bl[0], lo[1] + 0.3f, bh[2]}, n[3] = {0.f, 0.f, -1.f};
             const float M = 1300.f, v0 = 50.f / 3.6f;
             float v = v0;
             for (int s2 = 0; s2 < 60; ++s2) { const float J = M * v0 / 60.f; softbeam::contact(car, p, n, J, v); v = std::max(0.f, v - J / M); softbeam::step(car); }
