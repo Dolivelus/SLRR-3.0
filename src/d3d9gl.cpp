@@ -29,6 +29,7 @@
 #include "cityprops.h"
 #include "nodebeam_tyre.h"
 #include "impact_damage.h"
+#include "softbeam.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -1064,6 +1065,10 @@ const nodebeam::Visual* gTyre = nullptr;
 struct DmgDraw {
     float n = 0, ns = 0, clipOn = 0, jag = 0;   // dents, scratches; a clip plane (the half of a part that is drawn), its torn edge (mesh units)
     float clip[4] = {0, 0, 0, 0};             // mesh frame: drawn where dot(clip.xyz, p) + clip.w >= 0
+    // the car's soft-beam body (src/softbeam.h): its box (car frame), mesh -> car, car -> mesh (directions), node displacements
+    float sb = 0;
+    float sbLo[4] = {0, 0, 0, 0}, sbHi[4] = {0, 0, 0, 0}, sbM[3][4] = {}, sbI[3][4] = {};
+    float sbD[((softbeam::kNodes * 3 + 3) / 4) * 4] = {};
     float dentA[impact::kMaxDents][4], dentB[impact::kMaxDents][4];   // centre + radius; push (depth along the normal)
     float scrA[impact::kMaxScratches][4], scrB[impact::kMaxScratches][4];   // centre + radius; strength
 };
@@ -1076,6 +1081,7 @@ struct Prog {
     GLint uWV, uProj, uNrm, uVp, uFix, uMatD, uMatA, uMatS, uMatE, uMatP, uAmb, uLD, uLS, uLA, uLP, uLDir, uLAtt, uLSpot, uLType;
     GLint uTexM, uTF, uFogC, uFogP, uARef, uSamp[8], uConst, uC, uWVb = -1;
     GLint uTy0 = -1, uTyDown = -1, uTyBins = -1;
+    GLint uSbLo = -1, uSbHi = -1, uSbM = -1, uSbI = -1, uSbD = -1;
     GLint uDmgN = -1, uDmgClip = -1, uDmgA = -1, uDmgB = -1, uScrA = -1, uScrB = -1;
     bool shader = false;
     // what each uniform was last set to in this program (GL keeps a program's uniforms)
@@ -1141,12 +1147,13 @@ bool dmgBend(const Layout& L) {
     if (!gDmg || gTyre || L.rhw || S.vs) return false;
     bool ix; return blendWeights(L, ix) < 0;
 }
+bool sbBend(const Layout& L) { return dmgBend(L) && gDmg->sb > 0.5f; }
 
 void key(std::string& k, const Layout& L, int nst, const bool* stageCube) {
     k.clear();
     auto put = [&](uint32_t v) { k.append((const char*)&v, 4); };
     put(L.rhw | L.normal << 1 | L.diffuse << 2 | L.specular << 3 | L.ntex << 4 | (uint32_t)L.weights << 8 | L.diffuseBgra << 12 | L.specularBgra << 13);
-    { bool ix; const int bw = blendWeights(L, ix); put((uint32_t)(bw + 1) | (ix ? 0x100u : 0) | (L.indicesColor ? 0x200u : 0) | (tyreBend(L) ? 0x400u : 0) | (dmgBend(L) ? 0x800u : 0)); }
+    { bool ix; const int bw = blendWeights(L, ix); put((uint32_t)(bw + 1) | (ix ? 0x100u : 0) | (L.indicesColor ? 0x200u : 0) | (tyreBend(L) ? 0x400u : 0) | (dmgBend(L) ? 0x800u : 0) | (sbBend(L) ? 0x1000u : 0)); }
     for (int i = 0; i < L.ntex; ++i) put((uint32_t)L.texSize[i]);
     const bool lit = S.rs[RS_LIGHTING] && !L.rhw;
     put(lit | (S.rs[RS_SPECULARENABLE] ? 2 : 0) | (S.rs[RS_FOGENABLE] ? 4 : 0) | (S.rs[RS_ALPHATESTENABLE] ? 8 : 0) | (S.rs[RS_RANGEFOGENABLE] ? 16 : 0));
@@ -1236,6 +1243,35 @@ const char* kDmgBendGlsl =
     "  return Q;\n"
     "}\n";
 
+// The soft-beam body (src/softbeam.h): every vertex of the car moves with the lattice around it -
+// into the car's frame, the trilinear blend of the displacements of the 8 nodes around it (outside
+// the box, of its nearest face), back into the mesh's frame - so all the car's parts bend as one.
+// The scratches as with the dents.
+const char* kSbBendGlsl =
+    "uniform vec4 uDmgN; uniform vec4 uDmgClip; uniform vec4 uScrA[16]; uniform vec4 uScrB[16];\n"
+    "uniform vec4 uSbLo; uniform vec4 uSbHi; uniform vec4 uSbM[3]; uniform vec4 uSbI[3]; uniform vec4 uSbD[102];\n"
+    "out float vScr; out vec3 vObj;\n"
+    "float sbF(int k) { vec4 v = uSbD[k >> 2]; int c = k & 3; return c == 0 ? v.x : (c == 1 ? v.y : (c == 2 ? v.z : v.w)); }\n"
+    "vec3 sbNode(int ix, int iy, int iz) { int i = ((iz * 3 + iy) * 5 + ix) * 3; return vec3(sbF(i), sbF(i + 1), sbF(i + 2)); }\n"
+    "vec3 dmgBend(vec3 P) {\n"
+    "  vec4 P4 = vec4(P, 1.0);\n"
+    "  vec3 pc = vec3(dot(uSbM[0], P4), dot(uSbM[1], P4), dot(uSbM[2], P4));\n"
+    "  vec3 u = clamp((pc - uSbLo.xyz) / max(uSbHi.xyz - uSbLo.xyz, vec3(1e-3)), 0.0, 1.0) * vec3(4.0, 2.0, 8.0);\n"
+    "  ivec3 i0 = min(ivec3(floor(u)), ivec3(3, 1, 7)); vec3 f = u - vec3(i0);\n"
+    "  vec3 a = mix(mix(sbNode(i0.x, i0.y, i0.z), sbNode(i0.x + 1, i0.y, i0.z), f.x), mix(sbNode(i0.x, i0.y + 1, i0.z), sbNode(i0.x + 1, i0.y + 1, i0.z), f.x), f.y);\n"
+    "  vec3 b = mix(mix(sbNode(i0.x, i0.y, i0.z + 1), sbNode(i0.x + 1, i0.y, i0.z + 1), f.x), mix(sbNode(i0.x, i0.y + 1, i0.z + 1), sbNode(i0.x + 1, i0.y + 1, i0.z + 1), f.x), f.y);\n"
+    "  vec3 d = mix(a, b, f.z);\n"
+    "  vec3 Q = P + vec3(dot(uSbI[0].xyz, d), dot(uSbI[1].xyz, d), dot(uSbI[2].xyz, d));\n"
+    "  float sc = 0.0;\n"
+    "  for (int i = 0; i < 16; ++i) {\n"
+    "    if (float(i) >= uDmgN.y) break;\n"
+    "    float q = length(P - uScrA[i].xyz) / uScrA[i].w;\n"
+    "    if (q < 1.0) sc = max(sc, uScrB[i].x * (1.0 - q));\n"
+    "  }\n"
+    "  vScr = sc; vObj = P;\n"
+    "  return Q;\n"
+    "}\n";
+
 std::string genVS(const Layout& L, int nst) {
     const bool lit = S.rs[RS_LIGHTING] && !L.rhw;
     std::string s = kGlslHead;
@@ -1256,7 +1292,7 @@ std::string genVS(const Layout& L, int nst) {
     const bool bend = tyreBend(L);
     if (bend) s += kTyreBendGlsl;
     const bool dmg = dmgBend(L);
-    if (dmg) s += kDmgBendGlsl;
+    if (dmg) s += sbBend(L) ? kSbBendGlsl : kDmgBendGlsl;
     for (int i = 0; i < nst; ++i) s += "out vec4 vTc" + std::to_string(i) + ";\n";
     s += "void main() {\n";
     if (L.rhw) {
@@ -1585,6 +1621,7 @@ Prog& program(const Layout& L, int nst, const bool* stageCube) {
     p.uLD = U("uLD"); p.uLS = U("uLS"); p.uLA = U("uLA"); p.uLP = U("uLP"); p.uLDir = U("uLDir"); p.uLAtt = U("uLAtt"); p.uLSpot = U("uLSpot"); p.uLType = U("uLAtt2");
     p.uTexM = U("uTexM"); p.uTF = U("uTF"); p.uFogC = U("uFogC"); p.uFogP = U("uFogP"); p.uARef = U("uARef"); p.uConst = U("uConst"); p.uC = U("uC");
     p.uTy0 = U("uTy0"); p.uTyDown = U("uTyDown"); p.uTyBins = U("uTyBins");
+    p.uSbLo = U("uSbLo"); p.uSbHi = U("uSbHi"); p.uSbM = U("uSbM"); p.uSbI = U("uSbI"); p.uSbD = U("uSbD");
     p.uDmgN = U("uDmgN"); p.uDmgClip = U("uDmgClip"); p.uDmgA = U("uDmgA"); p.uDmgB = U("uDmgB"); p.uScrA = U("uScrA"); p.uScrB = U("uScrB");
     glUseProgram(p.id); gC.prog = p.id;
     for (int i = 0; i < 8; ++i) { const std::string n = "uS" + std::to_string(i); p.uSamp[i] = U(n.c_str()); if (p.uSamp[i] >= 0) glUniform1i(p.uSamp[i], i); }
@@ -1777,6 +1814,11 @@ void setUniforms(Prog& p, const Layout& L) {
         const float nn[4] = {gDmg->n, gDmg->ns, gDmg->clipOn, gDmg->jag};
         u4fv(p, p.uDmgN, 1, nn);
         if (p.uDmgClip >= 0) u4fv(p, p.uDmgClip, 1, gDmg->clip);
+        if (p.uSbD >= 0 && gDmg->sb > 0.5f) {
+            u4fv(p, p.uSbLo, 1, gDmg->sbLo); u4fv(p, p.uSbHi, 1, gDmg->sbHi);
+            u4fv(p, p.uSbM, 3, &gDmg->sbM[0][0]); u4fv(p, p.uSbI, 3, &gDmg->sbI[0][0]);
+            u4fv(p, p.uSbD, (int)(sizeof gDmg->sbD / 16), gDmg->sbD);
+        }
         u4fv(p, p.uDmgA, impact::kMaxDents, &gDmg->dentA[0][0]);
         u4fv(p, p.uDmgB, impact::kMaxDents, &gDmg->dentB[0][0]);
         u4fv(p, p.uScrA, impact::kMaxScratches, &gDmg->scrA[0][0]);
@@ -2321,7 +2363,21 @@ bool damageDrawV(DmgDraw& dd, const impact::Visual& v, const float* W) {
         dd.scrA[i][0] = l[0]; dd.scrA[i][1] = l[1]; dd.scrA[i][2] = l[2]; dd.scrA[i][3] = sc.radius * 10.f / std::max(1e-4f, scale);
         dd.scrB[i][0] = sc.strength;
     }
-    return v.nDents > 0 || v.nScratches > 0;
+    // the soft-beam body
+    static softbeam::Field F;
+    if (softbeam::field(v.car, F)) {
+        dd.sb = 1.f;
+        for (int k = 0; k < 3; ++k) { dd.sbLo[k] = F.lo[k]; dd.sbHi[k] = F.hi[k]; }
+        for (int k = 0; k < 3; ++k) {
+            for (int i = 0; i < 3; ++i) { float a = 0; for (int j = 0; j < 3; ++j) a += v.pose.rot[j][k] * W[i * 4 + j] / 10.f; dd.sbM[k][i] = a; }
+            float t = 0; for (int j = 0; j < 3; ++j) t += v.pose.rot[j][k] * (W[12 + j] / 10.f - v.pose.pos[j]);
+            dd.sbM[k][3] = t;
+        }
+        for (int j = 0; j < 3; ++j)
+            for (int k = 0; k < 3; ++k) { float a = 0; for (int i = 0; i < 3; ++i) a += 10.f * v.pose.rot[i][k] * inv[i][j]; dd.sbI[j][k] = a; }
+        for (int i = 0; i < softbeam::kNodes; ++i) for (int k = 0; k < 3; ++k) dd.sbD[3 * i + k] = F.d[i][k];
+    }
+    return v.nDents > 0 || v.nScratches > 0 || dd.sb > 0.5f;
 }
 
 // Parts that fell off (src/impact_damage.cpp). The game drops a part as a loose body of its own;

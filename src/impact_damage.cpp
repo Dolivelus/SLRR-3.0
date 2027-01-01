@@ -53,6 +53,7 @@
 #include <vector>
 
 #include "impact_damage.h"
+#include "softbeam.h"
 
 namespace slrr {
 namespace impact {
@@ -107,7 +108,10 @@ bool inHeap(uint32_t a, uint32_t n) { return a >= 0x10000000u && a + n <= x86::s
 const auto gT0 = std::chrono::steady_clock::now();
 double clockNow() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - gT0).count(); }
 struct Hit { float p[3]; float E; double t; };
+struct Episode { bool open = false; float E = 0, Jsum = 0, mass = 1; float pw[3] = {0, 0, 0}, nw[3] = {0, 0, 0}; uint64_t last = 0; };
 struct CarDamage {
+    Episode ep;
+    float mount[4][3] = {}; int nWheels = 0;
     double born = clockNow();   // a repair starts a new one
     std::vector<Hit> hits;
     std::vector<Fall> falls;
@@ -236,6 +240,82 @@ float radiator(uint32_t car) {
 }
 
 namespace {
+// A hit is over (no contact near it for 60 steps): what its energy did
+void applyHit(CarDamage& d, uint32_t car, const float pl[3], const float nl[3], float E, float Jsum, float mass) {
+    const Cfg& c = cfg();
+    if (E > 100.f) {
+        Hit h; std::memcpy(h.p, pl, 12); h.E = E; h.t = clockNow();
+        if (d.hits.size() >= 96) d.hits.erase(d.hits.begin());
+        d.hits.push_back(h);
+    }
+    bool dented = false;
+    if (c.visual && !softbeam::cfg().on && E > 300.f) {
+        const float R = std::min(0.5f, 0.12f + 0.12f * std::sqrt(E / 10000.f));
+        const float depth = std::min(0.12f, 0.004f * std::sqrt(E / 100.f)) * c.dentScale;
+        Dent* close = nullptr;
+        for (Dent& x : d.dents) {
+            const float ex = x.p[0] - pl[0], ey = x.p[1] - pl[1], ez = x.p[2] - pl[2];
+            if (ex * ex + ey * ey + ez * ez < 0.25f * x.radius * x.radius + 0.01f) { close = &x; break; }
+        }
+        if (close) {
+            close->depth = std::min(0.2f, std::sqrt(close->depth * close->depth + depth * depth));
+            close->radius = std::max(close->radius, R);
+        } else if (d.dents.size() < kMaxDents) {
+            Dent x; std::memcpy(x.p, pl, 12); std::memcpy(x.n, nl, 12); x.radius = R; x.depth = depth;
+            d.dents.push_back(x);
+        } else {
+            // full: deepen the shallowest
+            auto it = std::min_element(d.dents.begin(), d.dents.end(), [](const Dent& a, const Dent& b) { return a.depth < b.depth; });
+            std::memcpy(it->p, pl, 12); std::memcpy(it->n, nl, 12); it->radius = R; it->depth = std::max(it->depth, depth);
+        }
+        dented = true;
+    }
+    if (c.visual && c.scratchScale > 0.f && E > 50.f) {   // (the car resting on the ground: nothing)
+        const float add = (0.08f + E / 20000.f) * c.scratchScale;
+        Scratch* close = nullptr;
+        for (Scratch& x : d.scratches) {
+            const float ex = x.p[0] - pl[0], ey = x.p[1] - pl[1], ez = x.p[2] - pl[2];
+            if (ex * ex + ey * ey + ez * ez < 0.04f) { close = &x; break; }
+        }
+        if (close) close->strength = std::min(1.f, close->strength + add);
+        else if (d.scratches.size() < kMaxScratches) { Scratch x; std::memcpy(x.p, pl, 12); x.radius = 0.2f; x.strength = std::min(1.f, add); d.scratches.push_back(x); }
+    }
+    if (c.mechanical) {
+        // a wheel nearby: its mount (wheel+0x78..0x80)
+        if (E > 2000.f && d.nWheels >= 4)
+            for (int i = 0; i < 4; ++i) {
+                const float ex = d.mount[i][0] - pl[0], ey = d.mount[i][1] - pl[1], ez = d.mount[i][2] - pl[2];
+                if (ex * ex + ey * ey + ez * ez < 0.36f) {
+                    const float k = std::min(1.f, E / 50000.f);
+                    const float sgn = (pl[2] * (i & 1 ? 1.f : -1.f)) > 0.f ? 1.f : -1.f;
+                    d.toe[i] = std::max(-2.f, std::min(2.f, d.toe[i] + sgn * 2.f * k));
+                    d.camber[i] = std::max(-2.5f, d.camber[i] - 2.5f * k);
+                }
+            }
+        // the front 0.7 m (-z forward): the radiator
+        if (E > 4000.f && d.nWheels >= 2) {
+            const float front = std::min(d.mount[0][2], d.mount[1][2]) - 0.7f;
+            if (pl[2] < front + 0.9f) d.radiator = std::min(1.f, d.radiator + E / 60000.f);
+        }
+    }
+    if (c.log && (E > 300.f || dented))
+        std::fprintf(stderr, "[damage] car %08x: a hit, %.0f N s on %.0f kg (%.1f m/s) -> %.0f J at (%.2f %.2f %.2f) n (%.2f %.2f %.2f)%s, radiator %.2f, bent in %.2f m\n",
+                     car, Jsum, mass, Jsum / std::max(1.f, mass), E, pl[0], pl[1], pl[2], nl[0], nl[1], nl[2], dented ? ", dented" : "", d.radiator,
+                     softbeam::crushNear(car, pl, 0.6f));
+}
+void closeEpisode(CarDamage& d, uint32_t car) {
+    Episode& e = d.ep;
+    if (!e.open) return;
+    e.open = false;
+    if (e.Jsum <= 0.f) return;
+    float pl[3], nl[3], nlen = 0;
+    for (int k = 0; k < 3; ++k) { pl[k] = e.pw[k] / e.Jsum; nl[k] = e.nw[k]; nlen += nl[k] * nl[k]; }
+    nlen = std::sqrt(nlen);
+    if (nlen < 1e-5f) return;
+    for (float& v : nl) v /= nlen;
+    applyHit(d, car, pl, nl, e.E, e.Jsum, e.mass);
+}
+
 void fill(uint32_t car, const CarDamage& d, Visual& out) {
     out.pose = d.pose;
     out.car = car;
@@ -314,7 +394,6 @@ void collision(x86::M& m) {
             Pose pose;
             if (side >= 0 && invM > 1e-5f && poseOf(m, body, pose)) {
                 const float mass = 1.f / invM;
-                const float E = J * J / (2.f * mass);
                 // the contact point (world) and normal, into the car's frame (local = R^T (w - pos))
                 float pw[3], nw[3], pl[3], nl[3];
                 for (int i = 0; i < 3; ++i) { pw[i] = m.rf(con + 0x5Cu + 12u * side + 4u * i); nw[i] = m.rf(con + 0x74u + 4u * i); }
@@ -327,75 +406,45 @@ void collision(x86::M& m) {
                 // the dent goes into the body: the normal pointing from the contact toward the car's middle
                 if (nl[0] * pl[0] + nl[1] * pl[1] + nl[2] * pl[2] > 0.f) for (float& v : nl) v = -v;
                 const float nlen = std::sqrt(nl[0] * nl[0] + nl[1] * nl[1] + nl[2] * nl[2]);
-                if (nlen > 1e-4f && std::isfinite(E)) {
+                if (nlen > 1e-4f) {
                     for (float& v : nl) v /= nlen;
+                    // how fast it was closing on what it hit: the two bodies' velocities along the normal (into the car)
+                    float vs[3], vo[3] = {0, 0, 0};
+                    velOf(m, m.r32(con + 0x30u + 8u * side), vs);
+                    const uint32_t ob = m.r32(con + 0x30u + 8u * (1 - side));
+                    if (inHeap(ob, 0x220) && m.r32(ob + 0x20C) <= 1u) velOf(m, ob, vo);
+                    float nIn[3];
+                    for (int i = 0; i < 3; ++i) nIn[i] = pose.rot[i][0] * nl[0] + pose.rot[i][1] * nl[1] + pose.rot[i][2] * nl[2];
+                    float closing = 0.f;
+                    for (int i = 0; i < 3; ++i) closing -= (vs[i] - vo[i]) * nIn[i];
+                    closing = std::max(0.f, std::min(120.f, closing));
+                    // the car's box, for its soft-beam body: from its wheels' mounts, 1 m beyond the axles
+                    const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(car + 0x1F40u);
+                    float mounts[4][3]; int nw2 = 0;
+                    if (inHeap(arr, 0x2B4u * 4) && cnt >= 2 && cnt <= 16)
+                        for (int i = 0; i < 4 && i < (int)cnt; ++i, ++nw2)
+                            for (int k = 0; k < 3; ++k) mounts[i][k] = m.rf(arr + 0x2B4u * (uint32_t)i + 0x78u + 4u * (uint32_t)k);
+                    if (softbeam::cfg().on && nw2 >= 4 && !softbeam::haveBody(car)) {
+                        float lo[3] = {1e9f, 1e9f, 1e9f}, hi[3] = {-1e9f, -1e9f, -1e9f};
+                        for (int i = 0; i < 4; ++i) for (int k = 0; k < 3; ++k) { lo[k] = std::min(lo[k], mounts[i][k]); hi[k] = std::max(hi[k], mounts[i][k]); }
+                        const float bl[3] = {lo[0] - 0.12f, lo[1] - 0.2f, lo[2] - 0.95f}, bh[3] = {hi[0] + 0.12f, lo[1] + 1.1f, hi[2] + 0.95f};
+                        softbeam::setBox(car, bl, bh);
+                    }
+                    softbeam::contact(car, pl, nl, J, closing);
+                    // the hit as a whole: every step of contact near the last, until it has been quiet for 60 steps
                     std::lock_guard<std::mutex> lk(gMu);
                     CarDamage& d = gCars[car];
                     d.pose = pose; d.havePose = true;
-                    if (E > 100.f) {
-                        Hit h; std::memcpy(h.p, pl, 12); h.E = E; h.t = clockNow();
-                        if (d.hits.size() >= 96) d.hits.erase(d.hits.begin());
-                        d.hits.push_back(h);
+                    if (nw2 >= 2) { std::memcpy(d.mount, mounts, sizeof mounts); d.nWheels = nw2; }
+                    Episode& e = d.ep;
+                    if (e.open) {
+                        const float ex = e.pw[0] / std::max(1e-6f, e.Jsum) - pl[0], ey = e.pw[1] / std::max(1e-6f, e.Jsum) - pl[1], ez = e.pw[2] / std::max(1e-6f, e.Jsum) - pl[2];
+                        if (gSteps - e.last > 60 || ex * ex + ey * ey + ez * ez > 0.8f * 0.8f) closeEpisode(d, car);
                     }
-                    gHit.on = true; gHit.car = car; gHit.J = J; gHit.mass = mass; std::memcpy(gHit.pl, pl, 12);
-                    bool dented = false;
-                    if (c.visual && E > 300.f) {
-                        const float R = std::min(0.5f, 0.12f + 0.12f * std::sqrt(E / 10000.f));
-                        const float depth = std::min(0.12f, 0.004f * std::sqrt(E / 100.f)) * c.dentScale;
-                        Dent* close = nullptr;
-                        for (Dent& x : d.dents) {
-                            const float ex = x.p[0] - pl[0], ey = x.p[1] - pl[1], ez = x.p[2] - pl[2];
-                            if (ex * ex + ey * ey + ez * ez < 0.25f * x.radius * x.radius + 0.01f) { close = &x; break; }
-                        }
-                        if (close) {
-                            close->depth = std::min(0.2f, std::sqrt(close->depth * close->depth + depth * depth));
-                            close->radius = std::max(close->radius, R);
-                        } else if (d.dents.size() < kMaxDents) {
-                            Dent x; std::memcpy(x.p, pl, 12); std::memcpy(x.n, nl, 12); x.radius = R; x.depth = depth;
-                            d.dents.push_back(x);
-                        } else {
-                            // full: deepen the shallowest
-                            auto it = std::min_element(d.dents.begin(), d.dents.end(), [](const Dent& a, const Dent& b) { return a.depth < b.depth; });
-                            std::memcpy(it->p, pl, 12); std::memcpy(it->n, nl, 12); it->radius = R; it->depth = std::max(it->depth, depth);
-                        }
-                        dented = true;
-                    }
-                    if (c.visual && c.scratchScale > 0.f && E > 50.f) {   // (the car resting on the ground: nothing)
-                        const float add = (0.08f + E / 20000.f) * c.scratchScale;
-                        Scratch* close = nullptr;
-                        for (Scratch& x : d.scratches) {
-                            const float ex = x.p[0] - pl[0], ey = x.p[1] - pl[1], ez = x.p[2] - pl[2];
-                            if (ex * ex + ey * ey + ez * ez < 0.04f) { close = &x; break; }
-                        }
-                        if (close) close->strength = std::min(1.f, close->strength + add);
-                        else if (d.scratches.size() < kMaxScratches) { Scratch x; std::memcpy(x.p, pl, 12); x.radius = 0.2f; x.strength = std::min(1.f, add); d.scratches.push_back(x); }
-                    }
-                    if (c.mechanical) {
-                        // a wheel nearby: its mount (wheel+0x78..0x80)
-                        const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(car + 0x1F40u);
-                        if (E > 2000.f && inHeap(arr, 0x2B4) && cnt >= 4 && cnt <= 16)
-                            for (int i = 0; i < 4; ++i) {
-                                const uint32_t w = arr + 0x2B4u * (uint32_t)i;
-                                const float ex = m.rf(w + 0x78) - pl[0], ey = m.rf(w + 0x7C) - pl[1], ez = m.rf(w + 0x80) - pl[2];
-                                if (ex * ex + ey * ey + ez * ez < 0.36f) {
-                                    const float k = std::min(1.f, E / 50000.f);
-                                    const float sgn = (pl[2] * (i & 1 ? 1.f : -1.f)) > 0.f ? 1.f : -1.f;
-                                    d.toe[i] = std::max(-2.f, std::min(2.f, d.toe[i] + sgn * 2.f * k));
-                                    d.camber[i] = std::max(-2.5f, d.camber[i] - 2.5f * k);
-                                }
-                            }
-                        // the front 0.7 m (-z forward): the radiator
-                        if (E > 4000.f && inHeap(arr, 0x2B4) && cnt >= 2) {
-                            const float front = std::min(m.rf(arr + 0x80), m.rf(arr + 0x2B4u + 0x80)) - 0.7f;
-                            if (pl[2] < front + 0.9f) d.radiator = std::min(1.f, d.radiator + E / 60000.f);
-                        }
-                    }
-                    if (c.log) {
-                        static int told = 0;
-                        if (told++ < 200 && (E > 300.f || told < 20))
-                            std::fprintf(stderr, "[damage] car %08x: impulse %.0f N s on %.0f kg -> %.0f J at (%.2f %.2f %.2f) n (%.2f %.2f %.2f)%s, radiator %.2f\n",
-                                         car, J, mass, E, pl[0], pl[1], pl[2], nl[0], nl[1], nl[2], dented ? ", dented" : "", d.radiator);
-                    }
+                    if (!e.open) { e = Episode(); e.open = true; e.mass = mass; }
+                    e.E += J * closing; e.Jsum += J; e.last = gSteps;
+                    for (int k = 0; k < 3; ++k) { e.pw[k] += pl[k] * J; e.nw[k] += nl[k] * J; }
+                    gHit.on = true; gHit.car = car; gHit.J = e.Jsum; gHit.mass = mass; std::memcpy(gHit.pl, pl, 12);
                 }
             }
         }
@@ -443,6 +492,7 @@ void partRepair(x86::M& m) {
         if (it != gCars.end()) {
             if (cfg().log) std::fprintf(stderr, "[damage] car %08x repaired\n", inst);
             gCars.erase(it);
+            softbeam::reset(inst);
         }
     }
     x86::translated(0x4748f0u)(m);
@@ -479,7 +529,6 @@ void guardStep(x86::M& m, float dt) {
     std::vector<std::pair<uint32_t, Prev>> cars;
     {
         std::lock_guard<std::mutex> lk(gMu);
-        ++gSteps;
         for (auto it = gPrev.begin(); it != gPrev.end();) {
             if (gSteps - it->second.seen > 2000) it = gPrev.erase(it);
             else { cars.emplace_back(it->first, it->second); ++it; }
@@ -532,6 +581,16 @@ void beforeStep(x86::M& m) {
 void afterStep(x86::M& m, float dt) {
     if (!cfg().on) return;
     const uint32_t r0[8] = {m.eax, m.ecx, m.edx, m.ebx, m.esp, m.ebp, m.esi, m.edi};
+    std::vector<uint32_t> bent;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        ++gSteps;
+        for (auto& kv : gCars) {
+            if (kv.second.ep.open && gSteps - kv.second.ep.last > 60) closeEpisode(kv.second, kv.first);
+            bent.push_back(kv.first);
+        }
+    }
+    for (uint32_t car : bent) softbeam::step(car);
     if (cfg().guard && dt > 0.f && dt < 0.2f) guardStep(m, dt);
     m.eax = r0[0]; m.ecx = r0[1]; m.edx = r0[2]; m.ebx = r0[3]; m.esp = r0[4]; m.ebp = r0[5]; m.esi = r0[6]; m.edi = r0[7];
     std::vector<FlapReq> q;
