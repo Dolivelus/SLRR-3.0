@@ -30,6 +30,7 @@
 #include "nodebeam_tyre.h"
 #include "impact_damage.h"
 #include "softbeam.h"
+#include "car_fx.h"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -1066,6 +1067,7 @@ struct DmgDraw {
     float n = 0, ns = 0, clipOn = 0, jag = 0;   // dents, scratches; a clip plane (the half of a part that is drawn), its torn edge (mesh units)
     float clip[4] = {0, 0, 0, 0};             // mesh frame: drawn where dot(clip.xyz, p) + clip.w >= 0
     // the car's soft-beam body (src/softbeam.h): its box (car frame), mesh -> car, car -> mesh (directions), node displacements
+    float glow[4] = {0, 0, 0, 0};             // a hot part's own light (src/car_fx.h): rgb, added after the lighting
     float sb = 0;
     float sbLo[4] = {0, 0, 0, 0}, sbHi[4] = {0, 0, 0, 0}, sbM[3][4] = {}, sbI[3][4] = {};
     float sbD[((softbeam::kNodes * 3 + 3) / 4) * 4] = {};
@@ -1081,6 +1083,7 @@ struct Prog {
     GLint uWV, uProj, uNrm, uVp, uFix, uMatD, uMatA, uMatS, uMatE, uMatP, uAmb, uLD, uLS, uLA, uLP, uLDir, uLAtt, uLSpot, uLType;
     GLint uTexM, uTF, uFogC, uFogP, uARef, uSamp[8], uConst, uC, uWVb = -1;
     GLint uTy0 = -1, uTyDown = -1, uTyBins = -1;
+    GLint uDmgGlow = -1;
     GLint uSbLo = -1, uSbHi = -1, uSbM = -1, uSbI = -1, uSbD = -1;
     GLint uDmgN = -1, uDmgClip = -1, uDmgA = -1, uDmgB = -1, uScrA = -1, uScrB = -1;
     bool shader = false;
@@ -1457,7 +1460,7 @@ std::string genFS(const Layout& L, int nst, const bool* stageCube) {
     s += "uniform vec4 uTF, uFogC, uFogP; uniform float uARef; uniform vec4 uConst[8];\n";
     for (int i = 0; i < nst; ++i) s += std::string("uniform ") + (stageCube[i] ? "samplerCube" : "sampler2D") + " uS" + std::to_string(i) + ";\n";
     const bool dmg = dmgBend(L);
-    if (dmg) s += "in float vScr; in vec3 vObj;\nuniform vec4 uDmgN; uniform vec4 uDmgClip;\n";
+    if (dmg) s += "in float vScr; in vec3 vObj;\nuniform vec4 uDmgN; uniform vec4 uDmgClip; uniform vec4 uDmgGlow;\n";
     s += "out vec4 oColor;\nvoid main() {\n  vec4 cur = vDiffuse; vec4 tmp = vec4(0.0);\n";
     // a part split in two (src/impact_damage.h): only its half, with a torn edge
     if (dmg) s += "  if (uDmgN.z > 0.5) { float jk = 2.7 / max(uDmgN.w, 1e-5); float je = uDmgN.w * (0.6 * sin(vObj.y * jk) + 0.4 * sin(vObj.z * jk * 1.7 + vObj.y * jk * 0.5));\n"
@@ -1511,6 +1514,7 @@ std::string genFS(const Layout& L, int nst, const bool* stageCube) {
     }
     if (dmg) s += "  float sn = fract(sin(dot(floor(vObj * vec3(12.0, 3.0, 12.0)), vec3(12.9898, 78.233, 45.164))) * 43758.5453);\n"
                   "  cur.rgb = mix(cur.rgb, vec3(0.62, 0.62, 0.6) * (0.75 + 0.25 * sn), clamp(vScr * step(0.55, sn) * 0.9, 0.0, 0.85));\n";
+    if (dmg) s += "  cur.rgb += uDmgGlow.rgb;\n";
     s += "  oColor = cur;\n}\n";
     (void)L;
     return s;
@@ -1621,6 +1625,7 @@ Prog& program(const Layout& L, int nst, const bool* stageCube) {
     p.uLD = U("uLD"); p.uLS = U("uLS"); p.uLA = U("uLA"); p.uLP = U("uLP"); p.uLDir = U("uLDir"); p.uLAtt = U("uLAtt"); p.uLSpot = U("uLSpot"); p.uLType = U("uLAtt2");
     p.uTexM = U("uTexM"); p.uTF = U("uTF"); p.uFogC = U("uFogC"); p.uFogP = U("uFogP"); p.uARef = U("uARef"); p.uConst = U("uConst"); p.uC = U("uC");
     p.uTy0 = U("uTy0"); p.uTyDown = U("uTyDown"); p.uTyBins = U("uTyBins");
+    p.uDmgGlow = U("uDmgGlow");
     p.uSbLo = U("uSbLo"); p.uSbHi = U("uSbHi"); p.uSbM = U("uSbM"); p.uSbI = U("uSbI"); p.uSbD = U("uSbD");
     p.uDmgN = U("uDmgN"); p.uDmgClip = U("uDmgClip"); p.uDmgA = U("uDmgA"); p.uDmgB = U("uDmgB"); p.uScrA = U("uScrA"); p.uScrB = U("uScrB");
     glUseProgram(p.id); gC.prog = p.id;
@@ -1814,6 +1819,7 @@ void setUniforms(Prog& p, const Layout& L) {
         const float nn[4] = {gDmg->n, gDmg->ns, gDmg->clipOn, gDmg->jag};
         u4fv(p, p.uDmgN, 1, nn);
         if (p.uDmgClip >= 0) u4fv(p, p.uDmgClip, 1, gDmg->clip);
+        if (p.uDmgGlow >= 0) u4fv(p, p.uDmgGlow, 1, gDmg->glow);
         if (p.uSbD >= 0 && gDmg->sb > 0.5f) {
             u4fv(p, p.uSbLo, 1, gDmg->sbLo); u4fv(p, p.uSbHi, 1, gDmg->sbHi);
             u4fv(p, p.uSbM, 3, &gDmg->sbM[0][0]); u4fv(p, p.uSbI, 3, &gDmg->sbI[0][0]);
@@ -2764,6 +2770,47 @@ void partsWithCar(uint32_t self) {
     for (PTrack& t : gTracks) if (t.car == v.car && t.born == v.born && t.state >= 2 && t.lastFrame != gRecFrames) drawOther(t, self, &v);
 }
 
+// A brake disc that is hot glows (src/car_fx.cpp): a mesh on a hot car whose box (in the car's
+// frame) sits at a wheel, as thin as a disc (under 9 cm) and 35-85 % of the wheel across, takes
+// that wheel's disc temperature as its own light: from 450 deg C dull red, orange by 800, yellow
+// toward 1000 (a black body's colours, by eye).
+bool glowDraw(x86::M& m, const uint32_t* a, DmgDraw& dd) {
+    if (!R.worldKnown) return false;
+    const float pos[3] = {R.world[12] / 10.f, R.world[13] / 10.f, R.world[14] / 10.f};
+    static fx::HotCar hc;
+    if (!fx::hotCarNear(pos, 3.5f, hc) || hc.heat.hottest < 450.f) return false;
+    const MeshBox& b = meshBox(m, a);
+    if (!b.ok) return false;
+    const float* W = R.world;
+    float A[3][3], t[3];
+    for (int k = 0; k < 3; ++k) {
+        for (int i = 0; i < 3; ++i) { float s = 0; for (int j = 0; j < 3; ++j) s += hc.rot[j][k] * W[i * 4 + j] / 10.f; A[k][i] = s; }
+        float s = 0; for (int j = 0; j < 3; ++j) s += hc.rot[j][k] * (W[12 + j] / 10.f - hc.pos[j]);
+        t[k] = s;
+    }
+    float c[3], e[3];
+    for (int k = 0; k < 3; ++k) {
+        c[k] = t[k]; e[k] = 0;
+        for (int i = 0; i < 3; ++i) { c[k] += A[k][i] * 0.5f * (b.lo[i] + b.hi[i]); e[k] += std::fabs(A[k][i]) * 0.5f * (b.hi[i] - b.lo[i]); }
+    }
+    for (int w = 0; w < hc.heat.n; ++w) {
+        const float R0 = hc.heat.discR[w] > 0.1f ? hc.heat.discR[w] : 0.3f;
+        const float* mt = hc.heat.disc[w];
+        if (std::fabs(c[1] - mt[1]) > 0.25f || std::fabs(c[2] - mt[2]) > 0.25f || std::fabs(c[0] - mt[0]) > 0.35f) continue;
+        if (2.f * e[0] > 0.09f) continue;
+        const float dia = 2.f * std::max(e[1], e[2]);
+        if (dia < 0.7f * R0 || dia > 1.7f * R0) continue;
+        const float T = hc.heat.temp[w];
+        if (T < 450.f) return false;
+        const float u = std::min(1.f, (T - 450.f) / 550.f);
+        dd.glow[0] = 1.2f * std::pow(u, 0.6f);
+        dd.glow[1] = 0.7f * std::pow(u, 1.8f);
+        dd.glow[2] = 0.25f * std::pow(u, 4.f);
+        return true;
+    }
+    return false;
+}
+
 // Whether this indexed draw is a node-beam wheel's: its world translation within 0.35 m of a hub the
 // physics set this step, and the mesh the size of that tyre (its vertices out to about the radius
 // from the origin, the axle along the mesh's x). The first few of each are logged.
@@ -3154,9 +3201,12 @@ void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
         static nodebeam::Visual vis;
         if (R.worldKnown && nodebeam::visualsOn() && tyreDraw(m, a, vis)) { c.p[0] = (const uint8_t*)&vis; c.len[0] = sizeof vis; }
         else if (R.worldKnown && impact::on() && partsDraw(m, a, c)) return;
-        else if (R.worldKnown && impact::visualOn()) {
+        else if (R.worldKnown) {
             static DmgDraw dd;
-            if (damageDraw(dd)) { c.p[1] = (const uint8_t*)&dd; c.len[1] = sizeof dd; }
+            const bool dmg = impact::visualOn() && damageDraw(dd);
+            if (!dmg) std::memset(&dd, 0, sizeof dd);
+            const bool hot = glowDraw(m, a, dd);
+            if (dmg || hot) { c.p[1] = (const uint8_t*)&dd; c.len[1] = sizeof dd; }
         }
         emit(c);
         if (R.worldKnown && impact::on()) partsWithCar(c.self);

@@ -17,6 +17,7 @@
 #include "x86rt.h"
 #include "x86host.h"
 #include "impact_damage.h"
+#include "car_fx.h"
 
 #include <algorithm>
 #include <cmath>
@@ -105,6 +106,7 @@ void step(x86::M& m) {
     const Cfg& c = cfg();
     // every car, every step: where it is, for the damage (src/impact_damage.cpp)
     if (impact::on() && inHeap(m.ebx, 0x2000)) impact::notePose(m, m.ebx, m.r32(m.ebp - 0xC));
+    if (inHeap(m.ebx, 0x2000)) fx::carStep(m, m.ebx, m.r32(m.ebp - 0xC));   // brakes cool (src/car_fx.cpp)
     if (!c.on) return;
     const uint32_t car = m.ebx, ebp = m.ebp;
     if (!inHeap(car, 0x2000) || !nodebeam::forCar(car)) return;

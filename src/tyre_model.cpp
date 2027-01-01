@@ -27,6 +27,7 @@
 #include "steering.h"
 #include "tyre_squeal.h"
 #include "impact_damage.h"
+#include "car_fx.h"
 #include "x86rt.h"
 #include "x86host.h"
 #include "x86verify.h"
@@ -385,6 +386,7 @@ void wheelForce(x86::M& m) {
     const float stiff = m.rf(ebp - 0xEC);
     // a damaged car's pose for the renderer's dents, once a step (its first wheel)
     // (a damaged car's pose: noted at the car step's aero prelude, src/aero.cpp)
+    fx::noteLoad(w, fz);   // the wheel's load, for loose ground's drag (src/car_fx.cpp)
 
     float latFrac = 1.f, partnerFz = 0.f;
     if (nodebeam::enabled() && nodebeam::forCar(car)) {
