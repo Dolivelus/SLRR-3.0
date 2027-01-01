@@ -40,6 +40,7 @@ struct Cfg {
     bool turbo = false;       float spool = 0.6f, blowOff = 0.2f;        // s
     bool compression = false; float crRef = 9.8f;
     bool fuelUse = false;     float tankL = 50.f, bsfc = 0.30f;          // l, kg/kWh
+    bool fuelStarve = false;  // an empty tank stops the engine (off: nothing fills a tank yet)
     bool log = false;
 };
 
@@ -67,6 +68,7 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "compression_model") c.compression = flag(v);
     else if (k == "compression_reference") c.crRef = std::max(6.f, std::min(16.f, num(v)));
     else if (k == "fuel_use") c.fuelUse = flag(v);
+    else if (k == "fuel_starve") c.fuelStarve = flag(v);
     else if (k == "fuel_tank") c.tankL = std::max(1.f, std::min(500.f, num(v)));
     else if (k == "fuel_bsfc") c.bsfc = std::max(0.1f, std::min(1.f, num(v)));
     else return false;
@@ -304,7 +306,7 @@ void h_engineTorque(x86::M& m) {
             if (es.fuelKg < 0.f) es.fuelKg = c.tankL * 0.745f;
             const float kW = std::max(0.f, T * std::min(1.f, th) * w) / 1000.f;
             es.fuelKg = std::max(0.f, es.fuelKg - kW * c.bsfc / 3600.f * dt);
-            if (es.fuelKg <= 0.f) T = 0.f;
+            if (es.fuelKg <= 0.f && c.fuelStarve) T = 0.f;
             fuelLeft = es.fuelKg / 0.745f;
             es.logT += dt;
             if (c.log && es.logT > 30.0) { es.logT = 0; std::fprintf(stderr, "[engine-model] car %08x fuel %.1f l left\n", car, fuelLeft); }
@@ -317,7 +319,7 @@ void h_engineTorque(x86::M& m) {
     // units the step sums its torque in ([ebp-0x14], crank speed += sum / inertia)
     {
         const float mult = m.rf(car + 0x1DD0);
-        const float k = std::isfinite(mult) && mult > 0.f && mult < 100.f ? mult : 1.f;
+        const float k = std::isfinite(mult) && mult > 0.f && mult < 1e5f ? mult : 1.f;   // (some cars scale a small table by hundreds)
         engine::noteTorque(car, 2.f * T * k, 2.f * T * k * std::max(0.f, std::min(1.f, th)));   // the step adds 2 torque throttle
     }
 

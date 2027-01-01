@@ -1828,7 +1828,7 @@
 47ffe0=gh_47ffe0
 480b00=gh_480b00
 481700=gh_481700
-4827d0=gh_4827d0
+4827d0=paintPart
 483960=gh_483960
 498810=gh_498810
 4a54b0=gh_4a54b0
@@ -2090,3 +2090,4 @@
 457850=carCollision
 474db0=partDamage
 4748f0=partRepair
+482960=doPaint
