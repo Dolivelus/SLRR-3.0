@@ -664,7 +664,17 @@ uint32_t sceneRoot(x86::M& m) {
     if (!vp) return 0;
     const uint32_t cam = x86::call(m, 0x4fdc80u, gfx, {vp});
     if (!cam || !m.r32(cam + 0x658u + 0xCu)) return 0;
-    return cam + 0x658u;
+    // the camera's node is under the car; the ground is under the topmost node (parent at +0x14)
+    uint32_t n = m.r32(cam + 0x658u + 0xCu);
+    for (int i = 0; i < 32; ++i) {
+        const uint32_t up = m.r32(n + 0x14);
+        if (up < 0x10000000u || up >= x86::space().heapNext || up == n) break;
+        n = up;
+    }
+    static uint32_t handle = 0;
+    if (!handle) handle = x86::space().alloc(32);
+    m.w32(handle + 0xC, n);
+    return handle;
 }
 RayHit sceneRay(x86::M& m, uint32_t root, const float a[3], const float b[3]) {
     RegGuard g(m);
