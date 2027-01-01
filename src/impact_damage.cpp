@@ -358,9 +358,24 @@ bool carVisual(uint32_t car, Visual& out) {
     return true;
 }
 
+// damage_log: why contacts are or are not taken as hits, counted
+struct Why { uint64_t calls = 0, noBody = 0, badJ = 0, noSide = 0, noMass = 0, noMul = 0, ground = 0, taken = 0; double Jmax = 0, vmax = 0; };
+Why gWhy;
+void whyReport() {
+    static auto last = std::chrono::steady_clock::now();
+    const auto now = std::chrono::steady_clock::now();
+    if (now - last < std::chrono::seconds(5)) return;
+    last = now;
+    Why w; { std::lock_guard<std::mutex> lk(gMu); w = gWhy; gWhy = Why(); }
+    if (w.calls) std::fprintf(stderr, "[damage] contacts 5 s: %llu calls; no car body %llu, no impulse %llu, not this car's body %llu, no mass %llu, damage off (x0) %llu, ground under the car %llu, taken %llu (largest impulse %.1f N s, closing %.2f m/s)\n",
+        (unsigned long long)w.calls, (unsigned long long)w.noBody, (unsigned long long)w.badJ, (unsigned long long)w.noSide, (unsigned long long)w.noMass,
+        (unsigned long long)w.noMul, (unsigned long long)w.ground, (unsigned long long)w.taken, w.Jmax, w.vmax);
+}
+
 // 0x457850: the car's collision callback
 void collision(x86::M& m) {
     const Cfg& c = cfg();
+    if (c.log) whyReport();
     if (c.on && c.guard) { std::lock_guard<std::mutex> lk(gMu); auto it = gPrev.find(m.r32(m.esp + 4)); if (it != gPrev.end()) it->second.type = m.ecx; }
     if (c.on && c.flapShut) {
         // a hinged part's own body in the contact, open on its hinge: shut it after this step
@@ -388,6 +403,7 @@ void collision(x86::M& m) {
         const uint32_t car = m.r32(m.esp + 4), con = m.r32(m.esp + 8), ctype = m.ecx;
         const float J = m.rf(m.esp + 0xC);
         const uint32_t body = inHeap(car, 0x2000) ? rootBody(m, car) : 0u;
+        { std::lock_guard<std::mutex> lk(gMu); ++gWhy.calls; if (!body || !inHeap(con, 0x80)) ++gWhy.noBody; else if (!(std::isfinite(J) && J > 0.f)) ++gWhy.badJ; else gWhy.Jmax = std::max(gWhy.Jmax, (double)J); }
         if (body && inHeap(con, 0x80) && std::isfinite(J) && J > 0.f) {
             // which side of the contact is this car: the body whose +0x40 is the car's id
             const uint32_t id = m.r32(car + 8);
@@ -396,6 +412,7 @@ void collision(x86::M& m) {
             const uint32_t params = m.r32(body + 0x5C);
             const float invM = inHeap(params, 0x18) ? m.rf(params + 0x14) : 0.f;
             Pose pose;
+            { std::lock_guard<std::mutex> lk(gMu); if (side < 0) ++gWhy.noSide; else if (!(invM > 1e-5f)) ++gWhy.noMass; }
             if (side >= 0 && invM > 1e-5f && poseOf(m, body, pose)) {
                 const float mass = 1.f / invM;
                 // the contact point (world) and normal, into the car's frame (local = R^T (w - pos))
@@ -412,11 +429,11 @@ void collision(x86::M& m) {
                 float nlen = std::sqrt(nl[0] * nl[0] + nl[1] * nl[1] + nl[2] * nl[2]);
                 // the game's damage multiplier (car+0x1EF0: 0 on the garage's lift, 0.8 for the player)
                 const float dmul = m.rf(car + 0x1EF0);
-                if (!(std::isfinite(dmul) && dmul > 0.f)) nlen = 0.f;
+                if (!(std::isfinite(dmul) && dmul > 0.f)) { nlen = 0.f; std::lock_guard<std::mutex> lk(gMu); ++gWhy.noMul; }
                 if (nlen > 1e-4f) {
                     for (float& v : nl) v /= nlen;
                     // the ground under the car (a push up into the floor): landing, the lift, bottoming out
-                    if (nl[1] > 0.75f) nlen = 0.f;
+                    if (nl[1] > 0.75f) { nlen = 0.f; std::lock_guard<std::mutex> lk(gMu); ++gWhy.ground; }
                 }
                 if (nlen > 1e-4f) {
                     // how fast it was closing on what it hit: the two bodies' velocities along the normal (into the car)
@@ -429,6 +446,7 @@ void collision(x86::M& m) {
                     float closing = 0.f;
                     for (int i = 0; i < 3; ++i) closing -= (vs[i] - vo[i]) * nIn[i];
                     closing = std::max(0.f, std::min(120.f, closing));
+                    { std::lock_guard<std::mutex> lk(gMu); ++gWhy.taken; gWhy.vmax = std::max(gWhy.vmax, (double)closing); }
                     // the car's box, for its soft-beam body: from its wheels' mounts, 1 m beyond the axles
                     const uint32_t arr = m.r32(car + 0x13E4u), cnt = inHeap(ctype, 0x2000) ? m.r32(ctype + 0x1F40u) : 0u;
                     float mounts[4][3]; int nw2 = 0;
