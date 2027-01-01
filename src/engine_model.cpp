@@ -25,12 +25,17 @@
 
 namespace slrr {
 namespace engine {
+struct CarInfo { float claF = 0, claR = 0, cr = 0, tOpt = 0, tRange = 0, tMul = 1, pMax = 0, pWaste = 0; bool have = false; };
+bool carInfo(uint32_t car, CarInfo& out);
 namespace {
 
 struct Cfg {
     bool throttleMap = false; float throttleLow = 4.f;      // exponent at 0 rpm (1 = linear)
     bool brake = false;       float brakeConst = 0.5f, brakePump = 1.f;
     bool heat = false;        float heatGain = 1.5f;
+    bool turbo = false;       float spool = 0.6f, blowOff = 0.2f;        // s
+    bool compression = false; float crRef = 9.8f;
+    bool fuelUse = false;     float tankL = 50.f, bsfc = 0.30f;          // l, kg/kWh
     bool log = false;
 };
 
@@ -46,6 +51,14 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "fuel_heat") c.heat = flag(v);
     else if (k == "fuel_heat_gain") c.heatGain = std::max(0.f, std::min(5.f, num(v)));
     else if (k == "engine_log") c.log = flag(v);
+    else if (k == "turbo_spool") c.turbo = flag(v);
+    else if (k == "turbo_spool_time") c.spool = std::max(0.05f, std::min(5.f, num(v)));
+    else if (k == "turbo_blow_off") c.blowOff = std::max(0.02f, std::min(2.f, num(v)));
+    else if (k == "compression_model") c.compression = flag(v);
+    else if (k == "compression_reference") c.crRef = std::max(6.f, std::min(16.f, num(v)));
+    else if (k == "fuel_use") c.fuelUse = flag(v);
+    else if (k == "fuel_tank") c.tankL = std::max(1.f, std::min(500.f, num(v)));
+    else if (k == "fuel_bsfc") c.bsfc = std::max(0.1f, std::min(1.f, num(v)));
     else return false;
     return true;
 }
@@ -62,8 +75,10 @@ Cfg load() {
     }
     if (const char* e = std::getenv("SLRR_ENGINE"); e && *e == '0') { Cfg off; off.log = c.log; c = off; }
     std::fprintf(stderr, "[engine-model] part throttle %s (x%.1f at 0 rpm), engine braking %s (constant %.2f, pumping %.2f), "
-                         "fuel heat %s (gain %.2f)\n", c.throttleMap ? "on" : "off", c.throttleLow, c.brake ? "on" : "off",
-                 c.brakeConst, c.brakePump, c.heat ? "on" : "off", c.heatGain);
+                         "fuel heat %s (gain %.2f), turbo spool %s (%.2f s, blow-off %.2f s), compression %s (ref %.1f), "
+                         "fuel use %s (%.0f l, %.2f kg/kWh)\n", c.throttleMap ? "on" : "off", c.throttleLow, c.brake ? "on" : "off",
+                 c.brakeConst, c.brakePump, c.heat ? "on" : "off", c.heatGain, c.turbo ? "on" : "off", c.spool, c.blowOff,
+                 c.compression ? "on" : "off", c.crRef, c.fuelUse ? "on" : "off", c.tankL, c.bsfc);
     return c;
 }
 
@@ -96,6 +111,52 @@ void noteTorque(uint32_t car, float full, float now) {
 }
 float peakTorque(uint32_t car) { std::lock_guard<std::mutex> lk(gTqMu); auto it = gTq.find(car); return it == gTq.end() ? 0.f : it->second.peak; }
 float torqueNow(uint32_t car) { std::lock_guard<std::mutex> lk(gTqMu); auto it = gTq.find(car); return it == gTq.end() ? 0.f : it->second.now; }
+
+// Chassis.pmTellCar (mods/physics): per car, at 0x62AC10 + 64 i (i at 0x62AC0C, 8 entries):
+// {car (int: getIndexedAddr(0x70) - 0x70), wing downforce ClA front, rear (m^2), compression ratio,
+//  turbo rpm_opt, rpm_range, rpm_mul, P_max, P_waste (the dyno's, bar)}
+namespace {
+std::unordered_map<uint32_t, CarInfo> gInfo;
+uint32_t gInfoSeen = 0;
+void readMailbox(x86::M& m) {
+    const uint32_t idx = m.r32(0x62AC0Cu);
+    if (idx == gInfoSeen) return;
+    if (idx - gInfoSeen > 64) gInfoSeen = idx - 8;
+    while (gInfoSeen != idx) {
+        const uint32_t a = 0x62AC10u + 64u * (gInfoSeen & 7u);
+        CarInfo ci;
+        const uint32_t car = m.r32(a);
+        ci.claF = m.rf(a + 4); ci.claR = m.rf(a + 8); ci.cr = m.rf(a + 12);
+        ci.tOpt = m.rf(a + 16); ci.tRange = m.rf(a + 20); ci.tMul = m.rf(a + 24); ci.pMax = m.rf(a + 28); ci.pWaste = m.rf(a + 32);
+        ci.have = car >= 0x10000000u && std::isfinite(ci.claF) && std::isfinite(ci.cr);
+        if (ci.have) {
+            gInfo[car] = ci;
+            if (cfg().log)
+                std::fprintf(stderr, "[engine-model] car %08x: wings ClA %.2f front / %.2f rear m^2, CR %.2f, turbo opt %.0f range %.0f x%.2f, %.2f bar (waste %.2f)\n",
+                             car, ci.claF, ci.claR, ci.cr, ci.tOpt, ci.tRange, ci.tMul, ci.pMax, ci.pWaste);
+        }
+        ++gInfoSeen;
+    }
+}
+}
+bool carInfo(uint32_t car, CarInfo& out) {
+    std::lock_guard<std::mutex> lk(gTqMu);
+    auto it = gInfo.find(car);
+    if (it == gInfo.end()) return false;
+    out = it->second;
+    return true;
+}
+
+namespace {
+struct EngineState { float boost = 0.f, fuelKg = -1.f; double logT = 0; };
+std::unordered_map<uint32_t, EngineState> gState;
+// the dyno's boost at an rpm (Chassis.GetCurrentTurboValue's pressure): bar over the air's
+float boostAt(const CarInfo& ci, float rpm) {
+    if (!(ci.tOpt > 0.f && ci.tRange > 0.f && ci.pMax > 0.f && ci.pWaste > 0.f)) return 0.f;
+    const float v = 1.f - std::fabs(rpm * ci.tMul - ci.tOpt) / ci.tRange;
+    return std::min(ci.pWaste, std::max(0.f, v) * ci.pMax);
+}
+}
 
 }  // namespace engine
 
@@ -157,6 +218,49 @@ void h_engineTorque(x86::M& m) {
             m.wf(car + 0x1E5C, m.rf(car + 0x1E5C) + dT);
         }
     }
+
+    // Turbo spool, compression across the rev range, fuel use (per car, from Chassis.pmTellCar)
+    float fTurbo = 1.f, fCr = 1.f, fuelLeft = -1.f;
+    { std::lock_guard<std::mutex> lk(engine::gTqMu); engine::readMailbox(m); }   // (also for the aero's wings)
+    if (c.turbo || c.compression || c.fuelUse) {
+        using namespace engine;
+        std::lock_guard<std::mutex> lk(gTqMu);
+        const auto it = gInfo.find(car);
+        const float dt0 = m.rf(ebp + 0xC), dt = dt0 > 0.f && dt0 < 0.1f ? dt0 : 0.001f;
+        EngineState& es = gState[car];
+        if (it != gInfo.end()) {
+            const CarInfo& ci = it->second;
+            // the dyno's table is at full boost for each rpm; the turbo reaches it over its spool
+            // time (longer off boost, at low rpm), and dumps it through the blow-off on a lift:
+            // torque ~ manifold pressure, so x (1 + b P) / (1 + P)
+            const float P = boostAt(ci, rpm);
+            if (c.turbo && P > 0.01f) {
+                const float target = std::min(1.f, std::max(0.f, (th - 0.1f) / 0.8f));
+                float tau = target > es.boost ? c.spool * std::max(0.5f, std::min(3.f, ci.tOpt / std::max(1.f, rpm * ci.tMul))) : c.blowOff;
+                es.boost += (target - es.boost) * std::min(1.f, dt / tau);
+                fTurbo = (1.f + es.boost * P) / (1.f + P);
+            }
+            // the dyno gives compression its due low down and nothing at the top; the Otto
+            // efficiency 1 - CR^-0.3 says it is worth as much at every rpm: the rest, growing with rpm
+            if (c.compression && ci.cr > 4.f && ci.cr < 25.f) {
+                const float eta = 1.f - std::pow(ci.cr, -0.3f), eta0 = 1.f - std::pow(c.crRef, -0.3f);
+                fCr = 1.f + (eta / eta0 - 1.f) * x;
+            }
+        }
+        T *= fTurbo * fCr;
+        // fuel: power x brake-specific consumption; an empty tank starves the engine
+        if (c.fuelUse) {
+            if (es.fuelKg < 0.f) es.fuelKg = c.tankL * 0.745f;
+            const float kW = std::max(0.f, T * std::min(1.f, th) * w) / 1000.f;
+            es.fuelKg = std::max(0.f, es.fuelKg - kW * c.bsfc / 3600.f * dt);
+            if (es.fuelKg <= 0.f) T = 0.f;
+            fuelLeft = es.fuelKg / 0.745f;
+            es.logT += dt;
+            if (c.log && es.logT > 30.0) { es.logT = 0; std::fprintf(stderr, "[engine-model] car %08x fuel %.1f l left\n", car, fuelLeft); }
+        }
+        m.st[m.top] = T;
+    }
+    (void)fuelLeft;
 
     // for the drivetrain (src/drivetrain.cpp): the engine's peak torque and what it gives now, in the
     // units the step sums its torque in ([ebp-0x14], crank speed += sum / inertia)

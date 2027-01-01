@@ -30,6 +30,10 @@
 namespace slrr {
 namespace nodebeam { bool forCar(uint32_t car); }
 namespace tyre { bool travelOf(uint32_t wheel, float& travel); }
+namespace engine {
+struct CarInfo { float claF = 0, claR = 0, cr = 0, tOpt = 0, tRange = 0, tMul = 1, pMax = 0, pWaste = 0; bool have = false; };
+bool carInfo(uint32_t car, CarInfo& out);
+}
 namespace aero {
 namespace {
 
@@ -135,7 +139,12 @@ void step(x86::M& m) {
     auto ground = [&](float travel) { return std::max(0.5f, std::min(1.8f, 1.f + c.ge * travel / 0.1f)); };
     const float gf = ground(tf), gr = ground(tr);
     const V3 down = toWorld(m, st, {0.f, -1.f, 0.f});
-    const float Ff = std::max(0.f, qf) * c.claFront * gf, Fr = std::max(0.f, qf) * c.claRear * gr;
+    // the body's own (the settings) plus the wings the car carries (Chassis.pmTellCar: each wing's
+    // area from its scale, its lift from its angle of attack)
+    engine::CarInfo ci;
+    const bool wings = engine::carInfo(car, ci);
+    const float claF = c.claFront + (wings ? ci.claF : 0.f), claR = c.claRear + (wings ? ci.claR : 0.f);
+    const float Ff = std::max(0.f, qf) * claF * gf, Fr = std::max(0.f, qf) * claR * gr;
     addForce(m, st, {down.x * Ff, down.y * Ff, down.z * Ff}, {0.f, yf, zf});
     addForce(m, st, {down.x * Fr, down.y * Fr, down.z * Fr}, {0.f, yr, zr});
     // yaw: more drag, and the side force at the centre of pressure
