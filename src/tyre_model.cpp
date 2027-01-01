@@ -384,7 +384,7 @@ void wheelForce(x86::M& m) {
     const float fz = m.rf(m.esp + 8);
     const float stiff = m.rf(ebp - 0xEC);
     // a damaged car's pose for the renderer's dents, once a step (its first wheel)
-    if (impact::on() && w == m.r32(car + 0x13E4u)) impact::notePose(m, car);
+    // (a damaged car's pose: noted at the car step's aero prelude, src/aero.cpp)
 
     float latFrac = 1.f, partnerFz = 0.f;
     if (nodebeam::enabled() && nodebeam::forCar(car)) {
