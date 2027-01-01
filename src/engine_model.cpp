@@ -121,7 +121,7 @@ std::unordered_map<uint32_t, TorqueSeen> gTq;
 void noteTorque(uint32_t car, float full, float now) {
     std::lock_guard<std::mutex> lk(gTqMu);
     TorqueSeen& t = gTq[car];
-    if (std::isfinite(full)) t.peak = std::max(t.peak, full);
+    if (std::isfinite(full) && full > 0.f) t.peak = full;   // (from the table: the engine's own peak)
     if (std::isfinite(now)) t.now = now;
 }
 float peakTorque(uint32_t car) { std::lock_guard<std::mutex> lk(gTqMu); auto it = gTq.find(car); return it == gTq.end() ? 0.f : it->second.peak; }
@@ -331,7 +331,14 @@ void h_engineTorque(x86::M& m) {
     {
         const float mult = m.rf(car + 0x1DD0);
         const float k = std::isfinite(mult) && mult > 0.f && mult < 1e5f ? mult : 1.f;   // (some cars scale a small table by hundreds)
-        engine::noteTorque(car, 2.f * T * k, 2.f * T * k * std::max(0.f, std::min(1.f, th)));   // the step adds 2 torque throttle
+        // the peak from the engine's own table (pairs of rpm, torque at type+4): T here is scaled up at
+        // a small throttle (part throttle: the step multiplies by the throttle afterwards), so the
+        // largest T seen was up to 4x the engine's real peak and made the friction and the clutch too big
+        float tabPeak = 0.f;
+        if (n > 1 && n < 400 && inHeap(tab, 8u * (uint32_t)n))
+            for (int i = 0; i < n; ++i) tabPeak = std::max(tabPeak, m.rf(tab + 8u * (uint32_t)i + 4u));
+        const float peakNow = tabPeak > 0.f ? 2.f * tabPeak * k : 2.f * T * k * std::max(0.f, std::min(1.f, th));
+        engine::noteTorque(car, peakNow, 2.f * T * k * std::max(0.f, std::min(1.f, th)));   // the step adds 2 torque throttle
     }
 
     if (c.log) {   // Chassis.pmFuel's results, as cars are assembled (0x62AA0C index, 0x62AA10 + 32 i)
