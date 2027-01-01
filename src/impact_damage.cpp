@@ -594,13 +594,19 @@ void afterStep(x86::M& m, float dt) {
     // a check for scripted runs (SLRR_DAMAGE_POKE=<step>): at that world step every car takes a
     // 50 km/h hit on its rear corner, as the collision would report it
     static const long poke = std::getenv("SLRR_DAMAGE_POKE") ? std::atol(std::getenv("SLRR_DAMAGE_POKE")) : -1;
+    if (poke > 0 && gSteps % 10000 == 0) std::fprintf(stderr, "[damage] step %llu\n", (unsigned long long)gSteps);
     if (poke > 0 && (long)gSteps == poke) {
         std::vector<uint32_t> cars;
         { std::lock_guard<std::mutex> lk(gMu); for (auto& kv : gPrev) cars.push_back(kv.first); }
+        std::fprintf(stderr, "[damage] poke at step %ld: %zu cars\n", poke, cars.size());
         for (uint32_t car : cars) {
             const uint32_t arr = m.r32(car + 0x13E4u), cnt = m.r32(car + 0x1F40u), body = rootBody(m, car);
             Pose pose;
-            if (!inHeap(arr, 0x2B4u * 4) || cnt < 4 || cnt > 16 || !body || !poseOf(m, body, pose)) continue;
+            const bool okPose = body && poseOf(m, body, pose);
+            if (!inHeap(arr, 0x2B4u * 4) || cnt < 4 || cnt > 16 || !okPose) {
+                std::fprintf(stderr, "[damage] poke: car %08x skipped (wheels %08x x %u, body %08x, pose %d)\n", car, arr, cnt, body, okPose ? 1 : 0);
+                continue;
+            }
             float lo[3] = {1e9f, 1e9f, 1e9f}, hi[3] = {-1e9f, -1e9f, -1e9f};
             for (uint32_t i = 0; i < 4; ++i) for (uint32_t k = 0; k < 3; ++k) { const float v = m.rf(arr + 0x2B4u * i + 0x78u + 4u * k); lo[k] = std::min(lo[k], v); hi[k] = std::max(hi[k], v); }
             const float bl[3] = {lo[0] - 0.12f, lo[1] - 0.2f, lo[2] - 0.95f}, bh[3] = {hi[0] + 0.12f, lo[1] + 1.1f, hi[2] + 0.95f};
