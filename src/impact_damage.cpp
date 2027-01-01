@@ -652,29 +652,21 @@ void afterStep(x86::M& m, float dt) {
     // 60 km/h into the nearest other car, and the collision does the rest
     static const long ram = std::getenv("SLRR_RAM") ? std::atol(std::getenv("SLRR_RAM")) : -1;
     if (ram >= 0 && (long)gSteps == ram) {
-        uint32_t me = steer::playerCar();
-        if (!inHeap(me, 0x2000)) { std::lock_guard<std::mutex> lk(gMu); if (!gPrev.empty()) me = gPrev.begin()->first; }
-        const uint32_t mb = inHeap(me, 0x2000) ? rootBody(m, me) : 0u;
-        Pose pm;
-        if (mb && poseOf(m, mb, pm)) {
-            std::vector<uint32_t> cars;
-            { std::lock_guard<std::mutex> lk(gMu); for (auto& kv : gPrev) if (kv.first != me) cars.push_back(kv.first); }
-            float best = 1e9f, to[3] = {0, 0, 0};
-            for (uint32_t o : cars) {
-                const uint32_t ob = rootBody(m, o); Pose po;
-                if (!ob || !poseOf(m, ob, po)) continue;
-                const float d[3] = {po.pos[0] - pm.pos[0], po.pos[1] - pm.pos[1], po.pos[2] - pm.pos[2]};
-                const float l = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-                if (l > 3.f && l < best) { best = l; for (int i = 0; i < 3; ++i) to[i] = d[i] / l; }
-            }
-            const uint32_t st = mb + 0x64u + 0xD4u * m.r32(mb + 0x20C);
-            if (best >= 1e8f) { for (int i = 0; i < 3; ++i) to[i] = -pm.rot[i][2]; best = 0.f; }   // none: straight ahead (-z)
-            {
-                to[1] = 0.f;
-                for (int i = 0; i < 3; ++i) m.wf(st + 0xCu + 4u * (uint32_t)i, 16.7f * to[i]);
-            }
-            std::fprintf(stderr, "[damage] SLRR_RAM: the player's car %08x sent at 60 km/h toward a car %.1f m away\n", me, best);
-        } else std::fprintf(stderr, "[damage] SLRR_RAM: no car to send (player %08x)\n", me);
+        // every car at 60 km/h toward the middle of them all: head-ons and side hits, whatever the map
+        std::vector<uint32_t> cars;
+        { std::lock_guard<std::mutex> lk(gMu); for (auto& kv : gPrev) cars.push_back(kv.first); }
+        std::vector<std::pair<uint32_t, Pose>> ps;
+        float mid[3] = {0, 0, 0};
+        for (uint32_t o : cars) { const uint32_t ob = rootBody(m, o); Pose po; if (ob && poseOf(m, ob, po)) { ps.push_back({ob, po}); for (int i = 0; i < 3; ++i) mid[i] += po.pos[i]; } }
+        for (int i = 0; i < 3 && !ps.empty(); ++i) mid[i] /= (float)ps.size();
+        for (auto& e : ps) {
+            float d[3] = {mid[0] - e.second.pos[0], 0.f, mid[2] - e.second.pos[2]};
+            const float l = std::sqrt(d[0] * d[0] + d[2] * d[2]);
+            if (l < 0.5f) continue;
+            const uint32_t st = e.first + 0x64u + 0xD4u * m.r32(e.first + 0x20C);
+            for (int i = 0; i < 3; ++i) m.wf(st + 0xCu + 4u * (uint32_t)i, 16.7f * d[i] / l);
+        }
+        std::fprintf(stderr, "[damage] SLRR_RAM: %zu cars sent at 60 km/h toward their middle\n", ps.size());
     }
     // a check for scripted runs (SLRR_DAMAGE_POKE=<step>): at that world step every car takes a
     // 50 km/h hit on its rear corner, as the collision would report it
