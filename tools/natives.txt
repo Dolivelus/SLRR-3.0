@@ -2088,3 +2088,5 @@
 43be70=engineTorque
 42d6a0=brainStep
 457850=carCollision
+474db0=partDamage
+4748f0=partRepair

@@ -17,7 +17,7 @@
 #include "x86verify.h"
 #include "tyre_model.h"
 #include "nodebeam_tyre.h"
-namespace slrr { namespace engine { bool isSetting(const std::string& key); } namespace drivetrain { bool isSetting(const std::string& key); } namespace aero { bool isSetting(const std::string& key); } namespace impact { bool isSetting(const std::string& key); } }
+namespace slrr { namespace engine { bool isSetting(const std::string& key); } namespace drivetrain { bool isSetting(const std::string& key); } namespace aero { bool isSetting(const std::string& key); } namespace impact { bool isSetting(const std::string& key); void afterStep(x86::M& m); } }
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -70,6 +70,7 @@ void worldStep(x86::M& m) {
     const float dt = m.rf(m.esp + 4);
     const auto t0 = Clock::now();
     x86::translated(0x4a5190)(m);
+    impact::afterStep(m);   // hinged parts a hit sprung open (src/impact_damage.cpp), between the steps
     const auto t1 = Clock::now();
     Stats& s = gStats;
     if (m.eax) { ++s.steps; s.sim += dt; }   // 0: below the engine's 0.0001 s, nothing was stepped

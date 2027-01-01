@@ -6000,7 +6000,7 @@ L_46ca5d: X86_PCL(0x46ca5du);
     { uint32_t v_ = x86::popL(MEM, esp); ebx = v_; }  // 46ca5f pop ebx
     esp += 4u; { X86_SO; return; }  // 46ca60 ret 
 }
-void f_4748f0(x86::M& m) {
+void t_4748f0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x4748f0u);
 L_4748f0: X86_PCL(0x4748f0u);

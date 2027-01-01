@@ -11,8 +11,15 @@ constexpr int kMaxDents = 24, kMaxScratches = 16;
 struct Dent { float p[3] = {0, 0, 0}, n[3] = {0, 0, 0}, radius = 0, depth = 0; };   // car frame, m; n into the body
 struct Scratch { float p[3] = {0, 0, 0}, radius = 0, strength = 0; };
 struct Pose { float pos[3] = {0, 0, 0}, rot[3][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}; };   // world = rot local + pos (m)
+struct Fall { float hit[3] = {0, 0, 0}; double t = 0; };   // a part fell off: where the hit was (car frame), when (seconds)
+constexpr int kMaxFalls = 4;
 struct Visual {
     Pose pose;
+    uint32_t car = 0;
+    double born = 0;            // when this damage began (a repair ends it)
+    float vel[3] = {0, 0, 0};   // the body's velocity (m/s, world)
+    int nFalls = 0;
+    Fall falls[kMaxFalls];      // the last few, newest first
     int nDents = 0, nScratches = 0;
     Dent dents[kMaxDents];
     Scratch scratches[kMaxScratches];
@@ -29,6 +36,18 @@ void wheelOffsets(uint32_t car, int idx, float& toeDeg, float& camberDeg);
 float radiator(uint32_t car);
 // for the renderer: a damaged car whose body is within tol (physics metres) of pos
 bool nearCar(const float pos[3], float tol, Visual& out);
+// the same for one car, wherever it is
+bool carVisual(uint32_t car, Visual& out);
+// the energy (J) of the hits on a car within r of p (car frame) since t
+float energyNear(uint32_t car, const float p[3], float r, double since);
+// the clock the falls are timed on (seconds)
+double now();
+// parts falling off: on, and the renderer's split of a long part (a bumper) in two
+bool detachOn();
+bool splitOn();
+float splitEnergy();   // J on the half left on the car before it falls too
+// between the world's steps (src/physics_rate.cpp): the flaps a hit has sprung open
+void afterStep(x86::M& m);
 
 }  // namespace impact
 }  // namespace slrr

@@ -18,10 +18,28 @@
 //
 // The renderer (src/d3d9gl.cpp) pushes the dents into the car's meshes and greys the scratched
 // paint, in the generated vertex and fragment shaders.
+//
+// Parts falling off. The game's own: every part the hit reaches is damaged through its type's
+// damage (vtable slot 0x44, 0x474DB0: this = the part's type, (instance, 0, amount, -1)), which
+// takes amount x [0x6185C8] x type+0x11D4 / the part's strength (type+0x11D8, the cfg's `damage`)
+// off its tear (instance+0xB4); at 0 the part is dropped (0x472B30, as the garage's `remove`:
+// every connection marked loose, the part's own body freed with real physics) and its script's
+// falloff() called. The amount is the impulse there, so a car leaning on a wall wore its bumper
+// off as surely as a crash did. Here the amount is weighted by the hit's speed change
+// (dv = J / m, over 5.5 m/s): damage ~ J dv ~ the energy, so a crash takes a part off and a lean
+// or a nudge next to nothing (damage_detach_scale). A part with a hinge (doors, the bonnet, the
+// boot: a `flap` in its slot) is sprung open first, below damage_flap_tear of its tear, and
+// swings on it until it is torn off (the game's flap, 0x474B00, mode 3, done between the world's
+// steps). The renderer splits a long part that fell to an off-centre hit (a bumper) in two: the
+// half that was hit is the part that fell, the other stays on the car until it is hit too
+// (damage_split_energy), then falls as a loose piece.
+//
+// A repair (the part type's repair, 0x4748F0, Vehicle.repair and the garage) clears it all.
 #include "x86rt.h"
 #include "x86host.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -42,6 +60,8 @@ namespace {
 struct Cfg {
     bool on = false, visual = true, mechanical = true, log = false;
     float dentScale = 1.f, scratchScale = 1.f;
+    bool detach = true, split = true, flapOpen = true;
+    float detachScale = 1.f, flapTear = 0.35f, splitEnergy = 8000.f;
 };
 bool flag(const std::string& v) { return v == "1" || v == "on" || v == "yes" || v == "true"; }
 float num(const std::string& v) { return (float)std::atof(v.c_str()); }
@@ -52,6 +72,12 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "damage_dent_scale") c.dentScale = std::max(0.f, std::min(5.f, num(v)));
     else if (k == "damage_scratch_scale") c.scratchScale = std::max(0.f, std::min(5.f, num(v)));
     else if (k == "damage_log") c.log = flag(v);
+    else if (k == "damage_detach") c.detach = flag(v);
+    else if (k == "damage_detach_scale") c.detachScale = std::max(0.f, std::min(10.f, num(v)));
+    else if (k == "damage_split") c.split = flag(v);
+    else if (k == "damage_split_energy") c.splitEnergy = std::max(0.f, num(v));
+    else if (k == "damage_flap_open") c.flapOpen = flag(v);
+    else if (k == "damage_flap_tear") c.flapTear = std::max(0.f, std::min(1.f, num(v)));
     else return false;
     return true;
 }
@@ -67,13 +93,22 @@ Cfg load() {
     }
     std::fprintf(stderr, "[damage] %s: dents %s (x%.2f), scratches (x%.2f), alignment and radiator %s\n", c.on ? "on" : "off",
                  c.visual ? "on" : "off", c.dentScale, c.scratchScale, c.mechanical ? "on" : "off");
+    std::fprintf(stderr, "[damage] parts: falling off by energy %s (x%.2f), hinges spring open %s (below %.2f tear), split in two %s (%.0f J on the other half)\n",
+                 c.detach ? "on" : "off", c.detachScale, c.flapOpen ? "on" : "off", c.flapTear, c.split ? "on" : "off", c.splitEnergy);
     return c;
 }
 const Cfg& cfg() { static const Cfg cc = load(); return cc; }
 
 bool inHeap(uint32_t a, uint32_t n) { return a >= 0x10000000u && a + n <= x86::space().heapNext; }
 
+const auto gT0 = std::chrono::steady_clock::now();
+double clockNow() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - gT0).count(); }
+struct Hit { float p[3]; float E; double t; };
 struct CarDamage {
+    double born = clockNow();   // a repair starts a new one
+    std::vector<Hit> hits;
+    std::vector<Fall> falls;
+    float vel[3] = {0, 0, 0};
     std::vector<Dent> dents;
     std::vector<Scratch> scratches;
     Pose pose; bool havePose = false;
@@ -82,6 +117,13 @@ struct CarDamage {
 };
 std::mutex gMu;
 std::unordered_map<uint32_t, CarDamage> gCars;
+
+// the collision being handled (the engine's thread): what a part's damage call is weighted by
+struct HitCtx { bool on = false; uint32_t car = 0; float J = 0, mass = 1, pl[3] = {0, 0, 0}; };
+thread_local HitCtx gHit;
+// hinged parts to spring open between the world's steps
+struct FlapReq { uint32_t type, inst, car; };
+std::vector<FlapReq> gFlaps;
 
 uint32_t rootBody(x86::M& m, uint32_t car) {
     uint32_t body = m.r32(car + 0x13BCu);
@@ -98,12 +140,34 @@ bool poseOf(x86::M& m, uint32_t body, Pose& p) {
     }
     return std::isfinite(p.pos[0]) && std::isfinite(p.rot[0][0]);
 }
+void velOf(x86::M& m, uint32_t body, float v[3]) {
+    const uint32_t k = m.r32(body + 0x20C);
+    const uint32_t st = body + 0x64u + 0xD4u * (k > 1u ? 0u : k);
+    for (int i = 0; i < 3; ++i) { v[i] = m.rf(st + 0xCu + 4u * i); if (!std::isfinite(v[i])) v[i] = 0.f; }
+}
 
 }  // namespace
 
 bool isSetting(const std::string& key) { Cfg c; return apply(c, key, "0"); }
 bool on() { return cfg().on; }
 bool visualOn() { return cfg().on && cfg().visual; }
+bool detachOn() { return cfg().on && cfg().detach; }
+bool splitOn() { return cfg().on && cfg().detach && cfg().split; }
+float splitEnergy() { return cfg().splitEnergy; }
+double now() { return clockNow(); }
+
+float energyNear(uint32_t car, const float p[3], float r, double since) {
+    std::lock_guard<std::mutex> lk(gMu);
+    auto it = gCars.find(car);
+    if (it == gCars.end()) return 0.f;
+    float e = 0.f;
+    for (const Hit& h : it->second.hits) {
+        if (h.t < since) continue;
+        const float dx = h.p[0] - p[0], dy = h.p[1] - p[1], dz = h.p[2] - p[2];
+        if (dx * dx + dy * dy + dz * dz < r * r) e += h.E;
+    }
+    return e;
+}
 
 // the wheel step keeps each damaged car's pose current (src/tyre_model.cpp calls this)
 void notePose(x86::M& m, uint32_t car) {
@@ -115,9 +179,12 @@ void notePose(x86::M& m, uint32_t car) {
     const uint32_t body = rootBody(m, car);
     Pose p;
     if (body && poseOf(m, body, p)) {
+        float v[3];
+        velOf(m, body, v);
         std::lock_guard<std::mutex> lk(gMu);
         CarDamage& d = gCars[car];
         d.pose = p; d.havePose = true;
+        std::memcpy(d.vel, v, 12);
     }
 }
 
@@ -137,21 +204,43 @@ float radiator(uint32_t car) {
     return it == gCars.end() ? 0.f : it->second.radiator;
 }
 
+namespace {
+void fill(uint32_t car, const CarDamage& d, Visual& out) {
+    out.pose = d.pose;
+    out.car = car;
+    out.born = d.born;
+    std::memcpy(out.vel, d.vel, 12);
+    out.nFalls = (int)std::min<size_t>(d.falls.size(), kMaxFalls);
+    for (int i = 0; i < out.nFalls; ++i) out.falls[i] = d.falls[d.falls.size() - 1 - (size_t)i];
+    out.nDents = (int)std::min<size_t>(d.dents.size(), kMaxDents);
+    out.nScratches = (int)std::min<size_t>(d.scratches.size(), kMaxScratches);
+    for (int i = 0; i < out.nDents; ++i) out.dents[i] = d.dents[i];
+    for (int i = 0; i < out.nScratches; ++i) out.scratches[i] = d.scratches[i];
+}
+}  // namespace
+
 bool nearCar(const float pos[3], float tol, Visual& out) {
     std::lock_guard<std::mutex> lk(gMu);
+    const std::pair<const uint32_t, CarDamage>* best = nullptr;
+    float bestD = tol * tol;
     for (const auto& kv : gCars) {
         const CarDamage& d = kv.second;
-        if (!d.havePose || (d.dents.empty() && d.scratches.empty())) continue;
+        if (!d.havePose || (d.dents.empty() && d.scratches.empty() && d.hits.empty())) continue;
         const float dx = d.pose.pos[0] - pos[0], dy = d.pose.pos[1] - pos[1], dz = d.pose.pos[2] - pos[2];
-        if (dx * dx + dy * dy + dz * dz > tol * tol) continue;
-        out.pose = d.pose;
-        out.nDents = (int)std::min<size_t>(d.dents.size(), kMaxDents);
-        out.nScratches = (int)std::min<size_t>(d.scratches.size(), kMaxScratches);
-        for (int i = 0; i < out.nDents; ++i) out.dents[i] = d.dents[i];
-        for (int i = 0; i < out.nScratches; ++i) out.scratches[i] = d.scratches[i];
-        return true;
+        const float d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 <= bestD) { bestD = d2; best = &kv; }
     }
-    return false;
+    if (!best) return false;
+    fill(best->first, best->second, out);
+    return true;
+}
+
+bool carVisual(uint32_t car, Visual& out) {
+    std::lock_guard<std::mutex> lk(gMu);
+    auto it = gCars.find(car);
+    if (it == gCars.end() || !it->second.havePose) return false;
+    fill(car, it->second, out);
+    return true;
 }
 
 // 0x457850: the car's collision callback
@@ -189,6 +278,12 @@ void collision(x86::M& m) {
                     std::lock_guard<std::mutex> lk(gMu);
                     CarDamage& d = gCars[car];
                     d.pose = pose; d.havePose = true;
+                    if (E > 100.f) {
+                        Hit h; std::memcpy(h.p, pl, 12); h.E = E; h.t = clockNow();
+                        if (d.hits.size() >= 96) d.hits.erase(d.hits.begin());
+                        d.hits.push_back(h);
+                    }
+                    gHit.on = true; gHit.car = car; gHit.J = J; gHit.mass = mass; std::memcpy(gHit.pl, pl, 12);
                     bool dented = false;
                     if (c.visual && E > 300.f) {
                         const float R = std::min(0.5f, 0.12f + 0.12f * std::sqrt(E / 10000.f));
@@ -252,10 +347,75 @@ void collision(x86::M& m) {
         }
     }
     x86::translated(0x457850u)(m);
+    gHit.on = false;
+}
+
+// 0x474DB0: a part type's damage (this = the type; [esp+4] the instance, [esp+0xC] the amount)
+void partDamage(x86::M& m) {
+    const Cfg& c = cfg();
+    const uint32_t type = m.ecx, inst = m.r32(m.esp + 4);
+    const bool track = c.on && c.detach && gHit.on && inHeap(inst, 0xC0) && inHeap(type, 0x1200);
+    uint32_t st0 = 0; float tear0 = 0.f, k = 1.f;
+    if (track) {
+        st0 = m.r32(inst + 0x5C); tear0 = m.rf(inst + 0xB4);
+        const float dv = gHit.J / std::max(1.f, gHit.mass);
+        k = std::min(4.f, dv / 5.5f) * c.detachScale;
+        m.wf(m.esp + 0xC, m.rf(m.esp + 0xC) * k);
+    }
+    x86::translated(0x474db0u)(m);
+    if (!track) return;
+    const float tear = m.rf(inst + 0xB4);
+    const uint32_t st = m.r32(inst + 0x5C);
+    if (st0 == 1 && st != 1) {
+        std::lock_guard<std::mutex> lk(gMu);
+        CarDamage& d = gCars[gHit.car];
+        Fall f; std::memcpy(f.hit, gHit.pl, 12); f.t = clockNow();
+        if (d.falls.size() >= 16) d.falls.erase(d.falls.begin());
+        d.falls.push_back(f);
+        if (c.log) std::fprintf(stderr, "[damage] car %08x: a part (type %08x) fell off, hit at (%.2f %.2f %.2f), dv %.1f m/s\n", gHit.car, type,
+                                gHit.pl[0], gHit.pl[1], gHit.pl[2], gHit.J / std::max(1.f, gHit.mass));
+    } else if (c.flapOpen && st == 1 && tear0 >= c.flapTear && tear < c.flapTear) {
+        std::lock_guard<std::mutex> lk(gMu);
+        if (gFlaps.size() < 32) gFlaps.push_back(FlapReq{type, inst, gHit.car});
+    }
+}
+
+// 0x4748F0: a part type's repair (this = the type, [esp+4] the instance): the car is whole again
+void partRepair(x86::M& m) {
+    const uint32_t inst = m.r32(m.esp + 4);
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        auto it = gCars.find(inst);
+        if (it != gCars.end()) {
+            if (cfg().log) std::fprintf(stderr, "[damage] car %08x repaired\n", inst);
+            gCars.erase(it);
+        }
+    }
+    x86::translated(0x4748f0u)(m);
+}
+
+void afterStep(x86::M& m) {
+    if (!cfg().on) return;
+    std::vector<FlapReq> q;
+    {
+        std::lock_guard<std::mutex> lk(gMu);
+        if (gFlaps.empty()) return;
+        q.swap(gFlaps);
+    }
+    // the engine's registers as the world step left them
+    const uint32_t r[8] = {m.eax, m.ecx, m.edx, m.ebx, m.esp, m.ebp, m.esi, m.edi};
+    for (const FlapReq& f : q) {
+        if (!inHeap(f.inst, 0xC0) || !inHeap(f.type, 0x1200) || m.r32(f.inst + 0x5C) != 1u) continue;
+        const uint32_t was = x86::call(m, 0x474b00u, f.type, {f.inst, 3u});
+        if (cfg().log) std::fprintf(stderr, "[damage] car %08x: a hinged part (type %08x) sprung open (%08x)\n", f.car, f.type, was);
+    }
+    m.eax = r[0]; m.ecx = r[1]; m.edx = r[2]; m.ebx = r[3]; m.esp = r[4]; m.ebp = r[5]; m.esi = r[6]; m.edi = r[7];
 }
 
 }  // namespace impact
 
 void h_carCollision(x86::M& m) { impact::collision(m); }
+void h_partDamage(x86::M& m) { impact::partDamage(m); }
+void h_partRepair(x86::M& m) { impact::partRepair(m); }
 
 }  // namespace slrr
