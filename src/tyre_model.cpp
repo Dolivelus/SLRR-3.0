@@ -26,6 +26,7 @@
 #include "nodebeam_tyre.h"
 #include "steering.h"
 #include "tyre_squeal.h"
+#include "impact_damage.h"
 #include "x86rt.h"
 #include "x86host.h"
 #include "x86verify.h"
@@ -147,6 +148,7 @@ struct Wheel {
     float camberIn = 0.f;      // static camber, deg, positive = top toward the car's centre
     float travel = 0.f, partnerTravel = 0.f; bool haveTravel = false;   // m from the ride height, + = bump
     float icX = 0.f, mountX = 0.f, partnerMountX = 0.f;                 // m (car frame)
+    float dmgToe = 0.f;                                                  // deg, a hit's bent toe (+ out)
     float kt = 0.f, pressure = 0.f, caster = -1.f;
     float speed = 0.f;         // |spin * radius|, m/s
     float key4 = -1.f, keyIc = 0.f, keyRoll = 0.f; // what the rings were matched against
@@ -225,6 +227,8 @@ void readRings(x86::M& m, uint32_t w, Wheel& s, float stiff) {
     else s.side = (s.idx & 1) ? -1.f : 1.f;
     s.camberIn = s.side != 0.f ? -roll * s.side / kDeg : 0.f;   // game camber -2 = top in by 2
     s.icX = ic; s.mountX = m.rf(w + 0x78);
+    // a hit's bent camber (impact damage: - = top in)
+    { float toe, cam; impact::wheelOffsets(s.car, s.idx, toe, cam); s.camberIn -= cam; s.dmgToe = toe; }
     if (const auto t = gTravel.find(w); t != gTravel.end() && t->second.have) {
         s.travel = t->second.comp - t->second.ride; s.haveTravel = true;
     }
@@ -305,6 +309,9 @@ bool nodeBeamForce(x86::M& m, Wheel& s, uint32_t w, uint32_t car, float fz, floa
     in.wheel = w; in.car = car;
     const float tread = m.rf(ebp - 0x34), ground = m.rf(ebp - 0xC8);
     in.vLat = m.rf(w + 0x140);
+    // a hit's bent toe: extra lateral slip, toe-out on either side
+    if (s.dmgToe != 0.f)
+        in.vLat += std::fabs(m.rf(ebp - 0xC8)) * std::tan(s.dmgToe * kDeg) * (s.side >= 0 ? 1.f : -1.f);
     // bump steer (bump_steer deg per cm, toe-out positive): the wheel's toe changes with its
     // travel, which reads as extra lateral slip; the side flips it so both toe out together
     if (cfg().geometry && cfg().bumpSteer != 0.f && s.haveTravel)
@@ -376,6 +383,8 @@ void wheelForce(x86::M& m) {
     const float rawS = S, rawLat = S > 1e-6f ? std::sin(th) * std::sin(th) / (S * S) : 0.f;   // the engine's, for tyre_log
     const float fz = m.rf(m.esp + 8);
     const float stiff = m.rf(ebp - 0xEC);
+    // a damaged car's pose for the renderer's dents, once a step (its first wheel)
+    if (impact::on() && w == m.r32(car + 0x13E4u)) impact::notePose(m, car);
 
     float latFrac = 1.f, partnerFz = 0.f;
     if (nodebeam::enabled() && nodebeam::forCar(car)) {

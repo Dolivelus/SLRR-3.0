@@ -62,6 +62,8 @@ struct Cfg {
     float slideFall = 0.3f;    // past it the friction falls to sliding over this much more slip
     bool adapt = true;         // trim the blocks to the car's own tyre slope
     bool log = false;
+    bool temperature = false;  // tread temperature: grip peaks at tempOpt, the pressure rises with heat
+    float tempOpt = 85.f, tempAmb = 25.f;
     bool visual = true;        // bend the tyre meshes
     float visualScale = 1.f;   // exaggerate the bending (to check it)
 };
@@ -82,6 +84,9 @@ bool apply(Cfg& c, const std::string& k, const std::string& v) {
     else if (k == "nodebeam_adapt") c.adapt = flag(v);
     else if (k == "nodebeam_log") c.log = flag(v);
     else if (k == "nodebeam_visual") c.visual = flag(v);
+    else if (k == "tyre_temperature") c.temperature = flag(v);
+    else if (k == "tyre_temperature_optimum") c.tempOpt = std::max(30.f, std::min(150.f, num(v)));
+    else if (k == "tyre_temperature_ambient") c.tempAmb = std::max(-20.f, std::min(50.f, num(v)));
     else if (k == "nodebeam_visual_scale") c.visualScale = std::max(0.f, std::min(10.f, num(v)));
     else if (k == "tyre_squeal" || k == "tyre_squeal_volume" || k == "tyre_squeal_replace") {}   // src/tyre_squeal.cpp
     else return false;
@@ -136,6 +141,7 @@ struct Ring {
     float gain = 1.f;
     float sliding = 0, slipV = 0;          // last step: share of the patch sliding, slip speed
     float r = 0, delta = 0;                // last step: radius, deflection
+    float temp = -1000.f;                  // tread temperature, deg C
     float hub[3] = {0, 0, 0}; uint64_t hubStep = 0;
     float bins[kVisualBins][2] = {};
     uint64_t steps = 0;
@@ -214,7 +220,16 @@ Out step(const In& in) {
     const float r = std::max(0.15f, std::min(0.6f, in.radius));
     const float dt = in.dt;
     const float ds = 2.f * kPi * r / n;
-    const float p = in.pressure > 0.5f ? in.pressure : 2.2f;
+    float p = in.pressure > 0.5f ? in.pressure : 2.2f;
+    // tread temperature: grip 1 - 0.00004 (T - T_opt)^2 (cold 25 deg: -14 %, 55: -4 %), floor 0.75;
+    // the air inside warms with it (ideal gas from the ambient), so a hot tyre is a harder tyre
+    float gripT = 1.f;
+    if (c.temperature) {
+        if (R.temp < -500.f) R.temp = c.tempAmb;
+        const float dTo = R.temp - c.tempOpt;
+        gripT = std::max(0.75f, 1.f - 0.00004f * dTo * dTo);
+        p *= (R.temp + 273.f) / (c.tempAmb + 273.f);
+    }
     const float fz = std::max(0.f, in.fz);
     ++R.steps;
 
@@ -282,8 +297,8 @@ Out step(const In& in) {
     const float slipV = std::sqrt(in.vLat * in.vLat + in.vLon * in.vLon);
     const float vref = std::max(0.5f, in.vRoll);
     const float over = std::max(0.f, slipV - c.peakSlip * vref);
-    const float muK = (R.muS + (R.muP - R.muS) * std::exp(-over / (c.slideFall * vref + 0.5f))) * in.muScale;
-    const float muH = R.muP * in.muScale;
+    const float muK = (R.muS + (R.muP - R.muS) * std::exp(-over / (c.slideFall * vref + 0.5f))) * in.muScale * gripT;
+    const float muH = R.muP * in.muScale * gripT;
 
     // predicted block shear before the carcass moves: last shear + slip * dt (new blocks start at 0);
     // the carcass's own give is added by the solve (b = pred + u)
@@ -357,6 +372,15 @@ Out step(const In& in) {
     }
     out.sliding = nin ? (float)nsl / nin : 0.f;
     R.sliding = out.sliding; R.slipV = slipV;
+    // the tread's heat: half the sliding work and the rolling hysteresis (1.2 % of the load times
+    // the speed) in, the air carrying it away (15 + 4 W/K per m/s), 4.5 kJ/K of tread
+    if (c.temperature) {
+        const float heatIn = 0.5f * out.slideWork / std::max(1e-4f, dt) + 0.012f * fz * in.vRoll;
+        const float cool = (15.f + 4.f * in.vRoll) * (R.temp - c.tempAmb);
+        R.temp += (heatIn - cool) * dt / 4500.f;
+        R.temp = std::max(c.tempAmb - 5.f, std::min(250.f, R.temp));
+        out.temp = R.temp;
+    }
     // for the renderer: the carcass's displacement by the angle from the road (ground-fixed bins)
     if (c.visual) {
         float sum[kVisualBins][2] = {}; int cnt[kVisualBins] = {};
@@ -394,9 +418,9 @@ Out step(const In& in) {
         if (since > 1.0 || (first < 8 && fz > 100.f)) {
             since = 0; ++first;
             std::fprintf(stderr, "[nodebeam] car %08x wheel %08x: Fz %.0f patch %.0f mm (%d nodes, %d sliding) "
-                                 "slip %.2f/%.2f m/s at %.1f -> Fy %.0f Fx %.0f Mz %.0f (trail %.0f mm) mu %.2f/%.2f C %.0f trim %.2f\n",
+                                 "slip %.2f/%.2f m/s at %.1f -> Fy %.0f Fx %.0f Mz %.0f (trail %.0f mm) mu %.2f/%.2f C %.0f trim %.2f, %.0f deg C\n",
                          in.car, in.wheel, fz, 2000.f * a, nin, nsl, in.vLat, in.vLon, in.vRoll, FL, FX, MZ,
-                         std::fabs(FL) > 50.f ? 1000.f * MZ / FL : 0.f, R.muP, R.muS, R.cGame, R.gain);
+                         std::fabs(FL) > 50.f ? 1000.f * MZ / FL : 0.f, R.muP, R.muS, R.cGame, R.gain, R.temp);
         }
     }
     return out;

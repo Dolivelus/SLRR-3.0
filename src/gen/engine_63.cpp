@@ -3120,7 +3120,7 @@ L_440b6d: X86_PCL(0x440b6du);
     { uint32_t v_ = x86::popL(MEM, esp); ecx = v_; }  // 440b6e pop ecx
     esp += 4u; { X86_SO; return; }  // 440b6f ret 
 }
-void f_457850(x86::M& m) {
+void t_457850(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x457850u);
     goto L_457850;
