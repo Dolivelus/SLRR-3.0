@@ -1698,7 +1698,8 @@ void setUniforms(Prog& p, const Layout& L) {
     u1f(p, p.uARef, (float)(S.rs[RS_ALPHAREF] & 0xff));
     if (p.uConst >= 0) { float k[32]; for (int i = 0; i < 8; ++i) argb(S.tss[i][TSS_CONSTANT], k + 4 * i); u4fv(p, p.uConst, 8, k); }
     if (p.uTy0 >= 0 && gTyre) {
-        const float t0[4] = {gTyre->r, gTyre->delta, gTyre->scale, gTyre->rim};
+        const float U = gTyre->units;
+        const float t0[4] = {gTyre->r * U, gTyre->delta * U, gTyre->scale, gTyre->rim};
         u4fv(p, p.uTy0, 1, t0);
         // the road (world -y) in the mesh's frame: d = (0,-1,0) * inverse(world 3x3), row vectors
         const float* W = S.world.m;
@@ -1713,7 +1714,7 @@ void setUniforms(Prog& p, const Layout& L) {
         }
         u4fv(p, p.uTyDown, 1, dn);
         float b[4 * nodebeam::kVisualBins];
-        for (int i = 0; i < nodebeam::kVisualBins; ++i) { b[4 * i] = gTyre->bins[i][0]; b[4 * i + 1] = gTyre->bins[i][1]; b[4 * i + 2] = 0; b[4 * i + 3] = 0; }
+        for (int i = 0; i < nodebeam::kVisualBins; ++i) { b[4 * i] = gTyre->bins[i][0] * U; b[4 * i + 1] = gTyre->bins[i][1] * U; b[4 * i + 2] = 0; b[4 * i + 3] = 0; }
         u4fv(p, p.uTyBins, nodebeam::kVisualBins, b);
     }
     (void)L;
@@ -2210,8 +2211,16 @@ void exec(const Cmd& c, const Frame* f);
 // physics set this step, and the mesh the size of that tyre (its vertices out to about the radius
 // from the origin, the axle along the mesh's x). The first few of each are logged.
 bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
-    const float pos[3] = {R.world[12], R.world[13], R.world[14]};
-    if (!nodebeam::visualNear(pos, 0.35f, vis)) {
+    // The renderer's world is 10x the physics' (a draw at the camera's (-6265, 87, 3080) follows a
+    // hub at (-625.8, 5.8, 304.3)); both scales are tried, the one that finds a hub kept.
+    const float raw[3] = {R.world[12], R.world[13], R.world[14]};
+    float units = 10.f;
+    float pos[3] = {raw[0] / units, raw[1] / units, raw[2] / units};
+    bool found = nodebeam::visualNear(pos, 0.35f, vis);
+    if (!found) { units = 1.f; pos[0] = raw[0]; pos[1] = raw[1]; pos[2] = raw[2]; found = nodebeam::visualNear(pos, 0.35f, vis); }
+    if (found) vis.units = units;
+    else { pos[0] = raw[0] / 10.f; pos[1] = raw[1] / 10.f; pos[2] = raw[2] / 10.f; }
+    if (!found) {
         // diagnostics: over each 20000 draws, the draw that came closest to a hub (the first 30 times)
         static uint64_t draws = 0; static int told = 0;
         static float minD = 1e30f, minPos[3], minHub[3];
@@ -2245,12 +2254,13 @@ bool tyreDraw(x86::M& m, const uint32_t* a, nodebeam::Visual& vis) {
         }
         // a tyre: thinnest along x, out to 0.85..1.15 of the physics radius in y and z
         const float ex = hi[0] - lo[0], ey = hi[1] - lo[1], ez = hi[2] - lo[2];
-        const bool tyre = ok && ex < 0.8f * std::min(ey, ez) && rmax > 0.85f * vis.r && rmax < 1.15f * vis.r;
+        const float rr = vis.r * vis.units;   // the tyre's radius in the mesh's units
+        const bool tyre = ok && ex < 0.8f * std::min(ey, ez) && rmax > 0.85f * rr && rmax < 1.15f * rr;
         it = seen.emplace(key, tyre ? 1 : 0).first;
         static int told = 0;
         if (told++ < 24)
             std::fprintf(stderr, "[nodebeam] draw at (%.2f %.2f %.2f), hub (%.2f %.2f %.2f): mesh %u verts, extent %.3f %.3f %.3f, out to %.3f (tyre r %.3f) -> %s\n",
-                         pos[0], pos[1], pos[2], vis.hub[0], vis.hub[1], vis.hub[2], a[3], ex, ey, ez, rmax, vis.r, tyre ? "bent" : "left alone");
+                         pos[0], pos[1], pos[2], vis.hub[0], vis.hub[1], vis.hub[2], a[3], ex, ey, ez, rmax, rr, tyre ? "bent" : "left alone");
     }
     return it->second == 1;
 }
@@ -2515,7 +2525,7 @@ void rec(x86::M& m, uint32_t self, x86::ComInfo& ci, Me me, const uint32_t* a) {
             static int told = 0;
             const float* T = (const float*)m.p(a[1]);
             if (told < 40 && T) {
-                const float pos[3] = {T[12], T[13], T[14]};
+                const float pos[3] = {T[12] / 10.f, T[13] / 10.f, T[14] / 10.f};
                 float d, hub[3];
                 if (nodebeam::nearestHub(pos, d, hub) && d < 3.f) {
                     ++told;

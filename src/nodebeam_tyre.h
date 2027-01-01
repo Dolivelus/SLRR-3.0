@@ -74,6 +74,7 @@ struct Visual {
     float r = 0, delta = 0, scale = 1, rim = 0.62f;
     float bins[kVisualBins][2] = {};
     float hub[3] = {0, 0, 0};
+    float units = 1;   // render units per physics metre (the renderer draws at 10x)
 };
 void setHub(uint32_t wheel, const float hub[3]);
 bool visualNear(const float pos[3], float tol, Visual& out);
