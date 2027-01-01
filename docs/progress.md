@@ -1751,3 +1751,26 @@ all of it visits to nodes that hold nothing.
 - Checked: demo and career city at 100 and 150 % traffic, 3,000 to 6,000 frames each, up to 32,000 ids of the second
   range out; and a career drive with the first range cut to 2,000 (`SLRR_ID_LIMIT=2000`), 56,000 from the second.
 - `SLRR_ID_LOG=1`: how many are out. The test runner's games are silent now (`SLRR_MUTE=0` for sound).
+
+## 2027-01-01 — Racers that know who is around them
+
+- **What was wrong** (the engine's driver, "native bot", read for the first time): every car is 2.8 m wide to him; others are
+  taken to stand still; he only steers and never brakes for anything; he eases off to half his courage once 33 m ahead of his rival;
+  the scripts' `AI_level` changes nothing between 0.5 and 1. (GameLogic gives new careers 0.51 to 1, a loaded one
+  place / number of racers, so the lower half of a loaded career's list does drive with less throttle.)
+- **`src/native/racer.cpp`, `plan()`**: when somebody is on his line he tries that line and up to 15 others over the
+  width of the road for the next seconds, along the road itself (bends and his grip counted), against where every car
+  will be by then, with his car's real size, and takes the cheapest; a change of mind costs. What is left in the way sets his speed, by the
+  braking he has measured on his own car (4.4 to 9 m/s2). Fixed things are believed only when a ray meets them: the engine
+  knows them by boxes, and a bent barrier's box has half the lane in it. Stuck: backs out, then pushes through.
+- With his line free the engine's driver goes on as before. (Tried first: planning always, and the engine's own solver
+  with predicted places; both were worse than the original.)
+- **Character**: skill is the level; nerve (gaps, margins, pushing) and steadiness (how his corners differ) come from the same number, so
+  each racer keeps his own. A leader waits for his rival 60 to 90 % less than he did.
+- **Measured** in the demo's races (two racers, police behind them in traffic), original -> new:
+  - 20 % traffic, 9 km each: 84 -> 96 km/h; hard knocks (over 5 m/s) 0.1 -> 0 a km, speed lost in knocks 2 -> 1 m/s a km.
+  - 100 % traffic, 7 and 4 km: hard knocks 1.1 -> 0.3 a km, speed lost 14 -> 6; but 79 -> 51 km/h, much of it standing in jams the
+    original pushes through (72 s). Still to be done better.
+  One race differs a lot from the next.
+- Not checked: races against the player in a career, track races (a recorded line, mode 3, plans too), night races, phones.
+- `SLRR_RACER=engine`: the original. `SLRR_RACER_LOG=1`: what each did and weighed.

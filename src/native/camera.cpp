@@ -374,6 +374,8 @@ void passSimulate(M& m) {
     m.eax = a; m.ecx = c; m.edx = d; m.ebx = b; m.esi = s; m.edi = i; m.ebp = p;
 }
 } // namespace
+// how far along from a to b nothing fixed stands in the way (1: all the way), for who else wants to know
+float freeWayBetween(x86::M& m, const float* a, const float* b) { return freeWay(m, V{a[0], a[1], a[2]}, V{b[0], b[1], b[2]}); }
 void cameraScene(uint32_t gfxCamera) { gSceneRoot = gfxCamera + 0x658; }
 void h_passPlayerTick(x86::M& m) { x86::nativeEntry(m, 0x47a780, passPlayerTick, "passPlayerTick"); }
 void h_passCameraTick(x86::M& m) { x86::nativeEntry(m, 0x4386a0, passCameraTick, "passCameraTick"); }

@@ -10379,7 +10379,7 @@ L_58b041: X86_PCL(0x58b041u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 58b049 pop esi
     esp += 4u; { X86_SO; return; }  // 58b04a ret 
 }
-void t_58bac0(x86::M& m) {
+void f_58bac0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x58bac0u);
 L_58bac0: X86_PCL(0x58bac0u);

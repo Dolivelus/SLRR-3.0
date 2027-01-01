@@ -55,6 +55,7 @@ copied them). `Slrr_GI.exe` is never changed.
 | Quit | **Alt+F4** or Exit game; both give the display and the wheel back |
 | Wheel | `steering.cfg` (force feedback strength, direction, steering ratio); bind it in the game's controls menu |
 | Chase camera (after 0.23) | hold the right mouse button to look around the car, the wheel for the distance, right stick on a pad; every number is in `camera.cfg` |
+| Racers (after 0.23) | they see other cars, brake, go around them, and differ in skill and nerve; `SLRR_RACER=engine` for the original driver |
 | Music | put songs in the game folder's `Music\Main_Menu`, `Music\Garage_Shop`, `Music\Roam_Ride` and `Music\Race_Chase` (sub-folders too) as **.wav, .ogg or .mp3** |
 | Mod sounds | a sound a mod names as `.wav` can be WAV in any format (8/16/24/32-bit, float), OGG or MP3, or an `.ogg`/`.mp3` of the same name next to it |
 | Paint | 1024x1024 per part (was 256): older paint jobs are scaled up once, then saved at 1024 |

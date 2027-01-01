@@ -1356,7 +1356,7 @@ void f_429f70(x86::M& m) {
 L_429f70: X86_PCL(0x429f70u);
     esp += 16u; { X86_SO; return; }  // 429f70 ret 0xc
 }
-void f_42df70(x86::M& m) {
+void t_42df70(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x42df70u);
 L_42df70: X86_PCL(0x42df70u);

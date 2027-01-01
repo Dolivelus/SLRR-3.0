@@ -711,7 +711,7 @@ L_423b78: X86_PCL(0x423b78u);
     { uint32_t v_ = x86::popL(MEM, esp); esi = v_; }  // 423b7a pop esi
     esp += 8u; { X86_SO; return; }  // 423b7b ret 4
 }
-void f_433be0(x86::M& m) {
+void t_433be0(x86::M& m) {
     X86_LOCALS;
     X86_PCL(0x433be0u);
 L_433be0: X86_PCL(0x433be0u);
