@@ -35,6 +35,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -637,6 +638,55 @@ void unsprungSolve(x86::M& m, const Wheel& s) {
 // One-off look at the ground a wheel stands on (SLRR_GROUND_DUMP=1): its body, the body's shape
 // (+0x5C) and the shape's mesh (+0x78: faces at +0x98, count +0x94, 0x54 bytes each), raw, so the
 // collision mesh's layout can be read.
+// The engine's own scene ray (0x49E3D0, what Engine_pickAt casts): thiscall on the physics world,
+// (segment: start xyz, end xyz; a scene handle whose +0xC is the root node; float* t out). 1 on a hit;
+// t is the fraction along the segment, the normal at 0x643590, the node hit at 0x6435B8.
+struct RayHit { bool hit = false; float t = 1.f; float n[3] = {0, 1, 0}; uint32_t node = 0; };
+uint32_t sceneRoot(x86::M& m) {
+    const uint32_t gfx = m.r32(0x6187b0u);
+    if (!gfx) return 0;
+    const uint32_t vp = x86::call(m, 0x4fdc40u, gfx, {0u});
+    if (!vp) return 0;
+    const uint32_t cam = x86::call(m, 0x4fdc80u, gfx, {vp});
+    if (!cam || !m.r32(cam + 0x658u + 0xCu)) return 0;
+    return cam + 0x658u;
+}
+RayHit sceneRay(x86::M& m, uint32_t root, const float a[3], const float b[3]) {
+    static uint32_t buf = 0;
+    if (!buf) buf = x86::space().alloc(64);
+    for (int i = 0; i < 3; ++i) { m.wf(buf + 4u * (uint32_t)i, a[i]); m.wf(buf + 12u + 4u * (uint32_t)i, b[i]); }
+    m.wf(buf + 24u, 1.f);
+    RayHit h;
+    h.hit = x86::call(m, 0x49e3d0u, m.r32(0x617650u), {buf, root, buf + 24u}) != 0;
+    if (h.hit) {
+        h.t = m.rf(buf + 24u);
+        for (int i = 0; i < 3; ++i) h.n[i] = m.rf(0x643590u + 4u * (uint32_t)i);
+        h.node = m.r32(0x6435b8u);
+    }
+    return h;
+}
+// SLRR_GROUND_RAY: every 500th spring solve, the scene ray through the game's own wheel contact,
+// from a metre above it (through the tyre and the car) to 0.3 m below: does it find the same ground?
+void groundRayProbe(x86::M& m, uint32_t k) {
+    static const bool on = std::getenv("SLRR_GROUND_RAY") != nullptr;
+    static int n = 0, shown = 0;
+    if (!on || shown >= 40 || (++n % 500) != 0) return;
+    if (m.r32(k + 0xB8) == 0) return;
+    const uint32_t root = sceneRoot(m);
+    if (!root) { std::fprintf(stderr, "[ground-ray] no scene root\n"); ++shown; return; }
+    float p[3], nn[3];
+    for (int i = 0; i < 3; ++i) { p[i] = m.rf(k + 0xA0 + 4u * (uint32_t)i); nn[i] = m.rf(k + 0xAC + 4u * (uint32_t)i); }
+    for (float up : {1.0f, 0.15f}) {
+        float a[3], b[3];
+        for (int i = 0; i < 3; ++i) { a[i] = p[i] + nn[i] * up; b[i] = p[i] - nn[i] * 0.3f; }
+        const auto t0 = std::chrono::steady_clock::now();
+        const RayHit h = sceneRay(m, root, a, b);
+        const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
+        std::fprintf(stderr, "[ground-ray] wheel %08x from %.2f m up: %s at %.4f m above the game's point (t %.4f), normal (%.3f %.3f %.3f) node %08x; game ground %08x; %.1f us\n",
+                     k, up, h.hit ? "hit" : "miss", h.hit ? up - h.t * (up + 0.3f) : 0.f, h.t, h.n[0], h.n[1], h.n[2], h.node, m.r32(k + 0xB8), us);
+    }
+    ++shown;
+}
 void groundDump(x86::M& m, uint32_t k) {
     static const bool on = std::getenv("SLRR_GROUND_DUMP") != nullptr;
     static int done = 0;
@@ -688,6 +738,7 @@ void springSolve(x86::M& m) {
     const Cfg& c = cfg();
     const uint32_t k = m.ecx;
     groundDump(m, k);
+    groundRayProbe(m, k);
     Wheel s;
     bool known = false;
     {
