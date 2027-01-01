@@ -56,3 +56,20 @@ car, its type the second argument; pointers checked against the heap first):
 - WOT at 6800 rpm: friction 30.2 -> 32.4 (constant part); closed at 5000: 22 -> 46.5 (pumping);
   closed throttle torque slope x2.2, idle x3.8.
 - Heat x1.35 adds ~0.1 K/s at WOT against the engine's own ~1.6 K/s.
+
+## Turbo spool, compression across the rev range, fuel use (2027-01-01)
+
+src/engine_model.cpp, from the per-car mailbox Chassis.pmTellCar writes (0x62AC10 + 64 i).
+
+- `turbo_spool 1`: the dyno's table is at full boost for each rpm. The boost b (0..1) follows the
+  throttle over `turbo_spool_time` (0.6 s, longer below the turbo's best rpm: x opt/rpm, 0.5..3)
+  and drops through the blow-off (`turbo_blow_off`, 0.2 s) on a lift; torque x (1 + b P)/(1 + P),
+  P the dyno's boost at that rpm (Chassis.GetCurrentTurboValue's pressure:
+  min(P_waste, P_max max(0, 1 - |rpm mul - opt| / range))).
+- `compression_model 1`: the dyno gives compression its due low down and nothing at the top (CR 8 ->
+  16: +18 % low, 0 % at the top). The Otto efficiency 1 - CR^-0.3 says it is worth as much at every
+  rpm, so the rest is added growing with rpm: x (1 + (eta/eta_ref - 1) rpm/top), reference CR
+  `compression_reference` (9.8).
+- `fuel_use 1`: fuel = power x `fuel_bsfc` (0.30 kg/kWh), from a `fuel_tank` (50 l, 0.745 kg/l);
+  an empty tank starves the engine. The tank is per car as it is built (full each time the car is
+  loaded): the game has no fuel to buy yet.

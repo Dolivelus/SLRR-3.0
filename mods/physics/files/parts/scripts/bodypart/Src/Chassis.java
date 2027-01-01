@@ -664,6 +664,7 @@ public class Chassis extends BodyPart
 			maxHP = dyno.maxHP;
 			dynodata = dyno;
 			pmTellHeat();	// SLRR 3.0 physics
+			pmTellCar();	// SLRR 3.0 physics: wings, compression, turbo for the engine host
 		} else
 		{
 			engine_torque = 0.0f;
@@ -1593,6 +1594,78 @@ public class Chassis extends BodyPart
 		RawEdit.setF( a+24, stockNm );
 		RawEdit.setF( a+28, stockHP );
 		RawEdit.setI( 0x62AA0C, i+1 );
+	}
+
+	// ---- SLRR 3.0 physics: what the engine host needs per car (mods/physics, docs/aero.md,
+	// docs/fuel-model.md). At 0x62AC10 + 64 i (i at 0x62AC0C, 8 entries): the car (its engine
+	// address: getIndexedAddr(0x70) - 0x70), the wings' downforce ClA front and rear (m^2), the
+	// compression ratio, and the dyno's turbo map (rpm_turbo_opt, rpm_turbo_range, rpm_turbo_mul,
+	// P_turbo_max, P_turbo_waste). A game without the host writes into memory nothing reads.
+	float	pm_claF, pm_claR;
+
+	// every wing on the car, however deep: area 0.3 m^2 x scale^2, lift from its angle of attack
+	// (the tuning pitch, plus 3 deg of camber): 0.1 per deg, stalling past 16 deg
+	public void pmWings( Part p, int depth )
+	{
+		if (depth > 6)
+			return;
+		int	n = p.getSlots();
+		int	s;
+		for (s=0; s<n; s++)
+		{
+			Part	q = p.partOnSlot( p.getSlotID(s) );
+			if (q)
+			{
+				if (q instanceof Wing)
+				{
+					Wing	w = (Wing)q;
+					float	a = w.rotP;
+					if (a < 0.0)
+						a = -a;
+					a = a + 3.0;
+					float	cl = 0.1*a;
+					if (a > 16.0)
+						cl = 1.6 - 0.08*(a - 16.0);
+					if (cl < 0.2)
+						cl = 0.2;
+					pm_claR = pm_claR + cl*0.3*w.sc*w.sc;
+				}
+				if (q != p)
+					pmWings( q, depth+1 );
+			}
+		}
+	}
+
+	public void pmTellCar()
+	{
+		int	car = getIndexedAddr( 0x70 ) - 0x70;
+		if (car < 0x10000000)
+			return;
+		pm_claF = 0.0;
+		pm_claR = 0.0;
+		pmWings( this, 0 );
+		C_drag = C_drag + 0.03*(pm_claF + pm_claR);	// a wing's own drag
+		int	i = RawEdit.getI( 0x62AC0C );
+		i = i - (i/8)*8;
+		if (i < 0)
+			i = 0;
+		int	a = 0x62AC10 + i*64;
+		RawEdit.setI( a, car );
+		RawEdit.setF( a+4, pm_claF );
+		RawEdit.setF( a+8, pm_claR );
+		float	cr = 0.0;
+		if (dynodata)
+			cr = dynodata.Compression;
+		RawEdit.setF( a+12, cr );
+		if (dynodata)
+		{
+			RawEdit.setF( a+16, dynodata.rpm_turbo_opt );
+			RawEdit.setF( a+20, dynodata.rpm_turbo_range );
+			RawEdit.setF( a+24, dynodata.rpm_turbo_mul );
+			RawEdit.setF( a+28, dynodata.P_turbo_max );
+			RawEdit.setF( a+32, dynodata.P_turbo_waste );
+		}
+		RawEdit.setI( 0x62AC0C, RawEdit.getI( 0x62AC0C ) + 1 );
 	}
 
 	// The engine host reads pm_heat from the starter torque's fraction (starter_torque is the
