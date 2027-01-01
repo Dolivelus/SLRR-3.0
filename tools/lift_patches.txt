@@ -20,3 +20,7 @@
 45594e  fld dword ptr [ebp - 0x34]   clutch: engagement held to the clutch's torque
 # The differential: the viscous pull's factor (st0) replaced by the diff model's torque limit.
 4555e3  fmulp st(1)   differential: the lock as a torque
+#
+# Aerodynamics (src/aero.cpp): downforce per axle with ground effect, yaw drag and side force,
+# added at the car step's aero prelude (ebx = the car).
+456a57  mov dword ptr [ebx + 0x20f4], 0   aero: downforce, yaw drag, side force
