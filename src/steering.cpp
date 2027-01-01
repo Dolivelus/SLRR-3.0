@@ -283,6 +283,7 @@ void guardAheadCar(x86::M& m);    // src/native/guards.cpp
 namespace drivetrain { void clutch(x86::M& m); void diff(x86::M& m); }   // src/drivetrain.cpp
 namespace aero { void step(x86::M& m); }   // src/aero.cpp
 namespace fx { void brakePatch(x86::M& m); }   // src/car_fx.cpp
+namespace tyre { void groundTrace(x86::M& m); }   // src/tyre_model.cpp
 
 namespace x86 {
 // lift.py --patch (tools/lift_patches.txt)
@@ -293,6 +294,7 @@ void patchHit(M& m, uint32_t at) {
     if (at == 0x4555e3u) { slrr::drivetrain::diff(m); return; }
     if (at == 0x456a57u) { slrr::aero::step(m); return; }
     if (at == 0x455c47u) { slrr::fx::brakePatch(m); return; }
+    if (at == 0x45c10cu) { slrr::tyre::groundTrace(m); return; }
     if (at == 0x44f656u) {
         // The cockpit's steering wheel turned by car+0x1DAC, which the game's steering help (and the
         // host's) move; for a wheel user it shows the real wheel: its position over the wheel's own

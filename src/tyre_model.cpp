@@ -775,6 +775,38 @@ void springSolve(x86::M& m) {
 
 }  // namespace
 
+// SLRR_GROUND_DUMP: at 0x45C10C, where the car hands each wheel a contact from the collision system,
+// the contact record and the guest call chain (saved ebp frames), to find the narrowphase that made it
+void groundTrace(x86::M& m) {
+    static const bool on = std::getenv("SLRR_GROUND_DUMP") != nullptr;
+    static int done = 0;
+    if (!on || done >= 2) return;
+    ++done;
+    const uint32_t rec = m.r32(m.ebp + 0x14);
+    std::string t; char b[64];
+    for (int i = 0; i < 40; ++i) {
+        const uint32_t u = m.r32(rec + 4u * (uint32_t)i); float f; std::memcpy(&f, &u, 4);
+        std::snprintf(b, sizeof b, " %03x:%08x(%.4g)", 4 * i, u, f); t += b;
+    }
+    std::fprintf(stderr, "[ground] contact record %08x:%s\n", rec, t.c_str());
+    t.clear();
+    uint32_t fp = m.ebp;
+    for (int i = 0; i < 24 && fp >= 0x10000u; ++i) {
+        const uint32_t ra = m.r32(fp + 4);
+        std::snprintf(b, sizeof b, " %08x", ra); t += b;
+        const uint32_t nx = m.r32(fp);
+        if (nx <= fp || nx - fp > 0x100000u) break;
+        fp = nx;
+    }
+    std::fprintf(stderr, "[ground] frames:%s\n", t.c_str());
+    t.clear();
+    for (uint32_t a = m.esp; a < m.esp + 0x800u; a += 4) {
+        const uint32_t u = m.r32(a);
+        if (u >= 0x401000u && u < 0x5e7000u) { std::snprintf(b, sizeof b, " +%03x:%08x", a - m.esp, u); t += b; }
+    }
+    std::fprintf(stderr, "[ground] stack code words:%s\n", t.c_str());
+}
+
 bool isSetting(const std::string& key) {
     Cfg c;
     return apply(c, key, "0");
