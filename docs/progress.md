@@ -1599,3 +1599,31 @@ all of it visits to nodes that hold nothing.
 - The last two alone (budget unchanged): twelve screenshots of a deterministic drive without a
   differing pixel. With `SLRR_EVERY_FRAME=1 SLRR_OBJECT_BUDGET=0` the engine's memory hashes the
   same as before the change.
+
+## 2027-01-01 — The visible list, and a frame limit in the options
+
+- **The visible list** (`src/native/scene.cpp`, `Branch`). Valo City at a long view range made the scene
+  walk visit 10,000 to 39,000 objects a frame, and only 400 to 1,900 of them came to anything (objects
+  behind houses, tried again every frame). A branch of the map's tree with 6 to 600 visits now keeps
+  the objects that still want a look, and only those are visited; the branch is walked whole again
+  every 7th frame, or at once when it was released or cut by the frustum, or when an object in its list
+  was destroyed or hangs elsewhere. Seven, because the sweep (0x537ED0) calls an object old after 8
+  frames without a touch. An object that comes into range can be up to 6 frames late.
+  `SLRR_VISIBLE_LIST=0`, or `SLRR_EVERY_FRAME=1`: the whole walk, as the original.
+- Every scene object holds its parent at **+0x14** (3,000,000 of 3,000,000 looked at).
+- **A crash found on the way**: a moving car's render parts hang right under the map's ground nodes.
+  Listed there, a part was queued from its old branch and its new one in the same frame, got two draw
+  objects, and the one never released was drawn after the car had gone (0x525A63, 9,450 frames into a
+  drive). So a list keeps each object's parent. `SLRR_COLLECT_STATS=1` counts objects queued twice; the
+  original has none, and neither has this in two drives of 14,500 frames.
+- Measured (four pairs of deterministic drives, the player's options, frames 2500-4700, engine thread
+  samples): 23,604 -> 22,170 on average, 6 % (1 to 12 % by pair). Visits 39,000 -> 12,000 and 26,600 ->
+  8,600 a frame.
+- With the lists off the engine's memory hashes as before the change (`SLRR_CITY=0`, same-round runs; the
+  first run of a round can differ from the rest, the old build's too). With them on, screenshots differ
+  only where traffic went another way.
+- **Frame limit** (video options, "frame limit": 30, 60, 75, 90, 120, 144, 165, 240, MONITOR, OFF).
+  The program held the game at 60 with no setting for it. Kept in `save/game/frame_limit` (the options
+  file has no room for another field), read by the program at the start and when the dialog writes it;
+  without the file it is 60 as before. 30, 60 and MONITOR are drawn with vsync, the others without.
+  Measured in the menu: 30, 90 and 144 held exactly; MONITOR 180 on a 180 Hz screen.
