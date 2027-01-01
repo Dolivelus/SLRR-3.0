@@ -641,8 +641,23 @@ void unsprungSolve(x86::M& m, const Wheel& s) {
 // The engine's own scene ray (0x49E3D0, what Engine_pickAt casts): thiscall on the physics world,
 // (segment: start xyz, end xyz; a scene handle whose +0xC is the root node; float* t out). 1 on a hit;
 // t is the fraction along the segment, the normal at 0x643590, the node hit at 0x6435B8.
+// a guest call from inside a host rewrite: the guest clobbers the registers and the x87 stack the
+// rewrite's own caller still needs, so they are put back
+struct RegGuard {
+    x86::M& m; x86::Flags f; uint32_t r[8]; double st[8]; int top; uint16_t fsw;
+    explicit RegGuard(x86::M& mm) : m(mm), f(static_cast<x86::Flags&>(mm)) {
+        r[0] = m.eax; r[1] = m.ebx; r[2] = m.ecx; r[3] = m.edx; r[4] = m.esi; r[5] = m.edi; r[6] = m.ebp; r[7] = m.esp;
+        std::memcpy(st, m.st, sizeof st); top = m.top; fsw = m.fsw;
+    }
+    ~RegGuard() {
+        static_cast<x86::Flags&>(m) = f;
+        m.eax = r[0]; m.ebx = r[1]; m.ecx = r[2]; m.edx = r[3]; m.esi = r[4]; m.edi = r[5]; m.ebp = r[6]; m.esp = r[7];
+        std::memcpy(m.st, st, sizeof st); m.top = top; m.fsw = fsw;
+    }
+};
 struct RayHit { bool hit = false; float t = 1.f; float n[3] = {0, 1, 0}; uint32_t node = 0; };
 uint32_t sceneRoot(x86::M& m) {
+    RegGuard g(m);
     const uint32_t gfx = m.r32(0x6187b0u);
     if (!gfx) return 0;
     const uint32_t vp = x86::call(m, 0x4fdc40u, gfx, {0u});
@@ -652,6 +667,7 @@ uint32_t sceneRoot(x86::M& m) {
     return cam + 0x658u;
 }
 RayHit sceneRay(x86::M& m, uint32_t root, const float a[3], const float b[3]) {
+    RegGuard g(m);
     static uint32_t buf = 0;
     if (!buf) buf = x86::space().alloc(64);
     for (int i = 0; i < 3; ++i) { m.wf(buf + 4u * (uint32_t)i, a[i]); m.wf(buf + 12u + 4u * (uint32_t)i, b[i]); }
@@ -676,9 +692,14 @@ void groundRayProbe(x86::M& m, uint32_t k) {
     if (!root) { std::fprintf(stderr, "[ground-ray] no scene root\n"); ++shown; return; }
     float p[3], nn[3];
     for (int i = 0; i < 3; ++i) { p[i] = m.rf(k + 0xA0 + 4u * (uint32_t)i); nn[i] = m.rf(k + 0xAC + 4u * (uint32_t)i); }
-    for (float up : {1.0f, 0.15f}) {
+    {
+        const uint32_t node = m.r32(root + 0xC);
+        std::fprintf(stderr, "[ground-ray] root %08x node %08x type %u\n", root, node, node ? m.r32(node + 0x4C) : 0u);
+    }
+    for (float sc : {1.f, 10.f}) for (float up : {1.0f, 0.15f}) {
         float a[3], b[3];
-        for (int i = 0; i < 3; ++i) { a[i] = p[i] + nn[i] * up; b[i] = p[i] - nn[i] * 0.3f; }
+        for (int i = 0; i < 3; ++i) { a[i] = (p[i] + nn[i] * up) * sc; b[i] = (p[i] - nn[i] * 0.3f) * sc; }
+        std::fprintf(stderr, "[ground-ray] scale %.0f:", sc);
         const auto t0 = std::chrono::steady_clock::now();
         const RayHit h = sceneRay(m, root, a, b);
         const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
